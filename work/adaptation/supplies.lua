@@ -1,0 +1,185 @@
+-- Resolve a supply choice using its native kind, subtype and material.
+-- Materials for eggs and fish are creature and caste indices, not matinfo.
+return function(G)
+local glass={['green glass']='зелёного стекла',['clear glass']='прозрачного стекла',
+             ['crystal glass']='хрусталя',['хрусталь']='хрусталя'}
+local pieces={LEATHER='кожи',SILK='шёлка',HAIR='шерсти',BONE='кости',HOOF='копыта',
+    HORN='рога',SHELL='панциря',TOOTH='зуба',IVORY='бивня',PEARL='жемчуга'}
+local function material(mat,name,g,token,sp)
+    if glass[mat] then return name..' из '..glass[mat] end
+    local source=token:match(':([^:]+)$')
+    if pieces[source] and sp~='' then
+        return name..' из '..pieces[source]..' '..G.item_genitive(sp)
+    end
+    return G.material_name(mat,name,g)
+end
+G.supply_material=material
+local meat={LUNG='приготовленные лёгкие',HEART='приготовленные сердца',GUT='приготовленные кишки',
+    LIVER='рубленая печень',STOMACH='рубцы',PANCREAS='поджелудочные железы',SPLEEN='приготовленные селезёнки',
+    KIDNEY='приготовленные почки',BRAIN='приготовленные мозги',MUSCLE='мясо',EYE='приготовленные глаза',
+    GIZZARD='приготовленные желудки',FAT='жир',TRIPE='рубцы'}
+local simple={AMULET='амулеты',BRACELET='браслеты',CROWN='короны',EARRING='серьги',FIGURINE='статуэтки',
+    RING='кольца',SCEPTER='скипетры',BLOCKS='блоки',ANVIL='наковальни',CAGE='клетки',BAG='мешки',
+    CHAIN='верёвки',BARREL='бочки',QUIVER='колчаны',BACKPACK='рюкзаки',BUCKET='вёдра',
+    SPLINT='шины',CRUTCH='костыли'}
+local clothing={ARMOR=true,HELM=true,GLOVES=true,SHOES=true,PANTS=true,SHIELD=true,WEAPON=true,
+    AMMO=true,TRAPCOMP=true,TOY=true,TOOL=true}
+local function gem_gender(s)
+    if G.gender[s] then return G.gender[s] end
+    local head=s:match('([^ ]+)$') or s
+    if head=='шпинель' or head:find('[ая]$') then return 2 end
+    if head:find('[оеё]$') then return 3 end
+    return 1
+end
+G.gem_gender=gem_gender
+local function part(s,mat,token,sp)
+    local instr,noun=s:match('^([^ ]+) (.+)$')
+    if not instr then return end
+    local type=G.music_part(noun)
+    if not type then return end
+    return material(mat,type.mp or type.n,4,token,sp)..' для '..G.quoted_instrument(instr)
+end
+local function offer(k,kind,mat,token,sp,sg,pl,ad,id)
+    if kind=='EGG' then
+        if sp~='' then return 'яйца '..G.item_genitive(sp) end
+        return
+    elseif kind=='FISH' then return
+    elseif kind=='MEAT' then
+        local cut=meat[token:match(':([^:]+)$')]
+        if sp~='' and cut then return cut..' '..G.item_genitive(sp) end
+        return
+    end
+    if mat=='' then return end
+    local name=simple[kind]
+    local g=4
+    if kind=='SMALLGEM' then return mat
+    elseif kind=='GEM' then return G.agree('крупный',gem_gender(mat))..' '..mat
+    elseif kind=='SKIN_TANNED' and sp~='' then return 'кожа '..G.item_genitive(sp)
+    elseif kind=='SHEET' then
+        if token:find(':PARCHMENT$') and sp~='' then return 'пергамент из кожи '..G.item_genitive(sp) end
+        if token:find(':THREAD$') then return material(mat,'бумага',2,token,sp) end
+    elseif kind=='GOBLET' then
+        if token:match('^PLANT_MAT:.*:WOOD$') then name='чашки'
+        elseif glass[mat] or token:match('^CREATURE_MAT:') or (token:match('^INORGANIC:') and k==63 and id=='metal') then name='кубки'
+        else name='кружки' end
+    elseif kind=='BAR' and k==5 then name='слитки'
+    elseif kind=='FLASK' then name=token:find(':LEATHER$') and 'бурдюки' or 'фляги'
+    elseif kind=='CLOTH' then name='ткань' g=2
+    elseif kind=='THREAD' then name=k==59 and 'пряжа' or 'нить' g=2
+    elseif kind=='INSTRUMENT' and sg~='' then
+        return material(mat,'инструмент '..G.quoted_instrument(sg),1,token,sp)
+    elseif kind=='TOOL' and id:find('^ENT%d+ IN') then return part(sg,mat,token,sp)
+    elseif clothing[kind] and pl~='' then
+        name=pl
+        if id=='ITEM_PANTS_LEGGINGS' and token:match('^INORGANIC:') then name='кольчужные гамаши' end
+        if ad~='' then
+            local q=ad:gsub('[^ ]+',function(w) return G.agree(w,4) end)
+            return q..' '..material(mat,name,g,token,sp)
+        end
+    end
+    if name then return material(mat,name,g,token,sp) end
+end
+local function values(item)
+    local kind=df.item_type[item.item_type]
+    local mt,mi=item.mattype,item.matindex
+    local sg,pl,ad,id,mat,token,sp='','','','','','',''
+    if kind=='EGG' or kind=='FISH' then
+        local races=df.global.world.raws.creatures.all
+        if mt>=0 and mt<#races then sp=races[mt].name[0] end
+    else
+        local info=dfhack.matinfo.decode(mt,mi)
+        if info then
+            mat,token=info:toString(),info:getToken()
+            if info.creature then sp=info.creature.name[0] end
+            if kind=='GOBLET' and info.material.flags.IS_METAL then id='metal' end
+        end
+        if item.item_subtype>=0 and (clothing[kind] or kind=='INSTRUMENT') then
+            local sub=dfhack.items.getSubtypeDef(item.item_type,item.item_subtype)
+            if sub then
+                sg,pl,id=sub.name or '',sub.name_plural or '',sub.id
+                if kind=='TRAPCOMP' or kind=='TOOL' then ad=sub.adjective or '' end
+            end
+        end
+    end
+    return kind,mat,token,sp,sg,pl,ad,id
+end
+local function describe(k,item)
+    local kind,mat,token,sp,sg,pl,ad,id=values(item)
+    local next=offer(k,kind,mat,token,sp,sg,pl,ad,id)
+    if next and next:find('[a-zA-Z]') then next=nil end
+    return next,mat..' '..sp..' '..sg..' '..pl
+end
+G.supply_describe=describe
+local function fold(s) return (G.lower(s):gsub('ё','е')) end
+local lookup={}
+local filter
+local function clear()
+    lookup={}
+    filter=nil
+end
+local function item_info(k,item)
+    local key=table.concat({k,item.item_type,item.item_subtype,item.mattype,item.matindex},'/')
+    local info=lookup[key]
+    if not info then
+        local label,raw=describe(k,item)
+        info={label,fold((label or '')..' '..raw)}
+        lookup[key]=info
+    end
+    return info
+end
+-- DF refilters the list when its own input changes. Retain the game's
+-- matches and add matches for the inflected Russian names on screen.
+local function search(scr,a)
+    if a.sub_mode~=10 or a.item_filter=='' then filter=nil return end
+    local q=a.item_filter
+    local key=scr.active_sheet_index..'/'..q
+    if filter==key then return end
+    if not q:find('[\128-\255]') then filter=key return end
+    local match=fold(q)
+    local first
+    for _,k in ipairs(scr.item_tab_order) do
+        if k>=0 and k<#a.etl.list then
+            for _,item in ipairs(a.etl.list[k]) do
+                if item.on==0 and item_info(k,item)[2]:find(match,1,true) then item.on=1 end
+                if not first and item.on~=0 then first=k end
+            end
+        end
+    end
+    if first then
+        a.current_category=first
+        a.scroll_position_category=0
+        a.scroll_position_category_item=0
+    end
+    filter=key
+end
+local function draw(a,w,h,text,paint,row)
+    local k=a.current_category
+    if k<0 or k>=#a.etl.list then return end
+    local list=a.etl.list[k]
+    local x=math.floor(w/2)+22
+    -- A 67-line window already shows the next row at y=58.
+    local count=math.floor((h-28)/3)
+    local top=a.scroll_position_category_item
+    local visible={}
+    local n=0
+    if a.item_filter=='' then
+        n=#list
+        for i=top,math.min(top+count,n)-1 do visible[#visible+1]=list[i] end
+    else
+        for _,it in ipairs(list) do
+            if it.on~=0 then
+                if n>=top and n<top+count then visible[#visible+1]=it end
+                n=n+1
+                if n>=top+count and n>count then break end
+            end
+        end
+    end
+    local price=w-(n>count and 21 or 19)
+    for i,it in ipairs(visible) do
+        local y=22+(i-1)*3
+        row(x,y,price,20+3*count,item_info(k,it)[1],text,paint)
+    end
+end
+G.draw_supplies=draw
+return {supply_label=offer,supply_values=values,supply_search=search,supply_clear=clear}
+end

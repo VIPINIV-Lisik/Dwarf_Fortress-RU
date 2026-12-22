@@ -1,0 +1,134 @@
+snap title
+click 80 36
+wait 22
+snap chosen
+click 80 36
+wait 28
+click 80 36
+until choose_game_type 800
+untilcaption 23 460 138 224 165 245 244 225 226 236
+wait 60
+snap modes
+fields worldloaded
+sitepoint 94 23 
+wait 42
+snap Fortress
+gamemodes FortressLines
+sitepoint 94 26 
+wait 42
+snap Adventure
+gamemodes AdventureLines
+sitepoint 94 29 
+wait 42
+snap History
+gamemodes HistoryLines
+sitepoint 94 23 
+wait 7
+sitepoint 94 23 click
+wait 14
+until choose_start_site 460
+untilcaption 22 320 149 244 224 244 232 244
+wait 75
+snap landing
+fields seat
+sitepoint 95 22 
+wait 7
+sitepoint 95 22 click
+wait 47
+snap manualMap
+sitepoint 128 64 
+wait 7
+sitepoint 128 64 click
+wait 32
+snap finder
+fields findData
+fields ids find_param_list
+fields paramV find_param
+findmeta searchData finder
+findtop 11
+wait 22
+snap soil
+findmeta searchData soil
+findgrade -1
+wait 12
+snap before0
+findmeta searchData before0
+sitepoint 186 37 
+wait 7
+sitepoint 186 37 click
+wait 9
+snap scan0
+findmeta searchData scan0
+sitegrade ranks batch0
+wait 21
+fields grade0
+snap done0
+findmeta searchData done0
+findgrade 0
+wait 12
+snap before1
+findmeta searchData before1
+sitepoint 186 37 
+wait 7
+sitepoint 186 37 click
+wait 9
+snap scan1
+findmeta searchData scan1
+sitegrade ranks batch1
+wait 21
+fields grade1
+snap done1
+findmeta searchData done1
+findgrade 1
+wait 12
+snap before2
+findmeta searchData before2
+sitepoint 186 37 
+wait 7
+sitepoint 186 37 click
+wait 9
+snap scan2
+findmeta searchData scan2
+sitegrade ranks batch2
+wait 21
+fields grade2
+snap done2
+findmeta searchData done2
+findgrade 2
+wait 12
+snap before3
+findmeta searchData before3
+sitepoint 186 37 
+wait 7
+sitepoint 186 37 click
+wait 9
+snap scan3
+findmeta searchData scan3
+sitegrade ranks batch3
+wait 21
+fields grade3
+snap done3
+findmeta searchData done3
+findgrade 3
+wait 12
+snap before4
+findmeta searchData before4
+sitepoint 186 37 
+wait 7
+sitepoint 186 37 click
+wait 9
+snap scan4
+findmeta searchData scan4
+sitegrade ranks batch4
+wait 21
+fields grade4
+snap done4
+findmeta searchData done4
+key LEAVESCREEN
+wait 32
+snap filtered
+sitepoint 126 64 
+wait 7
+sitepoint 126 64 click
+wait 26
+snap cleared

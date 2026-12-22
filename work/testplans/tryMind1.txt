@@ -1,0 +1,77 @@
+snap init
+click 75 36
+wait 22
+click 74 36
+wait 28
+click 74 36
+until dwarfmode/Default
+wait 185
+closehelp
+wait 20
+snap fort
+key D_UNITLIST
+wait 17
+click 46 13
+wait 22
+snap overview
+minddata mindLog overview
+click 98 13
+wait 24
+snap thoughts
+minddata mindLog thoughts
+game sthoughts view_sheets
+click 71 17
+wait 24
+snap t1
+minddata mindLog t1
+game st1 view_sheets
+click 83 17
+wait 24
+snap t2
+minddata mindLog t2
+game st2 view_sheets
+click 94 17
+wait 24
+snap t3
+minddata mindLog t3
+game st3 view_sheets
+click 101 17
+wait 24
+snap t4
+minddata mindLog t4
+game st4 view_sheets
+click 111 17
+wait 24
+snap t5
+minddata mindLog t5
+game st5 view_sheets
+click 119 17
+wait 24
+snap t6
+minddata mindLog t6
+game st6 view_sheets
+click 77 13
+wait 24
+snap social
+minddata mindLog social
+game ssocial view_sheets
+click 87 13
+wait 24
+snap army
+minddata mindLog army
+game sarmy view_sheets
+click 103 15
+wait 24
+snap house
+minddata mindLog house
+game shouse view_sheets
+click 111 15
+wait 24
+snap work
+minddata mindLog work
+game swork view_sheets
+click 92 17
+wait 24
+snap work2
+minddata mindLog work2
+game swork2 view_sheets

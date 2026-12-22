@@ -1,0 +1,231 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+reporttest sent0 0 14
+wait 9
+key D_ANNOUNCE
+wait 15
+closehelp
+wait 14
+snap msg0
+key LEAVESCREEN
+wait 12
+reporttest sent1 14 28
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg1
+key LEAVESCREEN
+wait 12
+reporttest sent2 28 42
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg2
+key LEAVESCREEN
+wait 12
+reporttest sent3 42 56
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg3
+key LEAVESCREEN
+wait 12
+reporttest sent4 56 70
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg4
+key LEAVESCREEN
+wait 12
+reporttest sent5 70 84
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg5
+key LEAVESCREEN
+wait 12
+reporttest sent6 84 98
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg6
+key LEAVESCREEN
+wait 12
+reporttest sent7 98 112
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg7
+key LEAVESCREEN
+wait 12
+reporttest sent8 112 126
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg8
+key LEAVESCREEN
+wait 12
+reporttest sent9 126 140
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg9
+key LEAVESCREEN
+wait 12
+reporttest sent10 140 154
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg10
+key LEAVESCREEN
+wait 12
+reporttest sent11 154 168
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg11
+key LEAVESCREEN
+wait 12
+reporttest sent12 168 182
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg12
+key LEAVESCREEN
+wait 12
+reporttest sent13 182 196
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg13
+key LEAVESCREEN
+wait 12
+reporttest sent14 196 210
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg14
+key LEAVESCREEN
+wait 12
+reporttest sent15 210 224
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg15
+key LEAVESCREEN
+wait 12
+reporttest sent16 224 238
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg16
+key LEAVESCREEN
+wait 12
+reporttest sent17 238 252
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg17
+key LEAVESCREEN
+wait 12
+reporttest sent18 252 266
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg18
+key LEAVESCREEN
+wait 12
+reporttest sent19 266 280
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg19
+key LEAVESCREEN
+wait 12
+reporttest sent20 280 294
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg20
+key LEAVESCREEN
+wait 12
+reporttest sent21 294 308
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg21
+key LEAVESCREEN
+wait 12
+reporttest sent22 308 322
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg22
+key LEAVESCREEN
+wait 12
+reporttest sent23 322 336
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg23
+key LEAVESCREEN
+wait 12
+reporttest sent24 336 350
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg24
+key LEAVESCREEN
+wait 12
+reporttest sent25 350 364
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg25
+key LEAVESCREEN
+wait 12
+reporttest sent26 364 378
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg26
+key LEAVESCREEN
+wait 12
+reporttest sent27 378 392
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg27
+key LEAVESCREEN
+wait 12
+reporttest sent28 392 406
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg28
+key LEAVESCREEN
+wait 12
+reporttest sent29 406 420
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg29
+key LEAVESCREEN
+wait 12
+reporttest sent30 420 433
+wait 9
+key D_ANNOUNCE
+wait 15
+snap msg30
+key LEAVESCREEN
+wait 12
+quit

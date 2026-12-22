@@ -1,0 +1,267 @@
+snap title
+click 75 36
+wait 22
+snap chosen
+click 74 36
+wait 28
+click 74 36
+until choose_game_type 800
+untilcaption 23 460 138 224 165 245 244 225 226 236
+wait 60
+snap modes
+fields worldloaded
+sitepoint 78 23 
+wait 7
+sitepoint 78 23 click
+wait 14
+until choose_start_site 460
+untilcaption 22 320 149 244 224 244 232 244
+wait 75
+snap landing
+fields seat
+sitepoint 79 22 
+wait 7
+sitepoint 79 22 click
+wait 47
+snap manualMap
+sitepoint 96 63 
+wait 7
+sitepoint 96 63 click
+wait 26
+findgrade 3
+sitepoint 154 37 click
+wait 12
+sitegrade trial1 deep
+wait 40
+snap found
+key LEAVESCREEN
+wait 22
+sitepoint 94 63 click
+wait 38
+snap noRanks
+fields landedChoice
+sitepoint 82 29 click
+wait 54
+snap zoomed
+fields zoomLevel
+sitepoint 113 63 click
+wait 45
+snap sizes
+sitepoint 79 31 
+wait 65
+sitepoint 79 31 click
+wait 40
+snap warning
+fields chosenSpot
+sitepoint 6 6 click
+wait 36
+until setupdwarfgame 135
+wait 84
+snap ready
+click 111 25
+wait 26
+scrollgen 0
+wait 18
+snap diff0
+diffmeta filters diff0
+scrollgen 17
+wait 18
+snap diff17
+diffmeta filters diff17
+scrollgen 34
+wait 18
+snap diff34
+diffmeta filters diff34
+scrollgen 51
+wait 18
+snap diff51
+diffmeta filters diff51
+scrollgen 68
+wait 18
+snap diff68
+diffmeta filters diff68
+scrollgen 85
+wait 18
+snap diff85
+diffmeta filters diff85
+scrollgen 101
+wait 18
+snap diff101
+diffmeta filters diff101
+scrollgen 0
+wait 18
+snap diffReturn
+diffmeta filters diffReturn
+key LEAVESCREEN
+wait 22
+snap settingsBack
+click 13 27
+wait 54
+snap dwarves
+expmeta team dwarves
+fields partyInfo
+click 95 2
+wait 20
+expscroll 0
+wait 15
+snap skills0_0
+expmeta team skills0_0
+expscroll 7
+wait 15
+snap skills0_7
+expmeta team skills0_7
+click 111 2
+wait 20
+expscroll 0
+wait 15
+snap skills1_0
+expmeta team skills1_0
+expscroll 16
+wait 15
+snap skills1_16
+expmeta team skills1_16
+expscroll 18
+wait 15
+snap skills1_18
+expmeta team skills1_18
+click 127 2
+wait 20
+expscroll 0
+wait 15
+snap skills2_0
+expmeta team skills2_0
+expscroll 4
+wait 15
+snap skills2_4
+expmeta team skills2_4
+click 143 2
+wait 20
+expscroll 0
+wait 15
+snap skills3_0
+expmeta team skills3_0
+expscroll 16
+wait 15
+snap skills3_16
+expmeta team skills3_16
+expscroll 30
+wait 15
+snap skills3_30
+expmeta team skills3_30
+click 95 2
+wait 20
+expscroll 0
+wait 14
+snap skillsBack
+expmeta team skillsBack
+click 145 9
+wait 17
+snap picked1
+expmeta team picked1
+click 145 9
+wait 17
+snap picked2
+expmeta team picked2
+click 145 9
+wait 17
+snap picked3
+expmeta team picked3
+click 145 9
+wait 17
+snap picked4
+expmeta team picked4
+click 145 9
+wait 17
+snap picked5
+expmeta team picked5
+click 145 12
+wait 17
+snap picked6
+expmeta team picked6
+click 145 12
+wait 17
+snap picked7
+expmeta team picked7
+click 145 12
+wait 17
+snap picked8
+expmeta team picked8
+click 145 12
+wait 17
+snap picked9
+expmeta team picked9
+click 145 12
+wait 17
+snap picked10
+expmeta team picked10
+click 141 61
+wait 20
+snap bottom
+expmeta team bottom
+click 125 61
+wait 24
+snap afterBack
+expmeta team afterBack
+click 114 61
+wait 26
+snap profile
+expmeta team profile
+click 118 61
+wait 25
+snap afterProfile
+expmeta team afterProfile
+click 58 12
+wait 16
+snap otherDwarf
+expmeta team otherDwarf
+click 58 9
+wait 16
+snap returnedDwarf
+expmeta team returnedDwarf
+click 44 2
+wait 40
+snap petsFirst
+petsmeta livestock petsFirst
+fields animals0
+fields skel etl race
+click 152 52
+wait 15
+snap petsLower1
+petsmeta livestock petsLower1
+click 152 52
+wait 15
+snap petsLower2
+petsmeta livestock petsLower2
+click 152 52
+wait 15
+snap petsLower3
+petsmeta livestock petsLower3
+click 152 52
+wait 15
+snap petsLower4
+petsmeta livestock petsLower4
+click 152 52
+wait 15
+snap petsLower5
+petsmeta livestock petsLower5
+click 152 52
+wait 15
+snap petsLower6
+petsmeta livestock petsLower6
+click 152 52
+wait 15
+snap petsLower7
+petsmeta livestock petsLower7
+petto 0
+wait 22
+snap petsBack
+petsmeta livestock petsBack
+click 31 2
+wait 38
+snap equipFirst
+fields gearInfo
+supplycatalog outpostGoods
+travelpack teamPack equipFirst
+fields catNames etl list
+fields orderGear s_item
+edge markers 4 14 0 159

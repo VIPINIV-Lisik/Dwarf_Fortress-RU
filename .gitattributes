@@ -1,0 +1,7 @@
+* -text
+*.png binary
+*.zip binary
+*.ico binary
+*.exe binary
+*.dll binary
+*.patchbin binary

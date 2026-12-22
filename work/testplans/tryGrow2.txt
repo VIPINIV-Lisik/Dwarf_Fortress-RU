@@ -1,0 +1,30 @@
+snap title
+click 75 36
+wait 22
+snap chosen
+click 74 36
+wait 28
+click 74 36
+until choose_game_type 800
+untilcaption 23 460 138 224 165 245 244 225 226 236
+wait 60
+snap modes
+pluraldata plurals
+fields worldloaded
+click 78 23
+until choose_start_site 460
+untilcaption 15 730 141 160 231 160 226 236 32 244 161 227 231 165 173 168 165
+wait 35
+snap embark
+fields seat
+click 78 16
+until dwarfmode/Default 1070
+wait 185
+snap arrived
+click 78 41
+wait 37
+snap help
+closehelp
+wait 28
+snap fort
+quit

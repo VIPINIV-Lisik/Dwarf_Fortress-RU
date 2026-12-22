@@ -1,0 +1,1403 @@
+snap title
+click 89 36
+wait 22
+click 75 36
+until choose_game_type 420
+wait 210
+snap mode
+click 94 29
+until legends/Default 420
+wait 45
+snap homeL
+books titles
+fields legFields
+legart artRows
+tab 0
+wait 4
+snap homeAt9
+click 71 42
+wait 13
+snap listL9
+legpos 9 0
+snap L9at0i0
+click 9 13
+legend lex9p0 9 0
+snap opened9p0
+legpos 9 0
+snap L9at0i1
+click 9 16
+legend lex9p1 9 1
+snap opened9p1
+tab 0
+wait 4
+snap homeAt8
+click 71 39
+wait 13
+snap listL8
+legpos 8 0
+snap L8at0i0
+click 9 13
+legend lex8p0 8 0
+snap opened8p0
+legpos 8 0
+click 9 16
+legend lex8p1 8 1
+legpos 8 0
+click 9 19
+legend lex8p2 8 2
+legpos 8 0
+snap L8at0i3
+click 9 22
+legend lex8p3 8 3
+snap opened8p3
+tab 0
+wait 4
+snap homeAt7
+click 71 36
+wait 13
+snap listL7
+legpos 6 0
+snap L7at0i0
+click 9 13
+legend lex7p0 6 0
+snap opened7p0
+legpos 6 0
+click 9 16
+legend lex7p1 6 1
+legpos 6 0
+click 9 19
+legend lex7p2 6 2
+legpos 6 0
+click 9 22
+legend lex7p3 6 3
+legpos 6 0
+click 9 25
+legend lex7p4 6 4
+legpos 6 0
+click 9 28
+legend lex7p5 6 5
+legpos 6 0
+click 9 31
+legend lex7p6 6 6
+legpos 6 0
+click 9 34
+legend lex7p7 6 7
+legpos 6 0
+click 9 37
+legend lex7p8 6 8
+legpos 6 0
+click 9 40
+legend lex7p9 6 9
+legpos 6 0
+click 9 43
+legend lex7p10 6 10
+legpos 6 0
+click 9 46
+legend lex7p11 6 11
+legpos 6 0
+click 9 49
+legend lex7p12 6 12
+legpos 6 0
+click 9 52
+legend lex7p13 6 13
+legpos 6 0
+click 9 55
+legend lex7p14 6 14
+legpos 6 0
+click 9 58
+legend lex7p15 6 15
+legpos 6 0
+click 9 61
+legend lex7p16 6 16
+legpos 6 4
+snap L7at4i17
+click 9 52
+legend lex7p17 6 17
+legpos 6 4
+click 9 55
+legend lex7p18 6 18
+legpos 6 4
+click 9 58
+legend lex7p19 6 19
+legpos 6 4
+snap L7at4i20
+click 9 61
+legend lex7p20 6 20
+snap opened7p20
+tab 0
+wait 4
+snap homeAt6
+click 71 33
+wait 13
+snap listL6
+legpos 12 0
+snap L6at0i0
+click 9 13
+legend lex6p0 12 0
+snap opened6p0
+legpos 12 0
+click 9 16
+legend lex6p1 12 1
+legpos 12 0
+click 9 19
+legend lex6p2 12 2
+legpos 12 0
+click 9 22
+legend lex6p3 12 3
+legpos 12 0
+click 9 25
+legend lex6p4 12 4
+legpos 12 0
+click 9 28
+legend lex6p5 12 5
+legpos 12 0
+click 9 31
+legend lex6p6 12 6
+legpos 12 0
+click 9 34
+legend lex6p7 12 7
+legpos 12 0
+click 9 37
+legend lex6p8 12 8
+legpos 12 0
+click 9 40
+legend lex6p9 12 9
+legpos 12 0
+click 9 43
+legend lex6p10 12 10
+legpos 12 0
+snap L6at0i11
+click 9 46
+legend lex6p11 12 11
+snap opened6p11
+tab 0
+wait 4
+snap homeAt5
+click 71 30
+wait 13
+snap listL5
+legpos 5 0
+snap L5at0i0
+click 9 13
+legend lex5p0 5 0
+snap opened5p0
+legpos 5 0
+click 9 16
+legend lex5p1 5 1
+legpos 5 0
+click 9 19
+legend lex5p2 5 2
+legpos 5 0
+click 9 22
+legend lex5p3 5 3
+legpos 5 0
+click 9 25
+legend lex5p4 5 4
+legpos 5 0
+click 9 28
+legend lex5p5 5 5
+legpos 5 0
+click 9 31
+legend lex5p6 5 6
+legpos 5 0
+click 9 34
+legend lex5p7 5 7
+legpos 5 0
+click 9 37
+legend lex5p8 5 8
+legpos 5 0
+click 9 40
+legend lex5p9 5 9
+legpos 5 0
+click 9 43
+legend lex5p10 5 10
+legpos 5 0
+click 9 46
+legend lex5p11 5 11
+legpos 5 0
+click 9 49
+legend lex5p12 5 12
+legpos 5 0
+click 9 52
+legend lex5p13 5 13
+legpos 5 0
+click 9 55
+legend lex5p14 5 14
+legpos 5 0
+click 9 58
+legend lex5p15 5 15
+legpos 5 0
+click 9 61
+legend lex5p16 5 16
+legpos 5 3
+snap L5at3i17
+click 9 55
+legend lex5p17 5 17
+legpos 5 3
+click 9 58
+legend lex5p18 5 18
+legpos 5 3
+snap L5at3i19
+click 9 61
+legend lex5p19 5 19
+snap opened5p19
+tab 0
+wait 4
+snap homeAt4
+click 71 27
+wait 13
+snap listL4
+legpos 4 0
+snap L4at0i0
+click 9 13
+legend lex4p0 4 0
+snap opened4p0
+legpos 4 0
+snap L4at0i1
+click 9 16
+legend lex4p1 4 1
+snap opened4p1
+tab 0
+wait 4
+snap homeAt3
+click 71 24
+wait 13
+snap listL3
+legpos 3 0
+snap L3at0i0
+click 9 13
+legend lex3p0 3 0
+snap opened3p0
+tab 0
+wait 4
+snap homeAt2
+click 71 21
+wait 13
+snap listL2
+legpos 2 0
+snap L2at0i0
+click 9 13
+legend lex2p0 2 0
+snap opened2p0
+legpos 2 0
+click 9 16
+legend lex2p1 2 1
+legpos 2 0
+click 9 19
+legend lex2p2 2 2
+legpos 2 0
+click 9 22
+legend lex2p3 2 3
+legpos 2 0
+click 9 25
+legend lex2p4 2 4
+legpos 2 0
+click 9 28
+legend lex2p5 2 5
+legpos 2 0
+click 9 31
+legend lex2p6 2 6
+legpos 2 0
+click 9 34
+legend lex2p7 2 7
+legpos 2 0
+click 9 37
+legend lex2p8 2 8
+legpos 2 0
+click 9 40
+legend lex2p9 2 9
+legpos 2 0
+click 9 43
+legend lex2p10 2 10
+legpos 2 0
+click 9 46
+legend lex2p11 2 11
+legpos 2 0
+click 9 49
+legend lex2p12 2 12
+legpos 2 0
+click 9 52
+legend lex2p13 2 13
+legpos 2 0
+click 9 55
+legend lex2p14 2 14
+legpos 2 0
+click 9 58
+legend lex2p15 2 15
+legpos 2 0
+click 9 61
+legend lex2p16 2 16
+legpos 2 1
+snap L2at1i17
+click 9 61
+legend lex2p17 2 17
+snap opened2p17
+tab 0
+wait 4
+snap homeAt1
+click 71 18
+wait 13
+snap listL1
+legpos 1 0
+snap L1at0i0
+click 9 13
+legend lex1p0 1 0
+snap opened1p0
+legpos 1 0
+click 9 16
+legend lex1p1 1 1
+legpos 1 0
+click 9 19
+legend lex1p2 1 2
+legpos 1 0
+click 9 22
+legend lex1p3 1 3
+legpos 1 0
+click 9 25
+legend lex1p4 1 4
+legpos 1 0
+click 9 28
+legend lex1p5 1 5
+legpos 1 0
+click 9 31
+legend lex1p6 1 6
+legpos 1 0
+click 9 34
+legend lex1p7 1 7
+legpos 1 0
+click 9 37
+legend lex1p8 1 8
+legpos 1 0
+click 9 40
+legend lex1p9 1 9
+legpos 1 0
+click 9 43
+legend lex1p10 1 10
+legpos 1 0
+click 9 46
+legend lex1p11 1 11
+legpos 1 0
+click 9 49
+legend lex1p12 1 12
+legpos 1 0
+click 9 52
+legend lex1p13 1 13
+legpos 1 0
+click 9 55
+legend lex1p14 1 14
+legpos 1 0
+click 9 58
+legend lex1p15 1 15
+legpos 1 0
+click 9 61
+legend lex1p16 1 16
+legpos 1 17
+snap L1at17i17
+click 9 13
+legend lex1p17 1 17
+legpos 1 17
+click 9 16
+legend lex1p18 1 18
+legpos 1 17
+click 9 19
+legend lex1p19 1 19
+legpos 1 17
+click 9 22
+legend lex1p20 1 20
+legpos 1 17
+click 9 25
+legend lex1p21 1 21
+legpos 1 17
+click 9 28
+legend lex1p22 1 22
+legpos 1 17
+click 9 31
+legend lex1p23 1 23
+legpos 1 17
+click 9 34
+legend lex1p24 1 24
+legpos 1 17
+click 9 37
+legend lex1p25 1 25
+legpos 1 17
+click 9 40
+legend lex1p26 1 26
+legpos 1 17
+click 9 43
+legend lex1p27 1 27
+legpos 1 17
+click 9 46
+legend lex1p28 1 28
+legpos 1 17
+click 9 49
+legend lex1p29 1 29
+legpos 1 17
+click 9 52
+legend lex1p30 1 30
+legpos 1 17
+click 9 55
+legend lex1p31 1 31
+legpos 1 17
+click 9 58
+legend lex1p32 1 32
+legpos 1 17
+click 9 61
+legend lex1p33 1 33
+legpos 1 34
+snap L1at34i34
+click 9 13
+legend lex1p34 1 34
+legpos 1 34
+click 9 16
+legend lex1p35 1 35
+legpos 1 34
+click 9 19
+legend lex1p36 1 36
+legpos 1 34
+click 9 22
+legend lex1p37 1 37
+legpos 1 34
+click 9 25
+legend lex1p38 1 38
+legpos 1 34
+click 9 28
+legend lex1p39 1 39
+legpos 1 34
+click 9 31
+legend lex1p40 1 40
+legpos 1 34
+click 9 34
+legend lex1p41 1 41
+legpos 1 34
+click 9 37
+legend lex1p42 1 42
+legpos 1 34
+click 9 40
+legend lex1p43 1 43
+legpos 1 34
+click 9 43
+legend lex1p44 1 44
+legpos 1 34
+click 9 46
+legend lex1p45 1 45
+legpos 1 34
+click 9 49
+legend lex1p46 1 46
+legpos 1 34
+click 9 52
+legend lex1p47 1 47
+legpos 1 34
+click 9 55
+legend lex1p48 1 48
+legpos 1 34
+click 9 58
+legend lex1p49 1 49
+legpos 1 34
+click 9 61
+legend lex1p50 1 50
+legpos 1 51
+snap L1at51i51
+click 9 13
+legend lex1p51 1 51
+legpos 1 51
+click 9 16
+legend lex1p52 1 52
+legpos 1 51
+click 9 19
+legend lex1p53 1 53
+legpos 1 51
+click 9 22
+legend lex1p54 1 54
+legpos 1 51
+click 9 25
+legend lex1p55 1 55
+legpos 1 51
+click 9 28
+legend lex1p56 1 56
+legpos 1 51
+click 9 31
+legend lex1p57 1 57
+legpos 1 51
+click 9 34
+legend lex1p58 1 58
+legpos 1 51
+click 9 37
+legend lex1p59 1 59
+legpos 1 51
+click 9 40
+legend lex1p60 1 60
+legpos 1 51
+click 9 43
+legend lex1p61 1 61
+legpos 1 51
+click 9 46
+legend lex1p62 1 62
+legpos 1 51
+click 9 49
+legend lex1p63 1 63
+legpos 1 51
+click 9 52
+legend lex1p64 1 64
+legpos 1 51
+click 9 55
+legend lex1p65 1 65
+legpos 1 51
+click 9 58
+legend lex1p66 1 66
+legpos 1 51
+click 9 61
+legend lex1p67 1 67
+legpos 1 68
+snap L1at68i68
+click 9 13
+legend lex1p68 1 68
+legpos 1 68
+click 9 16
+legend lex1p69 1 69
+legpos 1 68
+click 9 19
+legend lex1p70 1 70
+legpos 1 68
+click 9 22
+legend lex1p71 1 71
+legpos 1 68
+click 9 25
+legend lex1p72 1 72
+legpos 1 68
+click 9 28
+legend lex1p73 1 73
+legpos 1 68
+click 9 31
+legend lex1p74 1 74
+legpos 1 68
+click 9 34
+legend lex1p75 1 75
+legpos 1 68
+click 9 37
+legend lex1p76 1 76
+legpos 1 68
+click 9 40
+legend lex1p77 1 77
+legpos 1 68
+click 9 43
+legend lex1p78 1 78
+legpos 1 68
+click 9 46
+legend lex1p79 1 79
+legpos 1 68
+click 9 49
+legend lex1p80 1 80
+legpos 1 68
+click 9 52
+legend lex1p81 1 81
+legpos 1 68
+click 9 55
+legend lex1p82 1 82
+legpos 1 68
+click 9 58
+legend lex1p83 1 83
+legpos 1 68
+click 9 61
+legend lex1p84 1 84
+legpos 1 85
+snap L1at85i85
+click 9 13
+legend lex1p85 1 85
+legpos 1 85
+click 9 16
+legend lex1p86 1 86
+legpos 1 85
+click 9 19
+legend lex1p87 1 87
+legpos 1 85
+click 9 22
+legend lex1p88 1 88
+legpos 1 85
+click 9 25
+legend lex1p89 1 89
+legpos 1 85
+click 9 28
+legend lex1p90 1 90
+legpos 1 85
+click 9 31
+legend lex1p91 1 91
+legpos 1 85
+click 9 34
+legend lex1p92 1 92
+legpos 1 85
+click 9 37
+legend lex1p93 1 93
+legpos 1 85
+click 9 40
+legend lex1p94 1 94
+legpos 1 85
+click 9 43
+legend lex1p95 1 95
+legpos 1 85
+click 9 46
+legend lex1p96 1 96
+legpos 1 85
+click 9 49
+legend lex1p97 1 97
+legpos 1 85
+click 9 52
+legend lex1p98 1 98
+legpos 1 85
+click 9 55
+legend lex1p99 1 99
+legpos 1 85
+click 9 58
+legend lex1p100 1 100
+legpos 1 85
+click 9 61
+legend lex1p101 1 101
+legpos 1 102
+snap L1at102i102
+click 9 13
+legend lex1p102 1 102
+legpos 1 102
+click 9 16
+legend lex1p103 1 103
+legpos 1 102
+click 9 19
+legend lex1p104 1 104
+legpos 1 102
+click 9 22
+legend lex1p105 1 105
+legpos 1 102
+click 9 25
+legend lex1p106 1 106
+legpos 1 102
+click 9 28
+legend lex1p107 1 107
+legpos 1 102
+click 9 31
+legend lex1p108 1 108
+legpos 1 102
+click 9 34
+legend lex1p109 1 109
+legpos 1 102
+click 9 37
+legend lex1p110 1 110
+legpos 1 102
+click 9 40
+legend lex1p111 1 111
+legpos 1 102
+click 9 43
+legend lex1p112 1 112
+legpos 1 102
+click 9 46
+legend lex1p113 1 113
+legpos 1 102
+click 9 49
+legend lex1p114 1 114
+legpos 1 102
+click 9 52
+legend lex1p115 1 115
+legpos 1 102
+click 9 55
+legend lex1p116 1 116
+legpos 1 102
+click 9 58
+legend lex1p117 1 117
+legpos 1 102
+click 9 61
+legend lex1p118 1 118
+legpos 1 119
+snap L1at119i119
+click 9 13
+legend lex1p119 1 119
+legpos 1 119
+click 9 16
+legend lex1p120 1 120
+legpos 1 119
+click 9 19
+legend lex1p121 1 121
+legpos 1 119
+click 9 22
+legend lex1p122 1 122
+legpos 1 119
+click 9 25
+legend lex1p123 1 123
+legpos 1 119
+click 9 28
+legend lex1p124 1 124
+legpos 1 119
+click 9 31
+legend lex1p125 1 125
+legpos 1 119
+click 9 34
+legend lex1p126 1 126
+legpos 1 119
+click 9 37
+legend lex1p127 1 127
+legpos 1 119
+click 9 40
+legend lex1p128 1 128
+legpos 1 119
+click 9 43
+legend lex1p129 1 129
+legpos 1 119
+click 9 46
+legend lex1p130 1 130
+legpos 1 119
+click 9 49
+legend lex1p131 1 131
+legpos 1 119
+click 9 52
+legend lex1p132 1 132
+legpos 1 119
+click 9 55
+legend lex1p133 1 133
+legpos 1 119
+click 9 58
+legend lex1p134 1 134
+legpos 1 119
+click 9 61
+legend lex1p135 1 135
+legpos 1 136
+snap L1at136i136
+click 9 13
+legend lex1p136 1 136
+legpos 1 136
+click 9 16
+legend lex1p137 1 137
+legpos 1 136
+click 9 19
+legend lex1p138 1 138
+legpos 1 136
+click 9 22
+legend lex1p139 1 139
+legpos 1 136
+click 9 25
+legend lex1p140 1 140
+legpos 1 136
+click 9 28
+legend lex1p141 1 141
+legpos 1 136
+click 9 31
+legend lex1p142 1 142
+legpos 1 136
+click 9 34
+legend lex1p143 1 143
+legpos 1 136
+click 9 37
+legend lex1p144 1 144
+legpos 1 136
+click 9 40
+legend lex1p145 1 145
+legpos 1 136
+click 9 43
+legend lex1p146 1 146
+legpos 1 136
+click 9 46
+legend lex1p147 1 147
+legpos 1 136
+click 9 49
+legend lex1p148 1 148
+legpos 1 136
+click 9 52
+legend lex1p149 1 149
+legpos 1 136
+click 9 55
+legend lex1p150 1 150
+legpos 1 136
+click 9 58
+legend lex1p151 1 151
+legpos 1 136
+click 9 61
+legend lex1p152 1 152
+legpos 1 153
+snap L1at153i153
+click 9 13
+legend lex1p153 1 153
+legpos 1 153
+click 9 16
+legend lex1p154 1 154
+legpos 1 153
+click 9 19
+legend lex1p155 1 155
+legpos 1 153
+click 9 22
+legend lex1p156 1 156
+legpos 1 153
+click 9 25
+legend lex1p157 1 157
+legpos 1 153
+click 9 28
+legend lex1p158 1 158
+legpos 1 153
+click 9 31
+legend lex1p159 1 159
+legpos 1 153
+click 9 34
+legend lex1p160 1 160
+legpos 1 153
+click 9 37
+legend lex1p161 1 161
+legpos 1 153
+click 9 40
+legend lex1p162 1 162
+legpos 1 153
+click 9 43
+legend lex1p163 1 163
+legpos 1 153
+click 9 46
+legend lex1p164 1 164
+legpos 1 153
+click 9 49
+legend lex1p165 1 165
+legpos 1 153
+click 9 52
+legend lex1p166 1 166
+legpos 1 153
+click 9 55
+legend lex1p167 1 167
+legpos 1 153
+click 9 58
+legend lex1p168 1 168
+legpos 1 153
+click 9 61
+legend lex1p169 1 169
+legpos 1 170
+snap L1at170i170
+click 9 13
+legend lex1p170 1 170
+legpos 1 170
+click 9 16
+legend lex1p171 1 171
+legpos 1 170
+click 9 19
+legend lex1p172 1 172
+legpos 1 170
+click 9 22
+legend lex1p173 1 173
+legpos 1 170
+click 9 25
+legend lex1p174 1 174
+legpos 1 170
+click 9 28
+legend lex1p175 1 175
+legpos 1 170
+click 9 31
+legend lex1p176 1 176
+legpos 1 170
+click 9 34
+legend lex1p177 1 177
+legpos 1 170
+click 9 37
+legend lex1p178 1 178
+legpos 1 170
+click 9 40
+legend lex1p179 1 179
+legpos 1 170
+click 9 43
+legend lex1p180 1 180
+legpos 1 170
+click 9 46
+legend lex1p181 1 181
+legpos 1 170
+click 9 49
+legend lex1p182 1 182
+legpos 1 170
+click 9 52
+legend lex1p183 1 183
+legpos 1 170
+click 9 55
+legend lex1p184 1 184
+legpos 1 170
+click 9 58
+legend lex1p185 1 185
+legpos 1 170
+click 9 61
+legend lex1p186 1 186
+legpos 1 187
+snap L1at187i187
+click 9 13
+legend lex1p187 1 187
+legpos 1 187
+click 9 16
+legend lex1p188 1 188
+legpos 1 187
+click 9 19
+legend lex1p189 1 189
+legpos 1 187
+click 9 22
+legend lex1p190 1 190
+legpos 1 187
+click 9 25
+legend lex1p191 1 191
+legpos 1 187
+click 9 28
+legend lex1p192 1 192
+legpos 1 187
+click 9 31
+legend lex1p193 1 193
+legpos 1 187
+click 9 34
+legend lex1p194 1 194
+legpos 1 187
+click 9 37
+legend lex1p195 1 195
+legpos 1 187
+click 9 40
+legend lex1p196 1 196
+legpos 1 187
+click 9 43
+legend lex1p197 1 197
+legpos 1 187
+click 9 46
+legend lex1p198 1 198
+legpos 1 187
+click 9 49
+legend lex1p199 1 199
+legpos 1 187
+click 9 52
+legend lex1p200 1 200
+legpos 1 187
+click 9 55
+legend lex1p201 1 201
+legpos 1 187
+click 9 58
+legend lex1p202 1 202
+legpos 1 187
+click 9 61
+legend lex1p203 1 203
+legpos 1 204
+snap L1at204i204
+click 9 13
+legend lex1p204 1 204
+legpos 1 204
+click 9 16
+legend lex1p205 1 205
+legpos 1 204
+click 9 19
+legend lex1p206 1 206
+legpos 1 204
+click 9 22
+legend lex1p207 1 207
+legpos 1 204
+click 9 25
+legend lex1p208 1 208
+legpos 1 204
+click 9 28
+legend lex1p209 1 209
+legpos 1 204
+click 9 31
+legend lex1p210 1 210
+legpos 1 204
+click 9 34
+legend lex1p211 1 211
+legpos 1 204
+click 9 37
+legend lex1p212 1 212
+legpos 1 204
+click 9 40
+legend lex1p213 1 213
+legpos 1 204
+click 9 43
+legend lex1p214 1 214
+legpos 1 204
+click 9 46
+legend lex1p215 1 215
+legpos 1 204
+click 9 49
+legend lex1p216 1 216
+legpos 1 204
+click 9 52
+legend lex1p217 1 217
+legpos 1 204
+click 9 55
+legend lex1p218 1 218
+legpos 1 204
+click 9 58
+legend lex1p219 1 219
+legpos 1 204
+click 9 61
+legend lex1p220 1 220
+legpos 1 221
+snap L1at221i221
+click 9 13
+legend lex1p221 1 221
+legpos 1 221
+click 9 16
+legend lex1p222 1 222
+legpos 1 221
+click 9 19
+legend lex1p223 1 223
+legpos 1 221
+click 9 22
+legend lex1p224 1 224
+legpos 1 221
+click 9 25
+legend lex1p225 1 225
+legpos 1 221
+click 9 28
+legend lex1p226 1 226
+legpos 1 221
+click 9 31
+legend lex1p227 1 227
+legpos 1 221
+click 9 34
+legend lex1p228 1 228
+legpos 1 221
+click 9 37
+legend lex1p229 1 229
+legpos 1 221
+click 9 40
+legend lex1p230 1 230
+legpos 1 221
+click 9 43
+legend lex1p231 1 231
+legpos 1 221
+click 9 46
+legend lex1p232 1 232
+legpos 1 221
+click 9 49
+legend lex1p233 1 233
+legpos 1 221
+click 9 52
+legend lex1p234 1 234
+legpos 1 221
+click 9 55
+legend lex1p235 1 235
+legpos 1 221
+click 9 58
+legend lex1p236 1 236
+legpos 1 221
+click 9 61
+legend lex1p237 1 237
+legpos 1 238
+snap L1at238i238
+click 9 13
+legend lex1p238 1 238
+legpos 1 238
+click 9 16
+legend lex1p239 1 239
+legpos 1 238
+click 9 19
+legend lex1p240 1 240
+legpos 1 238
+click 9 22
+legend lex1p241 1 241
+legpos 1 238
+click 9 25
+legend lex1p242 1 242
+legpos 1 238
+click 9 28
+legend lex1p243 1 243
+legpos 1 238
+click 9 31
+legend lex1p244 1 244
+legpos 1 238
+click 9 34
+legend lex1p245 1 245
+legpos 1 238
+click 9 37
+legend lex1p246 1 246
+legpos 1 238
+click 9 40
+legend lex1p247 1 247
+legpos 1 238
+click 9 43
+legend lex1p248 1 248
+legpos 1 238
+click 9 46
+legend lex1p249 1 249
+legpos 1 238
+click 9 49
+legend lex1p250 1 250
+legpos 1 238
+click 9 52
+legend lex1p251 1 251
+legpos 1 238
+click 9 55
+legend lex1p252 1 252
+legpos 1 238
+click 9 58
+legend lex1p253 1 253
+legpos 1 238
+click 9 61
+legend lex1p254 1 254
+legpos 1 255
+snap L1at255i255
+click 9 13
+legend lex1p255 1 255
+legpos 1 255
+click 9 16
+legend lex1p256 1 256
+legpos 1 255
+click 9 19
+legend lex1p257 1 257
+legpos 1 255
+click 9 22
+legend lex1p258 1 258
+legpos 1 255
+click 9 25
+legend lex1p259 1 259
+legpos 1 255
+click 9 28
+legend lex1p260 1 260
+legpos 1 255
+click 9 31
+legend lex1p261 1 261
+legpos 1 255
+click 9 34
+legend lex1p262 1 262
+legpos 1 255
+click 9 37
+legend lex1p263 1 263
+legpos 1 255
+click 9 40
+legend lex1p264 1 264
+legpos 1 255
+click 9 43
+legend lex1p265 1 265
+legpos 1 255
+click 9 46
+legend lex1p266 1 266
+legpos 1 255
+click 9 49
+legend lex1p267 1 267
+legpos 1 255
+click 9 52
+legend lex1p268 1 268
+legpos 1 255
+click 9 55
+legend lex1p269 1 269
+legpos 1 255
+click 9 58
+legend lex1p270 1 270
+legpos 1 255
+click 9 61
+legend lex1p271 1 271
+legpos 1 272
+snap L1at272i272
+click 9 13
+legend lex1p272 1 272
+legpos 1 272
+click 9 16
+legend lex1p273 1 273
+legpos 1 272
+click 9 19
+legend lex1p274 1 274
+legpos 1 272
+click 9 22
+legend lex1p275 1 275
+legpos 1 272
+click 9 25
+legend lex1p276 1 276
+legpos 1 272
+click 9 28
+legend lex1p277 1 277
+legpos 1 272
+click 9 31
+legend lex1p278 1 278
+legpos 1 272
+click 9 34
+legend lex1p279 1 279
+legpos 1 272
+click 9 37
+legend lex1p280 1 280
+legpos 1 272
+click 9 40
+legend lex1p281 1 281
+legpos 1 272
+click 9 43
+legend lex1p282 1 282
+legpos 1 272
+click 9 46
+legend lex1p283 1 283
+legpos 1 272
+click 9 49
+legend lex1p284 1 284
+legpos 1 272
+click 9 52
+legend lex1p285 1 285
+legpos 1 272
+click 9 55
+legend lex1p286 1 286
+legpos 1 272
+click 9 58
+legend lex1p287 1 287
+legpos 1 272
+click 9 61
+legend lex1p288 1 288
+legpos 1 289
+snap L1at289i289
+click 9 13
+legend lex1p289 1 289
+legpos 1 289
+click 9 16
+legend lex1p290 1 290
+legpos 1 289
+click 9 19
+legend lex1p291 1 291
+legpos 1 289
+click 9 22
+legend lex1p292 1 292
+legpos 1 289
+click 9 25
+legend lex1p293 1 293
+legpos 1 289
+click 9 28
+legend lex1p294 1 294
+legpos 1 289
+click 9 31
+legend lex1p295 1 295
+legpos 1 289
+click 9 34
+legend lex1p296 1 296
+legpos 1 289
+click 9 37
+legend lex1p297 1 297
+legpos 1 289
+click 9 40
+legend lex1p298 1 298
+legpos 1 289
+click 9 43
+legend lex1p299 1 299
+legpos 1 289
+click 9 46
+legend lex1p300 1 300
+legpos 1 289
+click 9 49
+legend lex1p301 1 301
+legpos 1 289
+click 9 52
+legend lex1p302 1 302
+legpos 1 289
+click 9 55
+legend lex1p303 1 303
+legpos 1 289
+click 9 58
+legend lex1p304 1 304
+legpos 1 289
+click 9 61
+legend lex1p305 1 305
+legpos 1 306
+snap L1at306i306
+click 9 13
+legend lex1p306 1 306
+legpos 1 306
+click 9 16
+legend lex1p307 1 307
+legpos 1 306
+click 9 19
+legend lex1p308 1 308
+legpos 1 306
+click 9 22
+legend lex1p309 1 309
+legpos 1 306
+click 9 25
+legend lex1p310 1 310
+legpos 1 306
+click 9 28
+legend lex1p311 1 311
+legpos 1 306
+click 9 31
+legend lex1p312 1 312
+legpos 1 306
+click 9 34
+legend lex1p313 1 313
+legpos 1 306
+click 9 37
+legend lex1p314 1 314
+legpos 1 306
+click 9 40
+legend lex1p315 1 315
+legpos 1 306
+click 9 43
+legend lex1p316 1 316
+legpos 1 306
+click 9 46
+legend lex1p317 1 317
+legpos 1 306
+click 9 49
+legend lex1p318 1 318
+legpos 1 306
+click 9 52
+legend lex1p319 1 319
+legpos 1 306
+click 9 55
+legend lex1p320 1 320
+legpos 1 306
+click 9 58
+legend lex1p321 1 321
+legpos 1 306
+click 9 61
+legend lex1p322 1 322
+legpos 1 323
+snap L1at323i323
+click 9 13
+legend lex1p323 1 323
+legpos 1 323
+click 9 16
+legend lex1p324 1 324
+legpos 1 323
+click 9 19
+legend lex1p325 1 325
+legpos 1 323
+click 9 22
+legend lex1p326 1 326
+legpos 1 323
+click 9 25
+legend lex1p327 1 327
+legpos 1 323
+click 9 28
+legend lex1p328 1 328
+legpos 1 323
+click 9 31
+legend lex1p329 1 329
+legpos 1 323
+click 9 34
+legend lex1p330 1 330
+legpos 1 323
+click 9 37
+legend lex1p331 1 331
+legpos 1 323
+click 9 40
+legend lex1p332 1 332
+legpos 1 323
+click 9 43
+legend lex1p333 1 333
+legpos 1 323
+click 9 46
+legend lex1p334 1 334
+legpos 1 323
+click 9 49
+legend lex1p335 1 335
+legpos 1 323
+click 9 52
+legend lex1p336 1 336
+legpos 1 323
+click 9 55
+legend lex1p337 1 337
+legpos 1 323
+click 9 58
+legend lex1p338 1 338
+legpos 1 323
+click 9 61
+legend lex1p339 1 339
+legpos 1 329
+snap L1at329i340
+click 9 46
+legend lex1p340 1 340
+legpos 1 329
+click 9 49
+legend lex1p341 1 341
+legpos 1 329
+click 9 52
+legend lex1p342 1 342
+legpos 1 329
+click 9 55
+legend lex1p343 1 343
+legpos 1 329
+click 9 58
+legend lex1p344 1 344
+legpos 1 329
+snap L1at329i345
+click 9 61
+legend lex1p345 1 345
+snap opened1p345
+quit

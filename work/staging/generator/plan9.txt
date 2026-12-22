@@ -1,0 +1,14 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 420
+wait 250
+snap mode
+click 78 29
+until legends/Default 420
+wait 45
+snap homeL
+inspector survey start
+inspector dump first
+quit

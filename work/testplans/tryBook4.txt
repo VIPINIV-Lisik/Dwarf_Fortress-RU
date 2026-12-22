@@ -1,0 +1,268 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 420
+wait 210
+snap mode
+click 78 29
+until legends/Default 420
+wait 45
+snap homeL
+books titles
+fields legFields
+tab 0
+wait 4
+snap homeAt9
+click 55 42
+wait 13
+snap listL9
+legpos 9 0
+snap L9at0i0
+click 9 13
+legend lex9p0 9 0
+snap opened9p0
+legpos 9 0
+snap L9at0i1
+click 9 16
+legend lex9p1 9 1
+snap opened9p1
+tab 0
+wait 4
+snap homeAt8
+click 55 39
+wait 13
+snap listL8
+legpos 8 0
+snap L8at0i0
+click 9 13
+legend lex8p0 8 0
+snap opened8p0
+legpos 8 0
+click 9 16
+legend lex8p1 8 1
+snap opened8p1
+legpos 8 0
+snap L8at0i3
+click 9 22
+legend lex8p3 8 3
+snap opened8p3
+tab 0
+wait 4
+snap homeAt7
+click 55 36
+wait 13
+snap listL7
+legpos 6 0
+snap L7at0i0
+click 9 13
+legend lex7p0 6 0
+snap opened7p0
+legpos 6 0
+click 9 16
+legend lex7p1 6 1
+snap opened7p1
+legpos 6 0
+click 9 58
+legend lex7p15 6 15
+snap opened7p15
+legpos 6 0
+click 9 61
+legend lex7p16 6 16
+snap opened7p16
+legpos 6 4
+snap L7at4i17
+click 9 52
+legend lex7p17 6 17
+snap opened7p17
+legpos 6 4
+click 9 55
+legend lex7p18 6 18
+snap opened7p18
+legpos 6 4
+snap L7at4i20
+click 9 61
+legend lex7p20 6 20
+snap opened7p20
+tab 0
+wait 4
+snap homeAt6
+click 55 33
+wait 13
+snap listL6
+legpos 7 0
+snap L6at0i0
+click 9 13
+legend lex6p0 7 0
+snap opened6p0
+legpos 7 0
+click 9 16
+legend lex6p1 7 1
+snap opened6p1
+legpos 7 0
+snap L6at0i11
+click 9 46
+legend lex6p11 7 11
+snap opened6p11
+tab 0
+wait 4
+snap homeAt5
+click 55 30
+wait 13
+snap listL5
+legpos 5 0
+snap L5at0i0
+click 9 13
+legend lex5p0 5 0
+snap opened5p0
+legpos 5 0
+click 9 16
+legend lex5p1 5 1
+snap opened5p1
+legpos 5 0
+click 9 58
+legend lex5p15 5 15
+snap opened5p15
+legpos 5 0
+click 9 61
+legend lex5p16 5 16
+snap opened5p16
+legpos 5 3
+snap L5at3i17
+click 9 55
+legend lex5p17 5 17
+snap opened5p17
+legpos 5 3
+click 9 58
+legend lex5p18 5 18
+snap opened5p18
+legpos 5 3
+snap L5at3i19
+click 9 61
+legend lex5p19 5 19
+snap opened5p19
+tab 0
+wait 4
+snap homeAt4
+click 55 27
+wait 13
+snap listL4
+legpos 4 0
+snap L4at0i0
+click 9 13
+legend lex4p0 4 0
+snap opened4p0
+legpos 4 0
+snap L4at0i1
+click 9 16
+legend lex4p1 4 1
+snap opened4p1
+tab 0
+wait 4
+snap homeAt3
+click 55 24
+wait 13
+snap listL3
+legpos 3 0
+snap L3at0i0
+click 9 13
+legend lex3p0 3 0
+snap opened3p0
+tab 0
+wait 4
+snap homeAt2
+click 55 21
+wait 13
+snap listL2
+legpos 2 0
+snap L2at0i0
+click 9 13
+legend lex2p0 2 0
+snap opened2p0
+legpos 2 0
+click 9 16
+legend lex2p1 2 1
+snap opened2p1
+legpos 2 0
+click 9 58
+legend lex2p15 2 15
+snap opened2p15
+legpos 2 0
+click 9 61
+legend lex2p16 2 16
+snap opened2p16
+legpos 2 1
+snap L2at1i17
+click 9 61
+legend lex2p17 2 17
+snap opened2p17
+tab 0
+wait 4
+snap homeAt1
+click 55 18
+wait 13
+snap listL1
+legpos 1 0
+snap L1at0i0
+click 9 13
+legend lex1p0 1 0
+snap opened1p0
+legpos 1 0
+click 9 16
+legend lex1p1 1 1
+snap opened1p1
+legpos 1 0
+click 9 58
+legend lex1p15 1 15
+snap opened1p15
+legpos 1 0
+click 9 61
+legend lex1p16 1 16
+snap opened1p16
+legpos 1 17
+snap L1at17i17
+click 9 13
+legend lex1p17 1 17
+snap opened1p17
+legpos 1 17
+click 9 16
+legend lex1p18 1 18
+snap opened1p18
+legpos 1 17
+click 9 61
+legend lex1p33 1 33
+snap opened1p33
+legpos 1 34
+click 9 61
+legend lex1p50 1 50
+snap opened1p50
+legpos 1 85
+click 9 58
+legend lex1p100 1 100
+snap opened1p100
+legpos 1 170
+click 9 43
+legend lex1p180 1 180
+snap opened1p180
+legpos 1 255
+click 9 58
+legend lex1p270 1 270
+snap opened1p270
+legpos 1 323
+click 9 28
+legend lex1p328 1 328
+snap opened1p328
+legpos 1 323
+click 9 31
+legend lex1p329 1 329
+snap opened1p329
+legpos 1 323
+click 9 34
+legend lex1p330 1 330
+snap opened1p330
+legpos 1 329
+snap L1at329i345
+click 9 61
+legend lex1p345 1 345
+snap opened1p345
+quit

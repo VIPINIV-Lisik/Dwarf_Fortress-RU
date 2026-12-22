@@ -1,0 +1,139 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 420
+wait 250
+snap mode
+click 78 29
+until legends/Default 420
+wait 45
+snap homeL
+books titles
+fields legFields
+tab 0
+wait 5
+click 55 27
+wait 16
+snap booksPage
+legpos 4 25
+click 9 58
+wait 7
+legend source1
+snap before1
+legfollow 1
+legend target1
+snap after1
+legpos 4 25
+click 9 58
+wait 7
+legend source2
+snap before2
+legfollow 2
+legend target2
+snap after2
+legpos 4 25
+click 9 58
+wait 7
+legend source3
+snap before3
+legfollow 3
+legend target3
+snap after3
+legpos 4 25
+click 9 58
+wait 7
+legend source4
+snap before4
+legfollow 4
+legend target4
+snap after4
+legpos 4 25
+click 9 58
+wait 7
+legend source5
+snap before5
+legfollow 5
+legend target5
+snap after5
+legpos 4 25
+click 9 58
+wait 7
+legend source6
+snap before6
+legfollow 6
+legend target6
+snap after6
+legpos 4 25
+click 9 58
+wait 7
+legend source7
+snap before7
+legfollow 7
+legend target7
+snap after7
+legpos 4 25
+click 9 58
+wait 7
+legend source8
+snap before8
+legfollow 8
+legend target8
+snap after8
+legpos 4 25
+click 9 58
+wait 7
+legend source9
+snap before9
+legfollow 9
+legend target9
+snap after9
+legpos 4 25
+click 9 58
+wait 7
+legend source10
+snap before10
+legfollow 10
+legend target10
+snap after10
+legpos 4 25
+click 9 58
+wait 7
+legend source11
+snap before11
+legfollow 11
+legend target11
+snap after11
+legpos 4 25
+click 9 58
+wait 7
+legend source12
+snap before12
+legfollow 12
+legend target12
+snap after12
+legpos 4 25
+click 9 58
+wait 7
+legend source13
+snap before13
+legfollow 13
+legend target13
+snap after13
+legpos 4 25
+click 9 58
+wait 7
+legend source14
+snap before14
+legfollow 14
+legend target14
+snap after14
+legpos 4 25
+click 9 58
+wait 7
+legend source15
+snap before15
+legfollow 15
+legend target15
+snap after15
+quit

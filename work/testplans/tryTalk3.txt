@@ -1,0 +1,203 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+key A_TALK
+wait 15
+closehelp
+wait 15
+snap list
+chatdata choiceData list
+click 73 55
+wait 9
+snap greeting
+chatdata choiceData greeting
+click 51 55
+wait 9
+snap topics
+chatdata choiceData topics
+click 95 22
+wait 9
+setfilter dialog 132 142 144 142 131
+wait 11
+snap q0
+chatdata choiceData q0
+setfilter dialog 226 244 224 163 244 162 171 239
+wait 11
+snap q1
+chatdata choiceData q1
+setfilter dialog 245 224 244 228 165 225 225 168 239
+wait 11
+snap q2
+chatdata choiceData q2
+setfilter dialog 145 139 147 149
+wait 11
+snap q3
+chatdata choiceData q3
+setfilter dialog 231 227 162 225 226 162 160
+wait 11
+snap q4
+chatdata choiceData q4
+setfilter dialog 224 160 161 244 226 160
+wait 11
+snap q5
+chatdata choiceData q5
+setfilter dialog 106 111 98
+wait 11
+snap q6
+chatdata choiceData q6
+setfilter dialog 
+wait 11
+snap q7
+chatdata choiceData q7
+setfilter dialog 245 144 244 148 165 145 145 168 159
+wait 11
+snap q8
+chatdata choiceData q8
+setfilter dialog 141 133 129 155 139 136 150 128
+wait 11
+snap q9
+chatdata choiceData q9
+setfilter dialog 164 244 224 244 163
+wait 11
+snap q10
+chatdata choiceData q10
+pens searchInk 20 61
+click 51 25
+wait 9
+snap afterSearch
+chatdata choiceData afterSearch
+talkpos last
+wait 8
+snap endWhere
+chatdata choiceData endWhere
+click 51 59
+wait 9
+snap back
+chatdata choiceData back
+talkpos 36
+wait 8
+click 51 34
+wait 9
+snap values
+chatdata choiceData values
+pens ink 20 61
+talkpos last
+wait 8
+snap endValues
+chatdata choiceData endValues
+talkpos 0
+wait 8
+click 95 22
+wait 9
+setfilter dialog 146 159 134 133 139 155 137
+wait 11
+snap v0
+chatdata choiceData v0
+setfilter dialog 226 239 166 243 171 235 169
+wait 11
+snap v1
+chatdata choiceData v1
+setfilter dialog 167 160 170 244 173
+wait 11
+snap v2
+chatdata choiceData v2
+setfilter dialog 225 244 163 171 160 225 168 165
+wait 11
+snap v3
+chatdata choiceData v3
+setfilter dialog 
+wait 11
+snap v4
+chatdata choiceData v4
+key SELECT
+wait 9
+snap clear
+chatdata choiceData clear
+talkpos last
+wait 8
+snap repeated
+chatdata choiceData repeated
+click 51 59
+wait 9
+snap exit
+chatdata choiceData exit
+click 51 25
+wait 9
+snap rumors
+chatdata choiceData rumors
+talkpos last
+wait 8
+snap endRumors
+chatdata choiceData endRumors
+click 51 59
+wait 9
+click 51 37
+wait 9
+snap ask
+chatdata choiceData ask
+talkpos last
+wait 8
+snap endAsk
+chatdata choiceData endAsk
+click 51 59
+wait 9
+click 51 55
+wait 9
+snap together
+chatdata choiceData together
+click 51 52
+wait 9
+snap guide
+chatdata choiceData guide
+talkpos last
+wait 8
+snap endGuide
+chatdata choiceData endGuide
+quit

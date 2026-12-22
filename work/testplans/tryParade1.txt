@@ -1,0 +1,19 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 420
+wait 250
+snap mode
+click 78 29
+until legends/Default 420
+wait 45
+snap homeL
+click 55 36
+wait 24
+snap listL7
+click 9 25
+wait 30
+legend lex7p4
+snap opened
+quit

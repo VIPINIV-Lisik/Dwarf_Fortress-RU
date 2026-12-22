@@ -1,0 +1,14 @@
+snap title
+click 75 36
+wait 22
+snap chosen
+click 74 36
+wait 28
+click 74 36
+until choose_game_type 800
+untilcaption 23 460 138 224 165 245 244 225 226 236
+wait 60
+snap modes
+pluraldata plurals
+fields worldloaded
+quit

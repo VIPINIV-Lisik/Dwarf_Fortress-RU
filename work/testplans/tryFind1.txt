@@ -1,0 +1,93 @@
+snap title
+click 80 36
+wait 22
+snap chosen
+click 80 36
+wait 28
+click 80 36
+until choose_game_type 800
+untilcaption 23 460 138 224 165 245 244 225 226 236
+wait 60
+snap modes
+fields worldloaded
+sitepoint 78 23 
+wait 42
+snap Fortress
+gamemodes FortressLines
+sitepoint 78 26 
+wait 42
+snap Adventure
+gamemodes AdventureLines
+sitepoint 78 29 
+wait 42
+snap History
+gamemodes HistoryLines
+sitepoint 78 23 
+wait 7
+sitepoint 78 23 click
+wait 14
+until choose_start_site 460
+untilcaption 22 320 149 244 224 244 232 244
+wait 75
+snap landing
+fields seat
+sitepoint 79 22 
+wait 7
+sitepoint 79 22 click
+wait 47
+snap manualMap
+sitepoint 96 63 
+wait 7
+sitepoint 96 63 click
+wait 32
+snap finder
+fields findData
+fields ids find_param_list
+fields paramV find_param
+findmeta searchData finder
+findtop 11
+wait 22
+snap soil
+findmeta searchData soil
+sitepoint 154 6 
+wait 7
+sitepoint 154 6 click
+wait 6
+snap soil0
+findmeta searchData soil0
+sitepoint 154 6 
+wait 7
+sitepoint 154 6 click
+wait 6
+snap soil1
+findmeta searchData soil1
+sitepoint 154 6 
+wait 7
+sitepoint 154 6 click
+wait 6
+snap soil2
+findmeta searchData soil2
+sitepoint 154 6 
+wait 7
+sitepoint 154 6 click
+wait 6
+snap soil3
+findmeta searchData soil3
+sitepoint 154 6 
+wait 7
+sitepoint 154 6 click
+wait 6
+snap soil4
+findmeta searchData soil4
+findgrade 1
+wait 14
+sitepoint 154 37 
+wait 7
+sitepoint 154 37 click
+wait 8
+snap scanning
+findmeta searchData scanning
+wait 111
+fields scanned
+snap results
+findmeta searchData results

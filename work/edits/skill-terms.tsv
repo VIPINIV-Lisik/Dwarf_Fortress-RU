@@ -1,0 +1,137 @@
+MINING	Mining	Miner
+WOODCUTTING	Wood Cutting	Wood Cutter	woodcutting	woodcutter
+CARPENTRY	Carpentry	Carpenter
+ENGRAVE_STONE	Engraving	Engraver
+MASONRY	Masonry	Mason
+ANIMALTRAIN	Animal Training	Animal Trainer
+ANIMALCARE	Animal Caretaking	Animal Caretaker
+DISSECT_FISH	Fish Dissection	Fish Dissector
+DISSECT_VERMIN	Animal Dissection	Animal Dissector
+PROCESSFISH	Fish Cleaning	Fish Cleaner
+BUTCHER	Butchery	Butcher
+TRAPPING	Trapping	Trapper
+TANNER	Tanning	Tanner
+WEAVING	Weaving	Weaver
+BREWING	Brewing	Brewer
+CLOTHESMAKING	Clothes Making	Clothier
+MILLING	Milling	Miller
+PROCESSPLANTS	Threshing	Thresher
+CHEESEMAKING	Cheese Making	Cheese Maker	cheesemaking	cheesemaker
+MILK	Milking	Milker
+COOK	Cooking	Cook
+PLANT	Growing	Grower	planter
+HERBALISM	Herbalism	Herbalist
+FISH	Fishing	Fisherman
+SMELT	Furnace Operation	Furnace Operator
+EXTRACT_STRAND	Strand Extraction	Strand Extractor
+FORGE_WEAPON	Weaponsmithing	Weaponsmith
+FORGE_ARMOR	Armorsmithing	Armorsmith
+FORGE_FURNITURE	Metalsmithing	Metalsmith	blacksmith
+CUTGEM	Gem Cutting	Gem Cutter
+ENCRUSTGEM	Gem Setting	Gem Setter
+WOODCRAFT	Wood Crafting	Wood Crafter	woodcrafting	woodcrafter
+STONECRAFT	Stone Crafting	Stone Crafter
+METALCRAFT	Metal Crafting	Metal Crafter
+GLASSMAKER	Glassmaking	Glassmaker
+LEATHERWORK	Leatherworkering	Leatherworker	leatherworking
+BONECARVE	Bone Carving	Bone Carver
+AXE	Axe	Axeman
+SWORD	Sword	Swordsman
+DAGGER	Knife	Knife User
+MACE	Mace	Maceman
+HAMMER	Hammer	Hammerman
+SPEAR	Spear	Spearman
+CROSSBOW	Crossbow	Crossbowman
+SHIELD	Shield	Shield User
+ARMOR	Armor	Armor User
+SIEGECRAFT	Siege Engineering	Siege Engineer
+SIEGEOPERATE	Siege Operation	Siege Operator
+BOWYER	Bowmaking	Bowyer
+PIKE	Pike	Pikeman
+WHIP	Lash	Lasher
+BOW	Bow	Bowman
+BLOWGUN	Blowgun	Blowgunner
+THROW	Throwing	Thrower
+MECHANICS	Machinery	Mechanic
+MAGIC_NATURE	Nature	Druid
+SNEAK	Ambush	Ambusher
+DRESS_WOUNDS	Wound Dressing	Wound Dresser
+DIAGNOSE	Diagnostics	Diagnostician
+SURGERY	Surgery	Surgeon
+SET_BONE	Bone Setting	Bone Doctor
+SUTURE	Suturing	Suturer
+CRUTCH_WALK	Crutch-walking	Crutch-walker
+WOOD_BURNING	Wood Burning	Wood Burner
+LYE_MAKING	Lye Making	Lye Maker
+SOAP_MAKING	Soap Making	Soaper
+POTASH_MAKING	Potash Making	Potash Maker
+DYER	Dyeing	Dyer
+OPERATE_PUMP	Pump Operation	Pump Operator
+SWIMMING	Swimming	Swimmer
+PERSUASION	Persuasion	Persuader
+NEGOTIATION	Negotiation	Negotiator
+JUDGING_INTENT	Judging Intent	Judge of Intent
+APPRAISAL	Appraisal	Appraiser
+ORGANIZATION	Organization	Organizer
+RECORD_KEEPING	Record Keeping	Record Keeper
+LYING	Lying	Liar
+INTIMIDATION	Intimidation	Intimidator
+CONVERSATION	Conversation	Conversationalist
+COMEDY	Comedy	Comedian
+FLATTERY	Flattery	Flatterer
+CONSOLE	Consoling	Consoler
+PACIFY	Pacification	Pacifier
+TRACKING	Tracking	Tracker
+KNOWLEDGE_ACQUISITION	Studying	Student
+CONCENTRATION	Concentration	Concentration
+DISCIPLINE	Discipline	Discipline
+SITUATIONAL_AWARENESS	Observation	Observer
+WRITING	Writing	Wordsmith
+PROSE	Prose	Writer
+POETRY	Poetry	Poet
+READING	Reading	Reader
+SPEAKING	Speaking	Speaker
+COORDINATION	Coordination	Coordination
+BALANCE	Balance	Balance
+LEADERSHIP	Leadership	Leader
+TEACHING	Teaching	Teacher
+MELEE_COMBAT	Fighting	Fighter
+RANGED_COMBAT	Archery	Archer
+WRESTLING	Wrestling	Wrestler
+BITE	Biting	Biter
+GRASP_STRIKE	Striking	Striker
+STANCE_STRIKE	Kicking	Kicker
+DODGING	Dodging	Dodger
+MISC_WEAPON	Misc. Object	Misc. Object User
+KNAPPING	Knapping	Knapper
+MILITARY_TACTICS	Military Tactics	Tactician
+SHEARING	Shearing	Shearer
+SPINNING	Spinning	Spinner
+POTTERY	Pottery	Potter
+GLAZING	Glazing	Glazer
+PRESSING	Pressing	Presser
+BEEKEEPING	Beekeeping	Beekeeper
+WAX_WORKING	Wax Working	Wax Worker
+CLIMBING	Climbing	Climber
+GELD	Gelding	Gelder
+DANCE	Dance	Dancer
+MAKE_MUSIC	Music	Musician
+SING_MUSIC	Singing	Singer
+PLAY_KEYBOARD_INSTRUMENT	Keyboard Instrument	Keyboardist
+PLAY_STRINGED_INSTRUMENT	Stringed Instrument	Stringed Instrumentalist
+PLAY_WIND_INSTRUMENT	Wind Instrument	Wind Instrumentalist
+PLAY_PERCUSSION_INSTRUMENT	Percussion Instrument	Percussionist
+CRITICAL_THINKING	Critical Thinking	Critical Thinker
+LOGIC	Logic	Logician
+MATHEMATICS	Mathematics	Mathematician
+ASTRONOMY	Astronomy	Astronomer
+CHEMISTRY	Chemistry	Chemist
+GEOGRAPHY	Geography	Geographer
+OPTICS_ENGINEER	Optics Engineer	Optics Engineer
+FLUID_ENGINEER	Fluid Engineer	Fluid Engineer
+PAPERMAKING	Papermaking	Papermaker
+BOOKBINDING	Bookbinding	Bookbinder
+INTRIGUE	Intrigue	Schemer
+RIDING	Riding	Rider
+CUT_STONE	Cut Stone	Stonecutter	stonecutting
+CARVE_STONE	Carve Stone	Stonecarver	stone carving	stone carver

@@ -1,0 +1,134 @@
+snap title
+click 75 36
+wait 22
+snap chosen
+click 74 36
+wait 28
+click 74 36
+until choose_game_type 800
+untilcaption 23 460 138 224 165 245 244 225 226 236
+wait 60
+snap modes
+fields worldloaded
+sitepoint 78 23 
+wait 7
+sitepoint 78 23 click
+wait 14
+until choose_start_site 460
+untilcaption 22 320 149 244 224 244 232 244
+wait 75
+snap landing
+fields seat
+sitepoint 79 22 
+wait 7
+sitepoint 79 22 click
+wait 47
+snap manualMap
+sitecam
+sitepoint 110 22 click
+wait 64
+sitepoint 80 32 back
+wait 39
+sitepoint 95 22 click
+wait 61
+snap zoomed
+fields zoomLevel
+sitepoint 113 63 click
+wait 41
+snap sizes
+sitepoint 79 31 click
+wait 55
+snap warning
+fields chosenSpot
+sitepass 143 224 168 173 239 226 236
+until setupdwarfgame 115
+wait 84
+snap ready
+click 13 27
+wait 54
+snap dwarves
+expmeta team dwarves
+fields partyInfo
+click 44 2
+wait 40
+snap petsFirst
+petsmeta livestock petsFirst
+fields animals0
+fields skel etl race
+click 152 52
+wait 15
+snap petsLower1
+petsmeta livestock petsLower1
+click 152 52
+wait 15
+snap petsLower2
+petsmeta livestock petsLower2
+click 152 52
+wait 15
+snap petsLower3
+petsmeta livestock petsLower3
+click 152 52
+wait 15
+snap petsLower4
+petsmeta livestock petsLower4
+click 152 52
+wait 15
+snap petsLower5
+petsmeta livestock petsLower5
+petto last
+wait 22
+snap petsEnd
+petsmeta livestock petsEnd
+petto 0
+wait 22
+snap petsBack
+petsmeta livestock petsBack
+click 145 9
+wait 20
+snap boughtYak0
+petsmeta livestock boughtYak0
+click 145 9
+wait 20
+snap boughtYak1
+petsmeta livestock boughtYak1
+click 148 9
+wait 20
+snap soldYak0
+petsmeta livestock soldYak0
+click 148 9
+wait 20
+snap soldYak1
+petsmeta livestock soldYak1
+click 145 27
+wait 20
+snap boughtHunter
+petsmeta livestock boughtHunter
+click 145 27
+wait 20
+snap boughtHunter2
+petsmeta livestock boughtHunter2
+click 145 30
+wait 20
+snap boughtWar
+petsmeta livestock boughtWar
+click 145 24
+wait 20
+snap boughtYoung
+petsmeta livestock boughtYoung
+click 148 27
+wait 20
+snap soldHunter
+petsmeta livestock soldHunter
+click 148 27
+wait 20
+snap soldHunter2
+petsmeta livestock soldHunter2
+click 148 30
+wait 20
+snap soldWar
+petsmeta livestock soldWar
+click 148 24
+wait 20
+snap soldYoung
+petsmeta livestock soldYoung
+quit

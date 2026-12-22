@@ -1,0 +1,1 @@
+snap title;overprobe;wait 20;overconfig;wait 12;snap finalTitle;quit

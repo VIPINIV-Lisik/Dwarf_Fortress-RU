@@ -1,0 +1,263 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+qaactors visit before
+qavisitor 56
+qaactors visit after
+key A_WAIT
+wait 200
+closehelp
+wait 46
+key A_WAIT
+wait 220
+closehelp
+wait 32
+qaactors visit near
+snap near
+adreports said near
+chatdata choiceData near
+key A_TALK
+wait 15
+closehelp
+wait 15
+snap list
+adreports said list
+chatdata choiceData list
+sayto crowd
+wait 22
+snap greet
+adreports said greet
+chatdata choiceData greet
+topic 60 optional
+wait 22
+snap ask
+adreports said ask
+chatdata choiceData ask
+click 95 22
+wait 10
+setfilter dialog 164 244 171 166 173 244 225 226 236
+wait 11
+key SELECT
+wait 11
+snap job
+adreports said job
+chatdata choiceData job
+qavisitor 56
+wait 9
+click 52 25
+wait 100
+closehelp
+wait 35
+snap afterJob
+adreports said afterJob
+chatdata choiceData afterJob
+qavisitor 56
+wait 9
+key A_TALK
+wait 15
+closehelp
+wait 15
+snap startback
+adreports said startback
+chatdata choiceData startback
+sayto crowd
+wait 20
+topic 60 optional
+wait 24
+snap back
+adreports said back
+chatdata choiceData back
+click 95 22
+wait 10
+setfilter dialog 244 161 172 165 173 239 226 236
+wait 11
+key SELECT
+wait 11
+snap give
+adreports said give
+chatdata choiceData give
+qavisitor 56
+wait 9
+click 52 25
+wait 100
+closehelp
+wait 35
+untiltile 19 59 text 55
+wait 22
+snap open
+barterdata exchanged open
+barterpos 1
+wait 21
+snap bp1
+barterdata exchanged bp1
+barterpos 2
+wait 21
+snap bp2
+barterdata exchanged bp2
+barterpos 9
+wait 21
+snap bp9
+barterdata exchanged bp9
+barterpos 18
+wait 21
+snap bp18
+barterdata exchanged bp18
+barterpos last
+wait 21
+snap bplast
+barterdata exchanged bplast
+barterpos 0
+wait 21
+snap bp0
+barterdata exchanged bp0
+click 25 16
+wait 24
+snap leftFocus
+barterdata exchanged leftFocus
+setfilter barter0 152 242 139 138
+wait 22
+snap silkY
+barterdata exchanged silkY
+setfilter barter0 152 133 139 138
+wait 22
+snap silkE
+barterdata exchanged silkE
+setfilter barter0 129 128 152
+wait 22
+snap shoe
+barterdata exchanged shoe
+setfilter barter0 138 142 134
+wait 22
+snap leather
+barterdata exchanged leather
+setfilter barter0 
+wait 22
+snap clear
+barterdata exchanged clear
+click 58 56
+wait 24
+snap marked
+barterdata exchanged marked
+click 73 56
+wait 24
+snap unmarked
+barterdata exchanged unmarked
+click 95 16
+wait 24
+snap rightFocus
+barterdata exchanged rightFocus
+setfilter barter1 140 133 132
+wait 22
+snap copper
+barterdata exchanged copper
+click 95 22
+wait 24
+snap copperOn
+barterdata exchanged copperOn
+click 95 22
+wait 24
+snap copperOff
+barterdata exchanged copperOff
+setfilter barter1 170 168 224 160 225
+wait 22
+snap cuirass
+barterdata exchanged cuirass
+setfilter barter1 
+wait 22
+snap allBack
+barterdata exchanged allBack
+click 144 56
+wait 24
+snap reset
+barterdata exchanged reset
+click 95 22
+wait 24
+snap sell
+barterdata exchanged sell
+click 43 59
+wait 24
+snap offer
+barterdata exchanged offer
+key STRING_A049
+key STRING_A048
+wait 24
+snap ten
+barterdata exchanged ten
+key SELECT
+wait 22
+snap bid
+barterdata exchanged bid
+click 108 59
+wait 24
+snap display
+barterdata exchanged display
+click 25 22
+wait 24
+snap pair
+barterdata exchanged pair
+click 83 59
+wait 24
+snap done
+barterdata exchanged done
+key LEAVESCREEN
+wait 95
+closehelp
+wait 29
+snap complete
+adreports said complete
+chatdata choiceData complete
+key A_ANNOUNCEMENTS
+wait 30
+closehelp
+wait 24
+snap journal
+adreports said journal
+chatdata choiceData journal
+quit

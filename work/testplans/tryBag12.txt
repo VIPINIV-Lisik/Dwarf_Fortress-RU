@@ -1,0 +1,1970 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+snap fate
+fields advFields
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+fields bgFields
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+fields cInfo csheet 0
+fields descBox destiny_desc 0
+fields dSheet dungeon_mode_start_sheet
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+snap gear1
+fields equipStart
+edge packGrid 6 55 0 151
+fields heroGear csheet 0
+fields heroPack csheet 0 etl
+fields packOrder item_tab_order
+fields packList csheet 0 etl list
+fields wornList csheet 0 s_item
+fields wearHeld csheet 0 s_item 11
+travelpack myPacks initial
+fields firstChoice csheet 0 etl list 11 0
+fields firstWeapon csheet 0 s_item 11 0
+glyphs gearInk 18 58 2 151
+game preEquipment
+supplycatalog offers
+click 117 19
+wait 9
+setfilter pack 140 133 149 136
+wait 24
+key SELECT
+wait 20
+snap furBuyBefore
+travelpack myPacks furBuyBefore
+click 149 22
+wait 24
+snap furBuyAfter
+travelpack myPacks furBuyAfter
+supplycatalog furBuyOut
+fields furBuyState csheet 0
+click 117 19
+wait 9
+setfilter pack
+wait 9
+key SELECT
+wait 11
+snap furReset
+click 117 19
+wait 9
+setfilter pack 159 137 150
+wait 24
+key SELECT
+wait 20
+snap eggBuyBefore
+travelpack myPacks eggBuyBefore
+click 149 22
+wait 24
+snap eggBuyAfter
+travelpack myPacks eggBuyAfter
+supplycatalog eggBuyOut
+fields eggBuyState csheet 0
+click 117 19
+wait 9
+setfilter pack
+wait 9
+key SELECT
+wait 11
+snap eggReset
+supplypos 3 1913 17
+wait 14
+click 149 22
+wait 9
+snap amBuy
+travelpack myPacks amBuy
+fields amBuyInfo csheet 0
+supplypos 7 0 17
+wait 14
+click 149 22
+wait 9
+snap onBuy
+travelpack myPacks onBuy
+fields onBuyInfo csheet 0
+supplypos 62 0 17
+wait 14
+click 149 22
+wait 9
+snap paperBuy
+travelpack myPacks paperBuy
+fields paperBuyInfo csheet 0
+supplypos 23 24 17
+wait 14
+click 149 22
+wait 9
+snap instBuy
+travelpack myPacks instBuy
+fields instBuyInfo csheet 0
+supplypos 63 272 17
+wait 14
+click 149 22
+wait 9
+snap cupBuy
+travelpack myPacks cupBuy
+fields cupBuyInfo csheet 0
+packpos 0
+wait 9
+snap buyScroll0
+travelpack myPacks buyScroll0
+packpos 5
+wait 9
+snap buyScroll5
+travelpack myPacks buyScroll5
+packpos 11
+wait 9
+snap buyScroll11
+travelpack myPacks buyScroll11
+packpos 15
+wait 9
+snap buyScroll15
+travelpack myPacks buyScroll15
+packpos 20
+wait 9
+snap buyScroll20
+travelpack myPacks buyScroll20
+packpos 28
+wait 9
+snap buyScroll28
+travelpack myPacks buyScroll28
+packpos 33
+wait 9
+snap buyScroll33
+travelpack myPacks buyScroll33
+packpos 38
+wait 9
+snap buyScroll38
+travelpack myPacks buyScroll38
+packpos 44
+wait 9
+snap buyScroll44
+travelpack myPacks buyScroll44
+packpos 48
+wait 9
+snap buyScroll48
+travelpack myPacks buyScroll48
+packpos 51
+wait 9
+snap buyScroll51
+travelpack myPacks buyScroll51
+packpos 54
+wait 9
+snap buyScroll54
+travelpack myPacks buyScroll54
+packpos 57
+wait 9
+snap buyScroll57
+travelpack myPacks buyScroll57
+packpos 62
+wait 9
+snap buyScroll62
+travelpack myPacks buyScroll62
+packpos 68
+wait 9
+snap buyScroll68
+travelpack myPacks buyScroll68
+packpos 71
+wait 9
+snap buyScroll71
+travelpack myPacks buyScroll71
+packpos 80
+wait 9
+snap buyScroll80
+travelpack myPacks buyScroll80
+packpos 0
+wait 9
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+key A_INV_LOOK
+wait 17
+closehelp
+wait 17
+snap inventory0
+game invFull adventure inventory
+game invMuch adventure inventory option_current
+bagitems invRaw inventory0
+click 122 58
+wait 12
+snap belowInv
+bagitems invRaw belowInv
+game belowInvSize adventure inventory
+click 122 58
+wait 12
+snap bottomInv
+bagitems invRaw bottomInv
+game bottomInvSize adventure inventory
+key LEAVESCREEN
+wait 22
+ifkey dungeonmode/Default A_INV_WEAR
+wait 20
+closehelp
+wait 22
+snap listingINV_WEAR
+bagitems auxRows listingINV_WEAR
+game stateINV_WEAR adventure inventory
+game firstINV_WEAR adventure inventory option_current 0
+key LEAVESCREEN
+wait 14
+snap leftINV_WEAR
+ifkey dungeonmode/Default A_INV_EATDRINK
+wait 20
+closehelp
+wait 22
+snap listingINV_EATDRINK
+bagitems auxRows listingINV_EATDRINK
+game stateINV_EATDRINK adventure inventory
+game firstINV_EATDRINK adventure inventory option_current 0
+key LEAVESCREEN
+wait 14
+snap leftINV_EATDRINK
+ifkey dungeonmode/Default A_INV_DROP
+wait 20
+closehelp
+wait 22
+snap listingINV_DROP
+bagitems auxRows listingINV_DROP
+game stateINV_DROP adventure inventory
+game firstINV_DROP adventure inventory option_current 0
+key LEAVESCREEN
+wait 14
+snap leftINV_DROP
+ifkey dungeonmode/Default A_INV_REMOVE
+wait 20
+closehelp
+wait 22
+snap listingINV_REMOVE
+bagitems auxRows listingINV_REMOVE
+game stateINV_REMOVE adventure inventory
+game firstINV_REMOVE adventure inventory option_current 0
+key LEAVESCREEN
+wait 14
+snap leftINV_REMOVE
+ifkey dungeonmode/Default A_THROW
+wait 20
+closehelp
+wait 22
+snap listingTHROW
+bagitems auxRows listingTHROW
+game stateTHROW adventure inventory
+game firstTHROW adventure inventory option_current 0
+key LEAVESCREEN
+wait 14
+snap leftTHROW
+ifkey dungeonmode/Default A_INV_PUTIN
+wait 20
+closehelp
+wait 22
+snap listingINV_PUTIN
+bagitems auxRows listingINV_PUTIN
+game stateINV_PUTIN adventure inventory
+game firstINV_PUTIN adventure inventory option_current 0
+
+click 49 28
+wait 22
+snap whereFirst
+game myInv adventure inventory
+key LEAVESCREEN
+wait 15
+ifkey dungeonmode/Inventory LEAVESCREEN
+wait 24
+snap endPicks
+ifkey dungeonmode/Default A_SHOOT
+wait 19
+snap tipSHOOT
+closehelp
+wait 14
+snap modeSHOOT
+game menuSHOOT adventure inventory
+game optSHOOT adventure inventory option_current
+game avSHOOT adventure option_list
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+wait 15
+snap backSHOOT
+ifkey dungeonmode/Default A_INV_DRAW_WEAPON
+wait 19
+snap tipINV_DRAW_WEAPON
+closehelp
+wait 14
+snap modeINV_DRAW_WEAPON
+game menuINV_DRAW_WEAPON adventure inventory
+game optINV_DRAW_WEAPON adventure inventory option_current
+game avINV_DRAW_WEAPON adventure option_list
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+wait 15
+snap backINV_DRAW_WEAPON
+key A_ANNOUNCEMENTS
+wait 22
+closehelp
+wait 16
+snap everythingSaid
+adreports lastAnnounce journal
+game seenAnn adventure announcements
+key LEAVESCREEN
+wait 11
+snap postActions
+wait 25
+snap postAct
+key LEAVESCREEN
+wait 18
+snap outJ
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 15
+snap outJ2
+ifkey dungeonmode/Default A_DATE
+wait 22
+snap popDATE
+closehelp
+wait 16
+snap pageDATE
+game uiDATE adventure
+game optDATE adventure option_list
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitDATE
+ifkey dungeonmode/Default A_WEATHER
+wait 22
+snap popWEATHER
+closehelp
+wait 16
+snap pageWEATHER
+game uiWEATHER adventure
+game optWEATHER adventure option_list
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitWEATHER
+ifkey dungeonmode/Default A_TEMPERATURE
+wait 22
+snap popTEMPERATURE
+closehelp
+wait 16
+snap pageTEMPERATURE
+game uiTEMPERATURE adventure
+game optTEMPERATURE adventure option_list
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitTEMPERATURE
+ifkey dungeonmode/Default A_STATUS
+wait 22
+snap popSTATUS
+closehelp
+wait 16
+snap pageSTATUS
+game uiSTATUS adventure
+game optSTATUS adventure option_list
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitSTATUS
+ifkey dungeonmode/Default A_STATUS_CUSTOMIZE
+wait 22
+snap popSTATUS_CUSTOMIZE
+closehelp
+wait 16
+snap pageSTATUS_CUSTOMIZE
+game uiSTATUS_CUSTOMIZE adventure
+game optSTATUS_CUSTOMIZE adventure option_list
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitSTATUS_CUSTOMIZE
+ifkey dungeonmode/Default A_STATUS_KILLS
+wait 22
+snap popSTATUS_KILLS
+closehelp
+wait 16
+snap pageSTATUS_KILLS
+game uiSTATUS_KILLS adventure
+game optSTATUS_KILLS adventure option_list
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitSTATUS_KILLS
+ifkey dungeonmode/Default A_STATUS_HEALTH
+wait 22
+snap popSTATUS_HEALTH
+closehelp
+wait 16
+snap pageSTATUS_HEALTH
+game uiSTATUS_HEALTH adventure
+game optSTATUS_HEALTH adventure option_list
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitSTATUS_HEALTH
+ifkey dungeonmode/Default A_STATUS_ATT_SKILL
+wait 22
+snap popSTATUS_ATT_SKILL
+closehelp
+wait 16
+snap pageSTATUS_ATT_SKILL
+game uiSTATUS_ATT_SKILL adventure
+game optSTATUS_ATT_SKILL adventure option_list
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitSTATUS_ATT_SKILL
+ifkey dungeonmode/Default A_STATUS_DESC
+wait 22
+snap popSTATUS_DESC
+closehelp
+wait 16
+snap pageSTATUS_DESC
+game uiSTATUS_DESC adventure
+game optSTATUS_DESC adventure option_list
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Default A_CLEAR_ANNOUNCEMENTS
+wait 4
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitSTATUS_DESC
+ifkey dungeonmode/Default A_ACTION
+wait 18
+snap popACTION
+closehelp
+wait 14
+snap pageACTION
+game uiACTION adventure
+game optACTION adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitACTION
+ifkey dungeonmode/Default A_ABILITY
+wait 18
+snap popABILITY
+closehelp
+wait 14
+snap pageABILITY
+game uiABILITY adventure
+game optABILITY adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitABILITY
+ifkey dungeonmode/Default A_CONSTRUCTION
+wait 18
+snap popCONSTRUCTION
+closehelp
+wait 14
+snap pageCONSTRUCTION
+game uiCONSTRUCTION adventure
+game optCONSTRUCTION adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitCONSTRUCTION
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+snap popPERFORM
+closehelp
+wait 14
+snap pagePERFORM
+game uiPERFORM adventure
+game optPERFORM adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitPERFORM
+ifkey dungeonmode/Default A_INTERACT
+wait 18
+snap popINTERACT
+closehelp
+wait 14
+snap pageINTERACT
+game uiINTERACT adventure
+game optINTERACT adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitINTERACT
+ifkey dungeonmode/Default A_BUILDING
+wait 18
+snap popBUILDING
+closehelp
+wait 14
+snap pageBUILDING
+game uiBUILDING adventure
+game optBUILDING adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitBUILDING
+ifkey dungeonmode/Default A_SLEEP
+wait 18
+snap popSLEEP
+closehelp
+wait 14
+snap pageSLEEP
+game uiSLEEP adventure
+game optSLEEP adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitSLEEP
+ifkey dungeonmode/Default A_SEARCH
+wait 18
+snap popSEARCH
+closehelp
+wait 14
+snap pageSEARCH
+game uiSEARCH adventure
+game optSEARCH adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitSEARCH
+ifkey dungeonmode/Default A_ODOR
+wait 18
+snap popODOR
+closehelp
+wait 14
+snap pageODOR
+game uiODOR adventure
+game optODOR adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitODOR
+ifkey dungeonmode/Default A_DISPLAY_ODOR
+wait 18
+snap popDISPLAY_ODOR
+closehelp
+wait 14
+snap pageDISPLAY_ODOR
+game uiDISPLAY_ODOR adventure
+game optDISPLAY_ODOR adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitDISPLAY_ODOR
+ifkey dungeonmode/Default A_DISPLAY_TRACKS
+wait 18
+snap popDISPLAY_TRACKS
+closehelp
+wait 14
+snap pageDISPLAY_TRACKS
+game uiDISPLAY_TRACKS adventure
+game optDISPLAY_TRACKS adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitDISPLAY_TRACKS
+ifkey dungeonmode/Default A_FRESHEST_TRACK
+wait 18
+snap popFRESHEST_TRACK
+closehelp
+wait 14
+snap pageFRESHEST_TRACK
+game uiFRESHEST_TRACK adventure
+game optFRESHEST_TRACK adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitFRESHEST_TRACK
+ifkey dungeonmode/Default A_SNEAK
+wait 18
+snap popSNEAK
+closehelp
+wait 14
+snap pageSNEAK
+game uiSNEAK adventure
+game optSNEAK adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitSNEAK
+ifkey dungeonmode/Default A_SPEED_SNEAK
+wait 18
+snap popSPEED_SNEAK
+closehelp
+wait 14
+snap pageSPEED_SNEAK
+game uiSPEED_SNEAK adventure
+game optSPEED_SNEAK adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitSPEED_SNEAK
+ifkey dungeonmode/Default A_STANCE
+wait 18
+snap popSTANCE
+closehelp
+wait 14
+snap pageSTANCE
+game uiSTANCE adventure
+game optSTANCE adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitSTANCE
+ifkey dungeonmode/Default A_COMPANIONS
+wait 18
+snap popCOMPANIONS
+closehelp
+wait 14
+snap pageCOMPANIONS
+game uiCOMPANIONS adventure
+game optCOMPANIONS adventure option_list
+ifkey dungeonmode/Announcements LEAVESCREEN
+ifkey dungeonmode/OptionList LEAVESCREEN
+ifkey dungeonmode/Inventory LEAVESCREEN
+ifkey dungeonmode/ViewSheets LEAVESCREEN
+ifkey dungeonmode/Status LEAVESCREEN
+ifkey dungeonmode/Movement LEAVESCREEN
+ifkey dungeonmode/Combat LEAVESCREEN
+ifkey dungeonmode/Tactical LEAVESCREEN
+ifkey dungeonmode/Perform LEAVESCREEN
+ifkey dungeonmode/Talk LEAVESCREEN
+ifkey dungeonmode/Sleep LEAVESCREEN
+ifkey dungeonmode/Look LEAVESCREEN
+ifkey dungeonmode/Action LEAVESCREEN
+ifkey dungeonmode/Companions LEAVESCREEN
+ifkey dungeonmode/Construction LEAVESCREEN
+ifkey dungeonmode/Ability LEAVESCREEN
+ifkey dungeonmode/Log LEAVESCREEN
+ifkey dungeonmode/Date LEAVESCREEN
+ifkey dungeonmode/Weather LEAVESCREEN
+ifkey dungeonmode/Temperature LEAVESCREEN
+ifkey dungeonmode/Speed LEAVESCREEN
+ifkey dungeonmode/Stance LEAVESCREEN
+wait 15
+snap exitCOMPANIONS
+game createst adventure create
+game ac0 adventure create option
+game abilst adventure abilities
+game perfst adventure perform
+snap beforeCraft
+click 42 52
+wait 22
+snap carve
+game carveObj adventure create
+game carveAb adventure abilities
+key LEAVESCREEN
+wait 22
+snap leaveCraft
+key A_STATUS
+wait 22
+closehelp
+wait 15
+snap heroState
+game statsSheet view_sheets
+edge heroEdge 11 56 52 159
+click 95 15
+wait 20
+snap heroSkills
+game tableSkills view_sheets
+edge edgeSkills 12 60 52 159
+click 86 15
+wait 20
+snap heroHealth
+game tableHealth view_sheets
+edge edgeHealth 12 60 52 159
+click 78 15
+wait 20
+snap heroInv
+game tableInv view_sheets
+edge edgeInv 12 60 52 159
+click 68 13
+wait 20
+snap heroTies
+game tableTies view_sheets
+edge edgeTies 12 60 52 159
+click 79 13
+wait 20
+snap heroGroups
+game tableGroups view_sheets
+edge edgeGroups 12 60 52 159
+click 89 13
+wait 20
+snap heroChar
+game tableChar view_sheets
+edge edgeChar 12 60 52 159
+key LEAVESCREEN
+wait 25
+snap exitPlayer
+key A_STATUS
+wait 22
+closehelp
+wait 12
+snap playerOverview
+click 96 15
+wait 16
+snap playerSkills
+game playerDataSkills view_sheets
+click 74 17
+wait 16
+snap playerWar
+game playerDataWar view_sheets
+click 85 17
+wait 16
+snap playerSocial
+game playerDataSocial view_sheets
+click 93 17
+wait 16
+snap playerEtc
+game playerDataEtc view_sheets
+click 108 17
+wait 16
+snap playerAcademic
+game playerDataAcademic view_sheets
+click 87 15
+wait 16
+snap playerHealth
+game playerDataHealth view_sheets
+click 76 17
+wait 16
+snap playerInjuries
+game playerDataInjuries view_sheets
+click 86 17
+wait 16
+snap playerBody
+game playerDataBody view_sheets
+click 90 13
+wait 16
+snap playerCharacter
+game playerDataCharacter view_sheets
+click 74 17
+wait 16
+snap playerValues
+game playerDataValues view_sheets
+click 87 17
+wait 16
+snap playerLikes
+game playerDataLikes view_sheets
+click 102 17
+wait 16
+snap playerNeeds
+game playerDataNeeds view_sheets
+click 67 13
+wait 16
+snap playerTies
+game playerDataTies view_sheets
+click 77 15
+wait 16
+snap playerGear
+game playerDataGear view_sheets
+edge scrollUnit 13 64 105 134
+itemlabels wornBase
+game relList view_sheets rel_name
+game skillFlags view_sheets combat_skill_ind
+game skillValue view_sheets combat_skill_val
+game skillRust view_sheets combat_skill_w_rust
+game allGear view_sheets unit_inventory
+game cardBack view_sheets
+click 119 58
+wait 19
+snap scrollOne
+game invScroll view_sheets
+click 119 57
+wait 18
+snap scrollTwo
+game invScroll2 view_sheets
+click 119 57
+wait 18
+snap scrollThree
+game invScroll3 view_sheets
+click 96 15
+wait 22
+click 74 17
+wait 17
+snap skillFight
+game rankFight view_sheets unit_skill_val
+game levelFight view_sheets unit_skill
+game realFight view_sheets unit_skill_val_w_rust
+game sheetFight view_sheets
+hover 79 20
+wait 20
+snap hoverFight
+click 79 20
+wait 12
+snap explainFight
+hover 131 11
+wait 11
+snap hiddenFight
+click 93 17
+wait 17
+snap skillGeneral
+game rankGeneral view_sheets unit_skill_val
+game levelGeneral view_sheets unit_skill
+game realGeneral view_sheets unit_skill_val_w_rust
+game sheetGeneral view_sheets
+hover 79 20
+wait 20
+snap hoverGeneral
+click 79 20
+wait 12
+snap explainGeneral
+hover 131 11
+wait 11
+snap hiddenGeneral
+click 85 17
+wait 17
+snap skillCommunicate
+game rankCommunicate view_sheets unit_skill_val
+game levelCommunicate view_sheets unit_skill
+game realCommunicate view_sheets unit_skill_val_w_rust
+game sheetCommunicate view_sheets
+hover 79 20
+wait 20
+snap hoverCommunicate
+click 79 20
+wait 12
+snap explainCommunicate
+hover 131 11
+wait 11
+snap hiddenCommunicate
+click 66 17
+wait 17
+snap skillLabor
+game rankLabor view_sheets unit_skill_val
+game levelLabor view_sheets unit_skill
+game realLabor view_sheets unit_skill_val_w_rust
+game sheetLabor view_sheets
+hover 79 20
+wait 20
+snap hoverLabor
+click 79 20
+wait 12
+snap explainLabor
+hover 131 11
+wait 11
+snap hiddenLabor
+click 108 17
+wait 17
+snap skillLore
+game rankLore view_sheets unit_skill_val
+game levelLore view_sheets unit_skill
+game realLore view_sheets unit_skill_val_w_rust
+game sheetLore view_sheets
+hover 79 20
+wait 20
+snap hoverLore
+click 79 20
+wait 12
+snap explainLore
+hover 131 11
+wait 11
+snap hiddenLore
+key LEAVESCREEN
+wait 25
+snap outSkills
+key A_ABILITY
+wait 22
+closehelp
+wait 17
+snap actAbility
+game skillsState adventure abilities
+game doState adventure create
+game activeChoice adventure option_list
+click 51 55
+wait 18
+snap petAnimal
+game petState adventure abilities
+key LEAVESCREEN
+wait 22
+snap prioractCONSTRUCTION
+key A_CONSTRUCTION
+wait 22
+snap popactCONSTRUCTION
+closehelp
+wait 19
+snap actCONSTRUCTION
+game actCONSTRUCTIONabilities adventure abilities
+game actCONSTRUCTIONcreate adventure create
+game actCONSTRUCTIONperform adventure perform
+game actCONSTRUCTIONlook adventure look
+game actCONSTRUCTIONconversation adventure conversation
+game actCONSTRUCTIONoption_list adventure option_list
+game actCONSTRUCTIONsleep adventure sleep
+game actCONSTRUCTIONcompanions adventure companions
+game actCONSTRUCTIONmovement_options adventure movement_options
+game actCONSTRUCTIONcombat_pref adventure combat_pref
+key A_ABILITY
+wait 22
+snap actAbility2
+click 41 58
+wait 26
+snap spitTarget
+game spitObj adventure abilities
+key LEAVESCREEN
+wait 22
+snap prioractPERFORM
+key A_PERFORM
+wait 22
+snap popactPERFORM
+closehelp
+wait 19
+snap actPERFORM
+game actPERFORMabilities adventure abilities
+game actPERFORMcreate adventure create
+game actPERFORMperform adventure perform
+game actPERFORMlook adventure look
+game actPERFORMconversation adventure conversation
+game actPERFORMoption_list adventure option_list
+game actPERFORMsleep adventure sleep
+game actPERFORMcompanions adventure companions
+game actPERFORMmovement_options adventure movement_options
+game actPERFORMcombat_pref adventure combat_pref
+game bard0 adventure perform choice 0
+game bard2 adventure perform choice 2
+game bard5 adventure perform choice 5
+pens actBardPens 18 34
+click 41 34
+wait 22
+snap writeSong
+game writeStage adventure perform
+game writeChoice0 adventure perform choice 0
+hover 41 19
+wait 22
+snap formPreview
+game bardBox adventure perform color_box
+game bardMode adventure perform
+key LEAVESCREEN
+wait 22
+snap songReturn
+ifkey dungeonmode/Default A_PERFORM
+wait 22
+closehelp
+wait 17
+snap optionsRecite
+game headRecite adventure perform choice 2
+hover 41 25
+wait 13
+snap highlightRecite
+click 41 25
+wait 24
+snap actionRecite
+game stateRecite adventure perform
+game listRecite adventure perform choice
+hover 41 19
+wait 26
+snap firstRecite
+game infoRecite adventure perform color_box
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap afterRecite
+ifkey dungeonmode/Default A_PERFORM
+wait 22
+closehelp
+wait 17
+snap optionsPlay
+game headPlay adventure perform choice 3
+hover 41 28
+wait 13
+snap highlightPlay
+click 41 28
+wait 24
+snap actionPlay
+game statePlay adventure perform
+game listPlay adventure perform choice
+hover 41 19
+wait 26
+snap firstPlay
+game infoPlay adventure perform color_box
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap afterPlay
+ifkey dungeonmode/Default A_PERFORM
+wait 22
+closehelp
+wait 17
+snap optionsDance
+game headDance adventure perform choice 4
+hover 41 31
+wait 13
+snap highlightDance
+click 41 31
+wait 24
+snap actionDance
+game stateDance adventure perform
+game listDance adventure perform choice
+hover 41 19
+wait 26
+snap firstDance
+game infoDance adventure perform color_box
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap afterDance
+ifkey dungeonmode/Default A_PERFORM
+wait 22
+closehelp
+wait 17
+snap optionsPreach
+game headPreach adventure perform choice 1
+hover 41 22
+wait 13
+snap highlightPreach
+click 41 22
+wait 24
+snap actionPreach
+game statePreach adventure perform
+game listPreach adventure perform choice
+hover 41 19
+wait 26
+snap firstPreach
+game infoPreach adventure perform color_box
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap afterPreach
+ifkey dungeonmode/Default A_PERFORM
+wait 22
+closehelp
+wait 17
+snap optionsTell
+game headTell adventure perform choice 0
+hover 41 19
+wait 13
+snap highlightTell
+click 41 19
+wait 24
+snap actionTell
+game stateTell adventure perform
+game listTell adventure perform choice
+hover 41 19
+wait 26
+snap firstTell
+game infoTell adventure perform color_box
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap afterTell
+ifkey dungeonmode/Default A_PERFORM
+wait 22
+closehelp
+wait 17
+snap optionsCompose
+game headCompose adventure perform choice 5
+hover 41 34
+wait 13
+snap highlightCompose
+click 41 34
+wait 24
+snap actionCompose
+game stateCompose adventure perform
+game listCompose adventure perform choice
+hover 41 19
+wait 26
+snap firstCompose
+game infoCompose adventure perform color_box
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap afterCompose
+key A_SLEEP
+wait 22
+snap popactSLEEP
+closehelp
+wait 19
+snap actSLEEP
+game actSLEEPabilities adventure abilities
+game actSLEEPcreate adventure create
+game actSLEEPperform adventure perform
+game actSLEEPlook adventure look
+game actSLEEPconversation adventure conversation
+game actSLEEPoption_list adventure option_list
+game actSLEEPsleep adventure sleep
+game actSLEEPcompanions adventure companions
+game actSLEEPmovement_options adventure movement_options
+game actSLEEPcombat_pref adventure combat_pref
+click 87 36
+wait 9
+click 61 40
+wait 7
+snap hoursWait1
+click 65 40
+wait 7
+snap hoursWait2
+click 69 40
+wait 7
+snap hoursWait3
+click 73 40
+wait 7
+snap hoursWait4
+click 77 40
+wait 7
+snap hoursWait5
+click 81 40
+wait 7
+snap hoursWait6
+click 85 40
+wait 7
+snap hoursWait7
+click 89 40
+wait 7
+snap hoursWait8
+click 93 40
+wait 7
+snap hoursWait9
+click 97 40
+wait 7
+snap hoursWait10
+click 101 40
+wait 7
+snap hoursWait11
+click 105 40
+wait 7
+snap hoursWait12
+click 61 43
+wait 7
+snap hoursWait13
+click 65 43
+wait 7
+snap hoursWait14
+click 69 43
+wait 7
+snap hoursWait15
+click 73 43
+wait 7
+snap hoursWait16
+click 77 43
+wait 7
+snap hoursWait17
+click 81 43
+wait 7
+snap hoursWait18
+click 85 43
+wait 7
+snap hoursWait19
+click 89 43
+wait 7
+snap hoursWait20
+click 93 43
+wait 7
+snap hoursWait21
+click 97 43
+wait 7
+snap hoursWait22
+click 101 43
+wait 7
+snap hoursWait23
+click 105 43
+wait 7
+snap hoursWait24
+click 71 36
+wait 9
+click 61 40
+wait 7
+snap hoursRest1
+click 65 40
+wait 7
+snap hoursRest2
+click 69 40
+wait 7
+snap hoursRest3
+click 73 40
+wait 7
+snap hoursRest4
+click 77 40
+wait 7
+snap hoursRest5
+click 81 40
+wait 7
+snap hoursRest6
+click 85 40
+wait 7
+snap hoursRest7
+click 89 40
+wait 7
+snap hoursRest8
+click 93 40
+wait 7
+snap hoursRest9
+click 97 40
+wait 7
+snap hoursRest10
+click 101 40
+wait 7
+snap hoursRest11
+click 105 40
+wait 7
+snap hoursRest12
+click 61 43
+wait 7
+snap hoursRest13
+click 65 43
+wait 7
+snap hoursRest14
+click 69 43
+wait 7
+snap hoursRest15
+click 73 43
+wait 7
+snap hoursRest16
+click 77 43
+wait 7
+snap hoursRest17
+click 81 43
+wait 7
+snap hoursRest18
+click 85 43
+wait 7
+snap hoursRest19
+click 89 43
+wait 7
+snap hoursRest20
+click 93 43
+wait 7
+snap hoursRest21
+click 97 43
+wait 7
+snap hoursRest22
+click 101 43
+wait 7
+snap hoursRest23
+click 105 43
+wait 7
+snap hoursRest24
+key LEAVESCREEN
+wait 22
+snap prioractCOMPANIONS
+key A_COMPANIONS
+wait 22
+snap popactCOMPANIONS
+closehelp
+wait 19
+snap actCOMPANIONS
+game actCOMPANIONSabilities adventure abilities
+game actCOMPANIONScreate adventure create
+game actCOMPANIONSperform adventure perform
+game actCOMPANIONSlook adventure look
+game actCOMPANIONSconversation adventure conversation
+game actCOMPANIONSoption_list adventure option_list
+game actCOMPANIONSsleep adventure sleep
+game actCOMPANIONScompanions adventure companions
+game actCOMPANIONSmovement_options adventure movement_options
+game actCOMPANIONScombat_pref adventure combat_pref
+key LEAVESCREEN
+wait 22
+snap prioractMOVEMENT
+key A_MOVEMENT
+wait 22
+snap popactMOVEMENT
+closehelp
+wait 19
+snap actMOVEMENT
+game actMOVEMENTabilities adventure abilities
+game actMOVEMENTcreate adventure create
+game actMOVEMENTperform adventure perform
+game actMOVEMENTlook adventure look
+game actMOVEMENTconversation adventure conversation
+game actMOVEMENToption_list adventure option_list
+game actMOVEMENTsleep adventure sleep
+game actMOVEMENTcompanions adventure companions
+game actMOVEMENTmovement_options adventure movement_options
+game actMOVEMENTcombat_pref adventure combat_pref
+key LEAVESCREEN
+wait 22
+snap prioractCOMBAT
+key A_COMBAT
+wait 22
+snap popactCOMBAT
+closehelp
+wait 19
+snap actCOMBAT
+game actCOMBATabilities adventure abilities
+game actCOMBATcreate adventure create
+game actCOMBATperform adventure perform
+game actCOMBATlook adventure look
+game actCOMBATconversation adventure conversation
+game actCOMBAToption_list adventure option_list
+game actCOMBATsleep adventure sleep
+game actCOMBATcompanions adventure companions
+game actCOMBATmovement_options adventure movement_options
+game actCOMBATcombat_pref adventure combat_pref
+key LEAVESCREEN
+wait 22
+snap prioractTACTICAL_SETTINGS
+key A_TACTICAL_SETTINGS
+wait 22
+snap popactTACTICAL_SETTINGS
+closehelp
+wait 19
+snap actTACTICAL_SETTINGS
+game actTACTICAL_SETTINGSabilities adventure abilities
+game actTACTICAL_SETTINGScreate adventure create
+game actTACTICAL_SETTINGSperform adventure perform
+game actTACTICAL_SETTINGSlook adventure look
+game actTACTICAL_SETTINGSconversation adventure conversation
+game actTACTICAL_SETTINGSoption_list adventure option_list
+game actTACTICAL_SETTINGSsleep adventure sleep
+game actTACTICAL_SETTINGScompanions adventure companions
+game actTACTICAL_SETTINGSmovement_options adventure movement_options
+game actTACTICAL_SETTINGScombat_pref adventure combat_pref
+ifkey dungeonmode/Default A_STANCE
+wait 22
+snap standing
+game lowerBody adventure movement_options
+ifkey dungeonmode/Default A_MOVEMENT
+wait 20
+snap lowMoves
+game lowGait adventure movement_options
+closehelp
+wait 22
+snap moveCrawl
+click 41 55
+wait 20
+snap swimToggle
+game swimData adventure movement_options
+key LEAVESCREEN
+wait 18
+snap beforeS
+key A_STANCE
+wait 15
+snap stance2
+key A_SNEAK
+wait 20
+closehelp
+wait 15
+snap sneak2
+game sneakSt adventure movement_options
+key A_ANNOUNCEMENTS
+wait 22
+snap activities
+adreports eventText active
+key LEAVESCREEN
+wait 21
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 26
+snap beforeTrip
+ifkey dungeonmode/Default A_TRAVEL
+wait 25
+snap tripTip
+closehelp
+wait 26
+snap tripStart
+game tripData adventure travel
+hover 80 33
+wait 22
+snap tour0
+game hoverTrip0 adventure travel
+game hoverInfo0 adventure travel hover_text
+hover 45 22
+wait 22
+snap tour1
+game hoverTrip1 adventure travel
+game hoverInfo1 adventure travel hover_text
+hover 52 42
+wait 22
+snap tour2
+game hoverTrip2 adventure travel
+game hoverInfo2 adventure travel hover_text
+hover 10 5
+wait 22
+snap tour3
+game hoverTrip3 adventure travel
+game hoverInfo3 adventure travel hover_text
+hover 140 20
+wait 22
+snap tour4
+game hoverTrip4 adventure travel
+game hoverInfo4 adventure travel hover_text
+hover 151 59
+wait 22
+snap tour5
+game hoverTrip5 adventure travel
+game hoverInfo5 adventure travel hover_text
+hover 36 12
+wait 22
+snap tour6
+game hoverTrip6 adventure travel
+game hoverInfo6 adventure travel hover_text
+ifkey dungeonmode/Travel A_TRAVEL_MAP
+wait 22
+snap tourMap
+game atlas adventure travel
+hover 80 33
+wait 22
+snap tourHere
+game whereNow adventure travel
+key A_TRAVEL_CLOUDS
+wait 22
+snap tourClouds
+key A_TRAVEL_SLEEP
+wait 24
+closehelp
+wait 18
+snap tourNight
+game camp adventure sleep
+key A_TRAVEL_MAP
+wait 22
+snap tourAgain
+key A_TRAVEL_SLEEP
+wait 20
+snap tourRest
+game day adventure sleep
+key A_TRAVEL_LOG
+wait 30
+closehelp
+wait 20
+snap tourJournal
+game book adventure journal_outliner
+key LEAVESCREEN
+wait 22
+snap travelBack
+ifkey dungeonmode/Travel A_TRAVEL_LOG
+wait 24
+closehelp
+wait 14
+snap travelGuide
+game logTrip adventure journal_outliner
+key LEAVESCREEN
+wait 22
+snap afterLogTrip
+quit

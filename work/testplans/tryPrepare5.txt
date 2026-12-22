@@ -1,0 +1,293 @@
+snap title
+click 91 36
+wait 22
+snap chosen
+click 90 36
+wait 28
+click 90 36
+until choose_game_type 800
+untilcaption 23 460 138 224 165 245 244 225 226 236
+wait 60
+snap modes
+fields worldloaded
+sitepoint 94 23 
+wait 7
+sitepoint 94 23 click
+wait 14
+until choose_start_site 460
+untilcaption 22 320 149 244 224 244 232 244
+wait 75
+snap landing
+fields seat
+sitepoint 95 22 
+wait 7
+sitepoint 95 22 click
+wait 47
+snap manualMap
+sitecam
+sitepoint 126 24 click
+wait 64
+sitepoint 96 33 back
+wait 39
+sitepoint 111 24 click
+wait 61
+snap zoomed
+fields zoomLevel
+sitepoint 145 64 click
+wait 41
+snap sizes
+sitepoint 95 33 click
+wait 55
+snap warning
+fields chosenSpot
+sitepass 143 224 168 173 239 226 236
+until setupdwarfgame 115
+wait 84
+snap ready
+click 127 25
+wait 26
+scrollgen 0
+wait 18
+snap diff0
+diffmeta filters diff0
+scrollgen 17
+wait 18
+snap diff17
+diffmeta filters diff17
+scrollgen 34
+wait 18
+snap diff34
+diffmeta filters diff34
+scrollgen 51
+wait 18
+snap diff51
+diffmeta filters diff51
+scrollgen 68
+wait 18
+snap diff68
+diffmeta filters diff68
+scrollgen 85
+wait 18
+snap diff85
+diffmeta filters diff85
+scrollgen 101
+wait 18
+snap diff101
+diffmeta filters diff101
+scrollgen 0
+wait 18
+snap diffReturn
+diffmeta filters diffReturn
+key LEAVESCREEN
+wait 22
+snap settingsBack
+click 13 27
+wait 54
+snap dwarves
+expmeta team dwarves
+fields partyInfo
+click 111 2
+wait 20
+expscroll 0
+wait 15
+snap skills0_0
+expmeta team skills0_0
+expscroll 7
+wait 15
+snap skills0_7
+expmeta team skills0_7
+click 127 2
+wait 20
+expscroll 0
+wait 15
+snap skills1_0
+expmeta team skills1_0
+expscroll 16
+wait 15
+snap skills1_16
+expmeta team skills1_16
+expscroll 18
+wait 15
+snap skills1_18
+expmeta team skills1_18
+click 143 2
+wait 20
+expscroll 0
+wait 15
+snap skills2_0
+expmeta team skills2_0
+expscroll 4
+wait 15
+snap skills2_4
+expmeta team skills2_4
+click 159 2
+wait 20
+expscroll 0
+wait 15
+snap skills3_0
+expmeta team skills3_0
+expscroll 16
+wait 15
+snap skills3_16
+expmeta team skills3_16
+expscroll 30
+wait 15
+snap skills3_30
+expmeta team skills3_30
+click 111 2
+wait 20
+expscroll 0
+wait 14
+snap skillsBack
+expmeta team skillsBack
+click 177 9
+wait 17
+snap picked1
+expmeta team picked1
+click 177 9
+wait 17
+snap picked2
+expmeta team picked2
+click 177 9
+wait 17
+snap picked3
+expmeta team picked3
+click 177 9
+wait 17
+snap picked4
+expmeta team picked4
+click 177 9
+wait 17
+snap picked5
+expmeta team picked5
+click 177 12
+wait 17
+snap picked6
+expmeta team picked6
+click 177 12
+wait 17
+snap picked7
+expmeta team picked7
+click 177 12
+wait 17
+snap picked8
+expmeta team picked8
+click 177 12
+wait 17
+snap picked9
+expmeta team picked9
+click 177 12
+wait 17
+snap picked10
+expmeta team picked10
+click 167 62
+wait 20
+snap bottom
+expmeta team bottom
+click 145 62
+wait 24
+snap afterBack
+expmeta team afterBack
+click 137 62
+wait 26
+snap profile
+expmeta team profile
+click 138 62
+wait 25
+snap afterProfile
+expmeta team afterProfile
+click 74 12
+wait 16
+snap otherDwarf
+expmeta team otherDwarf
+click 74 9
+wait 16
+snap returnedDwarf
+expmeta team returnedDwarf
+click 44 2
+wait 40
+snap petsFirst
+petsmeta livestock petsFirst
+fields animals0
+fields skel etl race
+click 184 52
+wait 15
+snap petsLower1
+petsmeta livestock petsLower1
+click 184 52
+wait 15
+snap petsLower2
+petsmeta livestock petsLower2
+click 184 52
+wait 15
+snap petsLower3
+petsmeta livestock petsLower3
+click 184 52
+wait 15
+snap petsLower4
+petsmeta livestock petsLower4
+click 184 52
+wait 15
+snap petsLower5
+petsmeta livestock petsLower5
+click 184 52
+wait 15
+snap petsLower6
+petsmeta livestock petsLower6
+click 184 52
+wait 15
+snap petsLower7
+petsmeta livestock petsLower7
+petto 0
+wait 22
+snap petsBack
+petsmeta livestock petsBack
+click 177 9
+wait 20
+snap boughtYak0
+petsmeta livestock boughtYak0
+click 177 9
+wait 20
+snap boughtYak1
+petsmeta livestock boughtYak1
+click 180 9
+wait 20
+snap soldYak0
+petsmeta livestock soldYak0
+click 180 9
+wait 20
+snap soldYak1
+petsmeta livestock soldYak1
+click 177 27
+wait 20
+snap boughtHunter
+petsmeta livestock boughtHunter
+click 177 27
+wait 20
+snap boughtHunter2
+petsmeta livestock boughtHunter2
+click 177 30
+wait 20
+snap boughtWar
+petsmeta livestock boughtWar
+click 177 24
+wait 20
+snap boughtYoung
+petsmeta livestock boughtYoung
+click 180 27
+wait 20
+snap soldHunter
+petsmeta livestock soldHunter
+click 180 27
+wait 20
+snap soldHunter2
+petsmeta livestock soldHunter2
+click 180 30
+wait 20
+snap soldWar
+petsmeta livestock soldWar
+click 180 24
+wait 20
+snap soldYoung
+petsmeta livestock soldYoung
+quit

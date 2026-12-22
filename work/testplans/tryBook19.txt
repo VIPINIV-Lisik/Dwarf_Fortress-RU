@@ -1,0 +1,69 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 420
+wait 210
+snap mode
+click 78 29
+until legends/Default 420
+wait 45
+snap homeL
+books titles
+fields legFields
+tab 0
+wait 5
+click 55 27
+wait 16
+snap listL4
+fields before4 page 1
+legart first4
+click 5 10
+wait 8
+fields edits4 page 1
+snap edits4
+setfilter legend 245 224 160 170 226 168 170 160
+wait 10
+snap match4
+fields values4 page 1
+legart matched4
+key SELECT
+wait 6
+snap applied4
+tab 0
+wait 5
+click 55 24
+wait 16
+snap listL3
+fields before3 page 2
+legart first3
+click 5 10
+wait 8
+fields edits3 page 2
+snap edits3
+setfilter legend 227 161 168 165
+wait 10
+snap match3
+fields values3 page 2
+legart matched3
+key SELECT
+wait 6
+snap applied3
+tab 0
+wait 5
+click 55 18
+wait 16
+snap listL1
+fields before1 page 3
+click 5 10
+wait 8
+fields edits1 page 3
+snap edits1
+setfilter legend 163 165 171 227
+wait 10
+snap match1
+fields values1 page 3
+key SELECT
+wait 6
+snap applied1
+quit

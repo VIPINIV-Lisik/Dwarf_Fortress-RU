@@ -1,0 +1,299 @@
+snap title
+click 75 36
+wait 22
+snap chosen
+click 74 36
+wait 28
+click 74 36
+until choose_game_type 800
+untilcaption 23 460 138 224 165 245 244 225 226 236
+wait 60
+snap modes
+fields worldloaded
+sitepoint 78 23 
+wait 7
+sitepoint 78 23 click
+wait 14
+until choose_start_site 460
+untilcaption 22 320 149 244 224 244 232 244
+wait 75
+snap landing
+fields seat
+sitepoint 79 22 
+wait 7
+sitepoint 79 22 click
+wait 47
+snap manualMap
+sitecam
+sitepoint 110 22 click
+wait 64
+sitepoint 80 32 back
+wait 39
+sitepoint 95 22 click
+wait 61
+snap zoomed
+fields zoomLevel
+sitepoint 113 63 click
+wait 41
+snap sizes
+sitepoint 79 31 click
+wait 55
+snap warning
+fields chosenSpot
+sitepass 143 224 168 173 239 226 236
+until setupdwarfgame 115
+wait 84
+snap ready
+click 13 27
+wait 54
+snap dwarves
+expmeta team dwarves
+fields partyInfo
+click 31 2
+wait 38
+snap equipFirst
+fields gearInfo
+supplycatalog outpostGoods
+travelpack teamPack equipFirst
+fields catNames etl list
+fields orderGear s_item
+edge markers 4 14 0 159
+outfitlabels disable
+snap plainMenu
+outfitpages defaults 0 2
+outfitlabels enable
+supplypos 0 0
+wait 14
+snap formattedMenu
+outfitpages shown 0 2
+supplypos 1 0
+wait 9
+snap bin1_0
+travelpack teamPack bin1_0
+supplypos 2 0
+wait 9
+snap bin2_0
+travelpack teamPack bin2_0
+supplypos 3 0
+wait 9
+snap bin3_0
+travelpack teamPack bin3_0
+supplypos 4 0
+wait 9
+snap bin4_0
+travelpack teamPack bin4_0
+supplypos 5 0
+wait 9
+snap bin5_0
+travelpack teamPack bin5_0
+supplypos 7 0
+wait 9
+snap bin7_0
+travelpack teamPack bin7_0
+supplypos 9 0
+wait 9
+snap bin9_0
+travelpack teamPack bin9_0
+supplypos 10 0
+wait 9
+snap bin10_0
+travelpack teamPack bin10_0
+supplypos 11 0
+wait 9
+snap bin11_0
+travelpack teamPack bin11_0
+supplypos 14 0
+wait 9
+snap bin14_0
+travelpack teamPack bin14_0
+supplypos 19 0
+wait 9
+snap bin19_0
+travelpack teamPack bin19_0
+supplypos 23 0
+wait 9
+snap bin23_0
+travelpack teamPack bin23_0
+supplypos 25 0
+wait 9
+snap bin25_0
+travelpack teamPack bin25_0
+supplypos 26 0
+wait 9
+snap bin26_0
+travelpack teamPack bin26_0
+supplypos 27 0
+wait 9
+snap bin27_0
+travelpack teamPack bin27_0
+supplypos 28 0
+wait 9
+snap bin28_0
+travelpack teamPack bin28_0
+supplypos 29 0
+wait 9
+snap bin29_0
+travelpack teamPack bin29_0
+supplypos 30 0
+wait 9
+snap bin30_0
+travelpack teamPack bin30_0
+supplypos 31 0
+wait 9
+snap bin31_0
+travelpack teamPack bin31_0
+supplypos 33 0
+wait 9
+snap bin33_0
+travelpack teamPack bin33_0
+supplypos 36 0
+wait 9
+snap bin36_0
+travelpack teamPack bin36_0
+supplypos 49 0
+wait 9
+snap bin49_0
+travelpack teamPack bin49_0
+supplypos 50 0
+wait 9
+snap bin50_0
+travelpack teamPack bin50_0
+supplypos 51 0
+wait 9
+snap bin51_0
+travelpack teamPack bin51_0
+supplypos 55 0
+wait 9
+snap bin55_0
+travelpack teamPack bin55_0
+supplypos 60 0
+wait 9
+snap bin60_0
+travelpack teamPack bin60_0
+supplypos 61 0
+wait 9
+snap bin61_0
+travelpack teamPack bin61_0
+supplypos 62 0
+wait 9
+snap bin62_0
+travelpack teamPack bin62_0
+supplypos 63 0
+wait 9
+snap bin63_0
+travelpack teamPack bin63_0
+packpos 1
+wait 12
+snap remaining1
+travelpack teamPack remaining1
+packpos 5
+wait 12
+snap remaining5
+travelpack teamPack remaining5
+packpos 18
+wait 12
+snap remaining18
+travelpack teamPack remaining18
+packpos 37
+wait 12
+snap remaining37
+travelpack teamPack remaining37
+packpos 48
+wait 12
+snap remaining48
+travelpack teamPack remaining48
+packpos 70
+wait 12
+snap remaining70
+travelpack teamPack remaining70
+packpos 102
+wait 12
+snap remaining102
+travelpack teamPack remaining102
+packpos 0
+wait 9
+supplypos 0 0
+wait 9
+snap teamBack
+travelpack teamPack teamBack
+supplypos 0 0
+wait 9
+snap afterListing
+travelpack teamPack afterListing
+click 130 9
+wait 24
+setfilter fortpack 170 244 166 160
+wait 29
+snap request0
+cropmatches outMatches request0
+travelpack teamPack request0
+setfilter fortpack 225 173 165 166 173 244 169
+wait 29
+snap request1
+cropmatches outMatches request1
+travelpack teamPack request1
+setfilter fortpack 152 242 139 138
+wait 29
+snap request2
+cropmatches outMatches request2
+travelpack teamPack request2
+setfilter fortpack 152 133 139 138
+wait 29
+snap request3
+cropmatches outMatches request3
+travelpack teamPack request3
+setfilter fortpack 166 165 171 165 167 173 235 165
+wait 29
+snap request4
+cropmatches outMatches request4
+travelpack teamPack request4
+setfilter fortpack 161 244 165 162 235 165 32 226 244 245 244 224 235
+wait 29
+snap request5
+cropmatches outMatches request5
+travelpack teamPack request5
+setfilter fortpack 170 244 171 236 231 227 166 173 235 165
+wait 29
+snap request6
+cropmatches outMatches request6
+travelpack teamPack request6
+setfilter fortpack 239 169 230 160
+wait 29
+snap request7
+cropmatches outMatches request7
+travelpack teamPack request7
+setfilter fortpack 145 155 144
+wait 29
+snap request8
+cropmatches outMatches request8
+travelpack teamPack request8
+setfilter fortpack 230 230 233 233 234
+wait 29
+snap request9
+cropmatches outMatches request9
+travelpack teamPack request9
+setfilter fortpack 
+wait 29
+snap request10
+cropmatches outMatches request10
+travelpack teamPack request10
+key SELECT
+wait 22
+snap cmdClear
+fields clearedField
+click 145 12
+wait 22
+snap pickBag0
+travelpack teamPack pickBag0
+click 145 12
+wait 22
+snap pickBag1
+travelpack teamPack pickBag1
+click 148 12
+wait 22
+snap pickBag2
+travelpack teamPack pickBag2
+click 148 12
+wait 22
+snap pickBag3
+travelpack teamPack pickBag3

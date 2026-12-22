@@ -1,0 +1,133 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 420
+wait 210
+snap mode
+click 78 29
+until legends/Default 420
+wait 45
+snap homeL
+books titles
+fields legFields
+tab 0
+wait 5
+click 55 27
+wait 16
+snap listL4
+fields before4 page 1
+legart first4
+click 5 10
+wait 8
+fields edits4 page 1
+snap edits4
+setfilter legend 143 144 128 138 146 136 138 128
+wait 10
+snap upper4
+fields fieldupper4 page 1
+legart dataupper4
+setfilter legend 233 233 233 233 233 233
+wait 10
+snap empty4
+fields fieldempty4 page 1
+legart dataempty4
+setfilter legend 
+wait 10
+snap clear4
+fields fieldclear4 page 1
+legart dataclear4
+setfilter legend 172 243 224 226 162 244 165
+wait 10
+snap yo4
+fields fieldyo4 page 1
+legart datayo4
+setfilter legend 172 165 224 226 162 244 165
+wait 10
+snap ye4
+fields fieldye4 page 1
+legart dataye4
+setfilter legend 245 224 160 170 226 168 170 160
+wait 10
+snap match4
+fields fieldmatch4 page 1
+legart datamatch4
+key SELECT
+wait 6
+snap applied4
+click 9 13
+wait 12
+legend clicked4 4 3
+snap opened4
+tab 0
+wait 5
+click 55 24
+wait 16
+snap listL3
+fields before3 page 2
+legart first3
+click 5 10
+wait 8
+fields edits3 page 2
+snap edits3
+setfilter legend 147 129 136 133
+wait 10
+snap upper3
+fields fieldupper3 page 2
+legart dataupper3
+setfilter legend 233 233 233 233 233 233
+wait 10
+snap empty3
+fields fieldempty3 page 2
+legart dataempty3
+setfilter legend 
+wait 10
+snap clear3
+fields fieldclear3 page 2
+legart dataclear3
+setfilter legend 227 161 168 165
+wait 10
+snap match3
+fields fieldmatch3 page 2
+legart datamatch3
+key SELECT
+wait 6
+snap applied3
+click 9 13
+wait 12
+legend clicked3 3 1
+snap opened3
+tab 0
+wait 5
+click 55 18
+wait 16
+snap listL1
+fields before1 page 3
+click 5 10
+wait 8
+fields edits1 page 3
+snap edits1
+setfilter legend 131 133 139 147
+wait 10
+snap upper1
+fields fieldupper1 page 3
+setfilter legend 233 233 233 233 233 233
+wait 10
+snap empty1
+fields fieldempty1 page 3
+setfilter legend 
+wait 10
+snap clear1
+fields fieldclear1 page 3
+setfilter legend 163 165 171 227
+wait 10
+snap match1
+fields fieldmatch1 page 3
+key SELECT
+wait 6
+snap applied1
+click 9 13
+wait 12
+legend clicked1 1 0
+snap opened1
+quit

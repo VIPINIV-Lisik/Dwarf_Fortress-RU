@@ -1,0 +1,53 @@
+test_grammar.py
+test_music.py check
+test_theatre.py theatre1 theatreBig1 theatreBig2
+test_items.py
+test_sheets.py rerunTraits2
+test_reports.py tryAlert3 tryReports7
+test_cases.py
+test_tasks.py
+test_wmap.py tryClans3
+test_stock.py tryPile4
+test_titles.py
+test_workshop.py trySites3:trySites11 trySites5:trySites12 trySites4:trySites13 trySites6:trySites14
+test_uniform.py trySquad3 trySquad4
+test_roster.py tryCritters4 tryCritters6
+test_venues.py tryRooms6 v:tryRooms7 v:tryRooms9
+test_hauling.py tryWagon4 -tryWagon6
+test_supplies.py tryBag11 tryBag10
+test_inventory.py tryCards1 tryCards2
+test_movement.py tryCards1 tryCards2
+test_auxiliary.py tryCards2 tryBag13
+test_field.py tryField1 tryField3
+test_hero.py tryField3 tryField4 tryAbility3 tryAbility4
+test_ties.py tryField4 tryAbility3 tryAbility4
+test_combat.py init tryArena5 tryArena6 tryArena7 tryArena8 tryArena9 tryArena10 tryArena11 tryArena12 tryArena13 tryArena14 tryArena15 tryArena16 tryArena17 tryArena18
+test_reportview.py tryArena18
+test_dialogue.py tryTalk7 tryTalk8
+test_identity.py tryMask5 tryMask4
+test_worldgen.py tryWhite8 tryWhite4 tryWhite5 tryWhite6
+test_exchange.py tryVisit8 tryVisit9
+test_legends.py
+test_allnames.py tryTabs3
+test_memories.py tryMind6 tryMind7
+test_needs.py tryNeeds6 tryNeeds7
+test_focus.py tryFocus4 tryFocus5
+test_plurals.py tryGrow5 tryGrow6 tryGrow7
+test_finder.py tryFind3 tryFind4
+test_difficulty.py tryPrepare4 tryPrepare5
+test_expedition.py tryPrepare4 tryPrepare5
+test_animals.py tryPrepare6 tryPrepare7
+test_outfit.py tryCargo4 tryCargo3
+test_ages.py tryAges5 tryAges6
+test_skillwords.py tryLex1
+test_popup.py tryPopup3 tryPopup4
+test_embedded.py
+test_voices.py tryVoices7 tryVoices8 tryVoices9 tryVoices10
+test_spheres.py trySphere1
+test_chronicle.py tryChronicle13 tryChronicle14 tryChronicle15 tryChronicle16
+test_nameforms.py
+test_legendgrammar.py tryChronicle13 tryChronicle14 tryChronicle15 tryChronicle16
+test_book.py tryBook16 tryBook17
+test_book_index.py tryBook16 tryBook17
+test_generated.py
+test_legsearch.py tryBook20 tryBook21

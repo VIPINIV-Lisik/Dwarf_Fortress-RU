@@ -1,0 +1,1 @@
+snap main;click 73 36;wait 22;click 59 36;wait 28;click 61 36;until dwarfmode/Default;wait 200;closehelp;wait 21;snap rFort;instruments music;world sfMusic raws itemdefs instruments 1;world sfRaw raws;quit

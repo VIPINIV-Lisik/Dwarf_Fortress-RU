@@ -1,0 +1,98 @@
+snap title
+click 89 36
+wait 22
+click 75 36
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+qaactors visit before
+qavisitor 56
+qaactors visit after
+key A_WAIT
+wait 200
+closehelp
+wait 46
+key A_WAIT
+wait 220
+closehelp
+wait 32
+qaactors visit near
+snap near
+adreports said near
+chatdata choiceData near
+key A_TALK
+wait 15
+closehelp
+wait 15
+snap list
+adreports said list
+chatdata choiceData list
+sayto crowd
+wait 22
+snap greet
+adreports said greet
+chatdata choiceData greet
+click 68 56
+wait 9
+snap ask
+adreports said ask
+chatdata choiceData ask
+click 111 22
+wait 10
+setfilter dialog 244 161 172 165 173 239 226 236
+wait 11
+key SELECT
+wait 11
+snap give
+adreports said give
+chatdata choiceData give
+click 68 25
+wait 90
+closehelp
+wait 40
+game bTab adventure barter
+snap open
+barterdata exchanged open

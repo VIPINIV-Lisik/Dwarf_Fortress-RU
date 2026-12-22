@@ -1,0 +1,1 @@
+snap menuA;click 73 43;wait 110;snap arenaM;fields arenaS;game arenaGam

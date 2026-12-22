@@ -1,0 +1,49 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 420
+wait 250
+snap mode
+click 78 29
+until legends/Default 420
+wait 45
+snap homeL
+inspector survey start
+tab 0
+wait 5
+click 55 18
+wait 13
+legpos 1 15
+click 9 43
+wait 10
+inspector detail sample1
+legend lex1p25 1 25
+tab 0
+wait 5
+click 55 21
+wait 13
+legpos 2 15
+click 9 43
+wait 10
+inspector detail sample2
+legend lex2p25 2 25
+tab 0
+wait 5
+click 55 27
+wait 13
+legpos 4 30
+click 9 43
+wait 10
+inspector detail sample4
+legend lex4p40 4 40
+tab 0
+wait 5
+click 55 36
+wait 13
+legpos 6 14
+click 9 43
+wait 10
+inspector detail sample7
+legend lex7p24 6 24
+quit

@@ -1,0 +1,1 @@
+snap launch;click 73 36;wait 110;snap initialGame;click 79 24;wait 23;snap genMain;click 29 4;wait 9;click 28 9;wait 9;snap gen50;fields gen50opts;click 104 62;wait 23;snap genLive;wait 285;snap genMid;fields liveMeta

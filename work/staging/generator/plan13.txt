@@ -1,0 +1,37 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 420
+wait 250
+snap mode
+click 78 29
+until legends/Default 420
+wait 45
+snap homeL
+inspector make titles
+tab 0
+wait 5
+click 55 18
+wait 13
+legpos 1 340
+click 9 43
+wait 12
+legend before350 1 350
+inspector preview sample350
+wait 10
+legend after350 1 350
+snap grid350
+legpos 1 402
+click 9 43
+wait 12
+legend before412 1 412
+inspector preview sample412
+wait 10
+legend after412 1 412
+snap grid412
+legfollow 20
+wait 10
+snap dest
+legend destination
+quit

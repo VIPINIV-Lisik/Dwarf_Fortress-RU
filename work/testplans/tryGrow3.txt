@@ -1,0 +1,30 @@
+snap intro
+click 73 36
+until new_region/Basic
+untiltile 2 2 text 360
+wait 110
+snap welcome
+hover 79 22
+wait 16
+click 79 22
+wait 40
+hover 9 4
+wait 20
+untiltile 76 22 clear 16
+wait 60
+snap start
+click 29 4
+wait 15
+click 28 9
+wait 18
+snap gen50
+fields worldopts
+click 104 62
+wait 27
+snap worlding
+untilcaption 22 1250 145 244 229 224 160 173 168 226 236 32 172 168 224
+wait 15
+snap worldDone
+fields worldInfo
+pluraldata plurals
+quit

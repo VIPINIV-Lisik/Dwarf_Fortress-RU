@@ -1,0 +1,75 @@
+snap title
+click 78 39
+until new_region/Basic
+wait 980
+snap initial
+click 79 24
+wait 10
+snap simple
+click 118 62
+wait 16
+snap advanced
+fields params
+scrollgen 0
+wait 10
+snap p0
+geninfo paramList p0
+scrollgen 14
+wait 10
+snap p14
+geninfo paramList p14
+scrollgen 28
+wait 10
+snap p28
+geninfo paramList p28
+scrollgen 42
+wait 10
+snap p42
+geninfo paramList p42
+scrollgen 56
+wait 10
+snap p56
+geninfo paramList p56
+scrollgen 70
+wait 10
+snap p70
+geninfo paramList p70
+scrollgen 84
+wait 10
+snap p84
+geninfo paramList p84
+scrollgen 98
+wait 10
+snap p98
+geninfo paramList p98
+scrollgen 112
+wait 10
+snap p112
+geninfo paramList p112
+scrollgen 126
+wait 10
+snap p126
+geninfo paramList p126
+scrollgen 140
+wait 10
+snap p140
+geninfo paramList p140
+scrollgen 154
+wait 10
+snap p154
+geninfo paramList p154
+scrollgen 168
+wait 10
+snap p168
+geninfo paramList p168
+scrollgen 175
+wait 10
+snap p175
+geninfo paramList p175
+scrollgen 0
+wait 15
+click 15 6
+wait 14
+snap presets
+fields presetFields
+quit

@@ -1,0 +1,33 @@
+snap title
+click 75 36
+wait 22
+snap chosen
+click 74 36
+wait 28
+click 74 36
+until choose_game_type 800
+untilcaption 23 460 138 224 165 245 244 225 226 236
+wait 60
+snap modes
+pluraldata plurals
+fields worldloaded
+hover 78 23
+wait 70
+snap Fortress
+gamemodes FortressLines
+hover 78 26
+wait 70
+snap Adventure
+gamemodes AdventureLines
+hover 78 29
+wait 70
+snap History
+gamemodes HistoryLines
+hover 78 23
+wait 18
+click 78 23
+until choose_start_site 460
+wait 800
+snap landing
+fields seat
+quit

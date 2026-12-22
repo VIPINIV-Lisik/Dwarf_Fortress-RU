@@ -1,0 +1,191 @@
+snap title
+click 75 36
+wait 22
+snap chosen
+click 74 36
+wait 28
+click 74 36
+until choose_game_type 800
+untilcaption 23 460 138 224 165 245 244 225 226 236
+wait 60
+snap modes
+fields worldloaded
+sitepoint 78 23 
+wait 7
+sitepoint 78 23 click
+wait 14
+until choose_start_site 460
+untilcaption 22 320 149 244 224 244 232 244
+wait 75
+snap landing
+fields seat
+sitepoint 79 22 
+wait 7
+sitepoint 79 22 click
+wait 47
+snap manualMap
+sitecam
+sitepoint 82 29 
+wait 7
+sitepoint 82 29 click
+wait 28
+snap zoomed
+fields zoomLevel
+sitepoint 113 63 
+wait 7
+sitepoint 113 63 click
+wait 27
+snap sizes
+sitepoint 79 31 
+wait 7
+sitepoint 79 31 click
+wait 36
+snap warning
+fields chosenSpot
+sitepoint 6 6 
+wait 7
+sitepoint 6 6 click
+wait 36
+until setupdwarfgame 320
+wait 84
+snap ready
+click 111 25
+wait 26
+scrollgen 0
+wait 18
+snap diff0
+diffmeta filters diff0
+scrollgen 17
+wait 18
+snap diff17
+diffmeta filters diff17
+scrollgen 34
+wait 18
+snap diff34
+diffmeta filters diff34
+scrollgen 51
+wait 18
+snap diff51
+diffmeta filters diff51
+scrollgen 68
+wait 18
+snap diff68
+diffmeta filters diff68
+scrollgen 85
+wait 18
+snap diff85
+diffmeta filters diff85
+scrollgen 101
+wait 18
+snap diff101
+diffmeta filters diff101
+scrollgen 0
+wait 18
+snap diffReturn
+diffmeta filters diffReturn
+key LEAVESCREEN
+wait 22
+snap settingsBack
+click 13 27
+wait 54
+snap dwarves
+expmeta team dwarves
+fields partyInfo
+click 95 2
+wait 20
+expscroll 0
+wait 15
+snap skills0_0
+expmeta team skills0_0
+expscroll 7
+wait 15
+snap skills0_7
+expmeta team skills0_7
+click 111 2
+wait 20
+expscroll 0
+wait 15
+snap skills1_0
+expmeta team skills1_0
+expscroll 16
+wait 15
+snap skills1_16
+expmeta team skills1_16
+expscroll 18
+wait 15
+snap skills1_18
+expmeta team skills1_18
+click 127 2
+wait 20
+expscroll 0
+wait 15
+snap skills2_0
+expmeta team skills2_0
+expscroll 4
+wait 15
+snap skills2_4
+expmeta team skills2_4
+click 143 2
+wait 20
+expscroll 0
+wait 15
+snap skills3_0
+expmeta team skills3_0
+expscroll 16
+wait 15
+snap skills3_16
+expmeta team skills3_16
+expscroll 30
+wait 15
+snap skills3_30
+expmeta team skills3_30
+click 95 2
+wait 20
+expscroll 0
+wait 14
+snap skillsBack
+expmeta team skillsBack
+click 145 9
+wait 17
+snap picked1
+expmeta team picked1
+click 145 9
+wait 17
+snap picked2
+expmeta team picked2
+click 145 9
+wait 17
+snap picked3
+expmeta team picked3
+click 145 9
+wait 17
+snap picked4
+expmeta team picked4
+click 145 9
+wait 17
+snap picked5
+expmeta team picked5
+click 145 12
+wait 17
+snap picked6
+expmeta team picked6
+click 145 12
+wait 17
+snap picked7
+expmeta team picked7
+click 145 12
+wait 17
+snap picked8
+expmeta team picked8
+click 145 12
+wait 17
+snap picked9
+expmeta team picked9
+click 145 12
+wait 17
+snap picked10
+expmeta team picked10
+click 141 61
+wait 20
+snap bottom
+expmeta team bottom

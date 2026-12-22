@@ -1,0 +1,727 @@
+{
+  "advtools.conversation": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": -2
+    }
+  },
+  "advtools.fastcombat": {
+    "enabled": false,
+    "pos": {
+      "x": 1,
+      "y": 7
+    }
+  },
+  "agitation-rebalance.monitor": {
+    "enabled": false,
+    "pos": {
+      "x": -32,
+      "y": 5
+    }
+  },
+  "autofarm.farm_controls": {
+    "enabled": false,
+    "pos": {
+      "x": -43,
+      "y": 13
+    },
+    "version": 3
+  },
+  "autofarm.farm_cover": {
+    "enabled": false,
+    "pos": {
+      "x": -40,
+      "y": 16
+    },
+    "version": 4
+  },
+  "buildingplan.inspector": {
+    "enabled": false,
+    "pos": {
+      "x": -41,
+      "y": 14
+    }
+  },
+  "buildingplan.mechanism_free": {
+    "enabled": false,
+    "pos": {
+      "x": -41,
+      "y": -4
+    }
+  },
+  "buildingplan.mechanism_unlink": {
+    "enabled": false,
+    "pos": {
+      "x": -41,
+      "y": -4
+    }
+  },
+  "buildingplan.mechanisms": {
+    "enabled": false,
+    "pos": {
+      "x": 5,
+      "y": 5
+    }
+  },
+  "buildingplan.planner": {
+    "enabled": false,
+    "pos": {
+      "x": 5,
+      "y": 9
+    }
+  },
+  "burrow.designation": {
+    "enabled": false,
+    "pos": {
+      "x": 6,
+      "y": 9
+    }
+  },
+  "caravan.assigntrade": {
+    "enabled": false,
+    "pos": {
+      "x": -41,
+      "y": -5
+    }
+  },
+  "caravan.displayitemselector": {
+    "enabled": false,
+    "pos": {
+      "x": -40,
+      "y": 34
+    }
+  },
+  "caravan.movegoods": {
+    "enabled": false,
+    "pos": {
+      "x": -64,
+      "y": 10
+    }
+  },
+  "caravan.movegoods_hider": {
+    "enabled": false,
+    "pos": {
+      "x": -70,
+      "y": 12
+    }
+  },
+  "caravan.trade": {
+    "enabled": false,
+    "pos": {
+      "x": -3,
+      "y": -12
+    }
+  },
+  "caravan.tradeagreement": {
+    "enabled": false,
+    "pos": {
+      "x": 45,
+      "y": -6
+    }
+  },
+  "caravan.tradebanner": {
+    "enabled": false,
+    "pos": {
+      "x": -31,
+      "y": -7
+    }
+  },
+  "caravan.tradeethics": {
+    "enabled": false,
+    "pos": {
+      "x": -54,
+      "y": -5
+    }
+  },
+  "confirm.overlay": {
+    "enabled": false,
+    "pos": {
+      "x": 1,
+      "y": 1
+    }
+  },
+  "dig.asciidesignated": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": -2
+    }
+  },
+  "dig.warmdamp": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": -2
+    }
+  },
+  "dig.warmdamptoolbar": {
+    "enabled": false,
+    "pos": {
+      "x": 42,
+      "y": -4
+    }
+  },
+  "exportlegends.export": {
+    "enabled": false,
+    "pos": {
+      "x": 2,
+      "y": 2
+    }
+  },
+  "exportlegends.histfigfilter": {
+    "enabled": false,
+    "pos": {
+      "x": 56,
+      "y": 11
+    }
+  },
+  "exportlegends.mask": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": 2
+    }
+  },
+  "gui/civ-alert.big_red_button": {
+    "enabled": false,
+    "pos": {
+      "x": -15,
+      "y": -1
+    }
+  },
+  "gui/design.dimensions": {
+    "enabled": false,
+    "pos": {
+      "x": 1,
+      "y": 1
+    }
+  },
+  "gui/design.rightclick": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": -2
+    }
+  },
+  "gui/mass-remove.toolbar": {
+    "enabled": false,
+    "pos": {
+      "x": 42,
+      "y": -4
+    }
+  },
+  "gui/mod-manager.button": {
+    "enabled": false,
+    "pos": {
+      "x": 5,
+      "y": -6
+    },
+    "version": 2
+  },
+  "gui/mod-manager.notification": {
+    "enabled": false,
+    "pos": {
+      "x": 3,
+      "y": -6
+    },
+    "version": 2
+  },
+  "gui/notify.advpanel": {
+    "enabled": false,
+    "pos": {
+      "x": 18,
+      "y": -5
+    }
+  },
+  "gui/notify.panel": {
+    "enabled": false,
+    "pos": {
+      "x": 1,
+      "y": -8
+    }
+  },
+  "gui/rename.unit_embark": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": -2
+    }
+  },
+  "gui/rename.world": {
+    "enabled": false,
+    "pos": {
+      "x": 57,
+      "y": 3
+    }
+  },
+  "gui/settings-manager.embark_difficulty": {
+    "enabled": false,
+    "pos": {
+      "x": -20,
+      "y": 5
+    }
+  },
+  "gui/settings-manager.embark_notification": {
+    "enabled": false,
+    "pos": {
+      "x": 75,
+      "y": 18
+    }
+  },
+  "gui/settings-manager.reserved_barrels": {
+    "enabled": false,
+    "pos": {
+      "x": 59,
+      "y": 18
+    }
+  },
+  "gui/settings-manager.settings_difficulty": {
+    "enabled": false,
+    "pos": {
+      "x": -42,
+      "y": 8
+    }
+  },
+  "gui/settings-manager.standing_orders": {
+    "enabled": false,
+    "pos": {
+      "x": 6,
+      "y": -5
+    }
+  },
+  "gui/settings-manager.work_details": {
+    "enabled": false,
+    "pos": {
+      "x": 80,
+      "y": -5
+    }
+  },
+  "gui/sitemap.toolbar": {
+    "enabled": false,
+    "pos": {
+      "x": 34,
+      "y": -1
+    }
+  },
+  "gui/unit-info-viewer.mood": {
+    "enabled": false,
+    "pos": {
+      "x": -96,
+      "y": 10
+    },
+    "version": 1
+  },
+  "gui/unit-info-viewer.skillprogress": {
+    "enabled": false,
+    "pos": {
+      "x": -43,
+      "y": 18
+    }
+  },
+  "hotkeys.adventuremenu": {
+    "enabled": false,
+    "pos": {
+      "x": 5,
+      "y": -13
+    }
+  },
+  "hotkeys.embarkmenu": {
+    "enabled": false,
+    "pos": {
+      "x": 2,
+      "y": -2
+    }
+  },
+  "hotkeys.legendsmenu": {
+    "enabled": false,
+    "pos": {
+      "x": 19,
+      "y": 1
+    }
+  },
+  "hotkeys.menu": {
+    "enabled": false,
+    "pos": {
+      "x": 5,
+      "y": 1
+    },
+    "version": 2
+  },
+  "hotkeys.newadventuremenu": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": 10
+    }
+  },
+  "idle-crafting.idlecrafting": {
+    "enabled": false,
+    "pos": {
+      "x": -39,
+      "y": 41
+    },
+    "version": 2
+  },
+  "logistics.autoretrain": {
+    "enabled": false,
+    "pos": {
+      "x": 51,
+      "y": -4
+    }
+  },
+  "machine-toggle.gearassembly": {
+    "enabled": false,
+    "pos": {
+      "x": -83,
+      "y": 32
+    },
+    "version": 1
+  },
+  "machine-toggle.pressureplate": {
+    "enabled": false,
+    "pos": {
+      "x": -54,
+      "y": 32
+    },
+    "version": 1
+  },
+  "notes.map_notes": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": -2
+    }
+  },
+  "orders.conditionsquantityrightclick": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": -2
+    }
+  },
+  "orders.conditionsrightclick": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": -2
+    }
+  },
+  "orders.importexport": {
+    "enabled": false,
+    "pos": {
+      "x": 41,
+      "y": -6
+    },
+    "version": 1
+  },
+  "orders.laborrestrictions": {
+    "enabled": false,
+    "pos": {
+      "x": -40,
+      "y": 24
+    }
+  },
+  "orders.quantityrightclick": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": -2
+    }
+  },
+  "orders.recheck": {
+    "enabled": false,
+    "pos": {
+      "x": 6,
+      "y": 8
+    }
+  },
+  "orders.search": {
+    "enabled": false,
+    "pos": {
+      "x": 85,
+      "y": -6
+    }
+  },
+  "orders.skillrestrictions": {
+    "enabled": false,
+    "pos": {
+      "x": -40,
+      "y": 16
+    }
+  },
+  "overlay.title_version": {
+    "enabled": false,
+    "pos": {
+      "x": 11,
+      "y": 1
+    },
+    "version": 2
+  },
+  "preserve-rooms.reserved": {
+    "enabled": false,
+    "pos": {
+      "x": 37,
+      "y": 6
+    },
+    "version": 2
+  },
+  "prioritize.enroute": {
+    "enabled": false,
+    "pos": {
+      "x": -40,
+      "y": 26
+    }
+  },
+  "sort.candidates": {
+    "enabled": false,
+    "pos": {
+      "x": 54,
+      "y": 8
+    }
+  },
+  "sort.conviction": {
+    "enabled": false,
+    "pos": {
+      "x": 1,
+      "y": -6
+    }
+  },
+  "sort.deathcause_button": {
+    "enabled": false,
+    "pos": {
+      "x": 50,
+      "y": -7
+    }
+  },
+  "sort.elevate_barony": {
+    "enabled": false,
+    "pos": {
+      "x": 25,
+      "y": 7
+    }
+  },
+  "sort.elevate_barony_preferences": {
+    "enabled": false,
+    "pos": {
+      "x": -34,
+      "y": 9
+    }
+  },
+  "sort.info": {
+    "enabled": false,
+    "pos": {
+      "x": 64,
+      "y": 8
+    }
+  },
+  "sort.interrogation": {
+    "enabled": false,
+    "pos": {
+      "x": 1,
+      "y": -5
+    },
+    "version": 2
+  },
+  "sort.location_selector": {
+    "enabled": false,
+    "pos": {
+      "x": 48,
+      "y": 6
+    }
+  },
+  "sort.places": {
+    "enabled": false,
+    "pos": {
+      "x": 52,
+      "y": 9
+    },
+    "version": 2
+  },
+  "sort.slab": {
+    "enabled": false,
+    "pos": {
+      "x": -40,
+      "y": 12
+    }
+  },
+  "sort.squad_annotation": {
+    "enabled": false,
+    "pos": {
+      "x": 15,
+      "y": 5
+    },
+    "version": "2"
+  },
+  "sort.squad_filter": {
+    "enabled": false,
+    "pos": {
+      "x": 64,
+      "y": -5
+    }
+  },
+  "sort.stress_icons": {
+    "enabled": false,
+    "pos": {
+      "x": 1,
+      "y": 1
+    }
+  },
+  "sort.workanimals": {
+    "enabled": false,
+    "pos": {
+      "x": 79,
+      "y": 11
+    },
+    "version": 2
+  },
+  "sort.workanimals_filter": {
+    "enabled": false,
+    "pos": {
+      "x": 49,
+      "y": -6
+    }
+  },
+  "sort.world": {
+    "enabled": false,
+    "pos": {
+      "x": -18,
+      "y": 2
+    }
+  },
+  "spectate.followpanel": {
+    "enabled": false,
+    "pos": {
+      "x": 6,
+      "y": -5
+    }
+  },
+  "spectate.tooltip": {
+    "enabled": false,
+    "pos": {
+      "x": 1,
+      "y": 1
+    }
+  },
+  "startdwarf.overlay": {
+    "enabled": false,
+    "pos": {
+      "x": 5,
+      "y": 9
+    }
+  },
+  "stockflow.stockflow": {
+    "enabled": false,
+    "pos": {
+      "x": 5,
+      "y": -7
+    },
+    "version": 1
+  },
+  "stockpiles.hauling": {
+    "enabled": false,
+    "pos": {
+      "x": 5,
+      "y": 40
+    },
+    "version": 1
+  },
+  "stockpiles.overlay": {
+    "enabled": false,
+    "pos": {
+      "x": 5,
+      "y": 43
+    },
+    "version": 2
+  },
+  "stocks.overlay": {
+    "enabled": false,
+    "pos": {
+      "x": -3,
+      "y": -20
+    }
+  },
+  "suspendmanager.overlay": {
+    "enabled": false,
+    "pos": {
+      "x": -2,
+      "y": -2
+    }
+  },
+  "suspendmanager.status": {
+    "enabled": false,
+    "pos": {
+      "x": -39,
+      "y": 16
+    }
+  },
+  "suspendmanager.toggle": {
+    "enabled": false,
+    "pos": {
+      "x": -57,
+      "y": 23
+    }
+  },
+  "trackstop.rollers": {
+    "enabled": false,
+    "pos": {
+      "x": -71,
+      "y": 32
+    },
+    "version": 2
+  },
+  "trackstop.trackstop": {
+    "enabled": false,
+    "pos": {
+      "x": -73,
+      "y": 32
+    },
+    "version": 2
+  },
+  "uniform-unstick.overlay": {
+    "enabled": false,
+    "pos": {
+      "x": 7,
+      "y": 23
+    },
+    "version": 1
+  },
+  "zone.animal_actions": {
+    "enabled": false,
+    "pos": {
+      "x": -41,
+      "y": 37
+    }
+  },
+  "zone.cagechain": {
+    "enabled": false,
+    "pos": {
+      "x": -64,
+      "y": 34
+    },
+    "version": 2
+  },
+  "zone.pasturepond": {
+    "enabled": false,
+    "pos": {
+      "x": 7,
+      "y": 13
+    }
+  },
+  "zone.retirelocation": {
+    "enabled": false,
+    "pos": {
+      "x": -39,
+      "y": 6
+    }
+  },
+  "ru-view.labels": {
+    "enabled": true
+  },
+  "ru-view.reports": {
+    "enabled": true
+  },
+  "ru-view.map": {
+    "enabled": true
+  }
+}

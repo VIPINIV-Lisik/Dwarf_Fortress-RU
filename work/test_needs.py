@@ -1,0 +1,131 @@
+from evidence import *
+from test_sheets import readpanels
+from test_memories import gender
+
+def entries():
+    parts=collections.defaultdict(dict)
+    for r in rows('phrases',BUILD):
+        if r and r[0]=='D' and r[1] in ('needplus','needcause','needlack','lostfocus','needlvl','needsum'):
+            parts[r[1]][r[2]]=r[3]
+    assert set(parts['needplus']).isdisjoint(set(parts['needlack']))
+    assert set(parts['needplus'])|set(parts['needlack'])==set(parts['needcause'])
+    assert len(parts['needplus'])==len(parts['needlack'])==31
+    assert len(parts['needlvl'])==len(parts['needsum'])==7
+    return parts
+
+def english(src):
+    return ' '.join(re.sub(r'\[C:\d+:\d+:\d+\]|\[P\]','',src).removesuffix('.').split())
+
+def sentence(src,parts):
+    text=english(src)
+    if text.startswith('Overall, '):
+        p,key=text[9:].split(' is ',1)
+        return gender(parts['needsum'][key],['he','she','it'].index(p))+'.','summary',key
+    p,why=text.split(' is ',1)
+    i=['He','She','It'].index(p)
+    for form,kind in [('needlack','lostfocus'),('needplus','needlvl')]:
+        for level,status in parts[kind].items():
+            if not why.startswith(level+' '):continue
+            rest=why[len(level)+1:]
+            key=rest
+            deity=''
+            for pattern in parts[form]:
+                if not pattern.endswith('{X}') or not rest.startswith(pattern[:-3]):continue
+                key=pattern
+                deity=rest[len(key)-3:]
+                break
+            if key not in parts[form]:continue
+            prefix=parts[form][key].replace('{X}',deity)
+            if form=='needplus':prefix+=' '+['он','она','оно'][i]
+            return prefix+' '+gender(status,i)+'.',form,key
+    raise AssertionError(text)
+
+def offline(parts):
+    labels=set()
+    for pron in ['He','She','It']:
+        for form,kind in [('needlack','lostfocus'),('needplus','needlvl')]:
+            for key in parts[form]:
+                for level in parts[kind]:
+                    en=f'{pron} is {level} {key}.'.replace('{X}','Литаст')
+                    ru,domain,_=sentence(en,parts)
+                    assert form==domain and (('Литаст' in ru)==('{X}' in key)),(en,ru)
+                    assert not re.search('[a-zA-Z{}|]|  |по имени|без помощи другим|поупражнявшись в навыке|послушав красноречие',ru),(en,ru)
+                    assert enc(ru)==enc(dec(enc(ru)))
+                    labels.add(ru)
+        for key in parts['needsum']:
+            ru,_,_=sentence(f'Overall, {pron.lower()} is {key}.',parts)
+            assert not re.search('[a-zA-Z{}|]',ru)
+    print('Needs: 31 unfulfilled, 31 fulfilled, 7 summaries, 7 levels,',len(labels),'different phrases')
+
+def check(trial,parts):
+    t=Evidence(trial)
+    ok,stats=t.expect,t.stats
+    meta={r[0]:r[2:] for r in t.table('sheetLog') if r[1]=='P'}
+    residents=set()
+    seen=set()
+    for i in range(7):
+        a,b,c,d,e,f=[name+str(i) for name in ['Traits','Values','Likes','Needs','More','Back']]
+        unit,sex=meta[a][:2]
+        residents.add(unit)
+        ok(t.raw(d)==t.raw(f),'redisplay',i)
+        ok(t.raw('raw'+d)==t.raw('raw'+f),'colour redisplay',i)
+        for tab,name in enumerate((a,b,c,d,e,f)):
+            u,g,cur,offset,nbox,nneeds=meta[name]
+            ok((u,g)==(unit,sex) and int(cur)==min(3,tab),'panel',name,meta[name])
+            w,h,screen=t.snap(name)
+            boxes=list(readpanels(t.path/('raw'+name+'.txt')))
+            ok(len(boxes)==int(nbox)>0,'box count',name)
+            lines=[]
+            total=0
+            for j,width,kind,raw,rows in boxes:
+                ok(width>0 and kind==b'personality','body type',name,width,kind)
+                en=dec(raw)
+                text=' '.join(dec(s) for s,_ in rows if s)
+                for s,col in rows:
+                    ok(len(s)<=width and len(s)==len(col),'width',name,j,dec(s))
+                    lines.append(dec(s))
+                if not en:continue
+                ok(text and not re.search(r'[a-zA-Z{}|\[\]]',text),'Latin text',name,j,text[:120])
+                if name==c:
+                    for part,ru in [('the words of ','стихи в жанре '),('the sound of ','музыку в стиле '),('the sight of ','танец ')]:
+                        if part in en:
+                            title=en.split(part,1)[-1].split(' and ')[0].split(', ')[0].split('.')[0].strip()
+                            ok(ru+'«'+title+'»' in text,name,'art form',part,title,text)
+                            stats['art forms']+=1
+                    if 'the color цвета ' in en:
+                        ok('цвет жжёной умбры' in text and 'цвета жжёной умбры цвет' not in text,'colour name',name,text)
+                        stats['genitive colour']+=1
+                    if 'абрикос' in en:
+                        ok('абрикосы' in en and 'абрикосы' in text,'saved plural',name,text)
+                        stats['saved fruit']+=1
+                if name!=d:continue
+                total+=1
+                try:value,form,key=sentence(en,parts)
+                except (AssertionError,ValueError,KeyError):
+                    ok(False,name,'unrecognised',en);continue
+                ok(value==text,'meaning',name,en,text,value)
+                seen.add(key)
+                stats[form]+=1
+                initial=re.match(r'\[C:(\d+):(\d+):(\d+)\]',en)
+                if initial:
+                    x,y,z=map(int,initial.groups())
+                    ok(set(b''.join(c for _,c in rows))=={x+8*y+64*z},'colour',name,en)
+                stats['paragraphs']+=1
+            if name==d:ok(total==1+int(nneeds),'need count',name,total,nneeds)
+            visible=[s[w-96:w-36].rstrip() for s in screen[20:h-5]]
+            expected=lines[int(offset):int(offset)+len(visible)]
+            expected+=['']*(len(visible)-len(expected))
+            stats['lines']+=sum(bool(s) for s in visible)
+            stats['scrolls']+=int(int(offset)>0)
+            for y,(s,r) in enumerate(zip(visible,expected)):
+                ok(s==r,'screen',name,y+20,s,r)
+            if name==e:ok(len(lines)-int(offset)<=len(visible),'missing end',name,len(lines),offset)
+    ok(len(residents)==7,'resident count',residents)
+    ok(stats['genitive colour']==stats['saved fruit']==1 and stats['art forms']>=12,'preference coverage')
+    stats['different']=len(seen)
+    return t.result('needs')
+
+if __name__=='__main__':
+    data=entries()
+    offline(data)
+    if sys.argv[1:]:sys.exit(not all([check(tag,data) for tag in sys.argv[1:]]))

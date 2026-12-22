@@ -1,0 +1,69 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+qaactors visit before
+qavisitor 56
+qaactors visit after
+key A_WAIT
+wait 220
+closehelp
+wait 45
+qaactors visit near
+snap near
+adreports said near
+chatdata choiceData near
+key A_TALK
+wait 15
+closehelp
+wait 15
+snap list
+adreports said list
+chatdata choiceData list
+game stateStart adventure conversation

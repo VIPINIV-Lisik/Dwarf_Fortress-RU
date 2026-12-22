@@ -1,0 +1,90 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 420
+wait 250
+snap mode
+click 78 29
+until legends/Default 420
+wait 45
+snap homeL
+books titles
+fields legFields
+tab 0
+wait 5
+click 55 27
+wait 16
+snap booksPage
+legpos 4 0
+snap list0
+legart reads0
+legpos 4 17
+snap list17
+legart reads17
+legpos 4 25
+snap list25
+legart reads25
+legpos 4 0
+wait 8
+click 5 10
+wait 8
+setfilter legend 161 227 164 227 233 165 165
+wait 10
+snap future
+legart seefuture
+fields fieldfuture page 1
+setfilter legend 143 144 142 146 136 130 142 143 142 145 146 128 130 139 133 141 136 133
+wait 10
+snap scroll
+legart seescroll
+fields fieldscroll page 1
+setfilter legend 171 238 164 168
+wait 10
+snap many
+legart seemany
+fields fieldmany page 1
+setfilter legend 170 224 165 245 244 225 226 236
+wait 10
+snap castle
+legart seecastle
+fields fieldcastle page 1
+setfilter legend 160 228 165 224 165 228 165
+wait 10
+snap stone
+legart seestone
+fields fieldstone page 1
+setfilter legend 245 171 165 173 243 173 173 235 165
+wait 10
+snap yo
+legart seeyo
+fields fieldyo page 1
+setfilter legend 245 171 165 173 165 173 173 235 165
+wait 10
+snap ye
+legart seeye
+fields fieldye page 1
+setfilter legend 239 239 239 239 239 239
+wait 10
+snap none
+legart seenone
+fields fieldnone page 1
+setfilter legend 
+wait 10
+snap all
+legart seeall
+fields fieldall page 1
+setfilter legend 143 142 132 130 133 139 136
+wait 10
+snap chosen
+legart seechosen
+fields fieldchosen page 1
+key SELECT
+wait 5
+snap chosenEntered
+legart entered
+click 9 13
+wait 15
+legend clicked 4 40
+snap opened
+quit

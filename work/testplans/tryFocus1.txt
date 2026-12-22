@@ -1,0 +1,222 @@
+snap init
+click 75 36
+wait 22
+click 74 36
+wait 28
+click 74 36
+until dwarfmode/Default
+wait 185
+closehelp
+wait 20
+snap fort
+needlevel 800
+key D_UNITLIST
+wait 14
+click 46 13
+wait 21
+click 109 13
+wait 18
+click 103 17
+wait 21
+snap F0x0
+sheetinfo sheetLog F0x0
+colors rawF0x0 personality
+sheetpos last
+wait 18
+snap F0x0More
+sheetinfo sheetLog F0x0More
+colors rawF0x0More personality
+key LEAVESCREEN
+wait 19
+needlevel 350
+key D_UNITLIST
+wait 14
+click 46 13
+wait 21
+click 109 13
+wait 18
+click 103 17
+wait 21
+snap F1x0
+sheetinfo sheetLog F1x0
+colors rawF1x0 personality
+sheetpos last
+wait 18
+snap F1x0More
+sheetinfo sheetLog F1x0More
+colors rawF1x0More personality
+key LEAVESCREEN
+wait 19
+needlevel 230
+key D_UNITLIST
+wait 14
+click 46 13
+wait 21
+click 109 13
+wait 18
+click 103 17
+wait 21
+snap F2x0
+sheetinfo sheetLog F2x0
+colors rawF2x0 personality
+sheetpos last
+wait 18
+snap F2x0More
+sheetinfo sheetLog F2x0More
+colors rawF2x0More personality
+key LEAVESCREEN
+wait 19
+needlevel 110
+key D_UNITLIST
+wait 14
+click 46 13
+wait 21
+click 109 13
+wait 18
+click 103 17
+wait 21
+snap F3x0
+sheetinfo sheetLog F3x0
+colors rawF3x0 personality
+sheetpos last
+wait 18
+snap F3x0More
+sheetinfo sheetLog F3x0More
+colors rawF3x0More personality
+key LEAVESCREEN
+wait 19
+needlevel 60
+key D_UNITLIST
+wait 14
+click 46 13
+wait 21
+click 109 13
+wait 18
+click 103 17
+wait 21
+snap F4x0
+sheetinfo sheetLog F4x0
+colors rawF4x0 personality
+sheetpos last
+wait 18
+snap F4x0More
+sheetinfo sheetLog F4x0More
+colors rawF4x0More personality
+key LEAVESCREEN
+wait 19
+needlevel 10
+key D_UNITLIST
+wait 14
+click 46 13
+wait 21
+click 109 13
+wait 18
+click 103 17
+wait 21
+snap F5x0
+sheetinfo sheetLog F5x0
+colors rawF5x0 personality
+sheetpos last
+wait 18
+snap F5x0More
+sheetinfo sheetLog F5x0More
+colors rawF5x0More personality
+key LEAVESCREEN
+wait 19
+needlevel -10
+key D_UNITLIST
+wait 14
+click 46 13
+wait 21
+click 109 13
+wait 18
+click 103 17
+wait 21
+snap F6x0
+sheetinfo sheetLog F6x0
+colors rawF6x0 personality
+sheetpos last
+wait 18
+snap F6x0More
+sheetinfo sheetLog F6x0More
+colors rawF6x0More personality
+key LEAVESCREEN
+wait 19
+needlevel -1100
+key D_UNITLIST
+wait 14
+click 46 13
+wait 21
+click 109 13
+wait 18
+click 103 17
+wait 21
+snap F7x0
+sheetinfo sheetLog F7x0
+colors rawF7x0 personality
+sheetpos last
+wait 18
+snap F7x0More
+sheetinfo sheetLog F7x0More
+colors rawF7x0More personality
+key LEAVESCREEN
+wait 19
+needlevel -4500
+key D_UNITLIST
+wait 14
+click 46 13
+wait 21
+click 109 13
+wait 18
+click 103 17
+wait 21
+snap F8x0
+sheetinfo sheetLog F8x0
+colors rawF8x0 personality
+sheetpos last
+wait 18
+snap F8x0More
+sheetinfo sheetLog F8x0More
+colors rawF8x0More personality
+key LEAVESCREEN
+wait 19
+needlevel -14000
+key D_UNITLIST
+wait 14
+click 46 13
+wait 21
+click 109 13
+wait 18
+click 103 17
+wait 21
+snap F9x0
+sheetinfo sheetLog F9x0
+colors rawF9x0 personality
+sheetpos last
+wait 18
+snap F9x0More
+sheetinfo sheetLog F9x0More
+colors rawF9x0More personality
+key LEAVESCREEN
+wait 19
+needlevel -29000
+key D_UNITLIST
+wait 14
+click 46 13
+wait 21
+click 109 13
+wait 18
+click 103 17
+wait 21
+snap F10x0
+sheetinfo sheetLog F10x0
+colors rawF10x0 personality
+sheetpos last
+wait 18
+snap F10x0More
+sheetinfo sheetLog F10x0More
+colors rawF10x0More personality
+key LEAVESCREEN
+wait 19
+needlevel restore
+quit

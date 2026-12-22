@@ -1,0 +1,172 @@
+snap init
+click 91 36
+wait 22
+click 90 36
+wait 28
+click 90 36
+until dwarfmode/Default
+wait 185
+closehelp
+wait 20
+snap fort
+key D_PAUSE
+wait 6700
+snap lived
+key D_PAUSE
+wait 24
+snap day
+key D_UNITLIST
+wait 21
+click 46 13
+wait 30
+snap Face0
+minddata mindLog Face0
+click 130 13
+wait 26
+untiltile 97 20 text 14
+snap Now0
+minddata mindLog Now0
+click 118 17
+wait 26
+snap Mem0
+minddata mindLog Mem0
+click 102 17
+wait 26
+untiltile 97 20 text 14
+snap Again0
+minddata mindLog Again0
+key LEAVESCREEN
+wait 25
+key D_UNITLIST
+wait 21
+click 46 16
+wait 30
+snap Face1
+minddata mindLog Face1
+click 130 13
+wait 26
+untiltile 97 20 text 14
+snap Now1
+minddata mindLog Now1
+click 118 17
+wait 26
+snap Mem1
+minddata mindLog Mem1
+click 102 17
+wait 26
+untiltile 97 20 text 14
+snap Again1
+minddata mindLog Again1
+key LEAVESCREEN
+wait 25
+key D_UNITLIST
+wait 21
+click 46 19
+wait 30
+snap Face2
+minddata mindLog Face2
+click 130 13
+wait 26
+untiltile 97 20 text 14
+snap Now2
+minddata mindLog Now2
+click 118 17
+wait 26
+snap Mem2
+minddata mindLog Mem2
+click 102 17
+wait 26
+untiltile 97 20 text 14
+snap Again2
+minddata mindLog Again2
+key LEAVESCREEN
+wait 25
+key D_UNITLIST
+wait 21
+click 46 22
+wait 30
+snap Face3
+minddata mindLog Face3
+click 130 13
+wait 26
+untiltile 97 20 text 14
+snap Now3
+minddata mindLog Now3
+click 118 17
+wait 26
+snap Mem3
+minddata mindLog Mem3
+click 102 17
+wait 26
+untiltile 97 20 text 14
+snap Again3
+minddata mindLog Again3
+key LEAVESCREEN
+wait 25
+key D_UNITLIST
+wait 21
+click 46 25
+wait 30
+snap Face4
+minddata mindLog Face4
+click 130 13
+wait 26
+untiltile 97 20 text 14
+snap Now4
+minddata mindLog Now4
+click 118 17
+wait 26
+snap Mem4
+minddata mindLog Mem4
+click 102 17
+wait 26
+untiltile 97 20 text 14
+snap Again4
+minddata mindLog Again4
+key LEAVESCREEN
+wait 25
+key D_UNITLIST
+wait 21
+click 46 28
+wait 30
+snap Face5
+minddata mindLog Face5
+click 130 13
+wait 26
+untiltile 97 20 text 14
+snap Now5
+minddata mindLog Now5
+click 118 17
+wait 26
+snap Mem5
+minddata mindLog Mem5
+click 102 17
+wait 26
+untiltile 97 20 text 14
+snap Again5
+minddata mindLog Again5
+key LEAVESCREEN
+wait 25
+key D_UNITLIST
+wait 21
+click 46 31
+wait 30
+snap Face6
+minddata mindLog Face6
+click 130 13
+wait 26
+untiltile 97 20 text 14
+snap Now6
+minddata mindLog Now6
+click 118 17
+wait 26
+snap Mem6
+minddata mindLog Mem6
+click 102 17
+wait 26
+untiltile 97 20 text 14
+snap Again6
+minddata mindLog Again6
+key LEAVESCREEN
+wait 25
+quit
