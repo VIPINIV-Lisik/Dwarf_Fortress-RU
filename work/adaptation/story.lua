@@ -162,6 +162,26 @@ local function attributed(a,holder,b,short)
     return a..' '..loc(b)..'. Устроители — '..bare(holder)
 end
 local events
+-- Only count complete lists with one article per person. Do not
+-- infer a count from commas inside a name or an incomplete phrase.
+local function people_count(list)
+    if list:sub(1,4)~='the ' then return end
+    local cleaned=list:gsub(', and the ',' and the ')
+    local _,last=cleaned:gsub(' and the ','')
+    if last~=1 then return end
+    local _,more=cleaned:gsub(', the ','')
+    local rest=cleaned:gsub(' and the ',''):gsub(', the ','')
+    if rest:find(',',1,true) or rest:find(' and ',1,true) or rest:find(' the ',1,true) then return end
+    return more+2
+end
+local function bodies(n)
+    local end2=n%100
+    if end2<11 or end2>14 then
+        if n%10==1 then return n..' тело' end
+        if n%10>=2 and n%10<=4 then return n..' тела' end
+    end
+    return n..' тел'
+end
 local function topic(s,short)
     local a,b,c,d,e,f
     local function who(x)return person(x,short)end
@@ -254,7 +274,7 @@ local function topic(s,short)
     if a then return (a=='skillful' and 'Удачная игра' or 'Неудачная игра')..'. '..lead(b)..' '..loc(c)..' ('..bare(d)..')' end
     a,b,c=s:match('^Неудачная попытка со стороны (.-) коррумпировать (.-) in (.+)$')
     if a then
-        if short then return 'Попытка подкупа. '..lead(a)..' и '..who(b)..' '..loc(c) end
+        if short then return 'Подкуп сорвался. '..lead(a)..' и '..who(b)..' '..loc(c) end
         return lead(a)..' безуспешно пытается подкупить '..target(b)..' '..loc(c)
     end
     a,b,c=s:match('^Коррумпирование (.-) by (.-) in (.+)$')
@@ -390,6 +410,7 @@ local function topic(s,short)
     a,b=s:match('^scouting of (.-) around (.+)$')
     if a then return lead(a)..' ведёт разведку в окрестностях '..G.gen(bare(b)) end
     a,b=s:match('^wandering of (.-) throughout (.+)$')
+    if a and bare(b)=='wilds' then return lead(a)..' странствует по диким землям' end
     if not a then a,b=s:match('^wandering of (.-) in (.+)$') end
     if a then return lead(a)..' странствует '..loc(b) end
     for _,q in ipairs({{'visit','посещает'},{'journey','отправляется в'},{'return','возвращается в'},{'flight','бежит в'},{'migration','переселяется в'},{'escape','спасается бегством в'}}) do
@@ -543,6 +564,11 @@ local function topic(s,short)
     a,b,c,d=s:match('^horrible mutilation of the (.-) of (.-) by (.-) in (.+)$')
     if a then
         local what=a=='body' and 'Надругательство над телом' or 'Надругательство над телами'
+        local count=short and a=='bodies' and people_count(b)
+        if count then
+            local form=count%10==1 and count%100~=11 and ' телом' or ' телами'
+            what='Надругательство над '..count..form
+        end
         return what..' '..loc(d)..' ('..bare(c)..')'..(short and '' or '. Погибшие — '..b:gsub(', and ',' и '):gsub(' and ',' и '):gsub('the ',''))
     end
     a,b,c,d=s:match('^impalement on (.-) of the bodies of (.-) by (.-) in (.+)$')
@@ -555,7 +581,9 @@ local function topic(s,short)
         local rope=b:gsub(' верёвкаs$','')
         local instrument=({['джут']='джутовые верёвки',['рами']='верёвки из рами',['лён']='льняные верёвки',['конопля']='пеньковые верёвки'})[rope] or 'верёвки из '..G.gen(rope)
         local who_=c:gsub(', and ',' и '):gsub(' and ',' и '):gsub('the ','')
-        return 'Тела на дереве '..quote(a)..' '..loc(e)..' ('..country(d)..')'..(short and '' or '. Использованы '..instrument..'. Погибшие — '..who_)
+        local count=short and people_count(c)
+        local what=count and bodies(count) or 'Тела'
+        return what..' на дереве '..quote(a)..' '..loc(e)..' ('..country(d)..')'..(short and '' or '. Использованы '..instrument..'. Погибшие — '..who_)
     end
     a=s:match('^[Bb]y (.+)$')
     if a then return 'Деяния. '..bare(a) end
@@ -603,6 +631,19 @@ local function small(s,n,full)
     if #v<=n then return v end
     v=events(s,true)
     if #v<=n then return v end
+    -- Omitting the attacker can collapse simultaneous raids on the same
+    -- settlement into one label. Keep all three names when they fit.
+    if v:find(' и разграбление ',1,true) then
+        local topic,_,year=date_part(G.clean(s))
+        local lost,site,won=bare(topic):match('^defeat of (.-) and pillaging of (.-) by (.+)$')
+        if won and year~='' then
+            local many=G.plural_group(bare(won))
+            local action=many and ' громят ' or ' громит '
+            local plunder=many and ', грабят ' or ', грабит '
+            local line=year..' г. '..quote(won)..action..quote(lost)..plunder..quote(site)
+            if #line<=n and not line:find('[A-Za-z]') then return line end
+        end
+    end
     -- Retain the full title for filtering. Menu labels favour the event
     -- and its participants, and use the place as a short qualifier.
     local z=v:gsub(' в краю «(.-)»',' — %1'):gsub(' под влиянием ',' по воле ')
@@ -663,13 +704,23 @@ local season_names={winter='Зима',spring='Весна',summer='Лето',autu
 local function compact(s,n,full)
     local v=small(s,n,full)
     local yr=v:match('^(%d+) г%. ')
-    if yr and #v+5<=n then
-        local season=s:match(' in the [a-z]+ ([a-z]+) of %d+$') or s:match(' in the mid([a-z]+) of %d+$')
-        local name=season_names[season]
-        if name then
-            local extra=name..' '..v
-            if #extra<=n then return extra end
-        end
+    if not yr then return v end
+    local phase,season,year=s:match(' in the ([a-z]+) ([a-z]+) of (%d+)$')
+    if not phase then
+        season,year=s:match(' in the mid([a-z]+) of (%d+)$')
+        phase='mid'
+    end
+    if yr~=year or not months[season] or (phase~='early' and phase~='mid' and phase~='late') then return v end
+    local when=phase=='early' and 'Начало' or phase=='late' and 'Конец' or 'Середина'
+    local detail=when..' '..months[season]..' '..v
+    if #detail<=n then return detail end
+    local brief=season_names[season]..' '..v
+    if #brief<=n then return brief end
+    -- Keep the season for two journeys carrying the same commodity.
+    local trade=brief:gsub(' г%. Торговля%. ', ' г. Сделка. ',1)
+    if trade~=brief then
+        trade=trade:gsub(' %((.-) — (.-)%)$', ' (%1—%2)')
+        if #trade<=n then return trade end
     end
     return v
 end

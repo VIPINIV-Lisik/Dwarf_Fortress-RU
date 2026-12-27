@@ -1,0 +1,108 @@
+click 76 45
+wait 16
+click 22 1
+wait 12
+untilcaption 10 64 143 165 224 165 173 244 225 173 244 169
+optdata scroll 34
+wait 10
+untilcaption 40 64 245 224 244 167 162 168 233 160
+wait 5
+snap begin
+optdata raw begin
+click 93 40
+wait 9
+untilcaption 40 64 146 244 171 236 170 244 32 245 224 244 167 162 168 233 165
+wait 5
+snap nick40x1
+click 93 40
+wait 9
+untilcaption 40 64 140 165 166 164 227 32 168 172 165 173 165 172
+wait 5
+snap nick40x2
+click 93 40
+wait 9
+untilcaption 40 64 130 172 165 225 226 244 32 168 172 165 173 168
+wait 5
+snap nick40x3
+click 93 43
+wait 9
+untilcaption 43 64 146 244 171 236 170 244 32 245 224 244 167 162 168 233 165
+wait 5
+snap nick43x1
+click 93 43
+wait 9
+untilcaption 43 64 140 165 166 164 227 32 168 172 165 173 165 172
+wait 5
+snap nick43x2
+click 93 43
+wait 9
+untilcaption 43 64 130 172 165 225 226 244 32 168 172 165 173 168
+wait 5
+snap nick43x3
+click 93 46
+wait 9
+untilcaption 46 64 146 244 171 236 170 244 32 245 224 244 167 162 168 233 165
+wait 5
+snap nick46x1
+click 93 46
+wait 9
+untilcaption 46 64 140 165 166 164 227 32 168 172 165 173 165 172
+wait 5
+snap nick46x2
+click 93 46
+wait 9
+untilcaption 46 64 130 172 165 225 226 244 32 168 172 165 173 168
+wait 5
+snap nick46x3
+optdata scroll 17
+wait 9
+untilcaption 19 64 141 160 231 160 171 236 173 160 239
+wait 5
+snap path
+click 68 19
+wait 7
+untilcaption 20 64 244 226 32 49 32 164 244 32 49 54
+wait 5
+snap editing
+game mod settings
+key LEAVESCREEN
+wait 9
+untiltile 67 19 text 70
+wait 5
+snap discard
+click 31 1
+wait 10
+untilcaption 7 64 130 235 161 244 224
+wait 5
+snap beforeKeys
+optkeys common
+click 112 7
+wait 10
+untiltile 27 13 clear 70
+wait 5
+snap adding
+game addData settings
+key LEAVESCREEN
+wait 12
+untiltile 27 13 text 70
+wait 5
+snap postAdd
+click 90 19
+wait 10
+untiltile 27 19 text 70
+wait 5
+snap binding
+game bindData settings
+key LEAVESCREEN
+wait 12
+untiltile 85 19 text 70
+wait 5
+snap postEdit
+optkeys after
+key LEAVESCREEN
+wait 13
+until title/Default
+untilcaption 45 64 141 160 225 226 224 244 169 170 168
+wait 5
+snap back
+quit

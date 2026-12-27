@@ -1,0 +1,605 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples mixed
+key D_STOCKS
+wait 12
+closehelp
+wait 10
+snap initial
+stockdump contents
+stockpage 0
+wait 10
+click 13 7
+wait 11
+fortstockrows dataBag00 BAG 0
+wait 9
+snap pickBag00
+click 146 13
+wait 11
+untiltile 101 7 text 6
+snap viewBag00
+game metaBag00 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 7
+wait 11
+fortstockrows dataBag01 BAG 0
+wait 9
+snap pickBag01
+click 146 19
+wait 11
+untiltile 101 7 text 6
+snap viewBag01
+game metaBag01 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 7
+wait 11
+fortstockrows dataBag02 BAG 0
+wait 9
+snap pickBag02
+click 146 25
+wait 11
+untiltile 101 7 text 6
+snap viewBag02
+game metaBag02 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 7
+wait 11
+fortstockrows dataBag03 BAG 0
+wait 9
+snap pickBag03
+click 146 31
+wait 11
+untiltile 101 7 text 6
+snap viewBag03
+game metaBag03 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 7
+wait 11
+fortstockrows dataBag04 BAG 0
+wait 9
+snap pickBag04
+click 146 34
+wait 11
+untiltile 101 7 text 6
+snap viewBag04
+game metaBag04 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 7
+wait 11
+fortstockrows dataBag05 BAG 0
+wait 9
+snap pickBag05
+click 146 37
+wait 11
+untiltile 101 7 text 6
+snap viewBag05
+game metaBag05 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 7
+wait 11
+fortstockrows dataBag06 BAG 0
+wait 9
+snap pickBag06
+click 146 40
+wait 11
+untiltile 101 7 text 6
+snap viewBag06
+game metaBag06 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 7
+wait 11
+fortstockrows dataBag07 BAG 0
+wait 9
+snap pickBag07
+click 146 43
+wait 11
+untiltile 101 7 text 6
+snap viewBag07
+game metaBag07 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 7
+wait 11
+fortstockrows dataBag08 BAG 0
+wait 9
+snap pickBag08
+click 146 46
+wait 11
+untiltile 101 7 text 6
+snap viewBag08
+game metaBag08 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 7
+wait 11
+fortstockrows dataBag09 BAG 0
+wait 9
+snap pickBag09
+click 146 49
+wait 11
+untiltile 101 7 text 6
+snap viewBag09
+game metaBag09 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 7
+wait 11
+fortstockrows dataBag10 BAG 0
+wait 9
+snap pickBag10
+click 146 52
+wait 11
+untiltile 101 7 text 6
+snap viewBag10
+game metaBag10 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel00 BARREL 0
+wait 9
+snap pickBarrel00
+click 144 13
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel00
+game metaBarrel00 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel01 BARREL 0
+wait 9
+snap pickBarrel01
+click 144 19
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel01
+game metaBarrel01 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel02 BARREL 0
+wait 9
+snap pickBarrel02
+click 144 22
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel02
+game metaBarrel02 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel03 BARREL 0
+wait 9
+snap pickBarrel03
+click 144 28
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel03
+game metaBarrel03 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel04 BARREL 0
+wait 9
+snap pickBarrel04
+click 144 34
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel04
+game metaBarrel04 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel05 BARREL 0
+wait 9
+snap pickBarrel05
+click 144 37
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel05
+game metaBarrel05 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel06 BARREL 0
+wait 9
+snap pickBarrel06
+click 144 43
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel06
+game metaBarrel06 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel07 BARREL 0
+wait 9
+snap pickBarrel07
+click 144 49
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel07
+game metaBarrel07 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel08 BARREL 0
+wait 9
+snap pickBarrel08
+click 144 52
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel08
+game metaBarrel08 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel09 BARREL 0
+wait 9
+snap pickBarrel09
+click 144 58
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel09
+game metaBarrel09 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel10 BARREL 27
+wait 9
+snap pickBarrel10
+click 144 37
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel10
+game metaBarrel10 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel11 BARREL 27
+wait 9
+snap pickBarrel11
+click 144 40
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel11
+game metaBarrel11 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel12 BARREL 27
+wait 9
+snap pickBarrel12
+click 144 46
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel12
+game metaBarrel12 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel13 BARREL 27
+wait 9
+snap pickBarrel13
+click 144 49
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel13
+game metaBarrel13 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 10
+click 13 46
+wait 11
+fortstockrows dataBarrel14 BARREL 27
+wait 9
+snap pickBarrel14
+click 144 55
+wait 11
+untiltile 101 7 text 6
+snap viewBarrel14
+game metaBarrel14 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 10
+click 13 13
+wait 11
+fortstockrows dataSeeds00 SEEDS 0
+wait 9
+snap pickSeeds00
+click 144 13
+wait 11
+untiltile 101 7 text 6
+snap viewSeeds00
+game metaSeeds00 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 10
+click 13 13
+wait 11
+fortstockrows dataSeeds01 SEEDS 0
+wait 9
+snap pickSeeds01
+click 144 31
+wait 11
+untiltile 101 7 text 6
+snap viewSeeds01
+game metaSeeds01 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 10
+click 13 13
+wait 11
+fortstockrows dataSeeds02 SEEDS 0
+wait 9
+snap pickSeeds02
+click 144 49
+wait 11
+untiltile 101 7 text 6
+snap viewSeeds02
+game metaSeeds02 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 10
+click 13 13
+wait 11
+fortstockrows dataSeeds03 SEEDS 54
+wait 9
+snap pickSeeds03
+click 144 13
+wait 11
+untiltile 101 7 text 6
+snap viewSeeds03
+game metaSeeds03 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 10
+click 13 13
+wait 11
+fortstockrows dataSeeds04 SEEDS 54
+wait 9
+snap pickSeeds04
+click 144 31
+wait 11
+untiltile 101 7 text 6
+snap viewSeeds04
+game metaSeeds04 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 10
+click 13 13
+wait 11
+fortstockrows dataSeeds05 SEEDS 54
+wait 9
+snap pickSeeds05
+click 144 49
+wait 11
+untiltile 101 7 text 6
+snap viewSeeds05
+game metaSeeds05 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 11
+click 13 7
+wait 10
+snap back
+stockdump after
+key LEAVESCREEN
+wait 9
+snap finished
+quit

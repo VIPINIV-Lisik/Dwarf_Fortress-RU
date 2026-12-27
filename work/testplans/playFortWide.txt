@@ -1,0 +1,141 @@
+snap init
+click 91 36
+wait 22
+click 90 36
+wait 28
+click 90 36
+until dwarfmode/Default
+wait 185
+closehelp
+wait 20
+snap fort
+key D_UNITLIST
+wait 18
+snap units0
+click 46 13
+wait 19
+snap face0
+pens fields0 17 42
+click 109 15
+wait 21
+snap gear0
+key LEAVESCREEN
+wait 15
+key D_UNITLIST
+wait 18
+snap units1
+click 46 16
+wait 19
+snap face1
+pens fields1 17 42
+click 109 15
+wait 21
+snap gear1
+key LEAVESCREEN
+wait 15
+key D_UNITLIST
+wait 18
+snap units2
+click 46 19
+wait 19
+snap face2
+pens fields2 17 42
+click 109 15
+wait 21
+snap gear2
+key LEAVESCREEN
+wait 15
+key D_UNITLIST
+wait 18
+snap units3
+click 46 22
+wait 19
+snap face3
+pens fields3 17 42
+click 109 15
+wait 21
+snap gear3
+key LEAVESCREEN
+wait 15
+key D_UNITLIST
+wait 18
+snap units4
+click 46 25
+wait 19
+snap face4
+pens fields4 17 42
+click 109 15
+wait 21
+snap gear4
+key LEAVESCREEN
+wait 15
+key D_UNITLIST
+wait 18
+snap units5
+click 46 28
+wait 19
+snap face5
+pens fields5 17 42
+click 109 15
+wait 21
+snap gear5
+key LEAVESCREEN
+wait 15
+key D_UNITLIST
+wait 18
+snap units6
+click 46 31
+wait 19
+snap face6
+pens fields6 17 42
+click 109 15
+wait 21
+snap gear6
+key LEAVESCREEN
+wait 15
+key D_BUILDING
+wait 18
+closehelp
+wait 14
+snap build
+key LEAVESCREEN
+wait 20
+key D_JOBLIST
+wait 17
+closehelp
+wait 17
+snap jobs
+key LEAVESCREEN
+wait 19
+key D_STOCKPILES
+wait 11
+closehelp
+wait 11
+snap newPiles
+mappoint locPile 892 490 place
+wait 10
+mappoint locPile 990 580 place
+wait 12
+snap choosePile
+game pileStage stockpile
+click 38 6
+wait 14
+snap pileAgain
+game pileA stockpile
+game pTools stockpile_tools
+click 21 36
+wait 14
+snap customOpen
+pilepos 0
+wait 6
+click 17 10
+wait 9
+snap cm0
+game cSub0 custom_stockpile sub_mode
+pilepos - 0
+wait 5
+click 49 10
+wait 8
+piledump cSpec c0s0
+snap c0s0
+quit

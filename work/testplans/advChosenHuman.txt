@@ -1,0 +1,70 @@
+snap title
+click 73 36
+wait 22
+picklocal region20832
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20832 65
+snap fate
+fields baseDestiny
+click 38 19
+wait 30
+snap favor
+fields chosenFate
+click 78 63
+wait 38
+snap race0
+pickhero HUMAN
+snap race1
+click 6 63
+wait 24
+snap civ0
+fields originsInfo
+lifelist origins
+click 6 63
+wait 32
+lifecheck home
+fields chosenInfo
+fields chosenFields csheet 0
+lifecheck homeInfo 4 26
+click 12 23
+wait 15
+lifecheck roles
+lifecareers all
+lifecheck roleInfo 4 26
+click 25 23
+wait 15
+lifecheck worship
+lifecheck temple 4 26
+click 4 26
+wait 11
+lifecheck dedication
+click 4 59
+wait 8
+click 4 59
+wait 8
+click 4 59
+wait 8
+click 4 59
+wait 8
+lifecheck faith0
+click 18 59
+wait 8
+lifecheck faith1
+click 18 59
+wait 8
+lifecheck faith2
+click 18 59
+wait 8
+lifecheck faith3
+click 18 59
+wait 8
+lifecheck faith4
+click 2 23
+wait 10
+lifecheck returnHome
+quit

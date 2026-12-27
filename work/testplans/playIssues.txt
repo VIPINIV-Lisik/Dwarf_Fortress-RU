@@ -1,0 +1,83 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+key A_INV_LOOK
+wait 24
+closehelp
+wait 16
+snap pack
+bagitems bagRaw pack
+bagslot COIN 1
+wait 17
+snap actgold
+bagitems bagRaw actgold
+bagshow
+wait 24
+game fieldsgold view_sheets
+coinview gold
+key LEAVESCREEN
+wait 12
+key LEAVESCREEN
+wait 14
+bagslot COIN 2
+wait 17
+snap actsilver
+bagitems bagRaw actsilver
+bagshow
+wait 24
+game fieldssilver view_sheets
+coinview silver
+key LEAVESCREEN
+wait 12
+key LEAVESCREEN
+wait 14
+snap back
+bagitems bagRaw back
+quit

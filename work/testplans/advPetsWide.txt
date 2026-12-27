@@ -1,0 +1,515 @@
+snap title
+click 89 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 4 28
+wait 6
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+petcheck dwarf0
+click 187 41
+wait 6
+petcheck goose
+click 187 44
+wait 6
+petcheck gosling
+click 187 23
+wait 6
+petcheck three
+click 190 57
+wait 6
+petcheck dwarf1
+click 190 57
+wait 6
+petcheck dwarf2
+click 190 57
+wait 6
+petcheck dwarf3
+click 190 57
+wait 6
+petcheck dwarf4
+click 187 17
+wait 6
+petcheck hunter
+click 187 32
+wait 6
+petcheck war
+click 91 17
+wait 6
+petcheck removed
+click 187 17
+wait 6
+petcheck poor
+click 190 57
+wait 6
+petcheck dwarf5
+pens lastDwarf 16 64
+click 106 64
+wait 9
+snap addMember
+click 12 19
+wait 5
+click 6 64
+wait 10
+snap foreign
+click 6 64
+wait 14
+snap humanHome
+click 90 64
+wait 12
+snap humanSkills
+click 90 64
+wait 12
+snap humanApp
+click 90 64
+wait 12
+snap humanChar
+click 90 64
+wait 12
+snap humanItems
+click 90 64
+wait 12
+petcheck human0
+click 187 20
+wait 6
+petcheck adopted
+click 190 59
+wait 6
+petcheck human1
+click 190 59
+wait 6
+petcheck human2
+click 190 59
+wait 6
+petcheck human3
+click 190 59
+wait 6
+petcheck human4
+click 190 59
+wait 6
+petcheck human5
+click 190 59
+wait 6
+petcheck human6
+click 190 59
+wait 6
+petcheck human7
+click 190 59
+wait 6
+petcheck human8
+click 190 59
+wait 6
+petcheck human9
+click 190 59
+wait 6
+petcheck human10
+click 190 59
+wait 6
+petcheck human11
+click 190 59
+wait 6
+petcheck human12
+click 190 59
+wait 6
+petcheck human13
+click 190 59
+wait 6
+petcheck human14
+click 190 59
+wait 6
+petcheck human15
+click 190 59
+wait 6
+petcheck human16
+click 190 59
+wait 6
+petcheck human17
+click 190 59
+wait 6
+petcheck human18
+click 190 59
+wait 6
+petcheck human19
+click 190 59
+wait 6
+petcheck human20
+click 190 59
+wait 6
+petcheck human21
+click 190 59
+wait 6
+petcheck human22
+click 190 59
+wait 6
+petcheck human23
+click 190 59
+wait 6
+petcheck human24
+click 190 59
+wait 6
+petcheck human25
+click 190 59
+wait 6
+petcheck human26
+click 190 59
+wait 6
+petcheck human27
+click 190 59
+wait 6
+petcheck human28
+click 190 59
+wait 6
+petcheck human29
+click 190 59
+wait 6
+petcheck human30
+click 190 59
+wait 6
+petcheck human31
+click 190 59
+wait 6
+petcheck human32
+click 190 59
+wait 6
+petcheck human33
+click 190 59
+wait 6
+petcheck human34
+click 190 59
+wait 6
+petcheck human35
+click 190 59
+wait 6
+petcheck human36
+click 190 59
+wait 6
+petcheck human37
+click 190 59
+wait 6
+petcheck human38
+click 190 59
+wait 6
+petcheck human39
+click 190 59
+wait 6
+petcheck human40
+click 190 59
+wait 6
+petcheck human41
+click 190 59
+wait 6
+petcheck human42
+click 190 59
+wait 6
+petcheck human43
+click 190 59
+wait 6
+petcheck human44
+click 190 59
+wait 6
+petcheck human45
+click 190 59
+wait 6
+petcheck human46
+click 190 59
+wait 6
+petcheck human47
+click 190 59
+wait 6
+petcheck human48
+click 190 59
+wait 6
+petcheck human49
+click 190 59
+wait 6
+petcheck human50
+click 190 59
+wait 6
+petcheck human51
+click 190 59
+wait 6
+petcheck human52
+click 190 59
+wait 6
+petcheck human53
+click 190 59
+wait 6
+petcheck human54
+click 190 59
+wait 6
+petcheck human55
+click 190 59
+wait 6
+petcheck human56
+click 190 59
+wait 6
+petcheck human57
+click 190 59
+wait 6
+petcheck human58
+click 190 59
+wait 6
+petcheck human59
+click 190 59
+wait 6
+petcheck human60
+click 190 59
+wait 6
+petcheck human61
+click 190 59
+wait 6
+petcheck human62
+click 190 59
+wait 6
+petcheck human63
+click 190 59
+wait 6
+petcheck human64
+click 190 59
+wait 6
+petcheck human65
+click 190 59
+wait 6
+petcheck human66
+click 190 59
+wait 6
+petcheck human67
+click 190 59
+wait 6
+petcheck human68
+click 190 59
+wait 6
+petcheck human69
+click 190 59
+wait 6
+petcheck human70
+click 190 59
+wait 6
+petcheck human71
+click 190 59
+wait 6
+petcheck human72
+click 190 59
+wait 6
+petcheck human73
+click 190 59
+wait 6
+petcheck human74
+click 190 59
+wait 6
+petcheck human75
+click 190 59
+wait 6
+petcheck human76
+click 190 59
+wait 6
+petcheck human77
+click 190 59
+wait 6
+petcheck human78
+click 190 59
+wait 6
+petcheck human79
+click 190 59
+wait 6
+petcheck human80
+click 190 59
+wait 6
+petcheck human81
+click 190 59
+wait 6
+petcheck human82
+click 190 59
+wait 6
+petcheck human83
+click 190 59
+wait 6
+petcheck human84
+click 190 59
+wait 6
+petcheck human85
+click 190 59
+wait 6
+petcheck human86
+click 190 59
+wait 6
+petcheck human87
+click 190 59
+wait 6
+petcheck human88
+click 190 59
+wait 6
+petcheck human89
+click 190 59
+wait 6
+petcheck human90
+click 190 59
+wait 6
+petcheck human91
+click 190 59
+wait 6
+petcheck human92
+click 190 59
+wait 6
+petcheck human93
+click 190 59
+wait 6
+petcheck human94
+click 190 59
+wait 6
+petcheck human95
+click 190 59
+wait 6
+petcheck human96
+click 190 59
+wait 6
+petcheck human97
+click 190 59
+wait 6
+petcheck human98
+click 190 59
+wait 6
+petcheck human99
+click 190 59
+wait 6
+petcheck human100
+click 190 59
+wait 6
+petcheck human101
+click 190 59
+wait 6
+petcheck human102
+click 190 59
+wait 6
+petcheck human103
+click 190 59
+wait 6
+petcheck human104
+click 190 59
+wait 6
+petcheck human105
+click 190 59
+wait 6
+petcheck human106
+click 190 59
+wait 6
+petcheck human107
+click 190 59
+wait 6
+petcheck human108
+click 190 59
+wait 6
+petcheck human109
+click 190 59
+wait 6
+petcheck human110
+click 190 59
+wait 6
+petcheck human111
+click 190 59
+wait 6
+petcheck human112
+click 190 59
+wait 6
+petcheck human113
+click 190 59
+wait 6
+petcheck human114
+click 190 59
+wait 6
+petcheck human115
+click 190 59
+wait 6
+petcheck human116
+click 190 59
+wait 6
+petcheck human117
+click 190 59
+wait 6
+petcheck human118
+click 190 59
+wait 6
+petcheck human119
+click 190 59
+wait 6
+petcheck human120
+click 190 59
+wait 6
+petcheck human121
+click 190 59
+wait 6
+petcheck human122
+click 190 59
+wait 6
+petcheck human123
+click 190 59
+wait 6
+petcheck human124
+click 190 59
+wait 6
+petcheck human125
+click 190 59
+wait 6
+petcheck human126
+click 190 59
+wait 6
+petcheck human127
+click 190 59
+wait 6
+petcheck human128
+click 190 59
+wait 6
+petcheck human129
+click 190 59
+wait 6
+petcheck human130
+click 190 59
+wait 6
+petcheck human131
+click 190 59
+wait 6
+petcheck human132
+click 190 59
+wait 6
+petcheck human133
+click 190 59
+wait 6
+petcheck human134
+click 77 64
+wait 12
+snap party
+quit

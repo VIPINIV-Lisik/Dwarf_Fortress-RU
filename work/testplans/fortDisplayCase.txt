@@ -1,0 +1,276 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples standard
+checkshops buildings before
+fortroom roof inside
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_CHAIR
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickChair
+fortplacement pickDataChair
+click 82 14
+wait 9
+snap orderChair
+checkshops buildings stepChair
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_BOOKCASE
+wait 8
+plotclick 1 14 14
+wait 9
+snap pickBookcase
+fortplacement pickDataBookcase
+click 16 14
+wait 9
+snap orderBookcase
+checkshops buildings stepBookcase
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_DISPLAY_FURNITURE
+wait 8
+plotclick 3 14 14
+wait 9
+snap pickDisplayFurniture
+fortplacement pickDataDisplayFurniture
+click 16 14
+wait 9
+snap orderDisplayFurniture
+checkshops buildings stepDisplayFurniture
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_OFFERING_PLACE
+wait 8
+plotclick 4 14 14
+wait 9
+snap pickOfferingPlace
+fortplacement pickDataOfferingPlace
+click 82 14
+wait 9
+snap orderOfferingPlace
+checkshops buildings stepOfferingPlace
+key D_JOBLIST
+wait 10
+closehelp
+wait 10
+snap jobs
+fortjobs earlyJobs
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 125
+key D_PAUSE
+wait 10
+key D_JOBLIST
+wait 9
+snap active
+fortjobs activeJobs
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 10
+closehelp
+wait 9
+snap working
+citizendump activeNames
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 700
+fortroomready
+wait 10
+snap completed
+checkshops buildings done
+plotclick 2 14 14
+wait 9
+snap viewChair
+game cardChair view_sheets
+click 113 6
+wait 9
+snap removeChair
+checkshops buildings removeChair
+key LEAVESCREEN
+wait 9
+plotclick 1 14 14
+wait 9
+snap viewBookcase
+game cardBookcase view_sheets
+click 113 6
+wait 9
+snap removeBookcase
+checkshops buildings removeBookcase
+key LEAVESCREEN
+wait 9
+plotclick 3 14 14
+wait 9
+snap viewDisplayFurniture
+game cardDisplayFurniture view_sheets
+click 73 33
+wait 10
+snap exhibit
+game exStock stocks
+game exWindow assign_display_item
+click 13 37
+wait 9
+snap pants
+game exPants assign_display_item
+click 13 40
+wait 9
+snap armor
+game exArmor assign_display_item
+click 13 52
+wait 9
+snap buckets
+game exBuckets assign_display_item
+fortdisplay exBefore
+click 126 13
+wait 12
+snap chosen
+fortdisplay exChosen
+click 126 13
+wait 12
+snap returnBucket
+fortdisplay exReturn
+fortdisplay list0 0
+wait 9
+snap display0
+fortdisplay list17 17
+wait 9
+snap display17
+fortdisplay list34 34
+wait 9
+snap display34
+fortdisplay list51 51
+wait 9
+snap display51
+fortdisplay list68 68
+wait 9
+snap display68
+fortdisplay list75 75
+wait 9
+snap display75
+fortdisplay listStatues 59
+wait 10
+click 12 16
+wait 10
+snap listedStatue
+fortdisplay forStatue
+game exStatue assign_display_item
+key LEAVESCREEN
+wait 9
+snap afterExhibit
+plotclick 3 14 14
+wait 9
+snap backCase
+click 113 6
+wait 9
+untiltile 64 13 text 12
+snap removeDisplayFurniture
+checkshops buildings removeDisplayFurniture
+key LEAVESCREEN
+wait 9
+plotclick 4 14 14
+wait 9
+snap viewOfferingPlace
+game cardOfferingPlace view_sheets
+click 113 6
+wait 9
+snap removeOfferingPlace
+checkshops buildings removeOfferingPlace
+key LEAVESCREEN
+wait 9
+key D_JOBLIST
+wait 9
+snap actions
+fortjobs toRemove
+key LEAVESCREEN
+wait 9
+plotclick 2 14 14
+wait 9
+snap pendingChair
+click 68 16
+wait 9
+snap againChair
+key LEAVESCREEN
+wait 9
+plotclick 1 14 14
+wait 9
+snap pendingBookcase
+click 68 16
+wait 9
+snap againBookcase
+key LEAVESCREEN
+wait 9
+plotclick 3 14 14
+wait 9
+snap pendingDisplayFurniture
+click 68 16
+wait 9
+snap againDisplayFurniture
+key LEAVESCREEN
+wait 9
+plotclick 4 14 14
+wait 9
+snap pendingOfferingPlace
+click 68 16
+wait 9
+snap againOfferingPlace
+key LEAVESCREEN
+wait 9
+checkshops buildings restored
+fortroom roof restore
+key D_STOCKS
+wait 12
+closehelp
+wait 12
+stockdump contents
+stockpage 0
+wait 9
+snap stores0
+stockpage 17
+wait 9
+snap stores17
+stockpage 34
+wait 9
+snap stores34
+stockpage 51
+wait 9
+snap stores51
+stockpage 68
+wait 9
+snap stores68
+stockpage 75
+wait 9
+snap stores75
+key LEAVESCREEN
+wait 12
+snap done
+quit

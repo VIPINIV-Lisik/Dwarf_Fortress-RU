@@ -1,0 +1,261 @@
+snap start
+click 94 42
+until new_arena
+wait 22
+snap arenaMap
+fields arenaCfg
+click 6 5
+wait 12
+snap arenaChosen
+click 153 64
+until dwarfmode/DWARF_ARENA 2800
+wait 28
+snap here
+key D_PAUSE
+wait 9
+wait 37
+key ARENA_CREATE_CREATURE
+until dwarfmode/DWARF_ARENA/ConfigureUnit 85
+untilcaption 10 50 141 160 162 235 170 168
+wait 24
+snap firstUnit
+glyphs unitTitle 5 7 0 124
+glyphs genderList 16 22 12 38
+arenarows races
+optcreature raw firstUnit
+optunitscan
+wait 19
+click 147 6
+wait 23
+untilcaption 6 52 57 57 57 57
+snap team9999
+optcreature raw team9999
+click 143 6
+wait 26
+untilcaption 7 52 129 165 167 32 170 244 172 160 173 164 235
+snap neutral
+optcreature raw neutral
+arenatarget GIANT_ELK 0
+wait 23
+snap race0
+glyphs raceMeta0 16 22 12 70
+optcreature raw race0
+click 18 16
+wait 23
+snap sel0
+glyphs selMeta0 6 6 12 95
+optcreature raw sel0
+arenatarget ELK 0
+wait 23
+snap race1
+glyphs raceMeta1 16 22 12 70
+optcreature raw race1
+click 18 16
+wait 23
+snap sel1
+glyphs selMeta1 6 6 12 95
+optcreature raw sel1
+arenatarget ELK_MAN 0
+wait 23
+snap race2
+glyphs raceMeta2 16 22 12 70
+optcreature raw race2
+click 18 16
+wait 23
+snap sel2
+glyphs selMeta2 6 6 12 95
+optcreature raw sel2
+arenatarget MOOSE 0
+wait 23
+snap race3
+glyphs raceMeta3 16 22 12 70
+optcreature raw race3
+click 18 16
+wait 23
+snap sel3
+glyphs selMeta3 6 6 12 95
+optcreature raw sel3
+arenatarget BADGER 0
+wait 23
+snap race4
+glyphs raceMeta4 16 22 12 70
+optcreature raw race4
+click 18 16
+wait 23
+snap sel4
+glyphs selMeta4 6 6 12 95
+optcreature raw sel4
+arenatarget DWARF 0
+wait 23
+snap race5
+glyphs raceMeta5 16 22 12 70
+optcreature raw race5
+click 18 16
+wait 23
+snap sel5
+glyphs selMeta5 6 6 12 95
+optcreature raw sel5
+arenatarget DOG 0
+wait 23
+snap race6
+glyphs raceMeta6 16 22 12 70
+optcreature raw race6
+click 18 16
+wait 23
+snap sel6
+glyphs selMeta6 6 6 12 95
+optcreature raw sel6
+arenatarget GIANT_BROWN_RECLUSE_SPIDER 0
+wait 23
+snap race7
+glyphs raceMeta7 16 22 12 70
+optcreature raw race7
+click 18 16
+wait 23
+snap sel7
+glyphs selMeta7 6 6 12 95
+optcreature raw sel7
+arenatarget COLOSSUS_BRONZE 0
+wait 23
+snap race8
+glyphs raceMeta8 16 22 12 70
+optcreature raw race8
+click 18 16
+wait 23
+snap sel8
+glyphs selMeta8 6 6 12 95
+optcreature raw sel8
+optcreature page 0
+wait 24
+snap resetRace
+optfocus
+wait 18
+game field arena_unit
+snap entered
+optfilter unit 132 130 128 144
+wait 22
+snap match0
+glyphs gmatch0 16 40 12 67
+optcreature raw match0
+arenarows list0
+optfilter unit 139 142 145 156
+wait 22
+snap match1
+glyphs gmatch1 16 40 12 67
+optcreature raw match1
+arenarows list1
+click 18 16
+wait 23
+snap picked1
+optcreature raw picked1
+optfocus
+wait 17
+optfilter unit 130 128 143 136 146 136
+wait 22
+snap match2
+glyphs gmatch2 16 40 12 67
+optcreature raw match2
+arenarows list2
+click 18 16
+wait 23
+snap picked2
+optcreature raw picked2
+optfocus
+wait 17
+optfilter unit 145 142 129 128 138
+wait 22
+snap match3
+glyphs gmatch3 16 40 12 67
+optcreature raw match3
+arenarows list3
+optfilter unit 145 139 142 141
+wait 22
+snap match4
+glyphs gmatch4 16 40 12 67
+optcreature raw match4
+arenarows list4
+optfilter unit 139 242 141
+wait 22
+snap match5
+glyphs gmatch5 16 40 12 67
+optcreature raw match5
+arenarows list5
+optfilter unit 143 144 142 130 133 144 138 128
+wait 22
+snap match6
+glyphs gmatch6 16 40 12 67
+optcreature raw match6
+arenarows list6
+optfilter unit 139 142 145 136 149 128
+wait 22
+snap match7
+glyphs gmatch7 16 40 12 67
+optcreature raw match7
+arenarows list7
+click 18 16
+wait 23
+snap picked7
+optcreature raw picked7
+optfocus
+wait 17
+optfilter unit 231 165 171 244 162 165 170 45 162 160 245 168 226 168
+wait 22
+snap match8
+glyphs gmatch8 16 40 12 67
+optcreature raw match8
+arenarows list8
+optfilter unit 166 133 173 153 168 141 160 45 130 128 245 168 226 168
+wait 22
+snap match9
+glyphs gmatch9 16 40 12 67
+optcreature raw match9
+arenarows list9
+click 18 16
+wait 23
+snap picked9
+optcreature raw picked9
+optfocus
+wait 17
+optfilter unit 139 142 145 156 45 145 128 140 133 150
+wait 22
+snap match10
+glyphs gmatch10 16 40 12 67
+optcreature raw match10
+arenarows list10
+click 18 16
+wait 23
+snap picked10
+optcreature raw picked10
+optfocus
+wait 17
+optfilter unit 131 136 131 128 141 146 145 138 136 137 32 130 128 143 136 146 136
+wait 22
+snap match11
+glyphs gmatch11 16 40 12 67
+optcreature raw match11
+arenarows list11
+click 18 16
+wait 23
+snap picked11
+optcreature raw picked11
+optfocus
+wait 17
+optfilter unit 130 160 143 168 146 168
+wait 22
+snap match12
+glyphs gmatch12 16 40 12 67
+optcreature raw match12
+arenarows list12
+click 18 16
+wait 23
+snap picked12
+optcreature raw picked12
+optfocus
+wait 17
+optfilter unit 
+wait 22
+snap match13
+glyphs gmatch13 16 40 12 67
+optcreature raw match13
+arenarows list13
+quit

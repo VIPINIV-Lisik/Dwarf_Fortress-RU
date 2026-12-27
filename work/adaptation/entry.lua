@@ -10,8 +10,27 @@ local function use(file)
     return assert(loadfile('df-ru/adaptation/'..file..'.lua'))()
 end
 local G=use('grammar').load('df-ru/phrases.txt')
+use('bestiary')(G)
+use('english')(G)
+use('inscriptions')(G)
+use('subjects')(G)
+use('literature')(G)
+use('bonds')(G)
+use('duels')(G)
+use('battles')(G)
+use('incidents')(G)
+use('manuscripts')(G)
+use('communities')(G)
+use('offices')(G)
+use('construction')(G)
+use('journeys')(G)
+use('deaths')(G)
+use('chronicle')(G)
+use('long_history')(G)
+use('intrigue')(G)
+use('annals')(G)
 local handlers={}
-for _,module in ipairs({'names','titles','narrative','chapters','prose','character','background','log','ages','legends','beliefs','conversation','identity','help','items','sheets','story','music','orders','tasks','combat','reports','stock','relics','worldmap','finder','expedition','animals','outfit','workshop','uniform','venues','roster','hauling','supplies','pack','inventory','coins','barter','field','skills'}) do
+for _,module in ipairs({'names','titles','narrative','chapters','prose','character','background','log','ages','legends','beliefs','conversation','identity','help','gemstones','items','encounters','aim','sheets','story','music','orders','tasks','harvest','combat','reports','stock','relics','worldmap','finder','expedition','animals','outfit','workshop','placement','options','arena_options','title_options','arena_gear','notification_settings','uniform','venues','roster','hauling','supplies','pack','inventory','coins','barter','field','skills','creation_help','creation'}) do
     for k,f in pairs(use(module)(G)) do handlers[k]=f end
 end
 local function lines(box)
@@ -124,6 +143,7 @@ local function update()
         return 6
     end
     if dfhack.gui.matchFocusString('dwarfmode',scr) then
+        if handlers.arena_filter(df.global.game.main_interface.arena_unit) then return 1 end
         local help=df.global.game.main_interface.help
         handlers.help(help,df.global.game.main_interface.options)
         if help.open then return 4 end
@@ -134,6 +154,7 @@ local function update()
         local orders=df.global.game.main_interface.create_work_order
         if orders.open then handlers.order_show(orders) return 2 end
         handlers.order_clear()
+        if handlers.condition_filter(df.global.game.main_interface.info.work_orders.conditions) then return 1 end
         if df.global.game.main_interface.view_sheets.open and
             (dfhack.gui.matchFocusString('dwarfmode/ViewSheets/BUILDING/Workshop',scr)
             or dfhack.gui.matchFocusString('dwarfmode/ViewSheets/BUILDING/Furnace',scr)) then
@@ -155,7 +176,7 @@ local function update()
 end
 local function event(sc)
     if sc==SC_VIEWSCREEN_CHANGED then memo={} handlers.legends_clear() handlers.sheet_clear() handlers.perform_clear() handlers.preview_clear() handlers.world_clear() handlers.supply_clear() handlers.outfit_clear() end
-    if sc==SC_WORLD_UNLOADED then handlers.catalog_clear() handlers.shop_clear() end
+    if sc==SC_WORLD_UNLOADED then handlers.legends_clear() handlers.catalog_clear() handlers.shop_clear() end
 end
 -- Stable marker for replacing a previous instance on script reload.
 local callbacks=dfhack.onStateChange

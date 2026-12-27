@@ -19,15 +19,15 @@ local mainlabels={
 }
 local stocknames={
     ROCK='Камешки',PANTS='Штаны и юбки',ARMOR='Одежда и доспехи',HELM='Головные уборы',
-    TRAPCOMP='Детали ловушек',SKIN_TANNED='Выделанные шкуры',ARMORSTAND='Стойки для доспехов',
+    TRAPCOMP='Детали ловушек',SKIN_TANNED='Выделанные шкуры',ARMORSTAND='Доспешные стойки',
     GLOB='Жиры и пасты',TOOL='Инструменты',BOOK='Книги',ORTHOPEDIC_CAST='Гипсовые повязки',
     SHEET='Бумага и пергамент',ANIMALTRAP='Ловушки для зверей',INSTRUMENT='Музыкальные инструменты',
     BALLISTAARROWHEAD='Наконечники для баллисты',VERMIN='Мелкие животные',PET='Ручные зверьки',
     ROUGH='Самоцветы без огранки',THREAD='Нити и пряжа',PLANT='Растения',QUERN='Ручные жернова',
     FISH_RAW='Неразделанная рыба',TRACTION_BENCH='Вытяжные столы',PIPE_SECTION='Секции труб',
-    CORPSE='Трупы',CHAIR='Стулья и троны',TOTEM='Тотемы',CORPSEPIECE='Части тел',
+    CORPSE='Трупы',CHAIR='Кресла и троны',TOTEM='Тотемы',CORPSEPIECE='Части тел',
     SHIELD='Щиты и баклеры',WEAPONRACK='Оружейные стойки',SLAB='Каменные плиты',
-    FOOD='Готовые блюда',POWDER_MISC='Порошки',CHAIN='Цепи и верёвки',DRINK='Напитки',
+    FOOD='Готовые блюда',POWDER_MISC='Порошки',CHAIN='Цепи и верёвки',DRINK='Напитки',LIQUID_MISC='Жидкости',
 }
 local choices={
     ['Bags']='Мешки',['Bins']='Ящики',['Egg']='Яйца',['Large gems']='Крупные самоцветы',['Toys']='Игрушки',
@@ -46,6 +46,7 @@ local choices={
     ['Рюкзакs']='Рюкзаки',['Серьгаs']='Серьги',['Скипетрs']='Скипетры',
     ['Статуэткаs']='Статуэтки',['Статуяs']='Статуи',['Столs']='Столы',
     ['Сундукs']='Сундуки',['Тотемs']='Тотемы',['Тракционный столes']='Вытяжные столы',
+    ['Вытяжной столes']='Вытяжные столы',['Вытяжной столы']='Вытяжные столы',
     ['Тронs']='Стулья и троны',['Флягаs']='Фляги',['Цепьs']='Цепи и верёвки',['Шинаs']='Шины',
     ['Шкафs']='Шкафы',['Шлюзs']='Шлюзы',['Щитs/bucklers']='Щиты и баклеры',
     ['Жидкий']='Жидкости',['Гнилая сырая шкура']='Гнилые шкуры',['Свежая сырая шкура']='Свежие шкуры',
@@ -90,6 +91,12 @@ local prepared={
     ['кишки']='очищенные кишки',['лёгкое']='обработанное лёгкое',['мозг']='обработанный мозг',
     ['селезёнка']='обработанная селезёнка',['сердце']='обработанное сердце',['почка']='обработанная почка',
 }
+local standalone={['Рубленый печень']='Рубленая печень',['Рубленая печень']='Рубленая печень'}
+for part,form in pairs(prepared) do
+    local word=G.cap(form)
+    standalone['Приготовленный '..part]=word
+    standalone[word]=word
+end
 local function food(kind,s)
     if kind=='FoodEgg' then
         local animal=s:match('^(.+) egg$') or s:match('^(.+) яйцо$')
@@ -98,6 +105,9 @@ local function food(kind,s)
         -- Preserve the native male/female glyph. The category gives the status.
         return G.cap((s:gsub('^Сырой сырой ',''):gsub('^Сырой ','')))
     elseif kind=='FoodMeat' or kind=='FoodFat' or kind=='FoodExtractAnimal' then
+        -- Some entries carry only a preparation and body part. Do not
+        -- interpret the adjective as the name of the source animal.
+        if standalone[s] then return standalone[s] end
         local source=s:match('^(.-) сладкое мясо$') or s:match('^(.-) поджелудочная железа$')
         if source then return 'Поджелудочная железа '..gen(source) end
         local prep,name,part=s:match('^(Приготовленный) (.+) ([^ ]+)$')
@@ -207,5 +217,108 @@ local function stockpile(ui)
     local idx=changed or 0
     cached={n=n,kind=kind,first=items[0].name,last=items[n-1].name,idx=idx,sample=items[idx].name}
 end
-return {stockpile=stockpile,stock_label=label,stock_short=short,stock_names=stocknames,stock_sub=sublabels,stock_main=mainlabels}
+
+-- Single-category stockpile names are assembled as "Stone Stockpile #1".
+-- Get the category from the selected building, not from its translated prefix.
+local pile_cases={
+    animals='животных',food='еды',furniture='мебели',corpses='трупов',
+    refuse='мусора',stone='камня',ammo='боеприпасов',coins='монет',
+    bars_blocks='слитков и блоков',gems='самоцветов',finished_goods='готовых товаров',
+    leather='кожи',cloth='тканей',wood='древесины',weapons='оружия',
+    armor='доспехов',sheet='листов',
+}
+local function pile_name(b,old)
+    if not b or b.name~='' then return end
+    local suffix='Склад #'..b.stockpile_number
+    if old:sub(-#suffix)~=suffix then return end
+    local what
+    for k,v in pairs(pile_cases) do
+        if b.settings.flags[k] then
+            if what then what=nil break end
+            what=v
+        end
+    end
+    if not what and old~=suffix then return end
+    return 'Склад'..(what and ' '..what or '')..' № '..b.stockpile_number
+end
+
+-- Workshop links point in opposite directions. A destination gets the
+-- products, a source supplies the materials. Use the actual linked stockpiles
+-- so a nickname such as "Камень Склад #1" is left alone.
+local function workshop_links(ui,w,h,text,paint)
+    if not ui.open or ui.context~=1 or w<110 or h<32 then return end
+    local b=df.building.find(ui.bld_id)
+    if not b or not df.building_workshopst:is_instance(b) then return end
+    if ui.adding_new_link then
+        local title=text(0,5,w):find('Выберите склад для',1,true)
+        if not title or title+26>w then return end
+        local left=title-1
+        local old=G.trim(text(left,6,26))
+        if ui.adding_new_link_type==0 and old=='загрузки.' then
+            paint(left,5,'Выберите склад для','Выберите склад, откуда')
+            paint(left,6,old,'брать материалы.')
+        elseif ui.adding_new_link_type==1 and old=='выгрузки.' then
+            paint(left,6,old,'готовых изделий.')
+        end
+        return
+    end
+    local done=text(0,6,w):find('Готово',1,true)
+    if not done or done<32 then return end
+    local left=done-32
+    local links=b.profile.links
+    local labels={}
+    for _,list in ipairs({links.take_from_pile,links.give_to_pile}) do
+        for _,p in ipairs(list) do
+            local raw=dfhack.buildings.getName(p)
+            if raw and raw~='' then
+                local label=pile_name(p,raw)
+                if labels[raw]~=nil and labels[raw]~=label then labels[raw]=false
+                else labels[raw]=label or false end
+            end
+        end
+    end
+    for j=12,h-4,3 do
+        local raw=G.trim(text(left+7,j,27))
+        local label=labels[raw]
+        if label and #label<=27 then paint(left+7,j,raw,label) end
+    end
+end
+
+local function pile_list(info,w,h,text,paint)
+    if w<132 or h<32 or info.mode~=2 then return end
+    local list=info.list[info.mode]
+    local first=info.scrolling_position[info.mode]
+    local width=math.floor((w-37)/3)-14
+    if first<0 or width<12 then return end
+    for y=11,h-4,3 do
+        local i=first+(y-11)//3
+        if i>=#list then break end
+        local b=list[i]
+        if b and df.building_stockpilest:is_instance(b) then
+            local old=G.trim(text(13,y,width))
+            local label=pile_name(b,old)
+            if label and #label<=width then paint(13,y,old,label) end
+        end
+    end
+end
+
+local function pile_panel(s,w,h,text,paint)
+    if w<86 or h<42 or not s.cur_bld then return end
+    local label='Выберите тип склада.'
+    local x=text(0,39,w):find(label,1,true)
+    if not x then return end
+    x=x-1
+    if x+30>w or text(x+4,20,8)~='Слитки и' then return end
+    local old=G.trim(text(x,6,30))
+    local val=pile_name(s.cur_bld,old)
+    if val and #val<=30 then paint(x,6,old,val) end
+    if text(x+4,21,5)=='Блоки' then paint(x+4,21,'Блоки','блоки') end
+    if text(x+4,32,7)=='Готовые' and text(x+4,33,6)=='Товары' then
+        paint(x+4,33,'Товары','товары')
+    end
+end
+
+return {stockpile=stockpile,stock_label=label,stock_short=short,stock_names=stocknames,
+    stock_sub=sublabels,stock_main=mainlabels,pile_name=pile_name,pile_panel=pile_panel,pile_list=pile_list,
+    workshop_links=workshop_links}
 end

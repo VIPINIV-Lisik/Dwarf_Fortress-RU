@@ -1,0 +1,72 @@
+snap init
+click 91 36
+wait 22
+click 90 36
+wait 28
+click 90 36
+until dwarfmode/Default
+wait 185
+closehelp
+wait 20
+snap fort
+key D_UNITLIST
+wait 15
+click 46 13
+wait 17
+click 109 15
+wait 15
+itemlabels labels0
+snap gear0
+click 147 21
+wait 17
+mintprobe original
+mintprobe 1
+mintprobe 2
+mintprobe 3
+mintprobe 4
+mintprobe 5
+mintprobe 6
+mintprobe 7
+mintprobe 8
+mintprobe 9
+mintprobe 10
+mintprobe 11
+mintprobe 12
+mintprobe 13
+mintprobe 14
+mintprobe 15
+mintprobe 16
+mintprobe 17
+mintprobe 18
+mintprobe 19
+mintprobe 20
+mintprobe 21
+mintprobe 22
+mintprobe 23
+mintprobe 24
+mintprobe 25
+mintprobe 26
+mintprobe 27
+mintprobe 28
+mintprobe 29
+mintprobe 30
+mintprobe 31
+mintprobe 32
+mintprobe 33
+mintprobe 34
+mintprobe 35
+mintprobe 36
+mintprobe 37
+mintprobe 38
+mintprobe 39
+mintprobe 40
+mintprobe 41
+mintprobe 42
+mintprobe 43
+mintprobe 44
+mintprobe 45
+mintprobe 0
+key LEAVESCREEN
+wait 14
+snap leftMint
+quit

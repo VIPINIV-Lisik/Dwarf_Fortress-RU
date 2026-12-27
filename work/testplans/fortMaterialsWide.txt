@@ -1,0 +1,181 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples materials
+key D_STOCKS
+wait 12
+closehelp
+wait 10
+snap initial
+stockdump contents
+stockpage 0
+wait 9
+click 13 34
+wait 9
+fortstockrows dataWood00 WOOD 0
+wait 9
+snap pickWood00
+click 146 13
+wait 12
+untiltile 101 7 text 6
+snap viewWood00
+game metaWood00 view_sheets
+fortuses usesWood00
+key LEAVESCREEN
+wait 10
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 0
+wait 9
+click 13 28
+wait 9
+fortstockrows dataBlocks00 BLOCKS 0
+wait 9
+snap pickBlocks00
+click 146 13
+wait 12
+untiltile 101 7 text 6
+snap viewBlocks00
+game metaBlocks00 view_sheets
+fortuses usesBlocks00
+key LEAVESCREEN
+wait 10
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 0
+wait 9
+click 13 49
+wait 9
+fortstockrows dataBoulder00 BOULDER 0
+wait 9
+snap pickBoulder00
+click 146 13
+wait 12
+untiltile 101 7 text 6
+snap viewBoulder00
+game metaBoulder00 view_sheets
+fortuses usesBoulder00
+key LEAVESCREEN
+wait 10
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 36
+wait 9
+click 13 46
+wait 9
+fortstockrows dataRough00 ROUGH 0
+wait 9
+snap pickRough00
+click 146 13
+wait 12
+untiltile 101 7 text 6
+snap viewRough00
+game metaRough00 view_sheets
+fortuses usesRough00
+key LEAVESCREEN
+wait 10
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 37
+wait 9
+fortstockrows dataSmallgem00 SMALLGEM 0
+wait 9
+snap pickSmallgem00
+click 146 13
+wait 12
+untiltile 101 7 text 6
+snap viewSmallgem00
+game metaSmallgem00 view_sheets
+fortuses usesSmallgem00
+key LEAVESCREEN
+wait 10
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 54
+wait 9
+click 13 22
+wait 9
+fortstockrows dataBar00 BAR 0
+wait 9
+snap pickBar00
+click 146 13
+wait 12
+untiltile 101 7 text 6
+snap viewBar00
+game metaBar00 view_sheets
+fortuses usesBar00
+key LEAVESCREEN
+wait 10
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 54
+wait 9
+click 13 22
+wait 9
+fortstockrows dataBar01 BAR 0
+wait 9
+snap pickBar01
+click 146 19
+wait 12
+untiltile 101 7 text 6
+snap viewBar01
+game metaBar01 view_sheets
+fortuses usesBar01
+key LEAVESCREEN
+wait 10
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 54
+wait 9
+click 13 22
+wait 9
+fortstockrows dataBar02 BAR 0
+wait 9
+snap pickBar02
+click 146 25
+wait 12
+untiltile 101 7 text 6
+snap viewBar02
+game metaBar02 view_sheets
+fortuses usesBar02
+key LEAVESCREEN
+wait 10
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 0
+wait 11
+click 13 7
+wait 10
+snap back
+stockdump after
+key LEAVESCREEN
+wait 9
+snap finished
+quit

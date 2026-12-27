@@ -1,0 +1,303 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+key D_BUILDING
+wait 9
+closehelp
+wait 9
+snap root
+fortmenu gridroot
+game rootInfo construction
+game firstPage construction page 0
+key LEAVESCREEN
+wait 9
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_FURNITURE
+wait 10
+snap furn
+fortmenu gridfurn
+game menufurn construction
+key LEAVESCREEN
+wait 9
+snap exitfurn
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_PORTALS
+wait 10
+snap ports
+fortmenu gridports
+game menuports construction
+key LEAVESCREEN
+wait 9
+snap exitports
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_CAGES_CHAINS
+wait 10
+snap chains
+fortmenu gridchains
+game menuchains construction
+key LEAVESCREEN
+wait 9
+snap exitchains
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_MILITARY
+wait 10
+snap military
+fortmenu gridmilitary
+game menumilitary construction
+key LEAVESCREEN
+wait 9
+snap exitmilitary
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_MACHINE
+wait 10
+snap machine
+fortmenu gridmachine
+game menumachine construction
+key LEAVESCREEN
+wait 9
+snap exitmachine
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_TRAP
+wait 10
+snap snares
+fortmenu gridsnares
+game menusnares construction
+key LEAVESCREEN
+wait 9
+snap exitsnares
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_CONSTRUCTION
+wait 10
+snap construct
+fortmenu gridconstruct
+game menuconstruct construction
+key LEAVESCREEN
+wait 9
+snap exitconstruct
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_WORKSHOP
+wait 10
+snap workshops
+fortmenu gridworkshops
+game menuworkshops construction
+key LEAVESCREEN
+wait 9
+snap exitworkshops
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_WORKSHOP
+wait 10
+key HOTKEY_BUILDING_WORKSHOPS_CLOTHING_LEATHER
+wait 10
+snap clothing
+fortmenu gridclothing
+game menuclothing construction
+key LEAVESCREEN
+wait 9
+snap exitclothing
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_WORKSHOP
+wait 10
+key HOTKEY_BUILDING_FARMING
+wait 10
+snap farms
+fortmenu gridfarms
+game menufarms construction
+key LEAVESCREEN
+wait 9
+snap exitfarms
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_WORKSHOP
+wait 10
+key HOTKEY_BUILDING_FURNACE
+wait 10
+snap furnaces
+fortmenu gridfurnaces
+game menufurnaces construction
+key LEAVESCREEN
+wait 9
+snap exitfurnaces
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_CAGES_CHAINS
+wait 9
+click 94 46
+wait 10
+snap selectCage
+game selectedCage construction
+fortplacement placeCage
+key LEAVESCREEN
+wait 8
+snap afterCage
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_TRAP
+wait 9
+click 96 52
+wait 10
+snap selectTrap
+game selectedTrap construction
+fortplacement placeTrap
+key LEAVESCREEN
+wait 8
+snap afterTrap
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_TRAP
+wait 9
+click 96 46
+wait 10
+snap selectStone
+game selectedStone construction
+fortplacement placeStone
+key LEAVESCREEN
+wait 8
+snap afterStone
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_TRAP
+wait 9
+click 96 55
+wait 10
+snap selectSpikes
+game selectedSpikes construction
+fortplacement placeSpikes
+key LEAVESCREEN
+wait 8
+snap afterSpikes
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_CONSTRUCTION
+wait 9
+click 95 55
+wait 10
+snap selectBars
+game selectedBars construction
+fortplacement placeBars
+key LEAVESCREEN
+wait 8
+snap afterBars
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_CONSTRUCTION
+wait 9
+click 118 49
+wait 10
+snap selectTrack
+game selectedTrack construction
+fortplacement placeTrack
+key LEAVESCREEN
+wait 8
+snap afterTrack
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_CAGES_CHAINS
+wait 9
+click 94 43
+wait 10
+snap selectChain
+game selectedChain construction
+fortplacement placeChain
+key LEAVESCREEN
+wait 8
+snap afterChain
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 9
+key HOTKEY_BUILDING_FARMING
+wait 9
+click 136 46
+wait 10
+snap selectCatcher
+game selectedCatcher construction
+fortplacement placeCatcher
+key LEAVESCREEN
+wait 8
+snap afterCatcher
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 9
+key HOTKEY_BUILDING_FARMING
+wait 9
+key HOTKEY_BUILDING_KENNEL
+wait 10
+snap selectCatcherKey
+game selectedCatcherKey construction
+fortplacement placeCatcherKey
+key LEAVESCREEN
+wait 8
+snap afterCatcherKey
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 9
+key HOTKEY_BUILDING_WORKSHOPS_CLOTHING_LEATHER
+wait 9
+click 123 46
+wait 10
+snap selectLoom
+game selectedLoom construction
+fortplacement placeLoom
+key LEAVESCREEN
+wait 8
+snap afterLoom
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 9
+key HOTKEY_BUILDING_WORKSHOPS_CLOTHING_LEATHER
+wait 9
+key HOTKEY_BUILDING_WORKSHOP_LOOM
+wait 10
+snap selectLoomKey
+game selectedLoomKey construction
+fortplacement placeLoomKey
+key LEAVESCREEN
+wait 8
+snap afterLoomKey
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_MACHINE
+wait 9
+click 106 49
+wait 10
+snap selectMill
+game selectedMill construction
+fortplacement placeMill
+key LEAVESCREEN
+wait 8
+snap afterMill
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_MACHINE
+wait 9
+key HOTKEY_BUILDING_WORKSHOP_MILLSTONE
+wait 10
+snap selectMillKey
+game selectedMillKey construction
+fortplacement placeMillKey
+key LEAVESCREEN
+wait 8
+snap afterMillKey
+snap done
+quit

@@ -1,0 +1,39 @@
+snap title
+click 73 36
+wait 22
+picklocal region20833
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20833 80
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+pickhero ELF
+snap race1
+click 6 63
+wait 14
+snap civ0
+lifelist origins
+click 6 63
+wait 20
+lifecheck home
+lifelist page 0
+click 4 26
+wait 8
+lifecheck settlement
+click 12 23
+wait 8
+lifecheck roles
+lifecareers all
+click 2 23
+wait 10
+lifelist homes zeal
+lifecheck back
+quit

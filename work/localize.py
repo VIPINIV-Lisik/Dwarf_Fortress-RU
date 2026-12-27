@@ -1,7 +1,34 @@
 from common import *
 import importlib, difflib
+
+def game_scripts():
+    """Validate the exact game-encoded bytes before replacing any build files."""
+    try:
+        from lupa.lua53 import LuaRuntime
+    except ModuleNotFoundError:
+        # Source-only builds without the local QA dependencies still work.
+        check=None
+        print('Lua syntax check skipped (no local lupa.lua53)')
+    else:
+        check=LuaRuntime(encoding=None).eval(b'function(code,name) assert(load(code,name,"t")) end')
+    scripts={}
+    for path in sorted((W/'adaptation').glob('*.lua')):
+        if path.name=='entry.lua':
+            target=BUILD/'hack/scripts/ru-local.lua'
+        elif path.name=='ru-view.lua':
+            target=BUILD/'hack/scripts/ru-view.lua'
+        else:
+            target=BUILD/'df-ru/adaptation'/path.name
+        data=enc(path.read_text('utf8'))
+        if check:check(data,b'@'+path.name.encode('utf8'))
+        scripts[target]=data
+    if check:print('Lua scripts checked:',len(scripts))
+    return scripts
+
 class Translation:
-    def __init__(self):
+    def __init__(self,game=DF):
+        from originals import prepare
+        self.original = prepare(game)
         self.lang={}
         self.changes=[]
         self.mark=''
@@ -98,7 +125,7 @@ class Translation:
         self.dprep.append(r)
         self.changes.append((self.mark,'D/'+group,en,'',ru))
     def text(self,name):
-        return self.extra.get(name,read(BASE/name) if (BASE/name).exists() else (DF/name).read_bytes().decode('cp437').replace('\r\n','\n'))
+        return self.extra.get(name,read(BASE/name) if (BASE/name).exists() else (self.original/name).read_bytes().decode('cp437').replace('\r\n','\n'))
     def updatefile(self,name,txt):
         prev=self.text(name)
         if prev==txt:return
@@ -131,6 +158,7 @@ class Translation:
                     self.term(target.strip(),ru.strip(),'ui',replace=False)
             c+=1
     def emit(self):
+        scripts=game_scripts()
         for p in BASE.rglob('*'):
             if not p.is_file():continue
             r=p.relative_to(BASE)
@@ -155,14 +183,9 @@ class Translation:
             dest.parent.mkdir(parents=True,exist_ok=True)
             if (BASE/name).is_file() and b'\r\n' in (BASE/name).read_bytes() or name=='data/credits.txt' or name.endswith('/info.txt'):txt=txt.replace('\r\n','\n').replace('\n','\r\n')
             dest.write_bytes(enc(txt))
-        for path in (W/'adaptation').glob('*.lua'):
-            if path.name=='entry.lua':
-                target=BUILD/'hack/scripts/ru-local.lua'
-            elif path.name=='ru-view.lua':
-                target=BUILD/'hack/scripts/ru-view.lua'
-            else:target=BUILD/'df-ru/adaptation'/path.name
+        for target,data in scripts.items():
             target.parent.mkdir(parents=True,exist_ok=True)
-            target.write_bytes(enc(path.read_text('utf8')))
+            target.write_bytes(data)
         stats=collections.Counter(kind for mark,kind,key,old,new in self.changes)
         print('Changes:',len(self.changes),stats)
         write(REP/'changes.tsv',to_tsv(self.changes))
@@ -170,12 +193,16 @@ class Translation:
         savejson(REP/'table-counts.json',{name:len(r) for name,r in self.tables.items()})
         savejson(REP/'groups.json',dict(collections.Counter(m for m,*_ in self.changes)))
         savejson(REP/'meta.json',self.meta)
-def build():
-    t=Translation()
+def build(game=DF):
+    t=Translation(game)
     for p in sorted((W/'edits').glob('*.py')):
         if p.name.startswith('_'): continue
         t.mark=p.stem
         importlib.import_module('edits.'+p.stem).apply(t)
     t.emit()
     return t
-if __name__=='__main__':build()
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description='Build DF-RU from checked original files on the local bench.')
+    parser.add_argument('--game',type=Path,default=DF,help='Steam game folder, clean or managed by DF-RU')
+    build(parser.parse_args().game)

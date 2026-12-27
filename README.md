@@ -2,15 +2,19 @@
 
 Неофициальная локализация **Dwarf Fortress 53.18** для Windows x64, Steam, сборка **27449225**.
 
-[Скачать лаунчер для Windows](https://github.com/palinvita55-del/dwarf-fortress-ru/releases/latest/download/DF-RU-Steam.exe) · [Все выпуски](https://github.com/palinvita55-del/dwarf-fortress-ru/releases) · [Проверки](docs/verification.md)
+**[Скачать DF-RU 1.1.0 для Windows](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.0/DF-RU-Steam.exe)** · [SHA-256](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.0/DF-RU-Steam.exe.sha256) · [Что изменилось](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.1.0) · [Все выпуски](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases)
+
+В 1.1.0 генератор «Легенд» составляет русские фразы по событиям мира. В крепости уточнены условия заказов и причины отмены заданий. В приключениях переработаны создание героя и прицельный бой, а бестиарий переводит описания из старых сохранений при открытии записи.
+
+[Крепость](docs/fortress-ui.md) · [Создание героя](docs/adventure-ui.md) · [Бой](docs/adventure-combat.md) · [Генератор «Легенд»](docs/legends-custody.md) · [Результаты испытаний](docs/verification.md)
 
 ![Окно установки русского перевода](docs/launcher.png)
 
 ## Установка
 
-1. Закройте Dwarf Fortress и скачайте **DF-RU-Steam.exe**. Для доступа к приватному репозиторию войдите в GitHub под учётной записью, у которой есть доступ.
+1. Закройте Dwarf Fortress. Войдите в GitHub под учётной записью с доступом к репозиторию и скачайте **DF-RU-Steam.exe** со [страницы выпуска](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.1.0).
 2. Запустите лаунчер. Он найдёт установку по библиотекам Steam. Если нужен другой путь, нажмите **Выбрать…** и укажите `Dwarf Fortress.exe`.
-3. Нажмите **Установить перевод**, проверьте путь и подтвердите установку. Всё необходимое входит в EXE.
+3. Нажмите **Установить перевод** или **Обновить перевод**, проверьте путь и подтвердите действие. Всё необходимое входит в EXE. Снимать предыдущую версию вручную не нужно.
 4. Нажмите **Играть через Steam** или запустите Dwarf Fortress из библиотеки. Используйте графический режим.
 
 Лаунчер применяет патчи к установленным файлам. Он не создаёт вторую игру, не меняет `Dwarf Fortress.exe` и не включает переносной режим. Сохранения и игровые настройки остаются в штатных каталогах. В старых мирах могут сохраниться ранее сгенерированные имена и тексты. Ряд редких фраз по-прежнему может отображаться по-английски.
@@ -42,7 +46,8 @@ python launcher/build.py --preview
 | [work/edits](work/edits) | Правки словарей и текстов |
 | [work/adaptation](work/adaptation) | Грамматика, адаптация описаний, «Легенд», диалогов и интерфейса |
 | [work/testplans](work/testplans) | Сценарии проверок отдельных игровых экранов |
-| [work/staging/generator](work/staging/generator) | Эксперимент с построением русских фраз по данным событий. В игровой пакет он не входит |
+| [work/adaptation/chronicle.lua](work/adaptation/chronicle.lua) | Генератор русских фраз по записям мира, включённый в языковой пакет |
+| [work/staging/generator](work/staging/generator) | Архив раннего эксперимента с текстами событий |
 
 Выпуск лаунчера уже содержит готовый языковой пакет. Инструкция по обновлению его содержимого приведена в [документации сборки](docs/build.md). Личные данные, дистрибутив игры, контрольные миры, игровые сохранения и журналы в репозиторий не входят.
 

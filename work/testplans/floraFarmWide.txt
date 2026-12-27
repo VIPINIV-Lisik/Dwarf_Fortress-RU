@@ -1,0 +1,151 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+farmseeds fixture
+fixedplots plots
+checkshops buildings before
+key D_BUILDING
+wait 9
+closehelp
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 9
+key HOTKEY_BUILDING_FARMING
+wait 9
+snap farming
+fortmenu gridFarms
+key HOTKEY_BUILDING_FARMPLOT
+wait 13
+snap farmPlace
+fortplacement beforeAnchor
+plotclick 3 -30 16
+wait 9
+snap firstCorner
+fortplacement duringAnchor
+plotclick 3 -30 58
+wait 15
+snap planted
+checkshops buildings placed
+key LEAVESCREEN
+wait 10
+snap end
+key D_PAUSE
+wait 95
+farmmeta 1
+wait 14
+checkshops buildings done
+snap farm
+farmrecord history farm
+hover 150 20
+wait 9
+click 150 20
+wait 13
+snap millet
+farmrecord history millet
+hover 116 9
+wait 9
+click 116 9
+wait 13
+snap summer
+farmrecord history summer
+hover 150 23
+wait 9
+click 150 23
+wait 13
+snap reed
+farmrecord history reed
+hover 130 9
+wait 9
+click 130 9
+wait 13
+snap autumn
+farmrecord history autumn
+hover 150 26
+wait 9
+click 150 26
+wait 13
+snap berry
+farmrecord history berry
+hover 145 9
+wait 9
+click 145 9
+wait 13
+snap winter
+farmrecord history winter
+hover 150 20
+wait 9
+click 150 20
+wait 13
+snap winterCrop
+farmrecord history winterCrop
+hover 102 9
+wait 9
+click 102 9
+wait 13
+snap spring
+farmrecord history spring
+hover 150 17
+wait 9
+click 150 17
+wait 13
+snap leave
+farmrecord history leave
+hover 150 35
+wait 9
+click 150 35
+wait 13
+snap missing
+farmrecord history missing
+hover 98 39
+wait 9
+click 98 39
+wait 13
+snap fertilize
+farmrecord history fertilize
+hover 98 39
+wait 9
+click 98 39
+wait 13
+snap unfertilize
+farmrecord history unfertilize
+hover 124 39
+wait 9
+click 124 39
+wait 13
+snap automatic
+farmrecord history automatic
+hover 124 39
+wait 9
+click 124 39
+wait 13
+snap manual
+farmrecord history manual
+farmratio 0 12
+wait 14
+snap ratio12
+farmrecord history ratio12
+farmratio 12 27
+wait 14
+snap ratio27
+farmrecord history ratio27
+farmratio 101 125
+wait 14
+snap ratio125
+farmrecord history ratio125
+farmratio restore
+wait 14
+snap normal
+farmrecord history normal
+key LEAVESCREEN
+wait 9
+snap closed
+checkshops buildings closed
+quit

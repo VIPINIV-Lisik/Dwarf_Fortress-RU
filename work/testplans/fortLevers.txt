@@ -1,0 +1,278 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples gears
+checkshops buildings before
+fortroom roof inside
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_MACHINE
+wait 8
+key HOTKEY_BUILDING_FLOODGATE
+wait 8
+snap panelGate
+plotclick 1 14 14
+wait 17
+untiltile 6 7 text 6
+snap pickGate
+fortplacement dataGate
+click 16 14
+wait 12
+snap orderGate
+checkshops buildings stepGate
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_MACHINE
+wait 8
+key HOTKEY_BUILDING_TRAP_LEVER
+wait 8
+snap panelLever
+plotclick 2 14 14
+wait 17
+untiltile 70 7 text 6
+snap pickLever
+fortplacement dataLever
+click 82 14
+wait 12
+snap orderLever
+checkshops buildings stepLever
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_CONSTRUCTION
+wait 8
+key HOTKEY_BUILDING_GRATE_FLOOR
+wait 8
+snap panelGrate
+plotclick 3 14 14
+wait 17
+untiltile 6 7 text 6
+snap pickGrate
+fortplacement dataGrate
+click 16 14
+wait 12
+snap orderGrate
+checkshops buildings stepGrate
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_MACHINE
+wait 8
+key HOTKEY_BUILDING_TRAP_LEVER
+wait 8
+snap panelBackup
+plotclick 4 14 14
+wait 17
+untiltile 70 7 text 6
+snap pickBackup
+fortplacement dataBackup
+click 82 14
+wait 12
+snap orderBackup
+checkshops buildings stepBackup
+key D_JOBLIST
+wait 10
+closehelp
+wait 10
+snap jobs
+fortjobs earlyJobs
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 125
+key D_PAUSE
+wait 10
+key D_JOBLIST
+wait 9
+snap active
+fortjobs activeJobs
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 10
+closehelp
+wait 9
+snap working
+citizendump activeNames
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 700
+fortroomready
+wait 10
+snap completed
+checkshops buildings done
+plotclick 1 14 14
+wait 12
+untiltile 70 6 text 6
+snap viewGate
+game cardGate view_sheets
+world buildingGate buildings all 1
+key LEAVESCREEN
+wait 10
+plotclick 3 14 14
+wait 12
+untiltile 70 6 text 6
+snap viewGrate
+game cardGrate view_sheets
+world buildingGrate buildings all 3
+key LEAVESCREEN
+wait 10
+plotclick 4 14 14
+wait 12
+untiltile 70 6 text 6
+snap viewBackup
+game cardBackup view_sheets
+world buildingBackup buildings all 4
+key LEAVESCREEN
+wait 10
+plotclick 2 14 14
+wait 12
+untiltile 70 6 text 6
+snap viewLever
+game cardLever view_sheets
+world buildingLever buildings all 2
+click 101 12
+wait 17
+untiltile 6 6 text 6
+snap connect
+game linkView view_sheets
+plotclick 1 14 14
+wait 17
+untiltile 64 12 text 6
+snap target
+game targetView view_sheets
+world leverAfter buildings all 2
+world gateAfter buildings all 1
+key LEAVESCREEN
+wait 10
+key D_JOBLIST
+wait 11
+closehelp
+wait 9
+snap connectJobs
+fortjobs connectData
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 985
+fortroomready
+wait 12
+plotclick 1 14 14
+wait 16
+untiltile 70 6 text 6
+snap linkedGate
+game linkedGateView view_sheets
+world linkedGateB buildings all 1
+world linkedFlag buildings all 1 gate_flags
+world gatePart buildings all 1 contained_items 1 item
+world sourcePart buildings all 2 contained_items 1 item
+world triggerPart buildings all 2 linked_mechanisms 0
+click 78 42
+wait 16
+untilcaption 46 8 235 231 160 163
+snap reverse
+game reverseView view_sheets
+key LEAVESCREEN
+wait 10
+plotclick 2 14 14
+wait 16
+untiltile 70 6 text 6
+snap linkedLever
+game linkedLeverView view_sheets
+world linkedLeverB buildings all 2
+click 78 42
+wait 12
+untilcaption 46 8 232 171 238 167
+snap switched
+game switchView view_sheets
+click 114 12
+wait 13
+untiltile 98 15 text 8
+snap openOrder
+game openOrderInfo view_sheets
+key LEAVESCREEN
+wait 9
+key D_JOBLIST
+wait 11
+closehelp
+wait 9
+snap openJobs
+fortjobs openData
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 590
+fortroomready
+wait 12
+plotclick 1 14 14
+wait 16
+untiltile 70 6 text 6
+snap openGate
+game openGateView view_sheets
+world openGateB buildings all 1
+world openFlag buildings all 1 gate_flags
+key LEAVESCREEN
+wait 10
+plotclick 2 14 14
+wait 16
+untiltile 70 6 text 6
+snap openLever
+game openLeverView view_sheets
+world openLeverB buildings all 2
+click 114 12
+wait 13
+untiltile 98 15 text 8
+snap closedOrder
+game closedOrderInfo view_sheets
+key LEAVESCREEN
+wait 9
+key D_JOBLIST
+wait 11
+closehelp
+wait 9
+snap closedJobs
+fortjobs closedData
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 590
+fortroomready
+wait 12
+plotclick 1 14 14
+wait 16
+untiltile 70 6 text 6
+snap closedGate
+game closedGateView view_sheets
+world closedGateB buildings all 1
+world closedFlag buildings all 1 gate_flags
+key LEAVESCREEN
+wait 10
+plotclick 2 14 14
+wait 16
+untiltile 70 6 text 6
+snap closedLever
+game closedLeverView view_sheets
+world closedLeverB buildings all 2
+key LEAVESCREEN
+wait 9
+checkshops buildings final
+fortroom roof restore
+collectreports reportsLog
+snap finished
+quit

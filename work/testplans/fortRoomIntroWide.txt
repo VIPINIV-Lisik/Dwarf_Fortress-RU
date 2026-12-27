@@ -1,0 +1,67 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples standard
+checkshops buildings before
+fortroom roof inside
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_BED
+wait 8
+plotclick 2 14 14
+wait 1
+snap entry1
+wait 1
+snap entry2
+wait 1
+snap entry3
+wait 1
+snap entry4
+wait 1
+snap entry5
+wait 1
+snap entry6
+wait 1
+snap entry7
+wait 1
+snap entry8
+wait 1
+snap entry9
+wait 1
+snap entry10
+wait 1
+snap entry11
+wait 1
+snap entry12
+wait 1
+snap entry13
+wait 1
+snap entry14
+wait 1
+snap entry15
+wait 1
+snap entry16
+wait 1
+snap entry17
+wait 1
+snap entry18
+wait 1
+snap entry19
+wait 1
+snap entry20
+wait 22
+snap stable
+quit

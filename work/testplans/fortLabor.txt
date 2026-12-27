@@ -1,0 +1,158 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+key D_UNITLIST
+wait 14
+closehelp
+wait 12
+snap people
+click 46 13
+wait 17
+snap citizen
+click 112 15
+wait 16
+snap unitLabor
+click 65 20
+wait 9
+snap assignedOnly
+click 83 17
+wait 9
+snap unitWorkshop
+click 95 17
+wait 9
+snap unitLocations
+click 109 17
+wait 9
+snap unitAnimals
+click 65 20
+wait 9
+snap allWork
+key LEAVESCREEN
+wait 10
+key D_LABOR
+wait 14
+closehelp
+wait 12
+snap labor
+click 14 17
+wait 6
+snap labor0
+click 14 20
+wait 6
+snap labor1
+click 14 23
+wait 6
+snap labor2
+click 14 26
+wait 6
+snap labor3
+click 14 29
+wait 6
+snap labor4
+click 14 32
+wait 6
+snap labor5
+click 14 35
+wait 6
+snap labor6
+click 14 38
+wait 6
+snap labor7
+click 14 41
+wait 6
+snap labor8
+click 14 44
+wait 6
+snap labor9
+click 13 11
+wait 9
+snap customLabor
+click 86 11
+wait 9
+snap editDetails
+key LEAVESCREEN
+wait 10
+snap unedit
+key LEAVESCREEN
+wait 10
+key D_LABOR
+wait 14
+closehelp
+wait 12
+snap laborAgain
+click 21 7
+wait 9
+snap standing
+click 22 9
+wait 9
+snap haul
+click 33 9
+wait 9
+snap refuse
+click 44 9
+wait 9
+snap forbid
+click 57 9
+wait 9
+snap petitions
+click 70 9
+wait 9
+snap chores
+click 79 9
+wait 9
+snap other
+click 30 7
+wait 9
+snap kitchen
+click 40 7
+wait 9
+snap stone
+click 30 9
+wait 9
+snap otherStone
+key LEAVESCREEN
+wait 10
+key D_NOBLES
+wait 14
+closehelp
+wait 12
+snap nobles
+click 27 33
+wait 9
+snap bookPick
+click 30 15
+wait 9
+snap bookChosen
+game bookInfo info administrators
+key LEAVESCREEN
+wait 10
+key D_JUSTICE
+wait 14
+closehelp
+wait 12
+snap justice
+click 26 7
+wait 9
+snap closedCases
+click 46 7
+wait 9
+snap unsolved
+click 65 7
+wait 9
+snap guard
+click 84 7
+wait 9
+snap convicted
+click 96 7
+wait 9
+snap intelligence
+
+quit

@@ -1,0 +1,41 @@
+snap title
+click 75 36
+wait 22
+picklocal region20702
+until choose_game_type 800
+untilcaption 23 460 138 224 165 245 244 225 226 236
+wait 60
+snap modes
+fields worldloaded
+siteindex chosenSites
+sitepoint 78 23
+wait 7
+sitepoint 78 23 click
+wait 14
+until choose_start_site 460
+untilcaption 19 320 129 165 167 32 244 161 227 231 165 173 168 239
+wait 75
+savecheck region20702
+snap landing
+fields seat
+sitepoint 79 19
+wait 7
+sitepoint 79 19 click
+wait 47
+snap manualMap
+sitepoint 79 22
+wait 10
+sitepoint 79 22 click
+wait 50
+snap noTutorial
+fields mapState
+siteindex initialSites
+siteoverlay disable
+siteatlas native
+siteoverlay enable
+siteatlas atlas
+wait 10
+fields mapAfter
+siteindex finalSites
+snap backOnMap
+quit

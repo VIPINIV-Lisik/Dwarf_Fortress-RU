@@ -1,0 +1,228 @@
+snap main
+click 76 45
+wait 20
+untilcaption 6 64 130 32 244 170 173 165
+wait 5
+snap video
+optdata raw video
+click 13 1
+wait 10
+untilcaption 8 64 91 83 79 85 78 68 58 78 79 93
+wait 5
+snap audio
+click 22 1
+wait 12
+untilcaption 10 64 143 165 224 165 173 244 225 173 244 169
+optdata scroll 0
+wait 10
+untilcaption 10 64 143 165 224 165 173 244 225 173 244 169
+wait 5
+snap game0
+optdata raw game0
+optmark
+optdata scroll 17
+wait 10
+optwait
+snap game17
+optdata raw game17
+optmark
+optdata scroll 34
+wait 10
+optwait
+snap game34
+optdata raw game34
+optmark
+optdata scroll 51
+wait 10
+optwait
+snap game51
+optdata raw game51
+optmark
+optdata scroll 68
+wait 10
+optwait
+snap game68
+optdata raw game68
+click 31 1
+wait 12
+untilcaption 7 64 130 235 161 244 224
+wait 5
+snap key
+optkeys common
+optkeys scroll 0
+wait 6
+snap cmd0
+game ck0 settings
+optmark
+optkeys scroll 17
+wait 6
+optwait
+snap cmd17
+game ck17 settings
+optmark
+optkeys scroll 34
+wait 6
+optwait
+snap cmd34
+game ck34 settings
+optmark
+optkeys scroll 51
+wait 6
+optwait
+snap cmd51
+game ck51 settings
+optmark
+optkeys scroll 68
+wait 6
+optwait
+snap cmd68
+game ck68 settings
+optmark
+optkeys scroll 85
+wait 6
+optwait
+snap cmd85
+game ck85 settings
+optmark
+optkeys scroll 102
+wait 6
+optwait
+snap cmd102
+game ck102 settings
+optmark
+optkeys scroll 119
+wait 6
+optwait
+snap cmd119
+game ck119 settings
+optmark
+optkeys scroll 136
+wait 6
+optwait
+snap cmd136
+game ck136 settings
+optmark
+optkeys scroll 153
+wait 6
+optwait
+snap cmd153
+game ck153 settings
+optmark
+optkeys scroll 170
+wait 6
+optwait
+snap cmd170
+game ck170 settings
+optmark
+optkeys scroll 187
+wait 6
+optwait
+snap cmd187
+game ck187 settings
+optmark
+optkeys scroll 204
+wait 6
+optwait
+snap cmd204
+game ck204 settings
+optmark
+optkeys scroll 221
+wait 6
+optwait
+snap cmd221
+game ck221 settings
+optmark
+optkeys scroll 238
+wait 6
+optwait
+snap cmd238
+game ck238 settings
+optmark
+optkeys scroll 255
+wait 6
+optwait
+snap cmd255
+game ck255 settings
+optmark
+optkeys scroll 272
+wait 6
+optwait
+snap cmd272
+game ck272 settings
+optmark
+optkeys scroll 289
+wait 6
+optwait
+snap cmd289
+game ck289 settings
+optmark
+optkeys scroll 306
+wait 6
+optwait
+snap cmd306
+game ck306 settings
+optmark
+optkeys scroll 323
+wait 6
+optwait
+snap cmd323
+game ck323 settings
+optmark
+optkeys scroll 340
+wait 6
+optwait
+snap cmd340
+game ck340 settings
+click 10 16
+wait 11
+untiltile 85 7 66 64
+wait 5
+snap type
+optkeys text
+optkeys scroll 0
+wait 6
+snap type0
+game tk0 settings
+optmark
+optkeys scroll 17
+wait 6
+optwait
+snap type17
+game tk17 settings
+optmark
+optkeys scroll 34
+wait 6
+optwait
+snap type34
+game tk34 settings
+optmark
+optkeys scroll 51
+wait 6
+optwait
+snap type51
+game tk51 settings
+optmark
+optkeys scroll 68
+wait 6
+optwait
+snap type68
+game tk68 settings
+optmark
+optkeys scroll 85
+wait 6
+optwait
+snap type85
+game tk85 settings
+click 10 19
+wait 10
+untilcaption 11 64 140 160 170 224 244 225 244 162 32 173 165 226
+wait 5
+snap macro
+game macros settings
+key LEAVESCREEN
+wait 16
+until title/Default
+untilcaption 45 64 141 160 225 226 224 244 169 170 168
+wait 5
+snap back
+quit

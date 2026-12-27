@@ -1,0 +1,212 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples standard
+checkshops buildings before
+fortroom roof inside
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_CHAIR
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickChair
+fortplacement pickDataChair
+click 82 14
+wait 9
+snap orderChair
+checkshops buildings stepChair
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_BOOKCASE
+wait 8
+plotclick 1 14 14
+wait 9
+snap pickBookcase
+fortplacement pickDataBookcase
+click 16 14
+wait 9
+snap orderBookcase
+checkshops buildings stepBookcase
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_DISPLAY_FURNITURE
+wait 8
+plotclick 3 14 14
+wait 9
+snap pickDisplayFurniture
+fortplacement pickDataDisplayFurniture
+click 16 14
+wait 9
+snap orderDisplayFurniture
+checkshops buildings stepDisplayFurniture
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_OFFERING_PLACE
+wait 8
+plotclick 4 14 14
+wait 9
+snap pickOfferingPlace
+fortplacement pickDataOfferingPlace
+click 82 14
+wait 9
+snap orderOfferingPlace
+checkshops buildings placed
+key D_PAUSE
+wait 810
+fortroomready
+wait 12
+snap completed
+checkshops buildings ready
+plotclick 3 14 14
+wait 9
+snap firstCase
+game firstCard view_sheets
+fortexhibits oldLists
+world firstBuilding buildings all 3
+click 73 33
+wait 12
+snap firstAssign
+fortdisplay firstAll 59
+wait 12
+click 12 16
+wait 12
+snap firstList
+game firstItems assign_display_item
+fortdisplay firstSelection
+click 126 13
+wait 12
+fortdisplay firstChanged
+snap firstChosen
+key LEAVESCREEN
+wait 9
+snap firstAfter
+world firstStored buildings all 3
+plotclick 3 14 14
+wait 11
+snap pending
+game pendingCard view_sheets
+fortexhibits requested
+key LEAVESCREEN
+wait 9
+key D_JOBLIST
+wait 10
+closehelp
+wait 8
+snap initialJobs
+fortjobs initialData
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 9
+closehelp
+wait 8
+snap initialUnits
+citizendump initialResidents
+key LEAVESCREEN
+wait 10
+key D_PAUSE
+wait 5
+fortexhibitjob carrier
+wait 10
+key D_JOBLIST
+wait 10
+closehelp
+wait 8
+snap earlyJobs
+fortjobs earlyData
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 9
+closehelp
+wait 8
+snap earlyUnits
+citizendump earlyResidents
+key LEAVESCREEN
+wait 10
+key D_PAUSE
+wait 105
+key D_PAUSE
+wait 9
+key D_JOBLIST
+wait 10
+closehelp
+wait 8
+snap movingJobs
+fortjobs movingData
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 9
+closehelp
+wait 8
+snap movingUnits
+citizendump movingResidents
+key LEAVESCREEN
+wait 10
+key D_PAUSE
+wait 1120
+fortroomready
+wait 10
+checkshops buildings end
+plotclick 3 14 14
+wait 9
+snap secondCase
+game secondCard view_sheets
+fortexhibits delivered
+world secondBuilding buildings all 3
+click 118 12
+wait 18
+snap detached
+game thirdCard view_sheets
+fortexhibits unassigned
+key LEAVESCREEN
+wait 9
+key D_JOBLIST
+wait 9
+snap removedJobs
+fortjobs removedData
+key LEAVESCREEN
+wait 10
+key D_PAUSE
+wait 700
+fortroomready
+wait 12
+plotclick 3 14 14
+wait 11
+snap finalCase
+game finalCard view_sheets
+fortexhibits finalLists
+key LEAVESCREEN
+wait 10
+checkshops buildings final
+fortroom roof restore
+collectreports reportsLog
+snap finished
+quit

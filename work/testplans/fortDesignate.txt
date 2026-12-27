@@ -1,0 +1,320 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+key D_DESIGNATE_DIG
+wait 12
+closehelp
+wait 9
+snap dig
+game adig designation
+key DESIGNATE_DIG
+wait 9
+snap dig0
+game adig0 designation
+key DESIGNATE_STAIR_UPDOWN
+wait 9
+snap dig1
+game adig1 designation
+key DESIGNATE_RAMP
+wait 9
+snap dig2
+game adig2 designation
+key DESIGNATE_CHANNEL
+wait 9
+snap dig3
+game adig3 designation
+key DESIGNATE_DIG_REMOVE_STAIRS_RAMPS
+wait 9
+snap dig4
+game adig4 designation
+key DESIGNATE_DIG
+wait 9
+snap dig5
+game adig5 designation
+key DESIGNATE_TOGGLE_ADVANCED_OPTIONS
+wait 9
+snap dig6
+game adig6 designation
+key DESIGNATE_MINE_MODE_AUTO
+wait 9
+snap dig7
+game adig7 designation
+key DESIGNATE_MINE_MODE_ORE_GEM
+wait 9
+snap dig8
+game adig8 designation
+key DESIGNATE_MINE_MODE_GEM
+wait 9
+snap dig9
+game adig9 designation
+key DESIGNATE_MINE_MODE_ALL
+wait 9
+snap dig10
+game adig10 designation
+key DESIGNATE_TOGGLE_MARKER
+wait 9
+snap dig11
+game adig11 designation
+key DESIGNATE_PRIORITY_UP
+wait 9
+snap dig12
+game adig12 designation
+key DESIGNATE_PRIORITY_DOWN
+wait 9
+snap dig13
+game adig13 designation
+key DESIGNATE_MARKER_TO_STANDARD
+wait 9
+snap dig14
+game adig14 designation
+key DESIGNATE_STANDARD_TO_MARKER
+wait 9
+snap dig15
+game adig15 designation
+key DESIGNATE_FREE_DRAW
+wait 9
+snap dig16
+game adig16 designation
+key DESIGNATE_RECTANGLE
+wait 9
+snap dig17
+game adig17 designation
+key DESIGNATE_DIG
+wait 9
+snap dig18
+game adig18 designation
+key DESIGNATE_STAIR_UPDOWN
+wait 9
+snap dig19
+game adig19 designation
+key DESIGNATE_RAMP
+wait 9
+snap dig20
+game adig20 designation
+key DESIGNATE_CHANNEL
+wait 9
+snap dig21
+game adig21 designation
+key DESIGNATE_DIG
+wait 9
+snap dig22
+game adig22 designation
+key DESIGNATE_MINE_MODE_AUTO
+wait 9
+snap dig23
+game adig23 designation
+key DESIGNATE_MINE_MODE_ORE_GEM
+wait 9
+snap dig24
+game adig24 designation
+key DESIGNATE_MINE_MODE_GEM
+wait 9
+snap dig25
+game adig25 designation
+key DESIGNATE_MINE_MODE_ALL
+wait 9
+snap dig26
+game adig26 designation
+key LEAVESCREEN
+wait 10
+snap donedig
+key D_DESIGNATE_CHOP
+wait 12
+closehelp
+wait 9
+snap chop
+game achop designation
+key DESIGNATE_CHOP
+wait 9
+snap chop0
+game achop0 designation
+key DESIGNATE_TOGGLE_MARKER
+wait 9
+snap chop1
+game achop1 designation
+key DESIGNATE_MARKER_TO_STANDARD
+wait 9
+snap chop2
+game achop2 designation
+key DESIGNATE_STANDARD_TO_MARKER
+wait 9
+snap chop3
+game achop3 designation
+key LEAVESCREEN
+wait 10
+snap donechop
+key D_DESIGNATE_GATHER
+wait 12
+closehelp
+wait 9
+snap gather
+game agather designation
+key DESIGNATE_PLANTS
+wait 9
+snap gather0
+game agather0 designation
+key DESIGNATE_TOGGLE_MARKER
+wait 9
+snap gather1
+game agather1 designation
+key DESIGNATE_MARKER_TO_STANDARD
+wait 9
+snap gather2
+game agather2 designation
+key DESIGNATE_STANDARD_TO_MARKER
+wait 9
+snap gather3
+game agather3 designation
+key LEAVESCREEN
+wait 10
+snap donegather
+key D_DESIGNATE_SMOOTH
+wait 12
+closehelp
+wait 9
+snap smooth
+game asmooth designation
+key DESIGNATE_SMOOTH
+wait 9
+snap smooth0
+game asmooth0 designation
+key DESIGNATE_ENGRAVE
+wait 9
+snap smooth1
+game asmooth1 designation
+key DESIGNATE_TRACK
+wait 9
+snap smooth2
+game asmooth2 designation
+key DESIGNATE_FORTIFY
+wait 9
+snap smooth3
+game asmooth3 designation
+key DESIGNATE_SMOOTH
+wait 9
+snap smooth4
+game asmooth4 designation
+key DESIGNATE_TOGGLE_MARKER
+wait 9
+snap smooth5
+game asmooth5 designation
+key DESIGNATE_MARKER_TO_STANDARD
+wait 9
+snap smooth6
+game asmooth6 designation
+key DESIGNATE_STANDARD_TO_MARKER
+wait 9
+snap smooth7
+game asmooth7 designation
+key DESIGNATE_SMOOTH
+wait 9
+snap smooth8
+game asmooth8 designation
+key DESIGNATE_ENGRAVE
+wait 9
+snap smooth9
+game asmooth9 designation
+key DESIGNATE_TRACK
+wait 9
+snap smooth10
+game asmooth10 designation
+key DESIGNATE_FORTIFY
+wait 9
+snap smooth11
+game asmooth11 designation
+key LEAVESCREEN
+wait 10
+snap donesmooth
+key D_DESIGNATE_ITEMS
+wait 12
+closehelp
+wait 9
+snap items
+game aitems designation
+key DESIGNATE_CLAIM
+wait 9
+snap items0
+game aitems0 designation
+key DESIGNATE_UNCLAIM
+wait 9
+snap items1
+game aitems1 designation
+key DESIGNATE_MELT
+wait 9
+snap items2
+game aitems2 designation
+key DESIGNATE_NO_MELT
+wait 9
+snap items3
+game aitems3 designation
+key DESIGNATE_DUMP
+wait 9
+snap items4
+game aitems4 designation
+key DESIGNATE_NO_DUMP
+wait 9
+snap items5
+game aitems5 designation
+key DESIGNATE_HIDE
+wait 9
+snap items6
+game aitems6 designation
+key DESIGNATE_NO_HIDE
+wait 9
+snap items7
+game aitems7 designation
+key LEAVESCREEN
+wait 10
+snap doneitems
+key D_DESIGNATE_TRAFFIC
+wait 12
+closehelp
+wait 9
+snap traffic
+game atraffic designation
+key DESIGNATE_TRAFFIC_HIGH
+wait 9
+snap traffic0
+game atraffic0 designation
+key DESIGNATE_TRAFFIC_NORMAL
+wait 9
+snap traffic1
+game atraffic1 designation
+key DESIGNATE_TRAFFIC_LOW
+wait 9
+snap traffic2
+game atraffic2 designation
+key DESIGNATE_TRAFFIC_RESTRICTED
+wait 9
+snap traffic3
+game atraffic3 designation
+key LEAVESCREEN
+wait 10
+snap donetraffic
+key D_DESIGNATE_ERASE
+wait 12
+closehelp
+wait 9
+snap erase
+game aerase designation
+key LEAVESCREEN
+wait 10
+snap doneerase
+snap done
+key D_HOT_KEYS
+wait 14
+closehelp
+wait 12
+snap bookmarks
+key LEAVESCREEN
+wait 10
+snap doneBookmark
+quit

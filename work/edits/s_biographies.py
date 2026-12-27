@@ -3,6 +3,27 @@ from edits.f_legends import event
 
 def apply(t):
     first=len(t.tprep)
+    # This title has its own "of". The generic office rule ends the title
+    # at the first preposition and treats "the guard of" as part of the site.
+    event(t,'{A} became the captain of the guard of {B}.',
+          '{A} получает должность «капитан стражи» в {B:pre}.')
+    for ending,route in [(' via {E}',' при посредничестве {E:gen}'),('','')]:
+        event(t,'{A} began accepting bribes in exchange for leniency as the captain of the guard of {B} under the influence of {D}'+ending+'.',
+              'под влиянием {D:gen}'+route+' {A} начинает за взятки смягчать наказания, занимая должность «капитан стражи» в сообществе «{B}».')
+    # Keep the short rule last, or the organisation absorbs 'under the influence of ...'.
+    event(t,'{A} began accepting bribes in exchange for leniency as the captain of the guard of {B}.',
+          '{A} на посту капитана стражи в сообществе «{B}» начинает за взятки смягчать наказания.')
+    for pronoun in ('himself','herself','itself'):
+        event(t,'{A} drowned '+pronoun+' in {S}.','{A} тонет в {S:pre}.')
+    for form in ('{A} was crucified by {B} in {S}.','{B} crucified {A} in {S}.'):
+        event(t,form,'{B} распинает {A:acc} в {S:pre}.')
+    # Treat a named building and its town as two distinct links. Inflecting
+    # the whole clause as one noun can corrupt the first word of the building.
+    for episode in ('{D@coll}','{D}'):
+        event(t,'{I} was looted from {H} in {S} by {A} during '+episode+'.',
+              '{A} вывозит «{I}» из здания «{H}» в поселении «{S}» как добычу. Событие носит имя «{D}».')
+    event(t,'{I} was looted from {S} by {A} after defeating {B}.',
+          '{A} побеждает {B:acc} в {S:pre} и забирает в качестве трофея «{I}».')
     for code,value in [
       ('baron consort','супруг баронессы'),('baroness consort','супруга барона'),
       ('count consort','супруг графини'),('countess consort','супруга графа'),
@@ -20,6 +41,10 @@ def apply(t):
         ('{A} cornered {B}.','{A} загоняет {B:acc} в угол.'),
         ('{X} was stored in {H} in {S} by {A}.','{A} оставляет {X} на хранение в здании «{H}» в {S:pre}.'),
         ('{X} was stored in {S} by {A}.','{A} оставляет {X} на хранение в {S:pre}.'),
+        # Match the passive first. Otherwise {A} absorbs "was" and {B}
+        # absorbs "by", reversing victim and attacker in the active rule.
+        ('{A} was struck down by {B} with {I} in {S}.','{B} сражает {A:acc} в {S:pre}. Орудие убийства — «{I}».'),
+        ('{A} was struck down by {B} with {I}.','{B} сражает {A:acc}. Орудие убийства — «{I}».'),
         ('{A} struck down {B} with {I} in {S}.','{A} сражает {B:acc} в {S:pre}. Орудие убийства — «{I}».'),
         ('{A} struck down {B} with {I}.','{A} сражает {B:acc}. Орудие убийства — «{I}».'),
         ('{A} purchased finely-crafted equipment.','{A} покупает искусно изготовленное снаряжение.'),

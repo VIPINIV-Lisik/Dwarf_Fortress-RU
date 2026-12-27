@@ -1,0 +1,115 @@
+snap title
+click 89 36
+wait 22
+click 75 36
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+key A_TALK
+wait 25
+closehelp
+wait 22
+snap initial
+qahfnames patrons 27 30
+chatdata talk initial
+key LEAVESCREEN
+wait 22
+qavisitor 57
+qavisitor 66
+qavisitor 69
+wait 18
+qaactors adjPeople close
+key A_TALK
+wait 24
+closehelp
+wait 20
+snap nearby
+chatdata talk nearby
+key LEAVESCREEN
+wait 17
+key A_LOOK
+wait 18
+closehelp
+wait 18
+qafocusunit 57
+wait 12
+key SELECT
+wait 22
+snap menu57
+qaadjacent opts57
+key LEAVESCREEN
+wait 18
+ifkey dungeonmode/Look LEAVESCREEN
+wait 18
+key A_LOOK
+wait 18
+closehelp
+wait 18
+qafocusunit 66
+wait 12
+key SELECT
+wait 22
+snap menu66
+qaadjacent opts66
+key LEAVESCREEN
+wait 18
+ifkey dungeonmode/Look LEAVESCREEN
+wait 18
+key A_LOOK
+wait 18
+closehelp
+wait 18
+qafocusunit 69
+wait 12
+key SELECT
+wait 22
+snap menu69
+qaadjacent opts69
+key LEAVESCREEN
+wait 18
+ifkey dungeonmode/Look LEAVESCREEN
+wait 18
+quit

@@ -115,6 +115,21 @@ local function pick(b)
     local src=b.filter_str
     return known[src]
 end
+-- DF shortens the jobs list before translating it. Several dozen recipes
+-- start with the same "Изготовить: деревянн...", so never expand by prefix
+-- alone. Check the actual job associated with this row before looking it up.
+local function list_job(old,job)
+    if job and old:sub(-3)=='...' then
+        local full=dfhack.job.getName(job)
+        local head=old:sub(1,-4)
+        if full and #head>0 and full:sub(1,#head)==head then
+            local label=action(full,job.reaction_name)
+            if label then return label end
+            if not full:find('[a-zA-Z]') then return full end
+        end
+    end
+    return action(old)
+end
 local function extra(s)
     local count=s:match('^%+ (%d+) tasks?$')
     if not count then return end
@@ -141,6 +156,6 @@ local function compact(s)
         :gsub('пару латных рукавиц','латные рукавицы'))
 end
 return {shop_menu=open,shop_reset=reset,shop_clear=clear,shop_title=caption,shop_current=action,
-        shop_button=pick,shop_extra=extra,shop_need=objection,shop_short=compact}
+        shop_button=pick,shop_extra=extra,shop_need=objection,shop_short=compact,shop_list_job=list_job}
 end
 

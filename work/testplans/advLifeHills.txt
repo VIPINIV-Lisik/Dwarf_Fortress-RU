@@ -1,0 +1,29 @@
+snap title
+click 73 36
+wait 22
+picklocal region20702
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20702 50
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+pickhero GOBLIN
+snap race1
+click 6 63
+wait 14
+snap civ0
+lifelist origins
+click 6 63
+wait 20
+lifecheck home
+lifelist homes
+lifecheck back
+quit

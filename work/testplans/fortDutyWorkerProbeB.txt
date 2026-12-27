@@ -1,0 +1,77 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+savecheck region1 50
+citizendump startJobs
+key D_SQUADS
+wait 16
+closehelp
+wait 10
+snap noLeader
+key D_SQUADS
+wait 10
+key D_NOBLES
+wait 19
+snap nobleHelp
+popupinfo guide first
+closehelp
+wait 9
+click 27 15
+wait 9
+snap firstPick
+click 29 15
+wait 9
+snap firstCaptain
+citizendump chiefJobs
+key LEAVESCREEN
+wait 10
+key D_SQUADS
+wait 22
+closehelp
+wait 15
+snap openMil
+game squadsP squads
+click 140 25
+wait 10
+snap makeMil
+game makeMilS squads
+game unif0 assign_uniform
+click 102 24
+wait 10
+snap newMil
+game newMilS squads
+citizendump squadJobs
+click 135 21
+wait 22
+snap badge
+key LEAVESCREEN
+wait 15
+click 139 21
+wait 15
+snap squadMember
+game squadState squads
+squadhover memberButtons 17 26
+key LEAVESCREEN
+wait 20
+snap panel
+ifkey dwarfmode/Squads/Default D_SQUADS
+wait 18
+snap jobStart
+key D_NOBLES
+wait 20
+snap bothHelp
+popupinfo guide second
+closehelp
+wait 17
+snap both
+key LEAVESCREEN
+wait 21
+quit

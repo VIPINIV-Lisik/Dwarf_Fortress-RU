@@ -1,0 +1,29 @@
+snap title
+click 89 36
+wait 22
+picklocal region20833
+until choose_game_type 1440
+wait 110
+snap mode
+click 94 26
+until setupadventure 1440
+wait 530
+savecheck region20833 80
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 22
+snap race1
+click 6 64
+wait 14
+snap civ0
+lifelist origins
+click 6 64
+wait 20
+lifecheck home
+lifelist homes
+lifecheck back
+quit

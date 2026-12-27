@@ -249,7 +249,7 @@
             <Button x:Name="Remove" Style="{StaticResource Flat}" Foreground="#EDAF90" Content="Удалить перевод"/>
           </StackPanel>
         </StackPanel>
-        <TextBlock x:Name="AppVersion" Text="DF-RU   1.0.0" Foreground="#8599A1" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+        <TextBlock x:Name="AppVersion" Text="DF-RU   1.1.0" Foreground="#8599A1" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Right"/>
       </Grid>
     </Border>
   </Grid>

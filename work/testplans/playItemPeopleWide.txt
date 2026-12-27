@@ -1,0 +1,217 @@
+snap title
+click 89 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+savecheck region20701
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+qavisitor 56
+wait 14
+qaactors adjPeople close
+game advActions adventure
+key A_STATUS
+wait 16
+closehelp
+wait 12
+unitgloss own0
+unitgloss own1
+unitgloss own2
+unitgloss own3
+unitgloss own4
+unitgloss own5
+unitgloss own6
+unitgloss own7
+click 109 15
+wait 22
+snap gear
+key LEAVESCREEN
+wait 22
+key A_INV_LOOK
+wait 19
+closehelp
+wait 17
+snap inventory
+bagitems invRaw inventory
+bagpage 0
+wait 12
+bagpick 0
+wait 20
+snap action0
+bagshow
+wait 22
+itempeople helda0
+itempeople helda1
+itempeople helda2
+itempeople helda3
+itempeople helda4
+itempeople helda5
+itempeople helda6
+itempeople helda7
+itempeople helda8
+itempeople helda9
+itempeople helda10
+itempeople helda11
+key LEAVESCREEN
+wait 12
+key LEAVESCREEN
+wait 14
+bagpage 1
+wait 12
+bagpick 1
+wait 20
+snap action1
+bagshow
+wait 22
+itempeople heldb0
+itempeople heldb1
+itempeople heldb2
+itempeople heldb3
+itempeople heldb4
+itempeople heldb5
+itempeople heldb6
+itempeople heldb7
+itempeople heldb8
+itempeople heldb9
+itempeople heldb10
+itempeople heldb11
+key LEAVESCREEN
+wait 12
+key LEAVESCREEN
+wait 14
+bagpage 2
+wait 12
+bagpick 2
+wait 20
+snap action2
+bagshow
+wait 22
+itempeople heldc0
+itempeople heldc1
+itempeople heldc2
+itempeople heldc3
+itempeople heldc4
+itempeople heldc5
+itempeople heldc6
+itempeople heldc7
+itempeople heldc8
+itempeople heldc9
+itempeople heldc10
+itempeople heldc11
+key LEAVESCREEN
+wait 12
+key LEAVESCREEN
+wait 14
+bagpage 3
+wait 12
+bagpick 3
+wait 20
+snap action3
+bagshow
+wait 22
+itempeople heldd0
+itempeople heldd1
+itempeople heldd2
+itempeople heldd3
+itempeople heldd4
+itempeople heldd5
+itempeople heldd6
+itempeople heldd7
+itempeople heldd8
+itempeople heldd9
+itempeople heldd10
+itempeople heldd11
+key LEAVESCREEN
+wait 12
+key LEAVESCREEN
+wait 14
+bagpage 4
+wait 12
+bagpick 4
+wait 20
+snap action4
+bagshow
+wait 22
+itempeople helde0
+itempeople helde1
+itempeople helde2
+itempeople helde3
+itempeople helde4
+itempeople helde5
+itempeople helde6
+itempeople helde7
+itempeople helde8
+itempeople helde9
+itempeople helde10
+itempeople helde11
+key LEAVESCREEN
+wait 12
+key LEAVESCREEN
+wait 14
+bagpage 5
+wait 12
+bagpick 5
+wait 20
+snap action5
+bagshow
+wait 22
+itempeople heldf0
+itempeople heldf1
+itempeople heldf2
+itempeople heldf3
+itempeople heldf4
+itempeople heldf5
+itempeople heldf6
+itempeople heldf7
+itempeople heldf8
+itempeople heldf9
+itempeople heldf10
+itempeople heldf11
+key LEAVESCREEN
+wait 12
+key LEAVESCREEN
+wait 14
+quit

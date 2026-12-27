@@ -1,0 +1,229 @@
+snap title
+click 73 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20701
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+ifkey dungeonmode/Default A_PERFORM
+wait 24
+snap tipTop
+popupinfo performanceBoxes Top
+game openedTop adventure perform
+wait 11
+snap againTop
+closehelp
+wait 26
+snap panelTop
+game closedTop adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 21
+snap backTop
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Default A_PERFORM
+wait 24
+click 41 19
+wait 26
+snap tipStory
+popupinfo performanceBoxes Story
+game openedStory adventure perform
+wait 11
+snap againStory
+closehelp
+wait 26
+snap panelStory
+game closedStory adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 21
+snap backStory
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Default A_PERFORM
+wait 24
+click 41 22
+wait 26
+snap tipSpeech
+popupinfo performanceBoxes Speech
+game openedSpeech adventure perform
+wait 11
+snap againSpeech
+closehelp
+wait 26
+snap panelSpeech
+game closedSpeech adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 21
+snap backSpeech
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Default A_PERFORM
+wait 24
+click 41 25
+wait 26
+snap tipPoem
+popupinfo performanceBoxes Poem
+game openedPoem adventure perform
+wait 11
+snap againPoem
+closehelp
+wait 26
+snap panelPoem
+game closedPoem adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 21
+snap backPoem
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Default A_PERFORM
+wait 24
+click 41 28
+wait 26
+snap tipPlay
+popupinfo performanceBoxes Play
+game openedPlay adventure perform
+wait 11
+snap againPlay
+closehelp
+wait 26
+snap panelPlay
+game closedPlay adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 21
+snap backPlay
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Default A_PERFORM
+wait 24
+click 41 31
+wait 26
+snap tipDance
+popupinfo performanceBoxes Dance
+game openedDance adventure perform
+wait 11
+snap againDance
+closehelp
+wait 26
+snap panelDance
+game closedDance adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 21
+snap backDance
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Default A_PERFORM
+wait 24
+click 41 34
+wait 26
+snap tipWrite
+popupinfo performanceBoxes Write
+game openedWrite adventure perform
+wait 11
+snap againWrite
+closehelp
+wait 26
+snap panelWrite
+game closedWrite adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 21
+snap backWrite
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+key A_TRAVEL
+wait 40
+snap travelHelp
+popupinfo performanceBoxes Trip
+wait 13
+snap againTrip
+closehelp
+wait 40
+snap travel
+game travelUI adventure travel
+hover 80 33
+wait 18
+snap localMap
+ifkey dungeonmode/Travel A_TRAVEL_MAP
+wait 33
+snap worldMapOpen
+hover 80 33
+wait 24
+snap worldMapHover
+ifkey dungeonmode/Travel A_TRAVEL_MAP
+wait 28
+snap backMap
+ifkey dungeonmode/Travel A_TRAVEL_SLEEP
+wait 32
+snap popupRest
+popupinfo performanceBoxes Rest
+wait 10
+snap againRest
+closehelp
+wait 24
+snap rest
+game options adventure sleep
+ifkey dungeonmode/Sleep A_SLEEP_SLEEP
+wait 20
+snap resting
+ifkey dungeonmode/Sleep A_SLEEP_WAIT
+wait 20
+snap waiting
+ifkey dungeonmode/Sleep LEAVESCREEN
+wait 26
+snap afterRest
+ifkey dungeonmode/Travel A_TRAVEL_LOG
+wait 22
+snap logHelp
+closehelp
+wait 22
+snap logOpen
+ifkey adventure_log LEAVESCREEN
+wait 22
+snap backToMap
+ifkey dungeonmode/Travel A_END_TRAVEL
+wait 24
+snap endTrip
+quit

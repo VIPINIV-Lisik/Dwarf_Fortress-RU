@@ -1,0 +1,182 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+key A_LOG
+wait 28
+snap journalTip
+closehelp
+wait 21
+snap startJ
+key A_LOG_EVENTS
+wait 34
+adlogpage events 0
+wait 31
+snap events0
+adlog rawevents0
+adlogpage events 12
+wait 31
+snap events12
+adlog rawevents12
+adlogpage events 24
+wait 31
+snap events24
+adlog rawevents24
+adlogpage events 0
+wait 14
+key A_LOG_PEOPLE
+wait 34
+adlogpage people 0
+wait 31
+snap people0
+adlog rawpeople0
+adlogpage people 12
+wait 31
+snap people12
+adlog rawpeople12
+adlogpage people 24
+wait 31
+snap people24
+adlog rawpeople24
+adlogpage people 36
+wait 31
+snap people36
+adlog rawpeople36
+adlogpage people 0
+wait 14
+key A_LOG_ENTITIES
+wait 34
+adlogpage entities 0
+wait 31
+snap entities0
+adlog rawentities0
+adlogpage entities 0
+wait 14
+key A_LOG_SITES
+wait 34
+adlogpage sites 0
+wait 31
+snap sites0
+adlog rawsites0
+adlogpage sites 12
+wait 31
+snap sites12
+adlog rawsites12
+adlogpage sites 0
+wait 14
+key A_LOG_SUBREGIONS
+wait 34
+adlogpage subregions 0
+wait 31
+snap subregions0
+adlog rawsubregions0
+adlogpage subregions 12
+wait 31
+snap subregions12
+adlog rawsubregions12
+adlogpage subregions 0
+wait 14
+key A_LOG_BESTIARY
+wait 34
+adlogpage bestiary 0
+wait 31
+snap bestiary0
+adlog rawbestiary0
+adlogpage bestiary 12
+wait 31
+snap bestiary12
+adlog rawbestiary12
+adlogpage bestiary 24
+wait 31
+snap bestiary24
+adlog rawbestiary24
+adlogpage bestiary 36
+wait 31
+snap bestiary36
+adlog rawbestiary36
+adlogpage bestiary 48
+wait 31
+snap bestiary48
+adlog rawbestiary48
+adlogpage bestiary 60
+wait 31
+snap bestiary60
+adlog rawbestiary60
+adlogpage bestiary 72
+wait 31
+snap bestiary72
+adlog rawbestiary72
+adlogpage bestiary 84
+wait 31
+snap bestiary84
+adlog rawbestiary84
+adlogpage bestiary 96
+wait 31
+snap bestiary96
+adlog rawbestiary96
+adlogpage bestiary 108
+wait 31
+snap bestiary108
+adlog rawbestiary108
+adlogpage bestiary 120
+wait 31
+snap bestiary120
+adlog rawbestiary120
+adlogpage bestiary 132
+wait 31
+snap bestiary132
+adlog rawbestiary132
+adlogpage bestiary 144
+wait 31
+snap bestiary144
+adlog rawbestiary144
+adlogpage bestiary 0
+wait 14
+adlog whole
+quit

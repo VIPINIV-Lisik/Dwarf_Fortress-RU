@@ -1,0 +1,176 @@
+snap title
+click 89 36
+wait 22
+click 75 36
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+qavisitor 56
+wait 14
+qaactors adjPeople close
+game advActions adventure
+key A_STATUS
+wait 16
+closehelp
+wait 12
+snap self
+qaviewed myItems
+click 110 15
+wait 14
+snap selfItems
+key LEAVESCREEN
+wait 20
+key A_LOOK
+wait 18
+closehelp
+wait 16
+qafocusunit 56
+wait 10
+key SELECT
+wait 15
+snap before
+key LEAVESCREEN
+wait 15
+ifkey dungeonmode/Look LEAVESCREEN
+wait 14
+snap resume
+key A_ATTACK
+wait 24
+snap combatHelp
+closehelp
+wait 18
+snap combatOpts
+game attackPanel adventure option_list
+game attacks adventure option_list option
+game aimPanel adventure attack
+click 52 60
+wait 17
+snap selection
+game options adventure attack
+game choice adventure attack move_choice
+game combatList adventure attack combat_list
+game custom adventure attack custom_combat
+game special adventure attack special_combat
+click 50 53
+wait 14
+snap targets
+game targetPanel adventure attack
+game targetModifiers adventure attack custom_combat aim_mod
+game targetOptions adventure attack combat_list
+game specialTargets adventure attack special_combat
+click 55 29
+wait 14
+snap optionsBlow
+game blowPanel adventure attack
+game blowList adventure attack custom_combat aim_mod
+game blowInfo adventure attack special_combat
+game sampleBlow adventure attack custom_combat aim_mod 0
+click 59 29
+wait 255
+closehelp
+wait 90
+adreports hitEvent fight
+snap afterHit
+key A_ANNOUNCEMENTS
+wait 24
+closehelp
+wait 18
+snap logEarly
+wait 260
+snap log
+wait 90
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 33
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 32
+snap afterLog
+game afterAct adventure attack
+qaactors adjAfterHit close
+key A_LOOK
+wait 32
+snap afterLook
+ifkey dungeonmode/Default A_LOOK
+wait 24
+snap nextLook
+ifkey dungeonmode/Default A_LOOK
+wait 35
+snap finalLook
+closehelp
+wait 16
+qafocusunit 56
+wait 10
+game cursor adventure look cursor
+key SELECT
+wait 14
+snap confirm
+game nearbyOptions adventure option_list option
+game optionState adventure option_list
+qaadjacent optionData
+adreports hitEvent delayed
+game actionZero adventure option_list option 0
+game actionOne adventure option_list option 1
+qainspectunit view
+wait 18
+snap observed
+pens cells 15 31
+minddata mindNPC primary
+qaviewed npcInventory
+click 110 15
+wait 18
+snap belongings
+game gearFields view_sheets
+click 118 15
+wait 19
+snap state
+click 107 17
+wait 15
+snap wounds
+click 118 17
+wait 20
+snap describe
+game bodyFields view_sheets
+colors healthData unit_health
+quit

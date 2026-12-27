@@ -1,0 +1,154 @@
+snap title
+click 73 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20701
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+key A_PERFORM
+wait 36
+snap helpStage
+closehelp
+wait 30
+snap choices
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+snap beforeStory
+hover 41 19
+wait 16
+snap hoverStory
+click 41 19
+wait 34
+snap selectStory
+hover 41 19
+wait 28
+snap choiceStory
+game detailStory adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 26
+snap afterStory
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+snap beforeSpeech
+hover 41 22
+wait 16
+snap hoverSpeech
+click 41 22
+wait 34
+snap selectSpeech
+hover 41 19
+wait 28
+snap choiceSpeech
+game detailSpeech adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 26
+snap afterSpeech
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+snap beforePoem
+hover 41 25
+wait 16
+snap hoverPoem
+click 41 25
+wait 34
+snap selectPoem
+hover 41 19
+wait 28
+snap choicePoem
+game detailPoem adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 26
+snap afterPoem
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+snap beforePlay
+hover 41 28
+wait 16
+snap hoverPlay
+click 41 28
+wait 34
+snap selectPlay
+hover 41 19
+wait 28
+snap choicePlay
+game detailPlay adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 26
+snap afterPlay
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+snap beforeDance
+hover 41 31
+wait 16
+snap hoverDance
+click 41 31
+wait 34
+snap selectDance
+hover 41 19
+wait 28
+snap choiceDance
+game detailDance adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 26
+snap afterDance
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+snap beforeWrite
+hover 41 34
+wait 16
+snap hoverWrite
+click 41 34
+wait 34
+snap selectWrite
+hover 41 19
+wait 28
+snap choiceWrite
+game detailWrite adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 26
+snap afterWrite
+quit

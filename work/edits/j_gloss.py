@@ -28,8 +28,8 @@ def apply(t):
         return groups
     skips=[]
     for group in ('descriptors','entities','reactions','buildings','bodies','plants','materials','creatures_extinct','creatures','items'):
-        for p in sorted((DF/f'data/vanilla/vanilla_{group}/objects').glob('*.txt')):
-            key=p.relative_to(DF).as_posix()
+        for p in sorted((t.original/f'data/vanilla/vanilla_{group}/objects').glob('*.txt')):
+            key=p.relative_to(t.original).as_posix()
             if not (BASE/key).is_file() and key not in t.extra:continue
             a,b=collect(p.read_bytes().decode('cp437')),collect(t.text(key))
             for tag,group_in in a.items():

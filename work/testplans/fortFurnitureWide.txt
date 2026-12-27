@@ -1,0 +1,367 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples mixed
+checkshops buildings before
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_BED
+wait 8
+plotclick 2 14 14
+wait 9
+snap outside
+fortplacement outsideData
+key LEAVESCREEN
+wait 9
+fortroom roof inside
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_BED
+wait 8
+plotclick 2 14 14
+wait 28
+snap pickBed
+fortplacement pickDataBed
+key LEAVESCREEN
+wait 9
+snap afterBed
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_CHAIR
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickChair
+fortplacement pickDataChair
+key LEAVESCREEN
+wait 9
+snap afterChair
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_TABLE
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickTable
+fortplacement pickDataTable
+key LEAVESCREEN
+wait 9
+snap afterTable
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_BOX
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickBox
+fortplacement pickDataBox
+key LEAVESCREEN
+wait 9
+snap afterBox
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_CABINET
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickCabinet
+fortplacement pickDataCabinet
+key LEAVESCREEN
+wait 9
+snap afterCabinet
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_COFFIN
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickCoffin
+fortplacement pickDataCoffin
+key LEAVESCREEN
+wait 9
+snap afterCoffin
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_SLAB
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickSlab
+fortplacement pickDataSlab
+key LEAVESCREEN
+wait 9
+snap afterSlab
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_STATUE
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickStatue
+fortplacement pickDataStatue
+key LEAVESCREEN
+wait 9
+snap afterStatue
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_TRACTION_BENCH
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickTractionBench
+fortplacement pickDataTractionBench
+key LEAVESCREEN
+wait 9
+snap afterTractionBench
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_BOOKCASE
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickBookcase
+fortplacement pickDataBookcase
+key LEAVESCREEN
+wait 9
+snap afterBookcase
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_DISPLAY_FURNITURE
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickDisplayFurniture
+fortplacement pickDataDisplayFurniture
+key LEAVESCREEN
+wait 9
+snap afterDisplayFurniture
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_OFFERING_PLACE
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickOfferingPlace
+fortplacement pickDataOfferingPlace
+key LEAVESCREEN
+wait 9
+snap afterOfferingPlace
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_MILITARY
+wait 8
+key HOTKEY_BUILDING_WEAPONRACK
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickWeaponrack
+fortplacement pickDataWeaponrack
+key LEAVESCREEN
+wait 9
+snap afterWeaponrack
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_MILITARY
+wait 8
+key HOTKEY_BUILDING_ARMORSTAND
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickArmorstand
+fortplacement pickDataArmorstand
+key LEAVESCREEN
+wait 9
+snap afterArmorstand
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_CAGES_CHAINS
+wait 8
+key HOTKEY_BUILDING_CAGE
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickCage
+fortplacement pickDataCage
+key LEAVESCREEN
+wait 9
+snap afterCage
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_CAGES_CHAINS
+wait 8
+key HOTKEY_BUILDING_CHAIN
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickChain
+fortplacement pickDataChain
+key LEAVESCREEN
+wait 9
+snap afterChain
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_CAGES_CHAINS
+wait 8
+key HOTKEY_BUILDING_ANIMALTRAP
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickAnimaltrap
+fortplacement pickDataAnimaltrap
+key LEAVESCREEN
+wait 9
+snap afterAnimaltrap
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_MACHINE
+wait 8
+key HOTKEY_BUILDING_FLOODGATE
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickFloodgate
+fortplacement pickDataFloodgate
+key LEAVESCREEN
+wait 9
+snap afterFloodgate
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_CONSTRUCTION
+wait 8
+key HOTKEY_BUILDING_GRATE_WALL
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickGrateWall
+fortplacement pickDataGrateWall
+key LEAVESCREEN
+wait 9
+snap afterGrateWall
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_CONSTRUCTION
+wait 8
+key HOTKEY_BUILDING_GRATE_FLOOR
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickGrateFloor
+fortplacement pickDataGrateFloor
+key LEAVESCREEN
+wait 9
+snap afterGrateFloor
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+key HOTKEY_BUILDING_FARMING
+wait 8
+key HOTKEY_BUILDING_NEST_BOX
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickNestBox
+fortplacement pickDataNestBox
+key LEAVESCREEN
+wait 9
+snap afterNestBox
+key D_BUILDING
+wait 9
+closehelp
+wait 6
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+key HOTKEY_BUILDING_FARMING
+wait 8
+key HOTKEY_BUILDING_HIVE
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickHive
+fortplacement pickDataHive
+key LEAVESCREEN
+wait 9
+snap afterHive
+fortroom roof restore
+checkshops buildings after
+snap done
+quit

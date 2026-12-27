@@ -29,10 +29,12 @@ class Page:
         self.paras=[]
         a=[]
         self.n=0
+        self.slots=0
         self.file=p
         for line in lines[1:]:
             tag=line.split('\t',8)
             if len(tag)<9:continue
+            self.slots+=1
             if tag[2]=='1' or tag[3]=='1':
                 if a:self.paras.append(Paragraph(a));a=[]
             if tag[-1]:
@@ -44,6 +46,14 @@ def files(trial,folder=None):
     for p in sorted(f.glob('lex*p*.txt')):
         yield p.stem,Page(p)
 def verify(trial,plain=None,visit=None):
+    # A long history can contain millions of phrases. Write rows as they are
+    # checked so that the source, translations and TSV need not coexist in RAM.
+    dest=REP/trial
+    dest.mkdir(parents=True,exist_ok=True)
+    with (dest/'all.tsv').open('w',encoding='utf8',newline='') as stream:
+        return _verify(trial,plain,visit,stream)
+
+def _verify(trial,plain,visit,stream):
     # Large generated worlds have thousands of entries. Keep reference
     # paths, not all the words and links for every page, resident at once.
     baseline={p.stem:p for p in (W/'screens'/plain).glob('lex*p*.txt')} if plain else {}
@@ -55,7 +65,7 @@ def verify(trial,plain=None,visit=None):
     assert grid>=80 and all(v<=grid-2 for v in widths.values()), (trial,grid,set(widths.values()))
     probs=[]
     groups=collections.Counter()
-    allentries=[]
+    unique=set()
     missing=[]
     links=[]
     stats=collections.Counter()
@@ -79,7 +89,8 @@ def verify(trial,plain=None,visit=None):
             a=q.paras[i] if q else b
             stats['paragraphs']+=1
             r=(page,i,b.text,a.text,a.raw)
-            allentries.append(r)
+            stream.write(to_tsv([r]))
+            unique.add(b.text)
             stats['links']+=sum(b.links.values())
             prev=-1
             row=-1
@@ -104,7 +115,6 @@ def verify(trial,plain=None,visit=None):
                 links.append((page,i,str(a.links-b.links),str(b.links-a.links),a.text,b.text))
             if re.search(r'[{}]|\[(?:LPAGE|C:|B\])',b.text):tags.append(r)
     folder=REP/trial
-    write(folder/'all.tsv',to_tsv(allentries))
     write(folder/'miss.tsv',to_tsv(probs))
     write(folder/'issues.tsv',to_tsv((i,groups[k],*r,k) for i,(k,r) in enumerate(sorted(missing,key=lambda x:-groups[x[0]]),start=1)))
     write(folder/'links.tsv',to_tsv(links))
@@ -119,7 +129,7 @@ def verify(trial,plain=None,visit=None):
     stats['headlatin']=len(headlatin)
     stats['overflow']=len(layout)
     stats['types']=len(groups)
-    stats['unique']=len(set(x[2] for x in allentries))
+    stats['unique']=len(unique)
     stats['unique_miss']=len(set(x[2] for x in probs))
     savejson(folder/'summary.json',dict(stats))
     print(trial,dict(stats),sizes[:5])

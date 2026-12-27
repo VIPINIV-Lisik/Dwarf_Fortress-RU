@@ -33,8 +33,8 @@ Click an icon to set stockpile type.|Выберите тип склада.
 Warning: stockpile has no type.|У склада пока нет типа.
 Click in the play area|Щёлкните на карте,
 to paint the zone.|чтобы разметить зону.
-You must appoint a|Для создания отряда
-to create a squad.|должен быть назначен.
+You must appoint a|Сначала нужен
+to create a squad.|для нового отряда.
 Bars: metal|Металлические слитки
 Bars: other materials|Бруски других материалов
 Blocks: stone/clay|Каменные и глиняные блоки

@@ -1,6 +1,8 @@
 -- Presentation rules shared by the embark and adventure character panels.
 return function(G)
-local verbs={'не придаёт','глубоко уважает','высоко ценит','очень дорожит','уважает','ценит','любит','чтит','презирает','дорожит','не любит','терпеть не может'}
+local verbs={'не придаёт','глубоко уважает','высоко ценит','очень дорожит','уважает','ценит','любит','чтит',
+    'презирает','дорожит','не любит','терпеть не может','не выносит самой мысли о','тяготится',
+    'не слишком ценит','глубоко чтит','превыше всего ставит'}
 local function split_predicate(s)
     for _,v in ipairs(verbs) do
         if s:sub(1,#v+1)==v..' ' then
@@ -30,7 +32,14 @@ function G.values_prose(prefix,out)
                 list[#list+1]=n
                 i=i+1
             end
-            predicates[#predicates+1]=v..' '..G.list(list)..post
+            -- Keep compound objects intact on both sides of the last
+            -- conjunction, e.g. «праздники и веселье, а также свободное время».
+            local n=#list
+            local objects=G.list(list)
+            if n>1 and (list[n-1]:find(' и ',1,true) or list[n]:find(' и ',1,true)) then
+                objects=table.concat(list,', ',1,n-1)..', а также '..list[n]
+            end
+            predicates[#predicates+1]=v..' '..objects..post
         end
     end
     local sent={}
@@ -85,7 +94,7 @@ function G.traits_prose(text)
     return table.concat(out,'. ')
 end
 local relabel={
-    {'средней длины ([^ ]+)','%1 средней длины'},
+    {'^средней длины ([^ ,%.]+)','%1 средней длины'},
     {'переносица вогнутая','переносица вогнута'},
     {'переносица выпуклая','переносица выступает'},
     {'волосы коричневые','волосы каштановые'},
@@ -141,10 +150,11 @@ local function simplify_collections(a)
             if noun=='глаза' and y:match('^с ') then
                 a[found[1]]=noun..' '..x..', '..y
                 a[found[2]]=''
-            elseif noun=='волосы' and x=='сбриты' then
-                if y:match('^цвета ') then a[found[1]]='волосы '..y..' сбриты'
-                elseif y:match('ые$') or y:match('ие$') then a[found[1]]=color..' волосы сбриты'
-                else a[found[1]]='волосы сбриты, от природы '..y end
+            elseif noun=='волосы' and (x=='сбриты' or x=='вьются мелкими кудрями') then
+                if y:match('^цвета ') then a[found[1]]='волосы '..y..' '..x
+                elseif y:match('ые$') or y:match('ие$') then a[found[1]]=color..' волосы '..x
+                elseif x=='сбриты' then a[found[1]]='волосы сбриты, от природы '..y
+                else a[found[1]]='волосы '..x..', '..y end
                 a[found[2]]=''
             elseif noun=='волосы' and #x<32 and #y<32 and x~=y and not y:find('сбрит',1,true) then
                 a[found[1]]=noun..' '..x..', '..y

@@ -1,0 +1,209 @@
+snap title
+click 89 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 4 19
+wait 9
+snap crossbow
+click 117 64
+wait 10
+snap custom0
+pens priceCols 17 64
+click 190 57
+click 93 57
+wait 5
+snap custom1
+click 190 57
+wait 2
+wait 5
+snap custom2
+click 190 57
+wait 2
+wait 5
+snap custom3
+click 190 57
+wait 2
+wait 5
+snap custom4
+click 190 57
+wait 2
+wait 5
+snap custom5
+click 190 57
+wait 2
+wait 5
+snap custom6
+click 190 57
+wait 2
+wait 5
+snap custom7
+click 190 18
+click 190 18
+click 190 18
+click 190 18
+click 190 18
+click 190 18
+click 190 18
+click 93 18
+wait 6
+snap startAgain
+click 186 17
+wait 6
+snap cheaper
+click 183 20
+wait 5
+snap plusMace
+click 183 20
+wait 5
+snap twoMace
+click 117 64
+wait 6
+snap modified
+click 4 19
+wait 5
+snap preset0
+pens presetInk 19 34
+click 4 22
+wait 4
+snap preset1
+click 4 25
+wait 4
+snap preset2
+click 4 28
+wait 4
+snap preset3
+click 4 31
+wait 4
+snap preset4
+click 4 34
+wait 4
+snap preset5
+click 4 37
+wait 4
+snap preset6
+click 4 40
+wait 4
+snap preset7
+click 4 43
+wait 4
+snap preset8
+click 4 46
+wait 4
+snap preset9
+click 4 49
+wait 4
+snap preset10
+click 4 52
+wait 4
+snap preset11
+click 4 55
+wait 4
+snap preset12
+click 4 58
+wait 4
+snap preset13
+click 49 55
+wait 5
+click 4 55
+wait 5
+snap preset14
+click 4 58
+wait 5
+snap preset15
+click 117 64
+wait 5
+snap plain
+click 85 17
+wait 4
+snap stronger0
+click 88 20
+wait 4
+snap slower0
+click 85 17
+wait 4
+snap stronger1
+click 88 20
+wait 4
+snap slower1
+click 85 17
+wait 4
+snap stronger2
+click 88 20
+wait 4
+snap slower2
+click 183 17
+wait 3
+snap level1
+click 183 17
+wait 3
+snap level2
+click 183 17
+wait 3
+snap level3
+click 183 17
+wait 3
+snap level4
+click 183 17
+wait 3
+snap level5
+click 183 17
+wait 3
+snap level6
+click 183 17
+wait 3
+snap level7
+click 183 17
+wait 3
+snap level8
+click 183 17
+wait 3
+snap level9
+click 183 17
+wait 3
+snap level10
+click 117 64
+wait 6
+snap extremes
+click 4 58
+wait 6
+click 117 64
+wait 5
+click 183 20
+click 183 23
+click 183 47
+click 183 50
+click 183 53
+click 183 56
+click 183 59
+wait 5
+click 117 64
+wait 6
+snap outOfOrder
+click 91 64
+wait 12
+snap appearance
+quit

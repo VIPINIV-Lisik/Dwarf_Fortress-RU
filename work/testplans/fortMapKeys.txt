@@ -1,0 +1,68 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+key D_HOT_KEYS
+wait 14
+closehelp
+wait 12
+snap bookmarks
+game infoKeys hotkey
+plot slotFirst main hotkeys 0
+plot slotSecond main hotkeys 1
+fortmarks 7
+wait 9
+snap book7
+game k7 hotkey
+fortmarks 9
+wait 9
+snap book9
+game k9 hotkey
+fortmarks 0
+wait 9
+snap book0
+game k0 hotkey
+click 117 18
+wait 12
+snap mapped
+plot slotMapped main hotkeys 1
+click 95 18
+wait 10
+snap edit
+game editing hotkey
+typebytes 72 111 116 107 101 121 58 32 70 57
+wait 9
+snap typed
+key SELECT
+wait 10
+snap named
+plot slotNamed main hotkeys 1
+game finalKey hotkey
+click 121 18
+wait 10
+snap clear
+game clearOpen hotkey
+click 118 18
+wait 10
+snap kept
+plot slotKept main hotkeys 1
+game afterKeep hotkey
+click 117 18
+wait 10
+snap repointed
+game repointedInfo hotkey
+key LEAVESCREEN
+wait 10
+snap closed
+plot slotFinal main hotkeys 1
+key LEAVESCREEN
+wait 9
+snap end
+quit

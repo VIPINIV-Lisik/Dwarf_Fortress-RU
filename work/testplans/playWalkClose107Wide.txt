@@ -1,0 +1,163 @@
+snap title
+click 89 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 166
+firstadventure lesson1 0
+wait 23
+game closing help
+snap closeTip
+popupinfo guideRows closeTip
+qaactors steps end
+edge edges 0 3 0 191
+hover 191 1
+wait 32
+snap tip01
+hover 189 1
+wait 32
+snap tip03
+hover 187 1
+wait 32
+snap tip05
+hover 185 1
+wait 32
+snap tip07
+hover 183 1
+wait 32
+snap tip09
+hover 181 1
+wait 32
+snap tip11
+hover 179 1
+wait 32
+snap tip13
+hover 177 1
+wait 32
+snap tip15
+hover 175 1
+wait 32
+snap tip17
+hover 173 1
+wait 32
+snap tip19
+hover 171 1
+wait 32
+snap tip21
+hover 169 1
+wait 32
+snap tip23
+hover 167 1
+wait 32
+snap tip25
+hover 165 1
+wait 32
+snap tip27
+hover 163 1
+wait 32
+snap tip29
+hover 162 1
+wait 32
+snap tip30
+hover 161 1
+wait 32
+snap tip31
+hover 160 1
+wait 32
+snap tip32
+hover 159 1
+wait 32
+snap tip33
+hover 158 1
+wait 32
+snap tip34
+hover 157 1
+wait 32
+snap tip35
+hover 156 1
+wait 32
+snap tip36
+hover 155 1
+wait 32
+snap tip37
+hover 154 1
+wait 32
+snap tip38
+hover 153 1
+wait 32
+snap tip39
+hover 152 1
+wait 32
+snap tip40
+hover 151 1
+wait 32
+snap tip41
+hover 150 1
+wait 32
+snap tip42
+hover 148 1
+wait 32
+snap tip44
+hover 146 1
+wait 32
+snap tip46
+hover 144 1
+wait 32
+snap tip48
+hover 142 1
+wait 32
+snap tip50
+hover 139 1
+wait 32
+snap tip53
+hover 136 1
+wait 32
+snap tip56
+hover 132 1
+wait 32
+snap tip60
+hover 128 1
+wait 32
+snap tip64
+quit

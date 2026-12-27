@@ -55,7 +55,7 @@ def apply(t):
         return {key: re.search(r'\[NAME:([^\]]+)\]',body)[1].split(':')[:2]
                 for key,body in keys.findall(text)
                 if '[MEGABEAST]' in body or '[SEMIMEGABEAST]' in body}
-    en=creatures((DF/path).read_bytes().decode('cp437'))
+    en=creatures((t.original/path).read_bytes().decode('cp437'))
     ru=creatures(t.text(path))
     assert en.keys()==ru.keys() and len(en)==8
     for key in en:

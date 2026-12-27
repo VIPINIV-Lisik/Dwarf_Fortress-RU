@@ -1,0 +1,42 @@
+snap title
+click 73 33
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 78 23
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+fields baseDestiny
+click 38 19
+wait 15
+snap favor
+fields chosenFate
+click 78 19
+wait 15
+click 78 48
+wait 15
+snap heroMode
+fields hardMode
+click 118 19
+wait 15
+click 78 40
+wait 15
+click 78 34
+wait 15
+snap ordinaryMode
+fields easyMode
+click 78 34
+wait 15
+click 78 44
+wait 15
+click 78 19
+wait 15
+click 38 19
+wait 15
+snap resetMode
+fields normalMode
+quit

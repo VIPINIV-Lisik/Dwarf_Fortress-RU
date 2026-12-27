@@ -1,0 +1,190 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+testplots spots
+world wagon buildings all 0
+checkshops shops0 start
+addrocks 12
+world boulders items other BOULDER
+game initB building
+snap madeRocks
+quickshop 2 Carpenters
+quickshop 3 Craftsdwarfs
+quickshop 4 Masons
+checkshops shops0 queue
+world shopsA buildings all
+snap qShops
+key D_PAUSE
+wait 2100
+key D_PAUSE
+wait 9
+checkshops shops0 finalShops
+snap finalShops
+plotclick 3 45 45
+wait 12
+snap craftView
+game craftUIC view_sheets
+click 132 12
+wait 12
+snap craftAdd
+shopdump optionList craftMain
+shopscroll 25
+wait 6
+snap craftAdd25
+shopscroll 38
+wait 6
+snap craftAdd38
+shopscroll 44
+wait 6
+snap craftAdd44
+shopscroll 0
+wait 6
+snap craftAdd0
+click 104 15
+wait 9
+snap optstone
+shopdump optionList stone
+click 147 9
+wait 9
+snap retstone
+click 104 18
+wait 9
+snap optwood
+shopdump optionList wood
+click 147 9
+wait 9
+snap retwood
+click 104 21
+wait 9
+snap optbone
+shopdump optionList bone
+click 147 9
+wait 9
+snap retbone
+click 104 24
+wait 9
+snap optshell
+shopdump optionList shell
+click 147 9
+wait 9
+snap retshell
+click 104 27
+wait 9
+snap optparts
+shopdump optionList parts
+click 147 9
+wait 9
+snap retparts
+click 132 12
+wait 9
+click 104 30
+wait 9
+snap optinst
+shopdump optionList inst
+click 147 9
+wait 9
+snap retinst
+click 132 12
+wait 8
+click 104 15
+wait 8
+click 101 12
+wait 9
+game rockFindPre view_sheets
+setfilter shop 138 128 140 133 141
+wait 12
+snap rockFind
+shopdump optionList rockFind
+game rockFindF view_sheets
+setfilter shop 138 142 139 156 150 142
+wait 9
+snap rockRing
+shopdump optionList rockRing
+click 105 15
+wait 9
+snap afterRing
+game ringUIC view_sheets
+world ringJob buildings all 2 jobs
+click 132 15
+wait 9
+snap nextMain
+click 105 27
+wait 11
+snap compMenu2
+shopdump optionList parts2
+click 105 24
+wait 9
+snap afterMusic
+world task1 buildings all 2 jobs 0
+world task2 buildings all 2 jobs 1
+key LEAVESCREEN
+wait 9
+key D_JOBLIST
+wait 12
+closehelp
+wait 12
+snap listJobs
+game jiJobs info jobs
+key LEAVESCREEN
+wait 9
+key D_LOCATIONS
+wait 12
+closehelp
+wait 9
+click 44 7
+wait 9
+snap placesWorks
+game placeUIC info buildings
+key LEAVESCREEN
+wait 12
+plotclick 2 45 45
+wait 9
+snap carpenterPanel
+click 132 12
+wait 9
+snap carpenterJobs
+shopdump optionList carpenter
+shopscroll 14
+wait 7
+snap carpenterJobs14
+shopscroll 22
+wait 7
+snap carpenterJobs22
+key LEAVESCREEN
+wait 9
+plotclick 4 45 45
+wait 9
+snap masonPanel
+click 132 12
+wait 9
+snap masonJobs
+shopdump optionList mason
+shopscroll 6
+wait 7
+snap masonJobs6
+key LEAVESCREEN
+wait 9
+plotclick 3 45 45
+wait 9
+click 132 18
+wait 9
+shopscroll 44
+wait 9
+snap lastEdge
+game endUI view_sheets
+shopdump optionList lastEdge
+shopscroll 43
+wait 9
+snap lastGood
+shopdump optionList lastGood
+key LEAVESCREEN
+wait 9
+quit

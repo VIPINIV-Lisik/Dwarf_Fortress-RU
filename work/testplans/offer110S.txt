@@ -1,0 +1,292 @@
+snap start
+click 73 39
+until new_arena
+wait 22
+snap arenaMap
+fields arenaCfg
+click 6 5
+wait 12
+snap arenaChosen
+click 122 63
+until dwarfmode/DWARF_ARENA 2800
+wait 28
+snap here
+key D_PAUSE
+wait 9
+wait 37
+key ARENA_CREATE_CREATURE
+until dwarfmode/DWARF_ARENA/ConfigureUnit 85
+untilcaption 10 50 141 160 162 235 170 168
+wait 24
+snap firstUnit
+glyphs unitTitle 5 7 0 124
+glyphs genderList 16 22 12 38
+arenarows races
+optcreature raw firstUnit
+click 115 6
+wait 17
+untilcaption 6 52 57 57 57 57
+snap plusTeam
+optcreature raw plusTeam
+click 111 6
+wait 19
+untilcaption 7 52 129 165 167 32 170 244 172 160 173 164 235
+snap minusTeam
+optcreature raw minusTeam
+click 45 9
+untilcaption 13 64 143 224 168 224 227 231 168 226 236
+wait 12
+snap rules
+optcreature raw rules
+click 12 13
+wait 16
+click 12 16
+wait 21
+untilcaption 6 62 142 161 244 224 244 226 165 173 236
+snap wolf
+glyphs wolfTitle 6 7 10 119
+optcreature raw wolf
+click 31 10
+untilcaption 36 64 142 224 227 166 168 165
+wait 9
+snap gear
+edge gearGrid 32 60 0 130
+world bow raws itemdefs weapons 0
+world defBody raws itemdefs armor 0
+optgear catalog
+optbrowse all
+optfind 16 CREATURE_MAT:ELK:LEATHER 1
+wait 25
+snap offer0
+optgear selected chosen offer0
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 49 32 232 226 46
+wait 21
+snap item0
+optgear selected chosen item0
+optfind 16 CREATURE_MAT:MOOSE:LEATHER 1
+wait 25
+snap offer1
+optgear selected chosen offer1
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 50 32 232 226 46
+wait 21
+snap item1
+optgear selected chosen item1
+optfind 16 CREATURE_MAT:ELK_MAN:LEATHER 1
+wait 25
+snap offer2
+optgear selected chosen offer2
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 51 32 232 226 46
+wait 21
+snap item2
+optgear selected chosen item2
+optfind 16 CREATURE_MAT:MOOSE~MAN:LEATHER 1
+wait 25
+snap offer3
+optgear selected chosen offer3
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 52 32 232 226 46
+wait 21
+snap item3
+optgear selected chosen item3
+optfind 20 CREATURE_MAT:GIANT_BROWN_RECLUSE_SPIDER:SILK 1
+wait 25
+snap offer4
+optgear selected chosen offer4
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 53 32 232 226 46
+wait 21
+snap item4
+optgear selected chosen item4
+optfind 11 INORGANIC:IRON 13
+wait 25
+snap offer5
+optgear selected chosen offer5
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 54 32 232 226 46
+wait 21
+snap item5
+optgear selected chosen item5
+optfind 16 CREATURE_MAT:TROLL:HAIR 0
+wait 25
+snap offer6
+optgear selected chosen offer6
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 55 32 232 226 46
+wait 21
+snap item6
+optgear selected chosen item6
+optfind 16 CREATURE_MAT:BIRD_VULTURE:LEATHER 1
+wait 25
+snap offer7
+optgear selected chosen offer7
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 56 32 232 226 46
+wait 21
+snap item7
+optgear selected chosen item7
+optfind 16 CREATURE_MAT:SHARK_REEF_BLACKTIP:LEATHER 1
+wait 25
+snap offer8
+optgear selected chosen offer8
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 57 32 232 226 46
+wait 21
+snap item8
+optgear selected chosen item8
+optfind 16 CREATURE_MAT:NIGHT_CREATURE_1:LEATHER 1
+wait 25
+snap offer9
+optgear selected chosen offer9
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 49 48 32 232 226 46
+wait 21
+snap item9
+optgear selected chosen item9
+optfind 16 CREATURE_MAT:NIGHT_CREATURE_2:LEATHER 1
+wait 25
+snap offer10
+optgear selected chosen offer10
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 49 49 32 232 226 46
+wait 21
+snap item10
+optgear selected chosen item10
+optfind 16 CREATURE_MAT:NIGHT_CREATURE_3:LEATHER 1
+wait 25
+snap offer11
+optgear selected chosen offer11
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 49 50 32 232 226 46
+wait 21
+snap item11
+optgear selected chosen item11
+optfind 11 PLANT_MAT:PALM:WOOD 0
+wait 25
+snap offer12
+optgear selected chosen offer12
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 49 51 32 232 226 46
+wait 21
+snap item12
+optgear selected chosen item12
+optfind 11 PLANT_MAT:DATE_PALM:WOOD 0
+wait 25
+snap offer13
+optgear selected chosen offer13
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 49 52 32 232 226 46
+wait 21
+snap item13
+optgear selected chosen item13
+optfind 11 PLANT_MAT:WALNUT:WOOD 0
+wait 25
+snap offer14
+optgear selected chosen offer14
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 49 53 32 232 226 46
+wait 21
+snap item14
+optgear selected chosen item14
+optfind 11 PLANT_MAT:HAZEL:WOOD 0
+wait 25
+snap offer15
+optgear selected chosen offer15
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 49 54 32 232 226 46
+wait 21
+snap item15
+optgear selected chosen item15
+optfind 11 CREATURE_MAT:EQUIPMENT_WAGON:WOOD 0
+wait 25
+snap offer16
+optgear selected chosen offer16
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 49 55 32 232 226 46
+wait 21
+snap item16
+optgear selected chosen item16
+optfind 16 CREATURE_MAT:GIANT_ELK:LEATHER 1
+wait 25
+snap offer17
+optgear selected chosen offer17
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 49 56 32 232 226 46
+wait 21
+snap item17
+optgear selected chosen item17
+optfind 16 CREATURE_MAT:MOOSE,~GIANT:LEATHER 1
+wait 25
+snap offer18
+optgear selected chosen offer18
+click 70 36
+wait 12
+optlastgear
+untilcaption 7 45 196 32 49 57 32 232 226 46
+wait 21
+snap item18
+optgear selected chosen item18
+edge itemCols 12 16 0 130
+optfind 16 CREATURE_MAT:ELK:LEATHER 1
+wait 22
+optlastgear reset
+wait 12
+click 70 36
+wait 11
+untilcaption 13 70 91 50 93
+snap repeat0
+optgear selected chosen repeat0
+click 70 36
+wait 11
+untilcaption 13 70 91 51 93
+snap repeat1
+optgear selected chosen repeat1
+click 70 36
+wait 11
+untilcaption 13 70 91 52 93
+snap repeat2
+optgear selected chosen repeat2
+click 70 36
+wait 11
+untilcaption 13 70 91 53 93
+snap repeat3
+optgear selected chosen repeat3
+quit

@@ -1,0 +1,100 @@
+snap title
+click 73 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20701
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+qavisitor 56
+wait 14
+qaactors adjPeople close
+game advActions adventure
+key A_LOOK
+wait 18
+closehelp
+wait 16
+qafocusunit 56
+wait 10
+key SELECT
+wait 15
+snap nearby
+qaadjacent optionData
+qainspectunit view
+wait 18
+unitgloss npc0
+unitgloss npc1
+unitgloss npc2
+unitgloss npc3
+unitgloss npc4
+unitgloss npc5
+unitgloss npc6
+unitgloss npc7
+click 78 15
+wait 25
+snap belongings
+qaviewed visitorGear
+itemlabels worn
+wait 6
+unitgloss gear0
+unitgloss gear1
+unitgloss gear2
+unitgloss gear3
+unitgloss gear4
+unitgloss gear5
+unitgloss gear6
+unitgloss gear7
+unitgloss gear8
+unitgloss gear9
+unitgloss gear10
+unitgloss gear11
+unitgloss gear12
+unitgloss gear13
+unitgloss gear14
+unitgloss gear15
+unitgloss gear16
+unitgloss gear17
+quit

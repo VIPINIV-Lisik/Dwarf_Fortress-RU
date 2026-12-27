@@ -1,0 +1,209 @@
+snap title
+click 89 36
+wait 22
+click 75 36
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 118
+snap advOk
+closehelp
+wait 18
+snap advFull
+ifkey dungeonmode/Default A_SEARCH
+wait 24
+snap tipSEARCH1
+closehelp
+wait 34
+untilcaption 7 24 130 235 32 162 225 243 32 226 233 160 226 165 171 236 173 244
+snap outSEARCH1
+adreports hints SEARCH1
+wait 20
+ifkey dungeonmode/Default A_SEARCH
+wait 24
+snap tipSEARCH2
+closehelp
+wait 34
+untilcaption 7 24 130 235 32 173 165 164 160 162 173 244
+snap outSEARCH2
+adreports hints SEARCH2
+wait 20
+ifkey dungeonmode/Default A_HOLD
+wait 24
+snap tipHOLD1
+closehelp
+wait 34
+untilcaption 7 24 151 226 244 161 235 32 227 229 162 160 226 168 226 236 225 239
+snap outHOLD1
+adreports hints HOLD1
+wait 20
+ifkey dungeonmode/Default A_ANNOUNCEMENTS
+wait 28
+closehelp
+wait 45
+snap earlyHold
+wait 110
+snap journalHold
+adreports hints journal
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 38
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 22
+ifkey dungeonmode/Default A_SHOOT
+wait 24
+snap tipSHOOT
+closehelp
+wait 34
+untilcaption 7 24 129 244 165 245 224 168 245 160 225 235
+snap outSHOOT
+adreports hints SHOOT
+wait 20
+ifkey dungeonmode/Default A_NOCK
+wait 24
+snap tipNOCK
+closehelp
+wait 34
+untilcaption 7 24 147 32 162 160 225 32 162 32 224 227 170 160 229
+snap outNOCK
+adreports hints NOCK
+wait 20
+ifkey dungeonmode/Default A_INV_DRAW_WEAPON
+wait 24
+snap tipINV_DRAW_WEAPON
+closehelp
+wait 34
+snap outINV_DRAW_WEAPON
+adreports hints INV_DRAW_WEAPON
+ifkey dungeonmode/Inventory LEAVESCREEN
+wait 20
+ifkey dungeonmode/Default A_STANCE
+wait 24
+snap tipSTANCE1
+closehelp
+wait 34
+snap outSTANCE1
+adreports hints STANCE1
+wait 20
+ifkey dungeonmode/Default A_JUMP
+wait 24
+snap tipJUMP1
+closehelp
+wait 34
+snap outJUMP1
+adreports hints JUMP1
+ifkey dungeonmode/Jump LEAVESCREEN
+wait 20
+ifkey dungeonmode/Default A_HOLD
+wait 24
+snap tipHOLD2
+closehelp
+wait 34
+untilcaption 7 24 139 243 166 160 32 173 165 171 236 167 239
+snap outHOLD2
+adreports hints HOLD2
+wait 20
+ifkey dungeonmode/Default A_STANCE
+wait 24
+snap tipSTANCE2
+closehelp
+wait 34
+snap outSTANCE2
+adreports hints STANCE2
+wait 20
+ifkey dungeonmode/Default A_MOVEMENT
+wait 24
+snap tipMOVEMENT
+closehelp
+wait 85
+snap outMOVEMENT
+adreports hints MOVEMENT
+ifkey dungeonmode/MovementOptions LEAVESCREEN
+wait 20
+ifkey dungeonmode/Default A_SLEEP
+wait 24
+snap tipSLEEP
+closehelp
+wait 34
+untilcaption 34 24 143 244 225 245 160 226 236 32 168 171 168 32 245 244 164 244 166 164 160 226 236
+snap outSLEEP
+adreports hints SLEEP
+ifkey dungeonmode/Sleep LEAVESCREEN
+wait 20
+ifkey dungeonmode/Default A_COMPANIONS
+wait 24
+snap tipCOMPANIONS
+closehelp
+wait 34
+untilcaption 56 24 145 245 227 226 173 168 170 168
+snap outCOMPANIONS
+adreports hints COMPANIONS
+ifkey dungeonmode/Companions LEAVESCREEN
+wait 20
+ifkey dungeonmode/Default A_COMBAT
+wait 24
+snap tipCOMBAT
+closehelp
+wait 34
+untilcaption 54 24 130 235 161 165 224 168 226 165 32 226 160 170 226 168 170 227 32 161 244 239
+snap outCOMBAT
+adreports hints COMBAT
+ifkey dungeonmode/CombatPref LEAVESCREEN
+wait 20
+ifkey dungeonmode/Default A_JUMP
+wait 24
+snap tipJUMP2
+closehelp
+wait 34
+untilcaption 6 24 138 227 164 160 32 229 244 226 168 226 165 32 245 224 235 163 173 227 226 236
+snap outJUMP2
+adreports hints JUMP2
+ifkey dungeonmode/Jump LEAVESCREEN
+wait 20
+ifkey dungeonmode/Default A_ACTION
+wait 24
+snap tipACTION
+closehelp
+wait 34
+untilcaption 44 24 151 226 244 32 162 235 32 229 244 226 168 226 165 32 225 164 165 171 160 226 236
+snap outACTION
+adreports hints ACTION
+wait 20
+quit

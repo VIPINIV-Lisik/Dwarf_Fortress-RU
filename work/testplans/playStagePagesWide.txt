@@ -1,0 +1,375 @@
+snap title
+click 89 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+savecheck region20701
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+snap Top
+perf themeRows Top
+game infoTop adventure perform
+click 57 20
+wait 19
+snap Story
+perf themeRows Story
+game infoStory adventure perform
+click 57 20
+wait 19
+snap Folk0
+perf themeRows Folk0
+game infoFolk0 adventure perform
+scrollperf 12
+wait 16
+snap Folk12
+perf themeRows Folk12
+game infoFolk12 adventure perform
+scrollperf 24
+wait 16
+snap Folk24
+perf themeRows Folk24
+game infoFolk24 adventure perform
+scrollperf 26
+wait 16
+snap Folk26
+perf themeRows Folk26
+game infoFolk26 adventure perform
+scrollperf 0
+wait 15
+click 57 20
+wait 19
+wait 45
+snap TaleFolk
+perf themeRows TaleFolk
+game infoTaleFolk adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backFolk
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+click 57 20
+wait 19
+click 57 23
+wait 19
+snap Place0
+perf themeRows Place0
+game infoPlace0 adventure perform
+scrollperf 12
+wait 16
+snap Place12
+perf themeRows Place12
+game infoPlace12 adventure perform
+scrollperf 0
+wait 15
+click 57 20
+wait 19
+wait 45
+snap TalePlace
+perf themeRows TalePlace
+game infoTalePlace adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backPlace
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+click 57 20
+wait 19
+click 57 26
+wait 19
+snap Civ0
+perf themeRows Civ0
+game infoCiv0 adventure perform
+click 57 20
+wait 19
+wait 45
+snap TaleCiv
+perf themeRows TaleCiv
+game infoTaleCiv adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backCiv
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+click 57 20
+wait 19
+click 57 29
+wait 19
+snap Country0
+perf themeRows Country0
+game infoCountry0 adventure perform
+scrollperf 11
+wait 16
+snap Country11
+perf themeRows Country11
+game infoCountry11 adventure perform
+scrollperf 0
+wait 15
+click 57 20
+wait 19
+wait 45
+snap TaleCountry
+perf themeRows TaleCountry
+game infoTaleCountry adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backCountry
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+click 57 23
+wait 19
+snap Speech
+perf themeRows Speech
+game infoSpeech adventure perform
+click 57 20
+wait 19
+snap God0
+perf themeRows God0
+game infoGod0 adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backGod
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+click 57 23
+wait 19
+click 57 23
+wait 19
+snap World0
+perf themeRows World0
+game infoWorld0 adventure perform
+scrollperf 12
+wait 16
+snap World12
+perf themeRows World12
+game infoWorld12 adventure perform
+scrollperf 24
+wait 16
+snap World24
+perf themeRows World24
+game infoWorld24 adventure perform
+scrollperf 36
+wait 16
+snap World36
+perf themeRows World36
+game infoWorld36 adventure perform
+scrollperf 48
+wait 16
+snap World48
+perf themeRows World48
+game infoWorld48 adventure perform
+scrollperf 60
+wait 16
+snap World60
+perf themeRows World60
+game infoWorld60 adventure perform
+scrollperf 72
+wait 16
+snap World72
+perf themeRows World72
+game infoWorld72 adventure perform
+scrollperf 84
+wait 16
+snap World84
+perf themeRows World84
+game infoWorld84 adventure perform
+scrollperf 96
+wait 16
+snap World96
+perf themeRows World96
+game infoWorld96 adventure perform
+scrollperf 108
+wait 16
+snap World108
+perf themeRows World108
+game infoWorld108 adventure perform
+scrollperf 118
+wait 16
+snap World118
+perf themeRows World118
+game infoWorld118 adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backWorld
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+click 57 23
+wait 19
+click 57 26
+wait 19
+snap Virtue0
+perf themeRows Virtue0
+game infoVirtue0 adventure perform
+scrollperf 12
+wait 16
+snap Virtue12
+perf themeRows Virtue12
+game infoVirtue12 adventure perform
+scrollperf 21
+wait 16
+snap Virtue21
+perf themeRows Virtue21
+game infoVirtue21 adventure perform
+key A_COMPOSE_FILTER
+wait 17
+snap SearchTheme
+perf themeRows SearchTheme
+game infoSearchTheme adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backVirtue
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+click 57 23
+wait 19
+click 57 29
+wait 19
+snap Vice0
+perf themeRows Vice0
+game infoVice0 adventure perform
+scrollperf 12
+wait 16
+snap Vice12
+perf themeRows Vice12
+game infoVice12 adventure perform
+scrollperf 21
+wait 16
+snap Vice21
+perf themeRows Vice21
+game infoVice21 adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backVice
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+click 57 26
+wait 19
+snap Recite0
+perf themeRows Recite0
+game infoRecite0 adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backRecite
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+click 57 29
+wait 19
+snap Play0
+perf themeRows Play0
+game infoPlay0 adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backPlay
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+click 57 32
+wait 19
+snap Dance0
+perf themeRows Dance0
+game infoDance0 adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backDance
+ifkey dungeonmode/Default A_PERFORM
+wait 17
+closehelp
+wait 15
+click 57 35
+wait 19
+snap Write0
+perf themeRows Write0
+game infoWrite0 adventure perform
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 15
+snap backWrite
+quit

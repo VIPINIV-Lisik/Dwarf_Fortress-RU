@@ -1,0 +1,178 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+addrocks 8
+checkshops buildings before
+key D_BUILDING
+wait 9
+closehelp
+wait 8
+key HOTKEY_BUILDING_WORKSHOP
+wait 9
+key HOTKEY_BUILDING_WORKSHOP_CARPENTER
+wait 11
+snap carpenter
+fortplacement metaCarpenter
+mappoint target 976 211 place
+wait 9
+snap materials
+checkshops buildings selected
+game chooser construction
+click 15 14
+wait 9
+checkshops buildings queued
+snap designated
+key D_PAUSE
+wait 1800
+key D_PAUSE
+wait 9
+checkshops buildings built
+snap built
+fortshop 1
+wait 10
+snap workshop
+game workerView view_sheets
+world stoneShop buildings all 1
+click 78 8
+wait 9
+snap workers
+click 65 12
+wait 10
+snap pickMaster
+game masterUI view_sheets
+click 14 11
+wait 14
+snap assigned
+world workerIDs buildings all 1 profile permitted_workers
+game activeView view_sheets
+key LEAVESCREEN
+wait 9
+snap exitMaster
+key D_STOCKPILES
+wait 10
+closehelp
+wait 9
+snap startPile
+mappoint pileSpot 730 295 place
+wait 7
+mappoint pileSpot 817 392 place
+wait 12
+snap choosePile
+click 38 6
+wait 12
+snap pileTypes
+click 21 24
+wait 12
+snap pileStone
+game pileData stockpile
+game pileTools stockpile_tools
+checkshops buildings pile
+key LEAVESCREEN
+wait 8
+key D_LOCATIONS
+wait 8
+closehelp
+wait 9
+click 31 7
+wait 9
+snap pileList
+game listB info buildings
+game listP info buildings list 2
+key LEAVESCREEN
+wait 9
+fortshop 1
+wait 9
+snap beforeLink
+click 105 6
+wait 9
+snap openLink
+game linking stockpile_link
+click 24 6
+wait 10
+snap creating
+game action stockpile_link
+plotclick 3 13 13
+wait 8
+snap linked
+game chosen stockpile_link
+world pileLinks buildings all 2 links
+world shopLinks buildings all 1 profile links
+world shopWorkers buildings all 1 profile permitted_workers
+click 50 6
+wait 9
+snap linkedDone
+key LEAVESCREEN
+wait 9
+snap backLinked
+fortshop 1
+wait 8
+snap revisit
+click 100 12
+wait 10
+snap carpJobs
+shopdump options all
+click 70 30
+wait 8
+snap queueBarrel
+checkshops buildings assigned
+world task buildings all 1 jobs 0
+key LEAVESCREEN
+wait 10
+key D_JOBLIST
+wait 12
+closehelp
+wait 12
+snap listJobs
+game jiJobs info jobs
+game sample info jobs cri_job 1
+game jobsTop info jobs cri_job 0
+key LEAVESCREEN
+wait 11
+key D_LOCATIONS
+wait 12
+closehelp
+wait 9
+click 44 7
+wait 9
+snap placesWorks
+game placeUIC info buildings
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 88
+key D_PAUSE
+wait 9
+snap step
+checkshops buildings step
+key D_JOBLIST
+wait 11
+snap inProgress
+key LEAVESCREEN
+wait 10
+key D_ANNOUNCE
+wait 9
+closehelp
+wait 10
+snap news
+collectreports reportsLog
+key LEAVESCREEN
+wait 10
+key D_UNITLIST
+wait 12
+closehelp
+wait 10
+snap residents
+click 46 16
+wait 11
+snap worker
+game resident view_sheets
+quit

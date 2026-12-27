@@ -1,0 +1,214 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+key D_SQUADS
+wait 16
+closehelp
+wait 10
+snap noLeader
+key D_SQUADS
+wait 10
+key D_NOBLES
+wait 19
+closehelp
+wait 9
+click 27 15
+wait 9
+snap firstPick
+click 29 15
+wait 9
+snap firstCaptain
+key LEAVESCREEN
+wait 10
+key D_SQUADS
+wait 22
+closehelp
+wait 15
+snap openMil
+game squadsP squads
+click 140 25
+wait 10
+snap makeMil
+game makeMilS squads
+game unif0 assign_uniform
+click 102 24
+wait 10
+snap newMil
+game newMilS squads
+click 155 21
+wait 10
+snap milCheckBtn
+click 151 57
+wait 9
+snap trainOrder
+click 147 60
+wait 9
+closehelp
+wait 11
+snap schedule
+click 24 21
+wait 9
+snap routines
+click 42 21
+wait 9
+snap schedule2
+click 73 24
+wait 9
+snap selectShift
+click 91 24
+wait 9
+snap selectDrill
+click 112 24
+wait 9
+snap selectReady
+click 26 27
+wait 9
+snap monthly
+click 88 27
+wait 9
+snap editDrill
+game editState squads
+click 117 27
+wait 9
+snap switchMode
+click 140 27
+wait 9
+snap sleep1
+click 140 27
+wait 9
+snap sleep2
+click 140 27
+wait 9
+snap sleep3
+key LEAVESCREEN
+wait 10
+click 108 27
+wait 9
+snap editReady
+key LEAVESCREEN
+wait 10
+key LEAVESCREEN
+wait 10
+key LEAVESCREEN
+wait 10
+snap backToSquads
+click 140 30
+wait 9
+snap secondUniform
+click 103 33
+wait 9
+snap twoSquads
+key D_SQUADS
+wait 10
+snap returned
+key D_CIVZONE
+wait 16
+closehelp
+wait 10
+snap zoneStart
+click 26 29
+wait 9
+mappoint locZone 580 320 place
+wait 9
+mappoint locZone 657 407 place
+wait 10
+click 39 9
+wait 10
+snap barracksMade
+click 41 12
+wait 9
+squadfixture generatedSquad
+snap barracksChoose
+game squadChoice squad_selector
+click 115 9
+wait 9
+snap barracksOne
+game barracksData civzone cur_bld
+key LEAVESCREEN
+wait 10
+click 26 32
+wait 9
+mappoint locZone 703 320 place
+wait 9
+mappoint locZone 780 407 place
+wait 10
+click 39 9
+wait 10
+snap rangeMade
+click 41 12
+wait 9
+snap rangeChoose
+click 123 9
+wait 9
+snap rangeOne
+click 123 12
+wait 9
+snap rangeTwo
+game rangeData civzone cur_bld
+key LEAVESCREEN
+wait 10
+click 7 32
+wait 9
+mappoint locZone 815 320 place
+wait 9
+mappoint locZone 892 407 place
+wait 10
+click 39 9
+wait 10
+snap penMade
+click 41 12
+wait 9
+snap penSelect
+click 83 23
+wait 9
+snap penOne
+click 83 26
+wait 9
+snap penTwo
+game assignedAnimals civzone cur_bld
+key LEAVESCREEN
+wait 10
+key LEAVESCREEN
+wait 10
+key D_LOCATIONS
+wait 16
+closehelp
+wait 9
+snap allZones
+game zoneList info buildings
+key LEAVESCREEN
+wait 10
+snap postZones
+click 134 1
+wait 24
+snap helpOpt
+scrollhelp 0
+wait 10
+click 95 58
+wait 24
+snap army1
+tutwords armyWords1
+click 98 23
+wait 23
+snap army2
+tutwords armyWords2
+click 98 30
+wait 23
+snap army3
+tutwords armyWords3
+click 98 19
+wait 23
+snap army4
+tutwords armyWords4
+click 98 26
+wait 18
+snap afterArmy
+quit

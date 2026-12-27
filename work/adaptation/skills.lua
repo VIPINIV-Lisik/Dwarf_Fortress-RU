@@ -62,11 +62,45 @@ local function label(code,rank,active,limit)
     elseif rank~=0 then level=tostring(rank) end
     if #name+#level+3<=limit then return name..' — '..level end
 end
-local prefixes={}
-for _,s in ipairs({'Начинающий','Неопытный','Сносный','Толковый','Умелый','Знающий','Талантливый',
-    'Искусный','Опытный','Бывалый','Маститый','Великолепный','Мастер','Высший','Великий','Легендарный',
-    'Dabbling','Novice','Adequate','Competent','Skilled','Proficient','Talented','Adept','Expert','Professional',
-    'Accomplished','Great','Master','High','Grand','Legendary'}) do prefixes[s]=true end
+local grades,prefixes={},{}
+for _,words in ipairs({
+    {'Начинающий','Неопытный','Сносный','Толковый','Умелый','Знающий','Талантливый',
+     'Искусный','Опытный','Бывалый','Маститый','Великолепный','Мастер','Высший мастер','Великий мастер','Легендарный'},
+    {'Dabbling','Novice','Adequate','Competent','Skilled','Proficient','Talented','Adept','Expert','Professional',
+     'Accomplished','Great','Master','High Master','Grand Master','Legendary'},
+}) do
+    for i,word in ipairs(words) do
+        grades[word]=i-1
+        prefixes[word:match('^[^ ]+')]=true
+    end
+end
+function G.rank_label(name,grade)
+    local n=grades[grade]
+    if n then return name..' — '..(n==0 and 'азы' or 'ур. '..n) end
+end
+-- Administrator candidates use 20-cell job titles, often truncated in
+-- the middle of a word. Recognize only exact rendered rank/title pairs.
+local candidate={}
+for profession,name in pairs({
+    ['Организатор']='Организация',['Счетовод']=skills.RECORD_KEEPING,
+    ['Оценщик']='Оценка',['Знаток намерений']=skills.JUDGING_INTENT,
+    ['Запугиватель']=skills.INTIMIDATION,['Собеседник']='Беседа',
+    ['Убеждающий']=skills.PERSUASION,['Переговорщик']=skills.NEGOTIATION,
+    ['Лжец']=skills.LYING,['Льстивость']=skills.FLATTERY,['Утешитель']=skills.CONSOLE,
+    ['Миротворец']=skills.PACIFY,['Диагност']=skills.DIAGNOSE,['Шутник']=skills.COMEDY,
+    ['Боец']='Ближний бой',['Тактик']='Тактика',['Лидер']='Лидерство',
+}) do
+    for grade,n in pairs(grades) do
+        if not grade:find('[A-Za-z]') then
+            local old=(grade..' '..profession):sub(1,20):gsub(' +$','')
+            local value=G.rank_label(name,grade)
+            if #value>20 then value=name..' — '..(n==0 and 'азы' or n) end
+            if #value>20 then value=name..' '..n end
+            if #value<=20 then candidate[old]=value end
+        end
+    end
+end
+function G.candidate_skill(old) return candidate[old] end
 local function skill_line(x,y,code,rank,rust,limit,text,paint)
     local old=text(x,y,limit):gsub(' +$','')
     local first=old:match('^([^ \t\r\n]+) ')
@@ -82,8 +116,12 @@ local function show(v,w,h,text,paint,overview,adv)
         local group=adv and 'combat' or 'labor'
         local x,y=adv and w-67 or w-97,adv and 31 or 38
         local ids,vals,rust=v[group..'_skill_ind'],v[group..'_skill_val'],v[group..'_skill_w_rust']
+        -- The next fortress column starts at x+30. The native bowyer
+        -- label occupies 28 cells, with its last letter outside the
+        -- adventure column. Keep one cell of separation before needs.
+        local width=adv and 27 or 29
         for k=0,math.min(4,v[group..'_skill_num']-1,h-y-3) do
-            skill_line(x,y+k,df.job_skill[ids[k]],vals[k],rust[k],27,text,paint)
+            skill_line(x,y+k,df.job_skill[ids[k]],vals[k],rust[k],width,text,paint)
         end
         return
     end

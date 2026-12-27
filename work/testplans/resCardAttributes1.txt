@@ -1,0 +1,198 @@
+snap main
+click 74 36
+wait 22
+click 74 36
+wait 28
+click 74 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 20
+savecheck region1 50
+snap fort
+residenttraits 1 simple
+key D_UNITLIST
+wait 19
+click 46 13
+wait 27
+click 110 13
+wait 52
+snap plus1u0
+sheetinfo sheetLog plus1u0
+colors rawplus1u0 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 31
+wait 27
+click 110 13
+wait 52
+snap plus1u6
+sheetinfo sheetLog plus1u6
+colors rawplus1u6 personality
+key LEAVESCREEN
+wait 19
+residenttraits 2 simple
+key D_UNITLIST
+wait 19
+click 46 13
+wait 27
+click 110 13
+wait 52
+snap plus2u0
+sheetinfo sheetLog plus2u0
+colors rawplus2u0 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 31
+wait 27
+click 110 13
+wait 52
+snap plus2u6
+sheetinfo sheetLog plus2u6
+colors rawplus2u6 personality
+key LEAVESCREEN
+wait 19
+residenttraits 3 simple
+key D_UNITLIST
+wait 19
+click 46 13
+wait 27
+click 110 13
+wait 52
+snap plus3u0
+sheetinfo sheetLog plus3u0
+colors rawplus3u0 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 31
+wait 27
+click 110 13
+wait 52
+snap plus3u6
+sheetinfo sheetLog plus3u6
+colors rawplus3u6 personality
+key LEAVESCREEN
+wait 19
+residenttraits 4 simple
+key D_UNITLIST
+wait 19
+click 46 13
+wait 27
+click 110 13
+wait 52
+snap plus4u0
+sheetinfo sheetLog plus4u0
+colors rawplus4u0 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 31
+wait 27
+click 110 13
+wait 52
+snap plus4u6
+sheetinfo sheetLog plus4u6
+colors rawplus4u6 personality
+key LEAVESCREEN
+wait 19
+residenttraits -1 simple
+key D_UNITLIST
+wait 19
+click 46 13
+wait 27
+click 110 13
+wait 52
+snap minus1u0
+sheetinfo sheetLog minus1u0
+colors rawminus1u0 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 31
+wait 27
+click 110 13
+wait 52
+snap minus1u6
+sheetinfo sheetLog minus1u6
+colors rawminus1u6 personality
+key LEAVESCREEN
+wait 19
+residenttraits -2 simple
+key D_UNITLIST
+wait 19
+click 46 13
+wait 27
+click 110 13
+wait 52
+snap minus2u0
+sheetinfo sheetLog minus2u0
+colors rawminus2u0 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 31
+wait 27
+click 110 13
+wait 52
+snap minus2u6
+sheetinfo sheetLog minus2u6
+colors rawminus2u6 personality
+key LEAVESCREEN
+wait 19
+residenttraits -3 simple
+key D_UNITLIST
+wait 19
+click 46 13
+wait 27
+click 110 13
+wait 52
+snap minus3u0
+sheetinfo sheetLog minus3u0
+colors rawminus3u0 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 31
+wait 27
+click 110 13
+wait 52
+snap minus3u6
+sheetinfo sheetLog minus3u6
+colors rawminus3u6 personality
+key LEAVESCREEN
+wait 19
+residenttraits -4 simple
+key D_UNITLIST
+wait 19
+click 46 13
+wait 27
+click 110 13
+wait 52
+snap minus4u0
+sheetinfo sheetLog minus4u0
+colors rawminus4u0 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 31
+wait 27
+click 110 13
+wait 52
+snap minus4u6
+sheetinfo sheetLog minus4u6
+colors rawminus4u6 personality
+key LEAVESCREEN
+wait 19
+residenttraits restore
+quit

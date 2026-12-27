@@ -1,0 +1,191 @@
+snap main
+click 93 45
+wait 22
+snap options
+game menu settings
+click 43 1
+wait 9
+fortalerts flagsStart values
+wait 6
+snap all0
+fortalerts widgetall0
+click 190 57
+wait 6
+snap all1
+fortalerts widgetall1
+click 190 57
+wait 6
+snap all2
+fortalerts widgetall2
+click 190 57
+wait 6
+snap all3
+fortalerts widgetall3
+click 190 57
+wait 6
+snap all4
+fortalerts widgetall4
+click 190 57
+wait 6
+snap all5
+fortalerts widgetall5
+click 190 57
+wait 6
+snap all6
+fortalerts widgetall6
+click 190 57
+wait 6
+snap all7
+fortalerts widgetall7
+click 190 57
+wait 6
+snap all8
+fortalerts widgetall8
+click 190 57
+wait 6
+snap all9
+fortalerts widgetall9
+click 190 57
+wait 6
+snap all10
+fortalerts widgetall10
+click 190 57
+wait 6
+snap all11
+fortalerts widgetall11
+click 190 57
+wait 6
+snap all12
+fortalerts widgetall12
+click 190 57
+wait 6
+snap all13
+fortalerts widgetall13
+click 190 57
+wait 6
+snap all14
+fortalerts widgetall14
+click 190 57
+wait 6
+snap all15
+fortalerts widgetall15
+click 190 57
+wait 6
+snap all16
+fortalerts widgetall16
+click 190 57
+wait 6
+snap all17
+fortalerts widgetall17
+click 190 57
+wait 6
+snap all18
+fortalerts widgetall18
+click 190 57
+wait 6
+snap all19
+fortalerts widgetall19
+click 190 57
+wait 6
+snap all20
+fortalerts widgetall20
+click 190 57
+wait 6
+snap all21
+fortalerts widgetall21
+click 190 57
+wait 6
+snap all22
+fortalerts widgetall22
+click 190 57
+wait 6
+snap all23
+fortalerts widgetall23
+click 190 57
+wait 6
+snap all24
+fortalerts widgetall24
+click 190 57
+wait 6
+snap all25
+fortalerts widgetall25
+click 190 57
+wait 6
+snap all26
+fortalerts widgetall26
+click 5 7
+wait 6
+snap fort0
+fortalerts widgetfort0
+click 190 57
+wait 6
+snap fort1
+fortalerts widgetfort1
+click 190 57
+wait 6
+snap fort2
+fortalerts widgetfort2
+click 190 57
+wait 6
+snap fort3
+fortalerts widgetfort3
+click 190 57
+wait 6
+snap fort4
+fortalerts widgetfort4
+click 190 57
+wait 6
+snap fort5
+fortalerts widgetfort5
+click 190 57
+wait 6
+snap fort6
+fortalerts widgetfort6
+click 190 57
+wait 6
+snap fort7
+fortalerts widgetfort7
+click 190 57
+wait 6
+snap fort8
+fortalerts widgetfort8
+click 190 57
+wait 6
+snap fort9
+fortalerts widgetfort9
+click 190 57
+wait 6
+snap fort10
+fortalerts widgetfort10
+click 4 5
+wait 6
+snap combat
+fortalerts widgetcombat
+click 4 6
+wait 6
+snap adventure
+fortalerts widgetadventure
+click 4 8
+wait 6
+snap other
+fortalerts widgetother
+click 4 4
+wait 6
+snap again
+fortalerts widgetagain
+click 4 13
+wait 6
+snap recenter
+fortalerts widgetrecenter
+click 4 10
+wait 6
+snap full
+fortalerts widgetfull
+click 33 1
+wait 8
+click 43 1
+wait 6
+snap returnTab
+fortalerts widgetreturnTab
+fortalerts flagsEnd values
+quit

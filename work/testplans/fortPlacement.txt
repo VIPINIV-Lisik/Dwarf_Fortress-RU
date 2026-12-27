@@ -1,0 +1,277 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+addrocks 12
+checkshops buildings before
+key D_BUILDING
+wait 9
+closehelp
+wait 8
+snap grid
+click 63 52
+wait 8
+click 117 52
+wait 11
+snap stop
+fortplacement metastop
+key LEAVESCREEN
+wait 10
+key D_BUILDING
+wait 9
+click 63 55
+wait 8
+click 104 43
+wait 11
+snap axle
+fortplacement metaaxle
+key LEAVESCREEN
+wait 10
+key D_BUILDING
+wait 9
+click 63 55
+wait 8
+click 104 52
+wait 11
+snap roller
+fortplacement metaroller
+key LEAVESCREEN
+wait 10
+key D_BUILDING
+wait 9
+click 63 55
+wait 8
+click 81 55
+wait 11
+snap wheel
+fortplacement metawheel
+key LEAVESCREEN
+wait 10
+key D_BUILDING
+wait 9
+click 63 55
+wait 8
+click 81 52
+wait 11
+snap pump
+fortplacement metapump
+key LEAVESCREEN
+wait 10
+key D_BUILDING
+wait 9
+click 85 43
+wait 8
+click 95 52
+wait 11
+snap ballista
+fortplacement metaballista
+key LEAVESCREEN
+wait 10
+key D_BUILDING
+wait 9
+click 85 43
+wait 8
+click 95 55
+wait 11
+snap catapult
+fortplacement metacatapult
+key LEAVESCREEN
+wait 10
+key D_BUILDING
+wait 9
+click 85 43
+wait 8
+click 95 58
+wait 11
+snap thrower
+fortplacement metathrower
+key LEAVESCREEN
+wait 10
+key D_BUILDING
+wait 9
+click 63 52
+wait 8
+click 70 58
+wait 11
+snap bridge
+fortplacement metabridge
+plotclick 2
+wait 12
+snap bridgestart
+plotclick 2 45 0
+wait 14
+snap bridgeend
+fortplacement metabridgeend
+key LEAVESCREEN
+wait 10
+key D_BUILDING
+wait 9
+click 63 61
+wait 8
+click 95 43
+wait 11
+snap plate
+fortplacement metaplate
+fortplacement plateList examples
+click 99 6
+wait 8
+snap single
+fortplacement metasingle
+click 85 15
+wait 8
+snap cart
+fortplacement metacart
+click 112 15
+wait 8
+snap less
+fortplacement metaless
+click 105 15
+wait 8
+snap more
+fortplacement metamore
+click 85 18
+wait 8
+snap creatures
+fortplacement metacreatures
+click 85 21
+wait 8
+snap citizens
+fortplacement metacitizens
+click 85 9
+wait 8
+snap water
+fortplacement metawater
+click 85 12
+wait 8
+snap magma
+fortplacement metamagma
+click 92 28
+wait 8
+snap bat
+fortplacement metabat
+click 92 37
+wait 8
+snap bear
+fortplacement metabear
+click 92 36
+wait 8
+snap seal
+fortplacement metaseal
+click 92 26
+wait 8
+snap gremlin
+fortplacement metagremlin
+click 85 6
+wait 8
+snap repeatBtn
+fortplacement metarepeatBtn
+fortplacement scroll 0
+wait 7
+snap sizes0
+fortplacement scroll 15
+wait 7
+snap sizes15
+click 92 39
+wait 9
+snap select15x13
+fortplacement metaselect15x13
+click 92 40
+wait 9
+snap select15x14
+fortplacement metaselect15x14
+fortplacement scroll 30
+wait 7
+snap sizes30
+fortplacement scroll 45
+wait 7
+snap sizes45
+fortplacement scroll 60
+wait 7
+snap sizes60
+fortplacement scroll 75
+wait 7
+snap sizes75
+fortplacement scroll 90
+wait 7
+snap sizes90
+fortplacement scroll 105
+wait 7
+snap sizes105
+fortplacement scroll 120
+wait 7
+snap sizes120
+fortplacement scroll 135
+wait 7
+snap sizes135
+fortplacement scroll 150
+wait 7
+snap sizes150
+fortplacement scroll 165
+wait 7
+snap sizes165
+fortplacement scroll 180
+wait 7
+snap sizes180
+fortplacement scroll 185
+wait 7
+snap sizes185
+click 92 39
+wait 9
+snap select185x13
+fortplacement metaselect185x13
+click 92 40
+wait 9
+snap select185x14
+fortplacement metaselect185x14
+click 85 18
+wait 10
+snap hideCreatures
+fortplacement metahideCreatures
+key LEAVESCREEN
+wait 10
+key D_BUILDING
+wait 9
+click 63 46
+wait 8
+click 85 43
+wait 11
+snap bed
+fortplacement metabed
+plotclick 2
+wait 11
+snap outdoor
+fortplacement metaoutdoor
+key LEAVESCREEN
+wait 10
+key D_BUILDING
+wait 9
+click 63 52
+wait 8
+click 70 43
+wait 11
+snap wall
+fortplacement metawall
+mappoint locWagon 620 384 place
+wait 11
+snap occupied
+fortplacement metaoccupied
+plotclick 2
+wait 12
+snap wallstart
+plotclick 2 45 0
+wait 14
+snap wallend
+fortplacement metawallend
+key LEAVESCREEN
+wait 10
+snap done
+checkshops buildings after
+quit

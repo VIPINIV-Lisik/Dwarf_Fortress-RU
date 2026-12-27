@@ -1,0 +1,31 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 420
+wait 255
+snap mode
+click 78 29
+until legends/Default 420
+wait 45
+snap homeL
+books titles
+fields legFields
+legart artRows
+tab 0
+wait 4
+snap homeAt2
+click 55 21
+wait 13
+snap listL2
+legpos 2 68
+click 9 52
+legend lex2p81 2 81
+snap opened2p81
+fields structurePage
+fields structureSites structure_sites
+fields structureIDs structures_indices
+fields firstStructure page 2 text_box link 26
+fields otherStructure page 2 text_box link 64
+fields thirdStructure page 2 text_box link 83
+quit

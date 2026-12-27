@@ -7,21 +7,38 @@ sys.path.insert(0,str(HERE.parents[1]))
 from common import *
 import screens
 
-def main(n,world,limit):
-    assert world in (20701,20816,20832,20833,91) and 1<=n<=100 and 90<=limit<=1400
+def main(n,world,limit,menu=None,*,subjects=False):
+    assert 1<=n<=100 and 90<=limit<=1400
+    generated=menu and world!=0
+    assert (world in (0,24002,24001,24150) if menu else world in (20701,20816,20832,20833,91))
     assert HERE==W/'staging/generator'
     trial=f'tryGenAccess{n}'
     target=W/'screens'/trial
     assert not target.exists(),target
-    qa=screens.QA=W/f'leanqa{world}'
+    if generated:
+        assert re.fullmatch('[a-zA-Z0-9]+',menu)
+        source=W/'staging/world-check'/menu
+        meta=json.loads((source/'qa/generation.json').read_text('utf8'))
+        assert meta['world']==world and 'exported' in meta['times']
+        saved=source/f'save/region{world}'
+        assert (saved/'world.dat').stat().st_size==meta['world_size']>0
+        qa=W/('leanqa_world_'+menu)
+    else:
+        saved=screens.menu_save(menu) if menu else None
+        qa=W/(f'leanqa_menu_{menu}_ru_inspect' if menu else f'leanqa{world}')
+    screens.QA=qa
     assert qa.is_dir() and qa.resolve()==qa and (qa/'prefs/portable.txt').is_file()
+    if (generated or subjects) and (qa/'qa/status.txt').exists():
+        assert read(qa/'qa/status.txt').strip().endswith('test finished'),'QA bench is busy'
+    if saved:assert digest(qa/'save'/saved.name/'world.dat')==digest(saved/'world.dat')
     def savedata():return {s.relative_to(qa).as_posix():digest(s) for region in (qa/'save').glob('region*') for s in region.rglob('*') if s.is_file() and s.name != 'events-dfhack.log'}
     before=savedata()
     assert before and any(s.endswith(('world.dat','world.sav')) for s in before)
-    plan=(HERE/f'plan{n}.txt').read_text('ascii').strip()+'\n'
+    script=30 if generated or subjects else n
+    plan=(HERE/f'plan{script}.txt').read_text('ascii').strip()+'\n'
     assert plan.endswith('quit\n') and 'inspector ' in plan
     assert not any(re.search('save|export',r.lower()) for r in plan.splitlines())
-    screens.prep('build',world,True,True)
+    screens.prep('build',world,True,True,saved)
     init=qa/'prefs/init.txt'
     old=init.read_bytes()
     source=qa/'hack/scripts/ru-screen-test.lua'
@@ -44,7 +61,7 @@ def main(n,world,limit):
         screens.run(trial,limit)
         assert before==savedata(),'Unexpected test save change'
         print('Test world save hashes unchanged:',len(before))
-        savejson(target/'audit.json',{'world':world,'unchanged_test_save_files':len(before),'scope':'save/region*/ excluding events-dfhack.log','probe':digest(probe),'build':digest(BUILD/'df-ru/phrases.txt')})
+        savejson(target/'audit.json',{'world':menu or world,'unchanged_test_save_files':len(before),'scope':'save/region*/ excluding events-dfhack.log','probe':digest(probe),'build':digest(BUILD/'df-ru/phrases.txt')})
         write(target/'source.lua',(HERE/'inspect.lua').read_text('utf8'))
         status=read(target/'status.txt')
         errors=[s for s in read(target/'stderr.log').split('\n') if re.search('ru-local:|ru-view:|stack traceback:',s)]
@@ -54,4 +71,6 @@ def main(n,world,limit):
     finally:
         source.write_bytes(base)
         init.write_bytes(old)
-if __name__=='__main__':main(*map(int,sys.argv[1:]))
+if __name__=='__main__':
+    options=sys.argv[4:]
+    main(*map(int,sys.argv[1:4]),*(s for s in options if s!='--subjects'),subjects='--subjects' in options)

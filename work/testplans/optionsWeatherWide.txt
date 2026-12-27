@@ -1,0 +1,344 @@
+snap start
+click 94 42
+until new_arena
+wait 22
+snap arenaMap
+fields arenaCfg
+click 6 5
+wait 12
+snap arenaChosen
+click 153 64
+until dwarfmode/DWARF_ARENA 2800
+wait 28
+snap here
+key D_PAUSE
+wait 9
+wait 37
+world arenaValues arena
+key ARENA_FLUIDS
+wait 11
+untilcaption 9 50 132 244 161 160 162 168 226 236 32 162 244 164 227
+snap liquid0
+key ARENA_FLUIDS_MAGMA
+wait 11
+untilcaption 9 50 132 244 161 160 162 168 226 236 32 172 160 163 172 227
+snap liquid1
+key ARENA_FLUIDS_MUD
+wait 11
+untilcaption 9 50 132 244 161 160 162 168 226 236 32 163 224 239 167 236
+snap liquid2
+key ARENA_FLUIDS_SNOW
+wait 11
+untilcaption 9 50 132 244 161 160 162 168 226 236 32 225 173 165 163
+snap liquid3
+key ARENA_FLUIDS_REMOVE
+wait 11
+untilcaption 9 50 147 161 224 160 226 236 32 166 168 164 170 244 225 226 168 32 168 32 161 224 235 167 163 168
+snap liquid4
+key LEAVESCREEN
+wait 22
+untiltile 5 9 clear 50
+snap afterLiquid
+key ARENA_WEATHER
+untilcaption 9 35 143 244 163 244 164 160
+wait 14
+snap sky
+optenv weather begin
+click 10 11
+wait 7
+optenvwait 0
+optenv weather cell0
+click 10 12
+wait 7
+optenvwait 1
+optenv weather cell1
+click 10 13
+wait 7
+optenvwait 2
+optenv weather cell2
+click 10 14
+wait 7
+optenvwait 3
+optenv weather cell3
+click 10 15
+wait 7
+optenvwait 4
+optenv weather cell4
+click 10 16
+wait 7
+optenvwait 5
+optenv weather cell5
+click 10 17
+wait 7
+optenvwait 6
+optenv weather cell6
+click 10 18
+wait 7
+optenvwait 7
+optenv weather cell7
+click 10 19
+wait 7
+optenvwait 8
+optenv weather cell8
+click 10 20
+wait 7
+optenvwait 9
+optenv weather cell9
+click 10 21
+wait 7
+optenvwait 10
+optenv weather cell10
+click 10 22
+wait 7
+optenvwait 11
+optenv weather cell11
+click 10 23
+wait 7
+optenvwait 12
+optenv weather cell12
+click 32 11
+wait 7
+optenvwait 13
+optenv weather cell13
+click 32 12
+wait 7
+optenvwait 14
+optenv weather cell14
+click 32 13
+wait 7
+optenvwait 15
+optenv weather cell15
+click 32 14
+wait 7
+optenvwait 16
+optenv weather cell16
+click 32 15
+wait 7
+optenvwait 17
+optenv weather cell17
+click 32 16
+wait 7
+optenvwait 18
+optenv weather cell18
+click 32 17
+wait 7
+optenvwait 19
+optenv weather cell19
+click 32 18
+wait 7
+optenvwait 20
+optenv weather cell20
+click 32 19
+wait 7
+optenvwait 21
+optenv weather cell21
+click 32 20
+wait 7
+optenvwait 22
+optenv weather cell22
+click 32 21
+wait 7
+optenvwait 23
+optenv weather cell23
+click 32 22
+wait 7
+optenvwait 24
+optenv weather cell24
+click 32 23
+wait 7
+optenvwait 25
+optenv weather cell25
+click 51 11
+wait 7
+optenvwait 26
+optenv weather cell26
+click 51 12
+wait 7
+optenvwait 27
+optenv weather cell27
+click 51 13
+wait 7
+optenvwait 28
+optenv weather cell28
+click 51 14
+wait 7
+optenvwait 29
+optenv weather cell29
+click 51 15
+wait 7
+optenvwait 30
+optenv weather cell30
+click 51 16
+wait 7
+optenvwait 31
+optenv weather cell31
+click 51 17
+wait 7
+optenvwait 32
+optenv weather cell32
+click 51 18
+wait 7
+optenvwait 33
+optenv weather cell33
+click 51 19
+wait 7
+optenvwait 34
+optenv weather cell34
+click 51 20
+wait 7
+optenvwait 35
+optenv weather cell35
+click 51 21
+wait 7
+optenvwait 36
+optenv weather cell36
+click 51 22
+wait 7
+optenvwait 37
+optenv weather cell37
+click 51 23
+wait 7
+optenvwait 38
+optenv weather cell38
+snap evening
+key ARENA_CREATE_TREE
+until dwarfmode/DWARF_ARENA/ConfigureTree 78
+untilcaption 6 35 145 244 167 164 160 226 236
+wait 12
+snap firstTree
+opttree wood firstTree
+opttree age 1
+wait 9
+untilcaption 6 35 32 49 32
+wait 4
+snap age1
+opttree age 2
+wait 9
+untilcaption 6 35 32 50 32
+wait 4
+snap age2
+opttree age 4
+wait 9
+untilcaption 6 35 32 52 32
+wait 4
+snap age4
+opttree age 5
+wait 9
+untilcaption 6 35 32 53 32
+wait 4
+snap age5
+opttree age 10
+wait 9
+untilcaption 6 35 32 49 48 32
+wait 4
+snap age10
+opttree age 11
+wait 9
+untilcaption 6 35 32 49 49 32
+wait 4
+snap age11
+opttree age 12
+wait 9
+untilcaption 6 35 32 49 50 32
+wait 4
+snap age12
+opttree age 14
+wait 9
+untilcaption 6 35 32 49 52 32
+wait 4
+snap age14
+opttree age 20
+wait 9
+untilcaption 6 35 32 50 48 32
+wait 4
+snap age20
+opttree age 21
+wait 9
+untilcaption 6 35 32 50 49 32
+wait 4
+snap age21
+opttree age 22
+wait 9
+untilcaption 6 35 32 50 50 32
+wait 4
+snap age22
+opttree age 25
+wait 9
+untilcaption 6 35 32 50 53 32
+wait 4
+snap age25
+opttree age 100
+wait 9
+untilcaption 6 35 32 49 48 48 32
+wait 4
+snap age100
+opttree age 101
+wait 9
+untilcaption 6 35 32 49 48 49 32
+wait 4
+snap age101
+opttree age 111
+wait 9
+untilcaption 6 35 32 49 49 49 32
+wait 4
+snap age111
+opttree age 112
+wait 9
+untilcaption 6 35 32 49 49 50 32
+wait 4
+snap age112
+opttree age 114
+wait 9
+untilcaption 6 35 32 49 49 52 32
+wait 4
+snap age114
+opttree age 121
+wait 9
+untilcaption 6 35 32 49 50 49 32
+wait 4
+snap age121
+opttree age 222
+wait 9
+untilcaption 6 35 32 50 50 50 32
+wait 4
+snap age222
+opttree age 500
+wait 9
+untilcaption 6 35 32 53 48 48 32
+wait 4
+snap age500
+opttree page 15
+wait 21
+snap wood15
+opttree wood wood15
+opttree page 30
+wait 21
+snap wood30
+opttree wood wood30
+opttree page 45
+wait 21
+snap wood45
+opttree wood wood45
+opttree page 55
+wait 21
+snap wood55
+opttree wood wood55
+click 17 12
+wait 23
+snap selectTree
+opttree wood selectTree
+click 13 9
+wait 15
+game filterTree arena_tree
+snap typed
+optfilter tree 129 133 144 133
+wait 20
+untilcaption 12 35 129 165 224 243 167 160
+opttree wood after
+snap treeResults
+click 8 12
+wait 17
+untilcaption 6 50 129 165 224 243 167 160
+snap birch
+opttree wood birch
+quit

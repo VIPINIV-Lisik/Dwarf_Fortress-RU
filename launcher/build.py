@@ -96,6 +96,8 @@ if __name__=='__main__':
         temp=RELEASE.with_suffix('.tmp')
         temp.write_bytes(binary.read_bytes())
         temp.replace(RELEASE)
+    checksum=hashlib.sha256(RELEASE.read_bytes()).hexdigest()+'  '+RELEASE.name+'\n'
+    RELEASE.with_suffix('.exe.sha256').write_bytes(checksum.encode('ascii'))
     if args.tests or args.preview:
         lab=compile_app(True)
         if args.preview:

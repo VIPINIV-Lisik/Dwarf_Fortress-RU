@@ -1,0 +1,158 @@
+snap init
+click 91 36
+wait 22
+click 90 36
+wait 28
+click 90 36
+until dwarfmode/Default
+wait 185
+closehelp
+wait 20
+snap fort
+savecheck region1
+key D_UNITLIST
+wait 18
+snap units0
+click 46 13
+wait 19
+unitgloss facea0
+unitgloss facea1
+unitgloss facea2
+unitgloss facea3
+unitgloss facea4
+unitgloss facea5
+unitgloss facea6
+unitgloss facea7
+click 109 15
+wait 22
+snap gear0
+click 147 21
+wait 18
+itempeople carda0
+itempeople carda1
+itempeople carda2
+itempeople carda3
+itempeople carda4
+itempeople carda5
+itempeople carda6
+itempeople carda7
+itempeople carda8
+itempeople carda9
+itempeople carda10
+itempeople carda11
+lenditem 830
+loanredraw
+itempeople loana0
+itempeople loana1
+itempeople loana2
+itempeople loana3
+itempeople loana4
+itempeople loana5
+itempeople loana6
+itempeople loana7
+itempeople loana8
+itempeople loana9
+itempeople loana10
+itempeople loana11
+lenditem 833
+loanredraw
+itempeople loanb0
+itempeople loanb1
+itempeople loanb2
+itempeople loanb3
+itempeople loanb4
+itempeople loanb5
+itempeople loanb6
+itempeople loanb7
+itempeople loanb8
+itempeople loanb9
+itempeople loanb10
+itempeople loanb11
+lenditem 831
+loanredraw
+itempeople loanc0
+itempeople loanc1
+itempeople loanc2
+itempeople loanc3
+itempeople loanc4
+itempeople loanc5
+itempeople loanc6
+itempeople loanc7
+itempeople loanc8
+itempeople loanc9
+itempeople loanc10
+itempeople loanc11
+lenditem 832
+loanredraw
+itempeople loand0
+itempeople loand1
+itempeople loand2
+itempeople loand3
+itempeople loand4
+itempeople loand5
+itempeople loand6
+itempeople loand7
+itempeople loand8
+itempeople loand9
+itempeople loand10
+itempeople loand11
+lenditem 829
+loanredraw
+itempeople loane0
+itempeople loane1
+itempeople loane2
+itempeople loane3
+itempeople loane4
+itempeople loane5
+itempeople loane6
+itempeople loane7
+itempeople loane8
+itempeople loane9
+itempeople loane10
+itempeople loane11
+lenditem 834
+loanredraw
+itempeople loanf0
+itempeople loanf1
+itempeople loanf2
+itempeople loanf3
+itempeople loanf4
+itempeople loanf5
+itempeople loanf6
+itempeople loanf7
+itempeople loanf8
+itempeople loanf9
+itempeople loanf10
+itempeople loanf11
+lenditem 828
+loanredraw
+itempeople loang0
+itempeople loang1
+itempeople loang2
+itempeople loang3
+itempeople loang4
+itempeople loang5
+itempeople loang6
+itempeople loang7
+itempeople loang8
+itempeople loang9
+itempeople loang10
+itempeople loang11
+lenditem 834
+loanredraw
+itempeople loanh0
+itempeople loanh1
+itempeople loanh2
+itempeople loanh3
+itempeople loanh4
+itempeople loanh5
+itempeople loanh6
+itempeople loanh7
+itempeople loanh8
+itempeople loanh9
+itempeople loanh10
+itempeople loanh11
+click 152 20
+wait 24
+snap inspect
+quit

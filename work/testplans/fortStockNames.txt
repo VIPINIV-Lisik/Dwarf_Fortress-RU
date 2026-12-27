@@ -1,0 +1,155 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+key D_STOCKPILES
+wait 10
+closehelp
+wait 9
+snap startPile
+mappoint pileSpot 730 295 place
+wait 7
+mappoint pileSpot 817 392 place
+wait 12
+snap choosePile
+click 38 6
+wait 12
+snap pileTypes
+click 21 33
+wait 3
+click 7 9
+wait 5
+snap pileAll
+world flagsAll buildings all 1 settings flags
+click 21 33
+wait 3
+click 7 12
+wait 5
+snap pileAmmo
+world flagsAmmo buildings all 1 settings flags
+click 21 33
+wait 3
+click 7 15
+wait 5
+snap pileAnimals
+world flagsAnimals buildings all 1 settings flags
+click 21 33
+wait 3
+click 7 18
+wait 5
+snap pileArmor
+world flagsArmor buildings all 1 settings flags
+click 21 33
+wait 3
+click 7 21
+wait 5
+snap pileBars
+world flagsBars buildings all 1 settings flags
+click 21 33
+wait 3
+click 7 24
+wait 5
+snap pileCloth
+world flagsCloth buildings all 1 settings flags
+click 21 33
+wait 3
+click 7 27
+wait 5
+snap pileCoins
+world flagsCoins buildings all 1 settings flags
+click 21 33
+wait 3
+click 7 30
+wait 5
+snap pileCorpses
+world flagsCorpses buildings all 1 settings flags
+click 21 33
+wait 3
+click 7 33
+wait 5
+snap pileGoods
+world flagsGoods buildings all 1 settings flags
+click 21 33
+wait 3
+click 7 36
+wait 5
+snap pileFood
+world flagsFood buildings all 1 settings flags
+click 21 33
+wait 3
+click 21 9
+wait 5
+snap pileFurn
+world flagsFurn buildings all 1 settings flags
+click 21 33
+wait 3
+click 21 12
+wait 5
+snap pileGems
+world flagsGems buildings all 1 settings flags
+click 21 33
+wait 3
+click 21 15
+wait 5
+snap pileLeather
+world flagsLeather buildings all 1 settings flags
+click 21 33
+wait 3
+click 21 18
+wait 5
+snap pileRefuse
+world flagsRefuse buildings all 1 settings flags
+click 21 33
+wait 3
+click 21 21
+wait 5
+snap pileSheet
+world flagsSheet buildings all 1 settings flags
+click 21 33
+wait 3
+click 21 24
+wait 5
+snap pileStone
+world flagsStone buildings all 1 settings flags
+click 21 33
+wait 3
+click 21 27
+wait 5
+snap pileWeapons
+world flagsWeapons buildings all 1 settings flags
+click 21 33
+wait 3
+click 21 30
+wait 5
+snap pileWood
+world flagsWood buildings all 1 settings flags
+click 21 24
+wait 6
+snap combined
+world flagsBoth buildings all 1 settings flags
+click 7 9
+wait 5
+snap clickedAll
+click 21 33
+wait 7
+snap clear
+click 7 12
+wait 7
+snap more
+game pileData stockpile
+world curPile buildings all 1
+world pileCat buildings all 1 settings flags
+world links buildings all 1 links
+checkshops buildings pile
+key LEAVESCREEN
+wait 8
+snap quitPile
+quit

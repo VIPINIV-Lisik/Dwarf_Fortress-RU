@@ -1,0 +1,141 @@
+snap title
+click 89 36
+wait 22
+click 75 36
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+fields heroFields csheet 0 name
+glosspeek intro0
+glosspeek intro1
+glosspeek intro2
+glosspeek intro3
+glosspeek intro4
+glosspeek intro5
+glosspeek intro6
+glosspeek intro7
+glosspeek intro8
+glosspeek intro9
+glosspeek intro10
+glosspeek intro11
+glosspeek intro12
+glosspeek intro13
+glosspeek intro14
+glosspeek intro15
+glosspeek intro16
+glosspeek intro17
+glosspeek intro18
+glosspeek intro19
+glosspeek intro20
+glosspeek intro21
+glosspeek intro22
+glosspeek intro23
+click 91 64
+wait 30
+snap step1
+click 4 19
+wait 9
+snap crossbow
+click 117 64
+wait 10
+hintcheck test0 skill 0
+glosspeek face0
+glosspeek face1
+glosspeek face2
+glosspeek face3
+glosspeek face4
+glosspeek face5
+hintcheck test6 skill 1
+glosspeek face6
+glosspeek face7
+glosspeek face8
+glosspeek face9
+glosspeek face10
+glosspeek face11
+hintcheck test12 skill 2
+glosspeek face12
+glosspeek face13
+glosspeek face14
+glosspeek face15
+glosspeek face16
+glosspeek face17
+hintcheck test18 skill 3
+glosspeek face18
+glosspeek face19
+glosspeek face20
+glosspeek face21
+glosspeek face22
+glosspeek face23
+hintcheck test24 skill 4
+glosspeek face24
+glosspeek face25
+glosspeek face26
+glosspeek face27
+glosspeek face28
+glosspeek face29
+hintcheck test30 skill 5
+glosspeek face30
+glosspeek face31
+glosspeek face32
+glosspeek face33
+glosspeek face34
+glosspeek face35
+hintcheck test36 skill 6
+glosspeek face36
+glosspeek face37
+glosspeek face38
+glosspeek face39
+glosspeek face40
+glosspeek face41
+hintcheck test42 skill 7
+glosspeek face42
+glosspeek face43
+glosspeek face44
+glosspeek face45
+glosspeek face46
+glosspeek face47
+hintcheck test48 skill 8
+glosspeek face48
+glosspeek face49
+glosspeek face50
+glosspeek face51
+glosspeek face52
+glosspeek face53
+hintcheck test54 skill 9
+glosspeek face54
+glosspeek face55
+glosspeek face56
+glosspeek face57
+glosspeek face58
+glosspeek face59
+hintcheck test60 skill 10
+glosspeek face60
+glosspeek face61
+glosspeek face62
+glosspeek face63
+glosspeek face64
+glosspeek face65
+hintcheck test66 skill 11
+glosspeek face66
+glosspeek face67
+glosspeek face68
+glosspeek face69
+glosspeek face70
+glosspeek face71
+quit

@@ -1,0 +1,59 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+key D_NOBLES
+wait 22
+closehelp
+wait 22
+snap adminOpen
+click 27 15
+wait 18
+snap pick15
+click 16 9
+wait 17
+snap return15
+click 27 18
+wait 18
+snap pick18
+click 16 9
+wait 17
+snap return18
+click 27 21
+wait 18
+snap pick21
+click 16 9
+wait 17
+snap return21
+click 27 24
+wait 18
+snap pick24
+click 16 9
+wait 17
+snap return24
+click 27 27
+wait 18
+snap pick27
+click 16 9
+wait 17
+snap return27
+click 27 30
+wait 18
+snap pick30
+click 16 9
+wait 17
+snap return30
+click 27 33
+wait 18
+snap pick33
+click 16 9
+wait 17
+snap return33
+quit

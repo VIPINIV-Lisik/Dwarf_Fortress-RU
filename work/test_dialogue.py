@@ -30,7 +30,15 @@ def check(trial):
         if r[1]=='P':hdr[r[0]]=r
         elif r[1]=='C':choices[r[0]].append(r)
     visible=collections.defaultdict(set)
-    counts={'where':57,'rep':63,'guide':57,'belief':100,'rumor':31}
+    # In region 20701 the starting character may know one patron, or
+    # none. Determine that from creation, independently of the menu under test.
+    patron = 'Ваше божество' in test.raw('hero')
+    gods = [r for r in meta['ask'] if r[3]=='170' and 25<=int(r[4])<=31]
+    ok(len(gods)==int(patron),'patron question',gods,patron)
+    if gods:
+        ok(gods[0][8].removeprefix('Спросить о ').split()[0] in test.raw('hero'),
+           'wrong patron',gods[0][8])
+    counts={'where':57,'rep':62+int(patron),'guide':57,'belief':100,'rumor':31}
     start={'where':'afterSearch','rep':'ask','guide':'guide','belief':'values','rumor':'rumors'}
     end={'where':'endWhere','rep':'endAsk','guide':'endGuide','belief':'endValues','rumor':'endRumors'}
     sections={}

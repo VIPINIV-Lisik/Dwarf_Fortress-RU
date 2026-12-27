@@ -1,0 +1,194 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples pedestal
+checkshops buildings before
+fortroom roof inside
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_CONSTRUCTION
+wait 8
+key HOTKEY_BUILDING_GRATE_FLOOR
+wait 8
+plotclick 2 14 14
+wait 28
+snap pickGrateFloor
+fortplacement pickDataGrateFloor
+click 82 14
+wait 9
+snap orderGrateFloor
+checkshops buildings stepGrateFloor
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_CAGES_CHAINS
+wait 8
+key HOTKEY_BUILDING_CHAIN
+wait 8
+plotclick 1 14 14
+wait 9
+snap pickChain
+fortplacement pickDataChain
+click 16 14
+wait 9
+snap orderChain
+checkshops buildings stepChain
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_DISPLAY_FURNITURE
+wait 8
+plotclick 3 14 14
+wait 9
+snap pickDisplayFurniture
+fortplacement pickDataDisplayFurniture
+click 16 14
+wait 9
+snap orderDisplayFurniture
+checkshops buildings stepDisplayFurniture
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_CHAIR
+wait 8
+plotclick 4 14 14
+wait 9
+snap pickChair
+fortplacement pickDataChair
+click 82 14
+wait 9
+snap orderChair
+checkshops buildings stepChair
+key D_JOBLIST
+wait 10
+closehelp
+wait 10
+snap jobs
+fortjobs earlyJobs
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 125
+key D_PAUSE
+wait 10
+key D_JOBLIST
+wait 9
+snap active
+fortjobs activeJobs
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 10
+closehelp
+wait 9
+snap working
+citizendump activeNames
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 700
+fortroomready
+wait 10
+snap completed
+checkshops buildings done
+plotclick 2 14 14
+wait 9
+snap viewGrateFloor
+game cardGrateFloor view_sheets
+click 113 6
+wait 9
+snap removeGrateFloor
+checkshops buildings removeGrateFloor
+key LEAVESCREEN
+wait 9
+plotclick 1 14 14
+wait 9
+snap viewChain
+game cardChain view_sheets
+click 113 6
+wait 9
+snap removeChain
+checkshops buildings removeChain
+key LEAVESCREEN
+wait 9
+plotclick 3 14 14
+wait 9
+snap viewDisplayFurniture
+game cardDisplayFurniture view_sheets
+click 113 6
+wait 9
+untiltile 64 13 text 12
+snap removeDisplayFurniture
+checkshops buildings removeDisplayFurniture
+key LEAVESCREEN
+wait 9
+plotclick 4 14 14
+wait 9
+snap viewChair
+game cardChair view_sheets
+click 113 6
+wait 9
+snap removeChair
+checkshops buildings removeChair
+key LEAVESCREEN
+wait 9
+key D_JOBLIST
+wait 9
+snap actions
+fortjobs toRemove
+key LEAVESCREEN
+wait 9
+plotclick 2 14 14
+wait 9
+snap pendingGrateFloor
+click 68 16
+wait 9
+snap againGrateFloor
+key LEAVESCREEN
+wait 9
+plotclick 1 14 14
+wait 9
+snap pendingChain
+click 68 16
+wait 9
+snap againChain
+key LEAVESCREEN
+wait 9
+plotclick 3 14 14
+wait 9
+snap pendingDisplayFurniture
+click 68 16
+wait 9
+snap againDisplayFurniture
+key LEAVESCREEN
+wait 9
+plotclick 4 14 14
+wait 9
+snap pendingChair
+click 68 16
+wait 9
+snap againChair
+key LEAVESCREEN
+wait 9
+checkshops buildings restored
+fortroom roof restore
+snap done
+quit

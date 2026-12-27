@@ -1,0 +1,200 @@
+snap title
+click 73 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 19
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap home
+click 75 63
+wait 24
+snap skills
+click 75 63
+wait 26
+snap look0
+boxes lookDisplay
+click 74 59
+wait 10
+snap look1
+boxes lookDisplay
+click 74 59
+wait 10
+snap look2
+boxes lookDisplay
+click 74 59
+wait 10
+snap look3
+boxes lookDisplay
+click 74 59
+wait 10
+snap look4
+boxes lookDisplay
+click 74 59
+wait 10
+snap look5
+boxes lookDisplay
+click 74 59
+wait 10
+snap look6
+boxes lookDisplay
+click 74 59
+wait 10
+snap look7
+boxes lookDisplay
+click 74 59
+wait 10
+snap look8
+boxes lookDisplay
+click 74 59
+wait 10
+snap look9
+boxes lookDisplay
+click 74 59
+wait 10
+snap look10
+boxes lookDisplay
+click 74 59
+wait 10
+snap look11
+boxes lookDisplay
+click 74 59
+wait 10
+snap look12
+boxes lookDisplay
+click 74 59
+wait 10
+snap look13
+boxes lookDisplay
+click 74 59
+wait 10
+snap look14
+boxes lookDisplay
+click 74 59
+wait 10
+snap look15
+boxes lookDisplay
+click 74 59
+wait 10
+snap look16
+boxes lookDisplay
+click 74 59
+wait 10
+snap look17
+boxes lookDisplay
+click 74 59
+wait 10
+snap look18
+boxes lookDisplay
+click 74 59
+wait 10
+snap look19
+boxes lookDisplay
+click 74 59
+wait 10
+snap look20
+boxes lookDisplay
+click 74 59
+wait 10
+snap look21
+boxes lookDisplay
+click 74 59
+wait 10
+snap look22
+boxes lookDisplay
+click 74 59
+wait 10
+snap look23
+boxes lookDisplay
+click 74 59
+wait 10
+snap look24
+boxes lookDisplay
+click 74 59
+wait 10
+snap look25
+boxes lookDisplay
+click 74 59
+wait 10
+snap look26
+boxes lookDisplay
+click 74 59
+wait 10
+snap look27
+boxes lookDisplay
+click 74 59
+wait 10
+snap look28
+boxes lookDisplay
+click 74 59
+wait 10
+snap look29
+boxes lookDisplay
+click 74 59
+wait 10
+snap look30
+boxes lookDisplay
+click 74 59
+wait 10
+snap look31
+boxes lookDisplay
+click 74 59
+wait 10
+snap look32
+boxes lookDisplay
+click 74 59
+wait 10
+snap look33
+boxes lookDisplay
+click 74 59
+wait 10
+snap look34
+boxes lookDisplay
+click 74 59
+wait 10
+snap look35
+boxes lookDisplay
+click 74 59
+wait 10
+snap look36
+boxes lookDisplay
+click 74 59
+wait 10
+snap look37
+boxes lookDisplay
+click 74 59
+wait 10
+snap look38
+boxes lookDisplay
+click 74 59
+wait 10
+snap look39
+boxes lookDisplay
+click 74 59
+wait 10
+snap look40
+boxes lookDisplay
+click 75 63
+wait 20
+snap mind
+click 26 14
+wait 25
+snap returnLook
+boxes lookDisplay
+quit

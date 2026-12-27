@@ -1,0 +1,68 @@
+snap title
+click 73 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+pickhero DWARF
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 73 53
+wait 26
+snap detail
+pens detailInk 16 63
+click 52 19
+wait 26
+snap neutral
+pens neutralInk 19 24
+click 72 23
+wait 26
+snap power
+pens powerInk 19 25
+click 99 63
+wait 26
+snap offset
+click 99 57
+wait 26
+snap bottom
+pens bottomInk 16 64
+click 115 63
+wait 26
+snap edited
+boxes editedBox
+click 73 53
+wait 26
+snap reopened
+pens reopenedInk 16 64
+click 115 63
+wait 26
+snap summary
+click 76 63
+wait 26
+snap equipment
+quit

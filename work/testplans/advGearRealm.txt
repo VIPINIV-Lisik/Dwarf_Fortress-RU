@@ -1,0 +1,44 @@
+snap title
+click 73 36
+wait 22
+picklocal region20833
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20833 80
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+pickhero HUMAN
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap home
+click 75 63
+wait 24
+snap skills
+click 75 63
+wait 26
+snap look0
+click 75 63
+wait 24
+snap mind
+click 75 63
+wait 30
+snap gear1
+gearwalk open
+supplycatalog offers
+travelpack packs first
+gearwalk all
+travelpack packs last
+gearwalk close
+quit

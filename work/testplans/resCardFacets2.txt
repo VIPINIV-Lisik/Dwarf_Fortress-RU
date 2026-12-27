@@ -1,0 +1,260 @@
+snap main
+click 90 36
+wait 22
+click 90 36
+wait 28
+click 90 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 20
+savecheck region1 50
+snap fort
+residentfacets 5 0 99
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet5b0u0
+sheetinfo sheetLog facet5b0u0
+colors rawfacet5b0u0 personality
+sheetpos last
+wait 33
+snap Tailfacet5b0u0
+sheetinfo sheetLog Tailfacet5b0u0
+key LEAVESCREEN
+wait 22
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 31
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet5b0u6
+sheetinfo sheetLog facet5b0u6
+colors rawfacet5b0u6 personality
+sheetpos last
+wait 33
+snap Tailfacet5b0u6
+sheetinfo sheetLog Tailfacet5b0u6
+key LEAVESCREEN
+wait 22
+residentfacets 17 0 99
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet17b0u0
+sheetinfo sheetLog facet17b0u0
+colors rawfacet17b0u0 personality
+sheetpos last
+wait 33
+snap Tailfacet17b0u0
+sheetinfo sheetLog Tailfacet17b0u0
+key LEAVESCREEN
+wait 22
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 31
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet17b0u6
+sheetinfo sheetLog facet17b0u6
+colors rawfacet17b0u6 personality
+sheetpos last
+wait 33
+snap Tailfacet17b0u6
+sheetinfo sheetLog Tailfacet17b0u6
+key LEAVESCREEN
+wait 22
+residentfacets 32 0 99
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet32b0u0
+sheetinfo sheetLog facet32b0u0
+colors rawfacet32b0u0 personality
+sheetpos last
+wait 33
+snap Tailfacet32b0u0
+sheetinfo sheetLog Tailfacet32b0u0
+key LEAVESCREEN
+wait 22
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 31
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet32b0u6
+sheetinfo sheetLog facet32b0u6
+colors rawfacet32b0u6 personality
+sheetpos last
+wait 33
+snap Tailfacet32b0u6
+sheetinfo sheetLog Tailfacet32b0u6
+key LEAVESCREEN
+wait 22
+residentfacets 68 0 99
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet68b0u0
+sheetinfo sheetLog facet68b0u0
+colors rawfacet68b0u0 personality
+sheetpos last
+wait 33
+snap Tailfacet68b0u0
+sheetinfo sheetLog Tailfacet68b0u0
+key LEAVESCREEN
+wait 22
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 31
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet68b0u6
+sheetinfo sheetLog facet68b0u6
+colors rawfacet68b0u6 personality
+sheetpos last
+wait 33
+snap Tailfacet68b0u6
+sheetinfo sheetLog Tailfacet68b0u6
+key LEAVESCREEN
+wait 22
+residentfacets 83 0 99
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet83b0u0
+sheetinfo sheetLog facet83b0u0
+colors rawfacet83b0u0 personality
+sheetpos last
+wait 33
+snap Tailfacet83b0u0
+sheetinfo sheetLog Tailfacet83b0u0
+key LEAVESCREEN
+wait 22
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 31
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet83b0u6
+sheetinfo sheetLog facet83b0u6
+colors rawfacet83b0u6 personality
+sheetpos last
+wait 33
+snap Tailfacet83b0u6
+sheetinfo sheetLog Tailfacet83b0u6
+key LEAVESCREEN
+wait 22
+residentfacets 95 0 99
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet95b0u0
+sheetinfo sheetLog facet95b0u0
+colors rawfacet95b0u0 personality
+sheetpos last
+wait 33
+snap Tailfacet95b0u0
+sheetinfo sheetLog Tailfacet95b0u0
+key LEAVESCREEN
+wait 22
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 24
+untiltile 11 13 text 24
+click 46 31
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 27
+untiltile 108 6 text 24
+click 142 13
+until dwarfmode/ViewSheets/UNIT/Personality/Traits
+wait 60
+snap facet95b0u6
+sheetinfo sheetLog facet95b0u6
+colors rawfacet95b0u6 personality
+sheetpos last
+wait 33
+snap Tailfacet95b0u6
+sheetinfo sheetLog Tailfacet95b0u6
+key LEAVESCREEN
+wait 22
+residentfacets restore
+quit

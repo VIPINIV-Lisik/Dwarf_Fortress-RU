@@ -1,0 +1,132 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+key D_BUILDING
+wait 9
+closehelp
+wait 8
+snap grid
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+snap workshops
+key HOTKEY_BUILDING_WORKSHOP_METALSMITH
+wait 11
+snap forge
+game metaforge construction
+key LEAVESCREEN
+wait 8
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+key HOTKEY_BUILDING_WORKSHOP_LAVAMILL
+wait 11
+snap hotforge
+game metahotforge construction
+key LEAVESCREEN
+wait 8
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+click 93 52
+wait 11
+snap namedForge
+game metanamedForge construction
+key LEAVESCREEN
+wait 8
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+key HOTKEY_BUILDING_FURNACE
+wait 8
+snap furnaces
+key HOTKEY_BUILDING_FURNACE_WOOD
+wait 11
+snap wood
+game metawood construction
+key LEAVESCREEN
+wait 8
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+key HOTKEY_BUILDING_FURNACE
+wait 8
+key HOTKEY_BUILDING_FURNACE_SMELTER
+wait 11
+snap smelter
+game metasmelter construction
+key LEAVESCREEN
+wait 8
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+key HOTKEY_BUILDING_FURNACE
+wait 8
+key HOTKEY_BUILDING_FURNACE_GLASS
+wait 11
+snap glass
+game metaglass construction
+key LEAVESCREEN
+wait 8
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+key HOTKEY_BUILDING_FURNACE
+wait 8
+key HOTKEY_BUILDING_FURNACE_KILN
+wait 11
+snap kiln
+game metakiln construction
+key LEAVESCREEN
+wait 8
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+key HOTKEY_BUILDING_FURNACE
+wait 8
+key HOTKEY_BUILDING_FURNACE_SMELTER_LAVA
+wait 11
+snap smelterlava
+game metasmelterlava construction
+key LEAVESCREEN
+wait 8
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+key HOTKEY_BUILDING_FURNACE
+wait 8
+key HOTKEY_BUILDING_FURNACE_GLASS_LAVA
+wait 11
+snap glasslava
+game metaglasslava construction
+key LEAVESCREEN
+wait 8
+key D_BUILDING
+wait 9
+key HOTKEY_BUILDING_WORKSHOP
+wait 8
+key HOTKEY_BUILDING_FURNACE
+wait 8
+key HOTKEY_BUILDING_FURNACE_KILN_LAVA
+wait 11
+snap kilnlava
+game metakilnlava construction
+key LEAVESCREEN
+wait 8
+snap end
+quit

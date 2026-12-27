@@ -1,0 +1,412 @@
+snap title
+click 89 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 13
+snap race1
+click 6 64
+wait 14
+snap civ0
+lifelist origins
+click 6 64
+wait 20
+lifecheck home
+lifecheck homeHelp 4 26
+click 25 23
+wait 7
+lifecheck faith
+click 5 41
+wait 7
+lifecheck none
+click 12 23
+wait 7
+lifecheck roles
+lifecheck roleHelp 4 26
+lifecheck woodHelp 5 32
+click 5 26
+wait 7
+lifecheck role0
+click 5 29
+wait 7
+lifecheck role1
+click 5 32
+wait 7
+lifecheck role2
+click 5 35
+wait 7
+lifecheck role3
+click 5 38
+wait 7
+lifecheck role4
+click 5 41
+wait 7
+lifecheck role5
+click 5 44
+wait 7
+lifecheck role6
+click 5 47
+wait 7
+lifecheck role7
+click 5 50
+wait 7
+lifecheck role8
+click 5 53
+wait 7
+lifecheck role9
+click 5 56
+wait 7
+lifecheck role10
+click 5 59
+wait 7
+lifecheck role11
+click 49 59
+wait 7
+click 5 26
+wait 7
+lifecheck role12
+click 5 29
+wait 7
+lifecheck role13
+click 5 32
+wait 7
+lifecheck role14
+click 5 35
+wait 7
+lifecheck role15
+click 5 38
+wait 7
+lifecheck role16
+click 5 41
+wait 7
+lifecheck role17
+click 5 44
+wait 7
+lifecheck role18
+click 5 47
+wait 7
+lifecheck role19
+click 5 50
+wait 7
+lifecheck role20
+click 5 53
+wait 7
+lifecheck role21
+click 5 56
+wait 7
+lifecheck role22
+click 5 59
+wait 7
+lifecheck role23
+click 49 59
+wait 7
+click 5 26
+wait 7
+lifecheck role24
+click 5 29
+wait 7
+lifecheck role25
+click 5 32
+wait 7
+lifecheck role26
+click 5 35
+wait 7
+lifecheck role27
+click 5 38
+wait 7
+lifecheck role28
+click 5 41
+wait 7
+lifecheck role29
+click 5 44
+wait 7
+lifecheck role30
+click 5 47
+wait 7
+lifecheck role31
+click 5 50
+wait 7
+lifecheck role32
+click 5 53
+wait 7
+lifecheck role33
+click 5 56
+wait 7
+lifecheck role34
+click 5 59
+wait 7
+lifecheck role35
+click 49 59
+wait 7
+click 5 26
+wait 7
+lifecheck role36
+click 5 29
+wait 7
+lifecheck role37
+click 5 32
+wait 7
+lifecheck role38
+click 5 35
+wait 7
+lifecheck role39
+click 5 38
+wait 7
+lifecheck role40
+click 5 41
+wait 7
+lifecheck role41
+click 5 44
+wait 7
+lifecheck role42
+click 5 47
+wait 7
+lifecheck role43
+click 5 50
+wait 7
+lifecheck role44
+click 5 53
+wait 7
+lifecheck role45
+click 5 56
+wait 7
+lifecheck role46
+click 5 59
+wait 7
+lifecheck role47
+click 49 59
+wait 7
+click 5 26
+wait 7
+lifecheck role48
+click 5 29
+wait 7
+lifecheck role49
+click 5 32
+wait 7
+lifecheck role50
+click 5 35
+wait 7
+lifecheck role51
+click 5 38
+wait 7
+lifecheck role52
+click 5 41
+wait 7
+lifecheck role53
+click 5 44
+wait 7
+lifecheck role54
+click 5 47
+wait 7
+lifecheck role55
+click 5 50
+wait 7
+lifecheck role56
+click 5 53
+wait 7
+lifecheck role57
+click 5 56
+wait 7
+lifecheck role58
+click 5 59
+wait 7
+lifecheck role59
+click 49 59
+wait 7
+click 5 26
+wait 7
+lifecheck role60
+click 5 29
+wait 7
+lifecheck role61
+click 5 32
+wait 7
+lifecheck role62
+click 5 35
+wait 7
+lifecheck role63
+click 5 38
+wait 7
+lifecheck role64
+click 5 41
+wait 7
+lifecheck role65
+click 5 44
+wait 7
+lifecheck role66
+click 5 47
+wait 7
+lifecheck role67
+click 5 50
+wait 7
+lifecheck role68
+click 5 53
+wait 7
+lifecheck role69
+click 5 56
+wait 7
+lifecheck role70
+click 5 59
+wait 7
+lifecheck role71
+click 49 59
+wait 7
+click 5 50
+wait 7
+lifecheck role72
+click 5 53
+wait 7
+lifecheck role73
+click 5 56
+wait 7
+lifecheck role74
+click 5 59
+wait 7
+lifecheck role75
+pens lastProfessions 25 61
+click 25 23
+wait 7
+lifecheck faith2
+click 4 26
+wait 7
+lifecheck deityHelp0 4 26
+click 4 60
+wait 7
+click 4 60
+wait 7
+click 4 60
+wait 7
+click 4 60
+wait 7
+lifecheck god0s0
+click 18 60
+wait 7
+lifecheck god0s1
+click 18 60
+wait 7
+lifecheck god0s2
+click 18 60
+wait 7
+lifecheck god0s3
+click 18 60
+wait 7
+lifecheck god0s4
+click 4 29
+wait 7
+lifecheck deityHelp1 4 29
+click 4 60
+wait 7
+click 4 60
+wait 7
+click 4 60
+wait 7
+click 4 60
+wait 7
+lifecheck god1s0
+click 18 60
+wait 7
+lifecheck god1s1
+click 18 60
+wait 7
+lifecheck god1s2
+click 18 60
+wait 7
+lifecheck god1s3
+click 18 60
+wait 7
+lifecheck god1s4
+click 4 32
+wait 7
+lifecheck deityHelp2 4 32
+click 4 60
+wait 7
+click 4 60
+wait 7
+click 4 60
+wait 7
+click 4 60
+wait 7
+lifecheck god2s0
+click 18 60
+wait 7
+lifecheck god2s1
+click 18 60
+wait 7
+lifecheck god2s2
+click 18 60
+wait 7
+lifecheck god2s3
+click 18 60
+wait 7
+lifecheck god2s4
+click 4 35
+wait 7
+lifecheck deityHelp3 4 35
+click 4 60
+wait 7
+click 4 60
+wait 7
+click 4 60
+wait 7
+click 4 60
+wait 7
+lifecheck god3s0
+click 18 60
+wait 7
+lifecheck god3s1
+click 18 60
+wait 7
+lifecheck god3s2
+click 18 60
+wait 7
+lifecheck god3s3
+click 18 60
+wait 7
+lifecheck god3s4
+click 4 38
+wait 7
+lifecheck deityHelp4 4 38
+click 4 60
+wait 7
+click 4 60
+wait 7
+click 4 60
+wait 7
+click 4 60
+wait 7
+lifecheck god4s0
+click 18 60
+wait 7
+lifecheck god4s1
+click 18 60
+wait 7
+lifecheck god4s2
+click 18 60
+wait 7
+lifecheck god4s3
+click 18 60
+wait 7
+lifecheck god4s4
+click 4 41
+wait 7
+lifecheck off
+click 12 23
+wait 7
+lifecheck returnJobs
+click 2 23
+wait 7
+lifecheck returnHome
+quit

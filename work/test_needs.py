@@ -37,10 +37,26 @@ def sentence(src,parts):
             if key not in parts[form]:continue
             prefix=parts[form][key].replace('{X}',deity)
             if form=='needplus':prefix+=' '+['он','она','оно'][i]
+            else:prefix+=','
             return prefix+' '+gender(status,i)+'.',form,key
     raise AssertionError(text)
 
 def offline(parts):
+    examples = {
+        'She is not distracted after being unable to argue.':
+            'Не доводится спорить, но ей это не мешает.',
+        'He is unfocused after a lack of trouble-making.':
+            'Не удаётся пошалить, и ему трудно собраться.',
+        'She is distracted after being away from family.':
+            'Живёт вдали от родных, и это её отвлекает.',
+        'He is badly distracted after being unable to pray to Литаст.':
+            'Не удаётся помолиться божеству «Литаст», и он почти не может сосредоточиться.',
+        'She is level-headed after communing with Литаст.':
+            'После общения с божеством «Литаст» она мыслит ясно.',
+    }
+    for source, expected in examples.items():
+        actual = sentence(source, parts)[0]
+        assert actual == expected, (source, expected, actual)
     labels=set()
     for pron in ['He','She','It']:
         for form,kind in [('needlack','lostfocus'),('needplus','needlvl')]:
@@ -51,6 +67,11 @@ def offline(parts):
                     assert form==domain and (('Литаст' in ru)==('{X}' in key)),(en,ru)
                     assert not re.search('[a-zA-Z{}|]|  |по имени|без помощи другим|поупражнявшись в навыке|послушав красноречие',ru),(en,ru)
                     assert enc(ru)==enc(dec(enc(ru)))
+                    # The game attaches a full stop after laying out the
+                    # last word. Don't let it occupy a 54th cell in a 53-wide
+                    # row in a fixed phrase the game can actually generate.
+                    if '{X}' not in key and (form=='needlack' or level not in parts['lostfocus']):
+                        assert len(enc(ru))!=54,(en,ru)
                     labels.add(ru)
         for key in parts['needsum']:
             ru,_,_=sentence(f'Overall, {pron.lower()} is {key}.',parts)

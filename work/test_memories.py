@@ -11,7 +11,7 @@ def gender(text,i):
 def sections():
     parts=collections.defaultdict(dict)
     for r in rows('phrases',BUILD):
-        if r[0]=='D' and r[1] in ('emo_is','emo_feels','emo_in','circ','recall','memory'):
+        if r[0]=='D' and r[1] in ('emo_is','emo_feels','emo_in','experience','circ','recall','memory'):
             parts[r[1]][r[2]]=r[3]
     return parts
 
@@ -38,6 +38,8 @@ def offline():
     assert parts['recall']['a new romance']=='о новом романе'
     assert parts['recall']['talking with a friend']=='о разговоре с другом'
     assert parts['emo_feels']['fondness']=='симпатию'
+    assert parts['experience']['fondness']=='симпатию'
+    assert all(parts['emo_feels'][k]==v and not v.startswith('себя ') for k,v in parts['experience'].items())
     assert parts['emo_feels']['tenderness']=='нежность'
     assert gender(parts['emo_is']['disgusted'],1)=='полна отвращения'
     assert gender(parts['circ']['when caught in the rain'],0).endswith('попал под дождь')
@@ -45,6 +47,18 @@ def offline():
     assert parts['circ']['after hearing a rumor']==parts['circ']['hearing a rumor']
     assert 'зала гильдии' in parts['circ']['after the establishment of a guildhall for {X}']
     assert 'помощи другим' not in parts['circ']['after being unable to help anybody for too long']
+    rules=prepare()
+    for source, expected in (
+        ('She felt love as she was caught up in a new romance.',
+         'Она испытывала любовь, когда у неё завязался новый роман.'),
+        ('He feels fondness talking with a friend.',
+         'Он испытывает симпатию во время разговора с другом.'),
+        ('He felt fondness remembering talking with a friend.',
+         'Он испытывал симпатию при воспоминании о разговоре с другом.'),
+        ('She feels free talking with a friend.',
+         'Она чувствует себя свободной во время разговора с другом.'),
+    ):
+        assert render(source,rules)[0]==expected,source
     print('Circumstances 928, emotions 127, memory keys',len(parts['recall']),len(parts['memory']),'variants',labels)
 
 def prepare():
@@ -80,6 +94,8 @@ def render(s,rules):
             if not found:continue
             rest=rest[len(found)+1:]
             feeling=gender(parts[k][found],i)
+            if k=='emo_feels' and found in parts['experience']:
+                start='испытывает ' if pattern=='feels ' else '{испытывал|испытывала|испытывало} '
         else:feeling=''
         memory=rest.startswith('remembering ')
         if memory:tail=' при воспоминании '+parts['recall'][rest.removeprefix('remembering ')]

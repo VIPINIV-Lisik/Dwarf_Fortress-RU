@@ -64,6 +64,7 @@ end
 local patterns={
     {'инкрустирован ','Инкрустация — ',false},
     {'обвит полосами ','По краю идут полосы из ',true},
+    {'усеян ','Заклёпки из ',true},
     {'украшен висящими кольцами ','Подвесные кольца из ',true},
     {'угрожает шипами из ','Выступающие шипы из ',true},
     {'украшен ','Украшения из ',true},
@@ -97,10 +98,11 @@ local function material(s)
     local x=s:match('^(.-)%-переплётный кодекс$')
     if x then return 'кодекс в переплёте из '..part(x,true) end
     x=s:match('^(.-) пергаментный свиток$')
+    if x and x:find('[a-zA-Z]') and G.old_parchment(s)~=s then return G.old_parchment(s) end
     if x then return 'свиток пергамента из кожи '..G.gen(x) end
     x=s:match('^огромный (.-) штопор$')
     if x then return 'огромный '..G.material_name(x,'штопор',1) end
-    return G.item_name(s) or s
+    return G.item_name(s) or (G.supply_text and G.supply_text(s)) or s
 end
 local function turn(s)
     local v=s:match('^нюансы of (.+)$')
@@ -133,6 +135,8 @@ local function wraptitle(title)
     return '«'..t:gsub('«(.-)»','"%1"')..'»'
 end
 local function inscription(s)
+    local old=G.old_inscription(s)
+    if old then return old end
     local x,y=s:match('^I am (.-)%. By (.-), Я связываю себя с этим местом%.$')
     if x then
         return 'Я — '..x..'. Призывая имя "'..y..'", я связываю себя с этим местом.'
@@ -153,6 +157,7 @@ local function describe(s)
     a=a:gsub('Текстовая часть состоит из an? (%d+) page (.-), озаглавленный как (.-)за авторством ',function(n,kind,title)
         return G.cap(kind)..' '..wraptitle(title)..' ('..n..' стр.). Автор — '
     end)
+    a=a:gsub('На предмете написано безымянный письмоза авторством ','На свитке — письмо без названия. Автор — ')
     a=a:gsub('На предмете написано an? (.-), озаглавленный как (.-)за авторством ',function(kind,title)
         return 'На свитке — '..kind..' '..wraptitle(title)..'. Автор — '
     end)

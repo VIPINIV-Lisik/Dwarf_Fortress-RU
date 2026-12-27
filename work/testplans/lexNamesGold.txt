@@ -1,0 +1,105 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 9000
+wait 255
+snap mode
+click 78 29
+until legends/Default 9000
+wait 45
+wait 350
+snap homeL
+books titles
+actionsubjects
+fields legFields
+legart artRows
+tab 0
+wait 4
+snap homeAt9
+click 55 42
+wait 13
+snap listL9
+legpos 9 0
+click 9 16
+legend lex9p1 9 1
+snap opened9p1
+legpos 9 0
+snap L9at0i3
+click 9 22
+legend lex9p3 9 3
+snap opened9p3
+tab 0
+wait 4
+snap homeAt7
+click 55 36
+wait 13
+snap listL7
+legpos 6 0
+click 9 55
+legend lex7p14 6 14
+snap opened7p14
+legpos 6 17
+click 9 34
+legend lex7p24 6 24
+snap opened7p24
+legpos 6 68
+click 9 31
+legend lex7p74 6 74
+snap opened7p74
+legpos 6 663
+click 9 22
+legend lex7p666 6 666
+snap opened7p666
+tab 0
+wait 4
+snap homeAt4
+click 55 27
+wait 13
+snap listL4
+legpos 4 2159
+click 9 16
+legend lex4p2160 4 2160
+snap opened4p2160
+tab 0
+wait 4
+snap homeAt2
+click 55 21
+wait 13
+snap listL2
+legpos 2 102
+click 9 16
+legend lex2p103 2 103
+snap opened2p103
+tab 0
+wait 4
+snap homeAt1
+click 55 18
+wait 13
+snap listL1
+legpos 1 0
+snap L1at0i0
+click 9 13
+legend lex1p0 1 0
+snap opened1p0
+legpos 1 68
+click 9 58
+legend lex1p83 1 83
+snap opened1p83
+legpos 1 833
+click 9 37
+legend lex1p841 1 841
+snap opened1p841
+legpos 1 10047
+click 9 58
+legend lex1p10062 1 10062
+snap opened1p10062
+legpos 1 10064
+click 9 28
+legend lex1p10069 1 10069
+snap opened1p10069
+legpos 1 12546
+click 9 52
+legend lex1p12559 1 12559
+snap opened1p12559
+quit

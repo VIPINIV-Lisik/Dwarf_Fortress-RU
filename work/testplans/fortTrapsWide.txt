@@ -1,0 +1,193 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples standard
+checkshops buildings before
+fortroom roof inside
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_MACHINE
+wait 8
+key HOTKEY_BUILDING_FLOODGATE
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickFloodgate
+fortplacement pickDataFloodgate
+click 98 14
+wait 9
+snap orderFloodgate
+checkshops buildings stepFloodgate
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_CONSTRUCTION
+wait 8
+key HOTKEY_BUILDING_GRATE_WALL
+wait 8
+plotclick 1 14 14
+wait 9
+snap pickGrateWall
+fortplacement pickDataGrateWall
+click 98 14
+wait 9
+snap orderGrateWall
+checkshops buildings stepGrateWall
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_CAGES_CHAINS
+wait 8
+key HOTKEY_BUILDING_CAGE
+wait 8
+plotclick 3 14 14
+wait 9
+snap pickCage
+fortplacement pickDataCage
+click 98 14
+wait 9
+snap orderCage
+checkshops buildings stepCage
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_CAGES_CHAINS
+wait 8
+key HOTKEY_BUILDING_ANIMALTRAP
+wait 8
+plotclick 4 14 14
+wait 9
+snap pickAnimaltrap
+fortplacement pickDataAnimaltrap
+click 98 14
+wait 9
+snap orderAnimaltrap
+checkshops buildings stepAnimaltrap
+key D_JOBLIST
+wait 10
+closehelp
+wait 10
+snap jobs
+fortjobs earlyJobs
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 125
+key D_PAUSE
+wait 10
+key D_JOBLIST
+wait 9
+snap active
+fortjobs activeJobs
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 10
+closehelp
+wait 9
+snap working
+citizendump activeNames
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 700
+fortroomready
+wait 10
+snap completed
+checkshops buildings done
+plotclick 2 14 14
+wait 9
+snap viewFloodgate
+game cardFloodgate view_sheets
+click 145 6
+wait 9
+snap removeFloodgate
+checkshops buildings removeFloodgate
+key LEAVESCREEN
+wait 9
+plotclick 1 14 14
+wait 9
+snap viewGrateWall
+game cardGrateWall view_sheets
+click 145 6
+wait 9
+snap removeGrateWall
+checkshops buildings removeGrateWall
+key LEAVESCREEN
+wait 9
+plotclick 3 14 14
+wait 9
+snap viewCage
+game cardCage view_sheets
+click 145 6
+wait 9
+snap removeCage
+checkshops buildings removeCage
+key LEAVESCREEN
+wait 9
+plotclick 4 14 14
+wait 9
+snap viewAnimaltrap
+game cardAnimaltrap view_sheets
+click 145 6
+wait 9
+snap removeAnimaltrap
+checkshops buildings removeAnimaltrap
+key LEAVESCREEN
+wait 9
+key D_JOBLIST
+wait 9
+snap actions
+fortjobs toRemove
+key LEAVESCREEN
+wait 9
+plotclick 2 14 14
+wait 9
+snap pendingFloodgate
+click 100 16
+wait 9
+snap againFloodgate
+key LEAVESCREEN
+wait 9
+plotclick 1 14 14
+wait 9
+snap pendingGrateWall
+click 100 16
+wait 9
+snap againGrateWall
+key LEAVESCREEN
+wait 9
+plotclick 3 14 14
+wait 9
+snap pendingCage
+click 100 16
+wait 9
+snap againCage
+key LEAVESCREEN
+wait 9
+plotclick 4 14 14
+wait 9
+snap pendingAnimaltrap
+click 100 16
+wait 9
+snap againAnimaltrap
+key LEAVESCREEN
+wait 9
+checkshops buildings restored
+fortroom roof restore
+snap done
+quit

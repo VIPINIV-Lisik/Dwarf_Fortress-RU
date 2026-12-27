@@ -1,0 +1,119 @@
+snap init
+click 75 36
+wait 22
+click 74 36
+wait 28
+click 74 36
+until dwarfmode/Default
+wait 185
+closehelp
+wait 20
+snap fort
+key D_UNITLIST
+wait 15
+click 46 13
+wait 17
+click 77 15
+wait 15
+itemlabels labels0
+snap gear0
+click 115 21
+wait 17
+dyeprobe original
+dyeprobe 1
+dyeprobe 2
+dyeprobe 3
+dyeprobe 4
+dyeprobe 5
+dyeprobe 6
+dyeprobe 7
+dyeprobe 8
+dyeprobe 9
+dyeprobe 10
+dyeprobe 11
+dyeprobe 12
+dyeprobe 13
+dyeprobe 14
+dyeprobe 15
+dyeprobe 0
+key LEAVESCREEN
+wait 13
+key D_UNITLIST
+wait 15
+click 46 16
+wait 17
+click 77 15
+wait 15
+itemlabels labels1
+snap gear1
+click 115 21
+wait 17
+snap detail1
+key LEAVESCREEN
+wait 13
+key D_UNITLIST
+wait 15
+click 46 19
+wait 17
+click 77 15
+wait 15
+itemlabels labels2
+snap gear2
+click 115 21
+wait 17
+snap detail2
+key LEAVESCREEN
+wait 13
+key D_UNITLIST
+wait 15
+click 46 22
+wait 17
+click 77 15
+wait 15
+itemlabels labels3
+snap gear3
+click 115 21
+wait 17
+snap detail3
+key LEAVESCREEN
+wait 13
+key D_UNITLIST
+wait 15
+click 46 25
+wait 17
+click 77 15
+wait 15
+itemlabels labels4
+snap gear4
+click 115 21
+wait 17
+snap detail4
+key LEAVESCREEN
+wait 13
+key D_UNITLIST
+wait 15
+click 46 28
+wait 17
+click 77 15
+wait 15
+itemlabels labels5
+snap gear5
+click 115 21
+wait 17
+snap detail5
+key LEAVESCREEN
+wait 13
+key D_UNITLIST
+wait 15
+click 46 31
+wait 17
+click 77 15
+wait 15
+itemlabels labels6
+snap gear6
+click 115 21
+wait 17
+snap detail6
+key LEAVESCREEN
+wait 13
+quit

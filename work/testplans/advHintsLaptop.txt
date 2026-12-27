@@ -1,0 +1,216 @@
+snap title
+click 78 35
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 83 25
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 83 19
+wait 15
+click 83 61
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 61
+wait 14
+snap civ0
+click 6 61
+wait 20
+snap hero
+click 80 61
+wait 30
+snap step1
+click 4 19
+wait 9
+snap crossbow
+click 106 61
+wait 10
+snap custom0
+hintcheck att0 att 0
+hintcheck att1 att 1
+hintcheck att2 att 2
+hintcheck att3 att 3
+hintcheck att4 att 4
+hintcheck att5 att 5
+hintcheck att6 att 6
+hintcheck att7 att 7
+hintcheck att8 att 8
+hintcheck att9 att 9
+hintcheck att10 att 10
+hintcheck att11 att 11
+hintcheck att12 att 12
+hintcheck att13 att 13
+hintcheck skill0 skill 0
+hintcheck skill1 skill 1
+hintcheck skill2 skill 2
+hintcheck skill3 skill 3
+hintcheck skill4 skill 4
+hintcheck skill5 skill 5
+hintcheck skill6 skill 6
+hintcheck skill7 skill 7
+hintcheck skill8 skill 8
+hintcheck skill9 skill 9
+hintcheck skill10 skill 10
+hintcheck skill11 skill 11
+hintcheck skill12 skill 12
+hintcheck skill13 skill 13
+wait 5
+snap return0
+click 168 55
+click 82 55
+wait 10
+snap custom1
+hintcheck att14 att 9
+hintcheck att15 att 10
+hintcheck att16 att 11
+hintcheck att17 att 12
+hintcheck att18 att 13
+hintcheck skill14 skill 0
+hintcheck skill15 skill 1
+hintcheck skill16 skill 2
+hintcheck skill17 skill 3
+hintcheck skill18 skill 4
+hintcheck skill19 skill 5
+hintcheck skill20 skill 6
+hintcheck skill21 skill 7
+hintcheck skill22 skill 8
+hintcheck skill23 skill 9
+hintcheck skill24 skill 10
+hintcheck skill25 skill 11
+hintcheck skill26 skill 12
+hintcheck skill27 skill 13
+wait 5
+snap return1
+click 168 55
+wait 10
+snap custom2
+hintcheck skill28 skill 0
+hintcheck skill29 skill 1
+hintcheck skill30 skill 2
+hintcheck skill31 skill 3
+hintcheck skill32 skill 4
+hintcheck skill33 skill 5
+hintcheck skill34 skill 6
+hintcheck skill35 skill 7
+hintcheck skill36 skill 8
+hintcheck skill37 skill 9
+hintcheck skill38 skill 10
+hintcheck skill39 skill 11
+hintcheck skill40 skill 12
+hintcheck skill41 skill 13
+wait 5
+snap return2
+click 168 55
+wait 10
+snap custom3
+hintcheck skill42 skill 0
+hintcheck skill43 skill 1
+hintcheck skill44 skill 2
+hintcheck skill45 skill 3
+hintcheck skill46 skill 4
+hintcheck skill47 skill 5
+hintcheck skill48 skill 6
+hintcheck skill49 skill 7
+hintcheck skill50 skill 8
+hintcheck skill51 skill 9
+hintcheck skill52 skill 10
+hintcheck skill53 skill 11
+hintcheck skill54 skill 12
+hintcheck skill55 skill 13
+wait 5
+snap return3
+click 168 55
+wait 10
+snap custom4
+hintcheck skill56 skill 0
+hintcheck skill57 skill 1
+hintcheck skill58 skill 2
+hintcheck skill59 skill 3
+hintcheck skill60 skill 4
+hintcheck skill61 skill 5
+hintcheck skill62 skill 6
+hintcheck skill63 skill 7
+hintcheck skill64 skill 8
+hintcheck skill65 skill 9
+hintcheck skill66 skill 10
+hintcheck skill67 skill 11
+hintcheck skill68 skill 12
+hintcheck skill69 skill 13
+wait 5
+snap return4
+click 168 55
+wait 10
+snap custom5
+hintcheck skill70 skill 0
+hintcheck skill71 skill 1
+hintcheck skill72 skill 2
+hintcheck skill73 skill 3
+hintcheck skill74 skill 4
+hintcheck skill75 skill 5
+hintcheck skill76 skill 6
+hintcheck skill77 skill 7
+hintcheck skill78 skill 8
+hintcheck skill79 skill 9
+hintcheck skill80 skill 10
+hintcheck skill81 skill 11
+hintcheck skill82 skill 12
+hintcheck skill83 skill 13
+wait 5
+snap return5
+click 168 55
+wait 10
+snap custom6
+hintcheck skill84 skill 0
+hintcheck skill85 skill 1
+hintcheck skill86 skill 2
+hintcheck skill87 skill 3
+hintcheck skill88 skill 4
+hintcheck skill89 skill 5
+hintcheck skill90 skill 6
+hintcheck skill91 skill 7
+hintcheck skill92 skill 8
+hintcheck skill93 skill 9
+hintcheck skill94 skill 10
+hintcheck skill95 skill 11
+hintcheck skill96 skill 12
+hintcheck skill97 skill 13
+wait 5
+snap return6
+click 168 55
+wait 10
+snap custom7
+hintcheck skill98 skill 0
+hintcheck skill99 skill 1
+hintcheck skill100 skill 2
+hintcheck skill101 skill 3
+hintcheck skill102 skill 4
+hintcheck skill103 skill 5
+hintcheck skill104 skill 6
+hintcheck skill105 skill 7
+hintcheck skill106 skill 8
+hintcheck skill107 skill 9
+hintcheck skill108 skill 10
+hintcheck skill109 skill 11
+hintcheck skill110 skill 12
+hintcheck skill111 skill 13
+wait 5
+snap return7
+click 168 55
+wait 10
+snap custom8
+hintcheck skill112 skill 7
+hintcheck skill113 skill 8
+hintcheck skill114 skill 9
+hintcheck skill115 skill 10
+hintcheck skill116 skill 11
+hintcheck skill117 skill 12
+hintcheck skill118 skill 13
+wait 5
+snap return8
+quit

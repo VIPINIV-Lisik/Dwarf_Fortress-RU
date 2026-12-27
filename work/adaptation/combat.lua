@@ -35,7 +35,7 @@ local function part(s,index)
     end
     local owner,object=p:match("^(.-)'s (.+)$")
     if owner then return part(object,index)..' '..part(owner,2) end
-    local pre,x,post=p:match('^([xX%{%(<>%[%]%*%+%-%=]+)(.-)([xX%}%)<>%[%]%*%+%-%=]+)$')
+    local pre,x,post=p:match('^([xX«%{%(<>%[%]%*%+%-%=]+)(.-)([xX»%}%)<>%[%]%*%+%-%=]+)$')
     if pre then return pre..part(x,index)..post end
     local size,gear=p:match('^([a-z]+) (.+)$')
     if size and (size=='small' or size=='large') then
@@ -313,10 +313,158 @@ local function grapple(s)
         return actor(x)..' '..(v=='locks' and 'захватывает' or 'выворачивает')..' '..actor(y,3)..' '..part(w,4)..' '..weapon(limb or u)..endnote
     end
 end
+local attack_verbs={
+    ['колете']='колете',['бьёте']='бьёте',['рубите']='рубите',['режете']='режете',
+    ['кусаете']='кусаете',['пинаете']='пинаете',['колотите']='бьёте',['царапаете']='царапаете',
+    ['хлещете']='хлещете',['пронзаете']='пронзаете',['полосуете']='полосуете',
+    ['шлёпаете']='бьёте',['ударяете']='бьёте',
+    stab='колете',strike='бьёте',slash='режете',bash='бьёте',hack='рубите',bite='кусаете',kick='пинаете',
+}
+local evasion={['отпрыгивает']='отпрыгивает',['уклоняется']='уклоняется',['отскакивает']='отскакивает',
+    dodges='уклоняется',['jumps away']='отпрыгивает',['jumps aside']='отпрыгивает в сторону',
+    ['scrambles away']='отскакивает',['moves away']='отходит в сторону'}
+local evade_self={dodge='уклоняетесь',['jump away']='отпрыгиваете',['jump aside']='отпрыгиваете в сторону',
+    ['scramble away']='отскакиваете',['move away']='отходите в сторону',
+    ['отпрыгиваете']='отпрыгиваете',['уклоняетесь']='уклоняетесь',['отскакиваете']='отскакиваете'}
+local function foe(s,c,short)
+    local name=G.encounters.actor(s,c) or actor(s,c)
+    if short then return name:match('%(([^()]+)%)$') or name end
+    return name
+end
+local function thrown(item,c)
+    local name=G.coin_title and G.coin_title(item,false)
+    return name and inflect(name,c) or part(item,c)
+end
+local function projectile(s)
+    local charged=s:match('^The (.+) уже готово к выстрелу$')
+    if charged then
+        local title=part(charged)
+        if title:find('арбалет$') or title:find('лук$') then return title..' уже заряжен' end
+        return 'Оружие уже заряжено — '..title
+    end
+    local kind,rest=s:match('^([A-Za-z]+) (.+)$')
+    if kind~='Spinning' and kind~='Flying' then return end
+    local prefix=kind=='Spinning' and 'Вращаясь, ' or ''
+    local item,target=rest:match('^(.-) промахивается по (.+)$')
+    if item then
+        local who=G.encounters.missed(target,2)
+        if who then return prefix..thrown(item,1)..' пролетает мимо '..who end
+        local action=kind=='Spinning' and 'Бросок с вращением' or 'Выстрел'
+        return action..' по '..target..' — промах ('..thrown(item,1)..')'
+    end
+    local site
+    item,target,site=rest:match('^(.-) бьёт (.-) в (.+)$')
+    if not item then item,target,site=rest:match('^(.-) strikes (.-) in the (.+)$') end
+    if item then
+        local where,extra=split(site)
+        return prefix..thrown(item,1)..' попадает '..foe(target,3)..' в '..part(where,4)..tail(extra)
+    end
+end
+local function archery(s,short)
+    local stage,ammo,rest=s:match('^([^ ]+) заряжать the (.-) into the (.+)$')
+    if stage=='begin' or stage=='finish' or stage=='начинаете' or stage=='заканчиваете' then
+        local intro=(stage=='begin' or stage=='начинаете') and 'Вы заряжаете ' or 'Вы зарядили '
+        local bow,target=rest:match('^(.-) с намерением выстрелить в (.+)$')
+        local gun,ready=(bow or rest):gsub(' и готовитесь к выстрелу$','')
+        local extra=ready>0 and ' и готовы стрелять' or ''
+        if target then
+            extra=(short and ' для выстрела в ' or ', чтобы выстрелить в ')..foe(target,4,short)
+        end
+        return intro..part(gun,4)..' '..part(ammo,5)..extra
+    end
+    local target,bow
+    ammo,target,bow=s:match('^shoot the (.-) at (.-) from the (.+)$')
+    if ammo then return 'Вы выпускаете '..part(ammo,4)..' из '..part(bow,2)..' в '..foe(target,4,short) end
+    target,ammo,bow=s:match('^prepare to shoot (.-) with the (.-) in the (.+)$')
+    if not target then
+        target,ammo,bow=s:match('^готовитесь выстрелить из (.-) with the (.-) in the (.+)$')
+    end
+    if target then return 'Вы целитесь в '..foe(target,4,short)..' из '..part(bow,2)..' ('..part(ammo)..')' end
+end
+local function prepare_throw(s,short)
+    local action=s:match('^begin to throw (.+)$') or s:match('^начинаете бросок (.+)$')
+    if not action then return end
+    local item,enemy=action:match('^(.-) at (.+)$')
+    local source=(item or action):gsub('^the ','')
+    local target=enemy and ' в '..foe(enemy,4,short) or ''
+    if short then return 'Готовите бросок'..target..' — '..thrown(source,1) end
+    return 'Вы готовитесь метнуть '..thrown(source,4)..target
+end
+-- DF uses the same "shot is blocked" fragment for melee attacks, including
+-- kicks. Match only a strike at the adventurer, not a flying projectile.
+local function defending(s)
+    local enemy,move=s:match('^(.-) attacks you but [Yy]ou (.+)$')
+    if not enemy then enemy,move=s:match('^(.-) атакует you but [Yy]ou (.+)$') end
+    if enemy and evade_self[move] then
+        return foe(enemy,1)..' атакует вас, но вы '..evade_self[move]
+    end
+    local shield
+    enemy,shield=s:match('^(.-) наносит удар по you, но выстрел отражён with the (.+)$')
+    if not enemy then enemy=s:match('^(.-) наносит удар по you, но выстрел отражён$') end
+    if enemy then
+        return foe(enemy,1)..' атакует вас, но вы блокируете удар'..(shield and ' '..weapon(shield) or '')
+    end
+    local attacker,arm,owner,site=s:match("^(.-) разрывает the grip of [Yy]our (.-) on (.-)'s (.+)$")
+    if not attacker then attacker,arm,owner,site=s:match("^(.-) разрывает the grip of [Yy]our (.-) from (.-)'s (.+)$") end
+    if attacker and foe(attacker,1)==foe(owner,1) then
+        return foe(attacker,1)..' высвобождает '..part(site,4)..' из вашего захвата ('..part(arm)..')'
+    end
+end
+local function holding(s,short)
+    local verb,target,site,arm=s:match('^([^ ]+) (.-) by the (.-) with [Yy]our (.+)$')
+    if verb=='хватаете' or verb=='grab' then
+        local back=site:find(' сзади$') or site:find(' from behind$')
+        site=site:gsub(' сзади$',''):gsub(' from behind$','')
+        return 'Вы '..(back and 'сзади ' or '')..'хватаете '..foe(target,4,short)..' '..weapon(arm)..' за '..part(site,4)
+    end
+    verb,arm,target,site=s:match("^([^ ]+) the grip of [Yy]our (.-) on (.-)'s (.+)$")
+    if verb=='release' or verb=='отпускаете' then
+        return 'Вы снимаете захват '..weapon(arm)..' с '..part(site,2)..' '..foe(target,2,short)
+    elseif verb=='меняете' or verb=='adjust' then
+        return 'Вы меняете захват '..part(site,2)..' '..foe(target,2,short)..' '..weapon(arm)
+    end
+end
+local function adventure(input,short)
+    local s,stop=G.clean(input):gsub('^Вы ','You '):match('^You (.+)([%.!])$')
+    if not s then return end
+    local throwing=prepare_throw(s,short) or archery(s,short)
+    if throwing then return throwing..stop end
+    local held=holding(s,short)
+    if held then return held..stop end
+    local who,pron,act=s:match('^attack (.-) but ([A-Za-z]+) (.+)$')
+    if not who then who,pron,act=s:match('^атакуете (.-) but ([A-Za-z]+) (.+)$') end
+    if who and evasion[act] then
+        local p=({he='он',she='она',it='оно',they='они'})[pron:lower()]
+        local name=foe(who,4,short)
+        if p then return 'Вы атакуете '..name..', но '..p..' '..evasion[act]..stop end
+    end
+    local miss=s:match('^промахиваетесь по (.+)$')
+    if miss then
+        local label=G.encounters.missed(miss,3)
+        if label then return 'Вы промахиваетесь по '..label..stop end
+    end
+    local verb,target,rest=s:match('^([^ ]+) (.-) в (.+)$')
+    if not verb then verb,target,rest=s:match('^([^ ]+) (.-) in the (.+)$') end
+    if not attack_verbs[verb] then return end
+    local location,effects=split(rest)
+    local site,with=location:match('^(.-) with your (.+)$')
+    if not site then return end
+    local back=site:find(' сзади$') or site:find(' from behind$')
+    site=site:gsub(' сзади$',''):gsub(' from behind$','')
+    if not G.d.bp[site] and not normalized[site] then return end
+    local name=foe(target,4,short)
+    local hit='Вы '..(back and 'сзади ' or '')..attack_verbs[verb]..' '..name..' '..weapon(with)..' в '..part(site,4)
+    return hit..tail(effects)..stop
+end
+G.adventure_strike=adventure
 local function combat(s)
+    if s:find('^You ') or s:find('^Вы ') then
+        local result=adventure(s,false)
+        if result then return result end
+    end
     local t,punct=s:match('^(.+)([%.!])$')
     if not t then return end
-    local ru=details(t) or hurt(t) or grapple(t) or status(t)
+    local ru=projectile(t) or defending(t) or details(t) or hurt(t) or grapple(t) or status(t)
     if ru then
         ru=ru:gsub(' в втор',' во втор'):gsub(' в внутр',' во внутр'):gsub(' в внеш',' во внеш')
         return G.cap(G.clean(ru))..punct

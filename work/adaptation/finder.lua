@@ -47,5 +47,102 @@ local function draw(scr,w,h,text,paint)
         end
     end
 end
-return {site_finder=draw,finder_value=label}
+-- Map cards are laid out independently from the search filters. Only
+-- replace known labels within a complete card, leaving map names intact.
+local trees={
+    ['Нет']='Деревьев нет',['Очень мало']='Деревьев очень мало',
+    ['Редко']='Деревья растут редко',['Редколесье']='Редколесье',
+    ['Густой лес']='Густой лес',
+}
+local plants={
+    ['Нет']='нет',['Очень мало']='скудная',['Редко']='редкая',
+    ['Умеренно']='умеренная',['Густо']='густая',
+}
+local surroundings={
+    ['Тихое']='безмятежные',['Спокойное']='спокойные',['Радостное']='радостные',
+    ['Жуткое']='зловещие',['Проклятое']='проклятые',['Ужасающее']='ужасающие',
+    ['Дикие дебри']='дикие дебри',['Радостные дебри']='радостные дебри',['Глушь']='глушь',
+}
+local deposits={
+    ['Глина близко']='Глина у поверхности',
+    ['Песок близко']='Песок у поверхности',
+    ['Глина близко  Песок близко']='Глина и песок у поверхности',
+    ['Глина близко  Песок']='Глина у поверхности, песок',
+    ['Глина         Песок близко']='Глина, песок у поверхности',
+}
+local function settlement(value,site)
+    local dark=value:match('^Тёмный (гоблинский .+)$')
+    if dark then return site('Тёмный '..G.uncap(site(dark))) end
+    if value:match('^[^ ]+ий .+$') then return site(value) end
+end
+local features={
+    Mountain='Гора',Volcano='Вулкан',Brook='Ручей',Stream='Поток',
+    ['Minor River']='Малая река',['Major River']='Крупная река',River='Река',
+}
+local function trip(body)
+    local n,dir=body:match('^(%d+) дней пути на ([СЮЗВ]+)$')
+    if n then
+        local x=tonumber(n)
+        local days=(x%100>=11 and x%100<=14) and 'дней' or x%10==1 and 'день'
+            or (x%10>=2 and x%10<=4) and 'дня' or 'дней'
+        return n..' '..days..' пути на '..dir
+    end
+    local when=body:match('^(.+) на [СЮЗВ]+$')
+    if when=='День пути' or when=='Полдня пути' or when=='Почти день пути'
+        or when=='Больше дня пути' then return G.uncap(body) end
+end
+local function landscape(w,h,text,paint,site)
+    if w<100 or h<42 then return end
+    local x=w-38
+    if text(x,5,12)~='Температура:' or text(x,8,12)~='Окрестности:' then return end
+    local function change(y,dx,fn)
+        local old=text(x+dx,y,37-dx):gsub(' +$','')
+        local val=fn(old)
+        if val and val~=old and #val<=37-dx then
+            local p=old:match('^.-: ')
+            if p and val:sub(1,#p)==p then
+                paint(x+dx+#p,y,old:sub(#p+1),val:sub(#p+1))
+            else paint(x+dx,y,old,val) end
+        end
+    end
+    change(5,0,function(s)
+        local v=s:match('^Температура: (.+)$')
+        if v then return 'Температура: '..G.uncap(v) end
+    end)
+    change(6,0,function(s) return trees[s:match('^Деревья: (.+)$')] end)
+    change(7,0,function(s)
+        local name=plants[s:match('^Прочая растительность: (.+)$')]
+        if name then return 'Прочая растительность: '..name end
+    end)
+    change(8,0,function(s)
+        local name=surroundings[s:match('^Окрестности: (.+)$')]
+        if name then return 'Окрестности: '..name end
+    end)
+    for y=10,16 do
+        if text(x,y,1):find('[A-Z]') then
+            change(y,0,function(s)
+                local kind,name=s:match('^([A-Za-z ]+): (.+)$')
+                if features[kind] then return features[kind]..': '..name end
+            end)
+        end
+    end
+    if text(x+1,11,1)=='"' then
+        change(12,1,function(s) return settlement(s,site) end)
+    end
+    change(17,0,function(s) return deposits[s] end)
+    if text(x,25,7)~='Соседи:' then return end
+    for y=28,h-2,2 do
+        if text(x+1,y,14)~='До поселения: ' and text(x+1,y,9)~='Поселение' then break end
+        change(y,1,function(s)
+            local body=s:match('^До поселения: (.+)$')
+            if not body then return end
+            if body=='Здесь' then return 'Поселение здесь' end
+            local dir=body:match('^Рукой подать на ([СЮЗВ]+)$')
+            if dir then return 'Поселение рядом, на '..dir end
+            local val=trip(body)
+            if val then return 'До поселения: '..val end
+        end)
+    end
+end
+return {site_finder=draw,finder_value=label,landscape=landscape}
 end

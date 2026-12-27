@@ -1,0 +1,160 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+key D_ORDERS
+wait 14
+closehelp
+wait 16
+snap noManager
+key LEAVESCREEN
+wait 10
+key D_NOBLES
+wait 22
+closehelp
+wait 22
+snap adminOpen
+click 27 24
+wait 22
+snap adminPick
+click 29 24
+wait 15
+snap adminDone
+key LEAVESCREEN
+wait 14
+key D_ORDERS
+wait 13
+closehelp
+wait 16
+snap noJobs
+click 127 8
+wait 88
+snap omenu
+click 20 28
+wait 18
+snap masonList
+click 93 10
+wait 20
+snap masonOrder
+click 73 9
+wait 18
+snap conditions
+click 123 9
+wait 15
+snap freeItem
+click 105 12
+wait 19
+snap allTypes
+setfilter ordercondition 167 160 167 227 161 224 165 173 173 235 165 32 225 160 245 244 163 168
+wait 16
+snap boots
+game stateboots info work_orders conditions
+setfilter ordercondition
+wait 9
+snap clearboots
+setfilter ordercondition 160 173 165 170 160
+wait 16
+snap checkTypes
+game statecheckTypes info work_orders conditions
+setfilter ordercondition
+wait 9
+snap undoTypes
+setfilter ordercondition 170 244 224 245 227 225 160
+wait 21
+snap findTypes
+game statefindTypes info work_orders conditions
+click 10 15
+wait 14
+snap pickedTypes
+game checkStateTypes info work_orders conditions
+game actualTypes info work_orders conditions wq item_conditions 0
+key LEAVESCREEN
+wait 10
+click 73 9
+wait 15
+snap restoreTypes
+click 109 12
+wait 19
+snap allMaterials
+setfilter ordercondition 171 168 225 226 32 170 224 160 225 173 244 169 32 228 160 225 244 171 168
+wait 16
+snap plant
+game stateplant info work_orders conditions
+setfilter ordercondition
+wait 9
+snap clearplant
+setfilter ordercondition 170 244 166 160 32 161 165 171 170 168
+wait 16
+snap squirrel
+game statesquirrel info work_orders conditions
+setfilter ordercondition
+wait 9
+snap clearsquirrel
+setfilter ordercondition 171 168 225 226 32 171 236 173 160
+wait 16
+snap flax
+game stateflax info work_orders conditions
+setfilter ordercondition
+wait 9
+snap clearflax
+setfilter ordercondition 171 243 163 244 231 173 160 239 32 226 170 160 173 236 32 170 244 232 172 160 224 160
+wait 16
+snap tissue
+game statetissue info work_orders conditions
+setfilter ordercondition
+wait 9
+snap cleartissue
+setfilter ordercondition 225 244 171 236
+wait 16
+snap checkMaterials
+game statecheckMaterials info work_orders conditions
+setfilter ordercondition
+wait 9
+snap undoMaterials
+setfilter ordercondition 163 224 239 167 236
+wait 21
+snap findMaterials
+game statefindMaterials info work_orders conditions
+click 10 15
+wait 14
+snap pickedMaterials
+game checkStateMaterials info work_orders conditions
+game actualMaterials info work_orders conditions wq item_conditions 0
+key LEAVESCREEN
+wait 10
+click 73 9
+wait 15
+snap restoreMaterials
+click 113 12
+wait 19
+snap allTraits
+setfilter ordercondition 226 162 243 224 164
+wait 16
+snap checkTraits
+game statecheckTraits info work_orders conditions
+setfilter ordercondition
+wait 9
+snap undoTraits
+setfilter ordercondition 161 165 171 244 163 244
+wait 21
+snap findTraits
+game statefindTraits info work_orders conditions
+click 10 15
+wait 14
+snap pickedTraits
+game checkStateTraits info work_orders conditions
+game actualTraits info work_orders conditions wq item_conditions 0
+key LEAVESCREEN
+wait 10
+click 73 9
+wait 15
+snap restoreTraits
+
+quit

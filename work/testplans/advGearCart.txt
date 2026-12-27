@@ -1,0 +1,85 @@
+snap title
+click 73 36
+wait 22
+picklocal region20833
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20833 80
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+pickhero HUMAN
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap home
+click 75 63
+wait 24
+snap skills
+click 75 63
+wait 26
+snap look0
+click 75 63
+wait 24
+snap mind
+click 75 63
+wait 30
+snap gear1
+supplycatalog offers
+travelpack cart initial
+fields heroInitial csheet 0
+supplypos 20 0 0
+wait 10
+snap beforeskirt
+click 149 46
+wait 16
+snap afterskirt
+travelpack cart skirt
+fields heroskirt csheet 0
+supplypos 3 1176 0
+wait 10
+snap beforeamber
+click 149 22
+wait 16
+snap afteramber
+travelpack cart amber
+fields heroamber csheet 0
+supplypos 3 1176 0
+wait 10
+snap beforecoral
+click 149 43
+wait 16
+snap aftercoral
+travelpack cart coral
+fields herocoral csheet 0
+packpos 0
+wait 13
+snap cart0
+travelpack cart cart0
+packpos 10
+wait 13
+snap cart10
+travelpack cart cart10
+packpos 20
+wait 13
+snap cart20
+travelpack cart cart20
+packpos 30
+wait 13
+snap cart30
+travelpack cart cart30
+packpos 40
+wait 13
+snap cart40
+travelpack cart cart40
+quit

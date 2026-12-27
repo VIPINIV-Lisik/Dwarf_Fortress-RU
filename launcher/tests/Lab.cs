@@ -177,7 +177,25 @@ namespace FortressRu {
             Installer engine=new Installer(pack,root,null);
             Report r=engine.Inspect();
             Console.WriteLine("Begin "+op+" "+r.Mode+", DFINT="+r.Dfint);
-            if(op=="ui") UiTest(root,pack,engine);
+            if(op=="upgrade") {
+                // This operation takes a previous language package in argument
+                // three. The fixture has already been prepared from the game.
+                Assert(r.Mode==Mode.Clean,r.Reason);
+                using(var old=new Package(File.OpenRead(game))) {
+                    Assert(old.Id!=pack.Id,"Expected a different previous package");
+                    var previous=new Installer(old,root,null);
+                    previous.Execute(previous.Inspect(),false);
+                    Installed(root,previous,old);
+                    var ready=engine.Inspect();
+                    Assert(ready.Mode==Mode.Update,"Installed release not detected");
+                    engine.Execute(ready,false);
+                    Installed(root,engine,pack);
+                    engine.Execute(engine.Inspect(),true);
+                    Baseline(root);
+                    Console.WriteLine("Upgrade and rollback verified: "+old.Id+" -> "+pack.Id);
+                }
+            }
+            else if(op=="ui") UiTest(root,pack,engine);
             else if(op=="update") UpdateTest(root,pack,engine);
             else if(op=="install") {
                 Assert(r.Mode==Mode.Clean,r.Reason);

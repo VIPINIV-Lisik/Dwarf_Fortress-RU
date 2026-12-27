@@ -1,0 +1,140 @@
+snap title
+click 89 36
+wait 22
+picklocal region20833
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+savecheck region20833 80
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+pickhero HUMAN
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap home
+click 91 64
+wait 24
+snap skills
+click 91 64
+wait 26
+snap look0
+click 91 64
+wait 24
+snap mind
+click 91 64
+wait 30
+snap gear1
+gearwalk open
+supplycatalog offers
+travelpack packs first
+supplypos 20 234 0
+snap proof234f0
+snap proof234f1
+snap proof234f2
+snap proof234f3
+snap proof234f4
+snap proof234f5
+snap proof234f6
+snap proof234f7
+snap proof234f8
+snap proof234f9
+snap proof234f10
+snap proof234f11
+snap proof234f12
+snap proof234f13
+snap proof234f14
+snap proof234f15
+snap proof234f16
+snap proof234f17
+supplypos 20 247 0
+snap proof247f0
+snap proof247f1
+snap proof247f2
+snap proof247f3
+snap proof247f4
+snap proof247f5
+snap proof247f6
+snap proof247f7
+snap proof247f8
+snap proof247f9
+snap proof247f10
+snap proof247f11
+snap proof247f12
+snap proof247f13
+snap proof247f14
+snap proof247f15
+snap proof247f16
+snap proof247f17
+supplypos 20 260 0
+snap proof260f0
+snap proof260f1
+snap proof260f2
+snap proof260f3
+snap proof260f4
+snap proof260f5
+snap proof260f6
+snap proof260f7
+snap proof260f8
+snap proof260f9
+snap proof260f10
+snap proof260f11
+snap proof260f12
+snap proof260f13
+snap proof260f14
+snap proof260f15
+snap proof260f16
+snap proof260f17
+gearwalk targets
+click 133 19
+wait 9
+setfilter pack 164 171 168 173 173 235 165 32 238 161 170 168
+wait 23
+key SELECT
+wait 19
+gearwalk matches allLong
+click 133 19
+wait 9
+setfilter pack
+wait 14
+key SELECT
+wait 13
+click 133 19
+wait 9
+setfilter pack 168 167 32 239 173 226 160 224 239
+wait 23
+key SELECT
+wait 19
+gearwalk matches amber
+click 133 19
+wait 9
+setfilter pack
+wait 14
+key SELECT
+wait 13
+click 133 19
+wait 9
+setfilter pack 168 167 32 170 244 224 160 171 171 160
+wait 23
+key SELECT
+wait 19
+gearwalk matches coral
+click 133 19
+wait 9
+setfilter pack
+wait 14
+key SELECT
+wait 13
+travelpack packs last
+gearwalk close
+quit

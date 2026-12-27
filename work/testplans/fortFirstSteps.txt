@@ -1,0 +1,106 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+savecheck region1 50
+click 134 1
+wait 25
+snap menu0
+click 28 13
+wait 32
+firstpage lesson0 0
+closehelp
+wait 20
+snap closed0
+click 134 1
+wait 25
+snap menu1
+click 28 16
+wait 32
+firstpage lesson1 0
+closehelp
+wait 20
+snap closed1
+click 134 1
+wait 25
+snap menu2
+click 28 19
+wait 32
+firstsnap lesson2 0
+key D_STOCKPILES
+wait 26
+firstsnap lesson2 1
+mappoint teaching 452 310 place
+wait 12
+mappoint teaching 530 392 place
+wait 16
+snap choose
+click 38 6
+wait 18
+snap types
+game emptyPile stockpile cur_bld settings flags
+click 7 9
+wait 26
+snap accept
+game pileType stockpile cur_bld settings flags
+game stockState help context_flag START_TUTORIAL_STOCKPILES
+key LEAVESCREEN
+wait 26
+firstpage lesson2 2
+closehelp
+wait 20
+snap closed2
+click 134 1
+wait 25
+snap menu3
+click 28 22
+wait 32
+firstpage lesson3 0
+closehelp
+wait 20
+snap closed3
+click 134 1
+wait 25
+snap menu4
+click 28 25
+wait 32
+firstpage lesson4 0
+closehelp
+wait 20
+snap closed4
+click 134 1
+wait 25
+snap menu5
+click 28 28
+wait 32
+firstpage lesson5 0
+closehelp
+wait 20
+snap closed5
+click 134 1
+wait 25
+snap menu6
+click 28 31
+wait 32
+firstpage lesson6 0
+closehelp
+wait 20
+snap closed6
+click 134 1
+wait 25
+snap menu7
+click 28 34
+wait 32
+firstpage lesson7 0
+closehelp
+wait 20
+snap closed7
+snap stopped
+quit

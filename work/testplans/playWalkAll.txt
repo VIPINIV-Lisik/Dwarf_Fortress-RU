@@ -1,0 +1,309 @@
+snap title
+click 73 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 166
+firstadventure lesson1 0
+wait 23
+game closing help
+snap closeTip
+popupinfo guideRows closeTip
+qaactors steps end
+click 158 0
+wait 44
+game afterInfo help
+snap afterClose
+game options options
+game topicIDs options popup_context
+scrollhelp 0
+wait 23
+snap menu0
+click 87 23
+wait 43
+guidepage lesson2 0
+closehelp
+wait 23
+snap exit0
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu1
+click 87 16
+wait 43
+guidepage lesson3 0
+closehelp
+wait 23
+snap exit1
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu2
+click 87 19
+wait 43
+guidepage lesson4 0
+closehelp
+wait 23
+snap exit2
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu3
+click 87 22
+wait 43
+guidepage lesson5 0
+closehelp
+wait 23
+snap exit3
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu4
+click 87 25
+wait 43
+guidepage lesson6 0
+closehelp
+wait 23
+snap exit4
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu5
+click 87 28
+wait 43
+guidepage lesson7 0
+closehelp
+wait 23
+snap exit5
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu6
+click 87 31
+wait 43
+guidepage lesson8 0
+closehelp
+wait 23
+snap exit6
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu7
+click 87 34
+wait 43
+guidepage lesson9 0
+closehelp
+wait 23
+snap exit7
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu8
+click 87 37
+wait 43
+guidepage lesson10 0
+closehelp
+wait 23
+snap exit8
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu9
+click 87 40
+wait 43
+guidepage lesson11 0
+closehelp
+wait 23
+snap exit9
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu10
+click 87 43
+wait 43
+guidepage lesson12 0
+closehelp
+wait 23
+snap exit10
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu11
+click 87 46
+wait 43
+guidepage lesson13 0
+closehelp
+wait 23
+snap exit11
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu12
+click 87 49
+wait 43
+guidepage lesson14 0
+closehelp
+wait 23
+snap exit12
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu13
+click 87 52
+wait 43
+guidepage lesson15 0
+closehelp
+wait 23
+snap exit13
+click 158 0
+wait 36
+scrollhelp 0
+wait 23
+snap menu14
+click 87 55
+wait 43
+guidepage lesson16 0
+closehelp
+wait 23
+snap exit14
+click 158 0
+wait 36
+scrollhelp 6
+wait 23
+snap menu15
+click 87 40
+wait 43
+guidepage lesson17 0
+closehelp
+wait 23
+snap exit15
+click 158 0
+wait 36
+scrollhelp 6
+wait 23
+snap menu16
+click 87 43
+wait 43
+guidepage lesson18 0
+closehelp
+wait 23
+snap exit16
+click 158 0
+wait 36
+scrollhelp 6
+wait 23
+snap menu17
+click 87 46
+wait 43
+guidepage lesson19 0
+closehelp
+wait 23
+snap exit17
+click 158 0
+wait 36
+scrollhelp 6
+wait 23
+snap menu18
+click 87 49
+wait 43
+guidepage lesson20 0
+closehelp
+wait 23
+snap exit18
+click 158 0
+wait 36
+scrollhelp 6
+wait 23
+snap menu19
+click 87 52
+wait 43
+guidepage lesson21 0
+closehelp
+wait 23
+snap exit19
+click 158 0
+wait 36
+scrollhelp 6
+wait 23
+snap menu20
+click 87 55
+wait 43
+guidepage lesson22 0
+closehelp
+wait 23
+snap exit20
+click 158 0
+wait 36
+scrollhelp 6
+wait 23
+snap menu21
+click 87 58
+wait 43
+guidepage lesson23 0
+closehelp
+wait 23
+snap exit21
+click 158 0
+wait 42
+snap visited0
+scrollhelp 6
+wait 31
+snap visited6
+key LEAVESCREEN
+wait 20
+snap done
+quit

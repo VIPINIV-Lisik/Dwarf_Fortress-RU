@@ -1,0 +1,87 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+key D_NOBLES
+wait 22
+closehelp
+wait 22
+snap adminOpen
+click 27 24
+wait 22
+snap adminPick
+click 29 24
+wait 15
+snap adminDone
+key LEAVESCREEN
+wait 14
+key D_ORDERS
+wait 13
+closehelp
+wait 16
+snap workStart
+click 159 8
+wait 88
+snap omenu
+orders ordersList
+scrollorders 18
+wait 18
+snap o18
+scrollorders 111
+wait 18
+snap o111
+scrollorders 530
+wait 18
+snap o530
+scrollorders 1055
+wait 18
+snap o1055
+scrollorders 2090
+wait 18
+snap o2090
+scrollorders 2700
+wait 18
+snap o2700
+scrollorders 0
+wait 24
+click 87 58
+wait 35
+snap newOrder
+game oldOrder info work_orders
+key LEAVESCREEN
+wait 18
+key D_NOBLES
+wait 22
+closehelp
+wait 17
+click 86 24
+wait 24
+snap badges
+click 16 13
+wait 19
+snap badgeSelect
+key LEAVESCREEN
+wait 22
+snap nameNew
+game nameCreator name_creator
+wordsel nameWords
+scrollwords 532
+wait 18
+snap name532
+scrollwords 1064
+wait 18
+snap name1064
+scrollwords 2222
+wait 18
+snap name2222
+scrollwords 3200
+wait 17
+snap name3200
+quit

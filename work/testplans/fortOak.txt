@@ -1,0 +1,193 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples oak
+checkshops buildings before
+fortroom roof inside
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_BOX
+wait 8
+plotclick 2 14 14
+wait 28
+snap pickBox
+fortplacement pickDataBox
+click 82 14
+wait 9
+snap orderBox
+checkshops buildings stepBox
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_CAGES_CHAINS
+wait 8
+key HOTKEY_BUILDING_CHAIN
+wait 8
+plotclick 1 14 14
+wait 9
+snap pickChain
+fortplacement pickDataChain
+click 16 17
+wait 9
+snap orderChain
+checkshops buildings stepChain
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_CABINET
+wait 8
+plotclick 3 14 14
+wait 9
+snap pickCabinet
+fortplacement pickDataCabinet
+click 16 14
+wait 9
+snap orderCabinet
+checkshops buildings stepCabinet
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_TABLE
+wait 8
+plotclick 4 14 14
+wait 9
+snap pickTable
+fortplacement pickDataTable
+click 82 14
+wait 9
+snap orderTable
+checkshops buildings stepTable
+key D_JOBLIST
+wait 10
+closehelp
+wait 10
+snap jobs
+fortjobs earlyJobs
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 125
+key D_PAUSE
+wait 10
+key D_JOBLIST
+wait 9
+snap active
+fortjobs activeJobs
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 10
+closehelp
+wait 9
+snap working
+citizendump activeNames
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 700
+fortroomready
+wait 10
+snap completed
+checkshops buildings done
+plotclick 2 14 14
+wait 9
+snap viewBox
+game cardBox view_sheets
+click 113 6
+wait 9
+snap removeBox
+checkshops buildings removeBox
+key LEAVESCREEN
+wait 9
+plotclick 1 14 14
+wait 9
+snap viewChain
+game cardChain view_sheets
+click 113 6
+wait 9
+snap removeChain
+checkshops buildings removeChain
+key LEAVESCREEN
+wait 9
+plotclick 3 14 14
+wait 9
+snap viewCabinet
+game cardCabinet view_sheets
+click 113 6
+wait 9
+snap removeCabinet
+checkshops buildings removeCabinet
+key LEAVESCREEN
+wait 9
+plotclick 4 14 14
+wait 9
+snap viewTable
+game cardTable view_sheets
+click 113 6
+wait 9
+snap removeTable
+checkshops buildings removeTable
+key LEAVESCREEN
+wait 9
+key D_JOBLIST
+wait 9
+snap actions
+fortjobs toRemove
+key LEAVESCREEN
+wait 9
+plotclick 2 14 14
+wait 9
+snap pendingBox
+click 68 16
+wait 9
+snap againBox
+key LEAVESCREEN
+wait 9
+plotclick 1 14 14
+wait 9
+snap pendingChain
+click 68 16
+wait 9
+snap againChain
+key LEAVESCREEN
+wait 9
+plotclick 3 14 14
+wait 9
+snap pendingCabinet
+click 68 16
+wait 9
+snap againCabinet
+key LEAVESCREEN
+wait 9
+plotclick 4 14 14
+wait 9
+snap pendingTable
+click 68 16
+wait 9
+snap againTable
+key LEAVESCREEN
+wait 9
+checkshops buildings restored
+fortroom roof restore
+snap done
+quit

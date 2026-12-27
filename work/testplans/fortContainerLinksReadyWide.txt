@@ -1,0 +1,840 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+savecheck region1 50
+fixedplots plots
+fortfurniture samples mixed
+key D_STOCKS
+wait 12
+closehelp
+wait 10
+snap initial
+stockdump contents
+stockpage 36
+wait 9
+click 13 28
+wait 9
+fortstockrows dataMeat00 MEAT 0
+wait 9
+snap pickMeat00
+click 146 13
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewMeat00
+game metaMeat00 view_sheets
+fortparent linkMeat00
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentMeat00
+game boxMeat00 view_sheets
+key LEAVESCREEN
+wait 10
+snap backMeat00
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 36
+wait 9
+click 13 28
+wait 9
+fortstockrows dataMeat01 MEAT 0
+wait 9
+snap pickMeat01
+click 146 16
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewMeat01
+game metaMeat01 view_sheets
+fortparent linkMeat01
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentMeat01
+game boxMeat01 view_sheets
+key LEAVESCREEN
+wait 10
+snap backMeat01
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 36
+wait 9
+click 13 28
+wait 9
+fortstockrows dataMeat02 MEAT 0
+wait 9
+snap pickMeat02
+click 146 19
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewMeat02
+game metaMeat02 view_sheets
+fortparent linkMeat02
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentMeat02
+game boxMeat02 view_sheets
+key LEAVESCREEN
+wait 10
+snap backMeat02
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 50
+wait 9
+click 13 10
+wait 9
+fortstockrows dataPlant00 PLANT 0
+wait 9
+snap pickPlant00
+click 146 13
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewPlant00
+game metaPlant00 view_sheets
+fortparent linkPlant00
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentPlant00
+game boxPlant00 view_sheets
+key LEAVESCREEN
+wait 10
+snap backPlant00
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 50
+wait 9
+click 13 10
+wait 9
+fortstockrows dataPlant01 PLANT 0
+wait 9
+snap pickPlant01
+click 146 16
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewPlant01
+game metaPlant01 view_sheets
+fortparent linkPlant01
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentPlant01
+game boxPlant01 view_sheets
+key LEAVESCREEN
+wait 10
+snap backPlant01
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 50
+wait 9
+click 13 10
+wait 9
+fortstockrows dataPlant02 PLANT 0
+wait 9
+snap pickPlant02
+click 146 19
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewPlant02
+game metaPlant02 view_sheets
+fortparent linkPlant02
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentPlant02
+game boxPlant02 view_sheets
+key LEAVESCREEN
+wait 10
+snap backPlant02
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 50
+wait 9
+click 13 10
+wait 9
+fortstockrows dataPlant03 PLANT 0
+wait 9
+snap pickPlant03
+click 146 22
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewPlant03
+game metaPlant03 view_sheets
+fortparent linkPlant03
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentPlant03
+game boxPlant03 view_sheets
+key LEAVESCREEN
+wait 10
+snap backPlant03
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 50
+wait 9
+click 13 10
+wait 9
+fortstockrows dataPlant04 PLANT 0
+wait 9
+snap pickPlant04
+click 146 25
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewPlant04
+game metaPlant04 view_sheets
+fortparent linkPlant04
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentPlant04
+game boxPlant04 view_sheets
+key LEAVESCREEN
+wait 10
+snap backPlant04
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 50
+wait 9
+click 13 10
+wait 9
+fortstockrows dataPlant05 PLANT 0
+wait 9
+snap pickPlant05
+click 146 28
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewPlant05
+game metaPlant05 view_sheets
+fortparent linkPlant05
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentPlant05
+game boxPlant05 view_sheets
+key LEAVESCREEN
+wait 10
+snap backPlant05
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 50
+wait 9
+click 13 19
+wait 9
+fortstockrows dataFish00 FISH 0
+wait 9
+snap pickFish00
+click 146 13
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewFish00
+game metaFish00 view_sheets
+fortparent linkFish00
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentFish00
+game boxFish00 view_sheets
+key LEAVESCREEN
+wait 10
+snap backFish00
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 50
+wait 9
+click 13 19
+wait 9
+fortstockrows dataFish01 FISH 0
+wait 9
+snap pickFish01
+click 146 16
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewFish01
+game metaFish01 view_sheets
+fortparent linkFish01
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentFish01
+game boxFish01 view_sheets
+key LEAVESCREEN
+wait 10
+snap backFish01
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 50
+wait 9
+click 13 19
+wait 9
+fortstockrows dataFish02 FISH 0
+wait 9
+snap pickFish02
+click 146 19
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewFish02
+game metaFish02 view_sheets
+fortparent linkFish02
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentFish02
+game boxFish02 view_sheets
+key LEAVESCREEN
+wait 10
+snap backFish02
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 54
+wait 9
+click 13 13
+wait 9
+fortstockrows dataSeeds00 SEEDS 0
+wait 9
+snap pickSeeds00
+click 144 13
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewSeeds00
+game metaSeeds00 view_sheets
+fortparent linkSeeds00
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentSeeds00
+game boxSeeds00 view_sheets
+key LEAVESCREEN
+wait 10
+snap backSeeds00
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 54
+wait 9
+click 13 13
+wait 9
+fortstockrows dataSeeds01 SEEDS 0
+wait 9
+snap pickSeeds01
+click 144 31
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewSeeds01
+game metaSeeds01 view_sheets
+fortparent linkSeeds01
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentSeeds01
+game boxSeeds01 view_sheets
+key LEAVESCREEN
+wait 10
+snap backSeeds01
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 54
+wait 9
+click 13 13
+wait 9
+fortstockrows dataSeeds02 SEEDS 0
+wait 9
+snap pickSeeds02
+click 144 49
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewSeeds02
+game metaSeeds02 view_sheets
+fortparent linkSeeds02
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentSeeds02
+game boxSeeds02 view_sheets
+key LEAVESCREEN
+wait 10
+snap backSeeds02
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 54
+wait 9
+click 13 13
+wait 9
+fortstockrows dataSeeds03 SEEDS 54
+wait 9
+snap pickSeeds03
+click 144 13
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewSeeds03
+game metaSeeds03 view_sheets
+fortparent linkSeeds03
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentSeeds03
+game boxSeeds03 view_sheets
+key LEAVESCREEN
+wait 10
+snap backSeeds03
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 54
+wait 9
+click 13 13
+wait 9
+fortstockrows dataSeeds04 SEEDS 54
+wait 9
+snap pickSeeds04
+click 144 31
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewSeeds04
+game metaSeeds04 view_sheets
+fortparent linkSeeds04
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentSeeds04
+game boxSeeds04 view_sheets
+key LEAVESCREEN
+wait 10
+snap backSeeds04
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 54
+wait 9
+click 13 13
+wait 9
+fortstockrows dataSeeds05 SEEDS 54
+wait 9
+snap pickSeeds05
+click 144 49
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewSeeds05
+game metaSeeds05 view_sheets
+fortparent linkSeeds05
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentSeeds05
+game boxSeeds05 view_sheets
+key LEAVESCREEN
+wait 10
+snap backSeeds05
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink00 DRINK 0
+wait 9
+snap pickDrink00
+click 146 13
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink00
+game metaDrink00 view_sheets
+fortparent linkDrink00
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink00
+game boxDrink00 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink00
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink01 DRINK 0
+wait 9
+snap pickDrink01
+click 146 16
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink01
+game metaDrink01 view_sheets
+fortparent linkDrink01
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink01
+game boxDrink01 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink01
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink02 DRINK 0
+wait 9
+snap pickDrink02
+click 146 19
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink02
+game metaDrink02 view_sheets
+fortparent linkDrink02
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink02
+game boxDrink02 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink02
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink03 DRINK 0
+wait 9
+snap pickDrink03
+click 146 22
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink03
+game metaDrink03 view_sheets
+fortparent linkDrink03
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink03
+game boxDrink03 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink03
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink04 DRINK 0
+wait 9
+snap pickDrink04
+click 146 25
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink04
+game metaDrink04 view_sheets
+fortparent linkDrink04
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink04
+game boxDrink04 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink04
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink05 DRINK 0
+wait 9
+snap pickDrink05
+click 146 28
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink05
+game metaDrink05 view_sheets
+fortparent linkDrink05
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink05
+game boxDrink05 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink05
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink06 DRINK 0
+wait 9
+snap pickDrink06
+click 146 31
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink06
+game metaDrink06 view_sheets
+fortparent linkDrink06
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink06
+game boxDrink06 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink06
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink07 DRINK 0
+wait 9
+snap pickDrink07
+click 146 34
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink07
+game metaDrink07 view_sheets
+fortparent linkDrink07
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink07
+game boxDrink07 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink07
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink08 DRINK 0
+wait 9
+snap pickDrink08
+click 146 37
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink08
+game metaDrink08 view_sheets
+fortparent linkDrink08
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink08
+game boxDrink08 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink08
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink09 DRINK 0
+wait 9
+snap pickDrink09
+click 146 40
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink09
+game metaDrink09 view_sheets
+fortparent linkDrink09
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink09
+game boxDrink09 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink09
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink10 DRINK 0
+wait 9
+snap pickDrink10
+click 146 43
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink10
+game metaDrink10 view_sheets
+fortparent linkDrink10
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink10
+game boxDrink10 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink10
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 73
+wait 9
+click 13 55
+wait 9
+fortstockrows dataDrink11 DRINK 0
+wait 9
+snap pickDrink11
+click 146 46
+wait 13
+untiltile 101 7 text 6
+untiltile 101 20 130 45
+snap viewDrink11
+game metaDrink11 view_sheets
+fortparent linkDrink11
+click 145 20
+wait 17
+untiltile 101 7 text 6
+untiltile 101 20 140 45
+snap parentDrink11
+game boxDrink11 view_sheets
+key LEAVESCREEN
+wait 10
+snap backDrink11
+key D_STOCKS
+wait 11
+closehelp
+wait 10
+stockpage 0
+wait 11
+click 13 7
+wait 10
+snap back
+stockdump after
+key LEAVESCREEN
+wait 9
+snap finished
+quit

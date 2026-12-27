@@ -8,10 +8,10 @@ Recite a poem|Прочесть стихи
 Perform Music|Сыграть музыку
 Make music|Сыграть музыку
 Play music|Сыграть музыку
-Give a sermon promoting a value|Восхвалить добродетель в проповеди
-Give a sermon inveighing against a value|Осудить порок в проповеди
-Give a sermon concerning a deity or object of worship|Посвятить проповедь божеству или святыне
-Give a sermon concerning a cosmic principle|Прочесть проповедь об основах мироздания
+Give a sermon promoting a value|В защиту ценности
+Give a sermon inveighing against a value|Против ценности
+Give a sermon concerning a deity or object of worship|О божестве или святыне
+Give a sermon concerning a cosmic principle|Об основах мироздания
 Tell a story about a civilization or organization|О цивилизации или организации
 Tell a story about a region|О крае
 Tell a story about a person or creature|О персонаже или существе

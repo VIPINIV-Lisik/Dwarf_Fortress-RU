@@ -1,0 +1,14 @@
+snap main
+click 74 36
+wait 22
+click 74 36
+wait 28
+click 74 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 20
+savecheck region1 50
+snap fort
+residentinfo profile
+quit

@@ -1,0 +1,80 @@
+snap title
+click 89 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 166
+firstadventure lesson1 0
+wait 23
+game closing help
+snap closeTip
+popupinfo guideRows closeTip
+qaactors steps end
+edge edges 0 6 0 191
+hover 190 3
+wait 52
+snap tip02
+hover 186 3
+wait 52
+snap tip06
+hover 182 3
+wait 52
+snap tip10
+hover 178 3
+wait 52
+snap tip14
+hover 174 3
+wait 52
+snap tip18
+hover 170 3
+wait 52
+snap tip22
+hover 166 3
+wait 52
+snap tip26
+click 186 3
+wait 52
+game afterInfo help
+snap afterClose
+quit

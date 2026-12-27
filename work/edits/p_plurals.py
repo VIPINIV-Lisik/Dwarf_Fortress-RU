@@ -46,6 +46,17 @@ def apply(t):
                 t.changes.append((t.mark,'data',path,gloss,fixed))
             if raw!=text:t.extra[path]=text
     assert uses==1
+    # English fruit can be a mass noun. In the five records that use
+    # identical names, the Russian noun плод needs an explicit plural.
+    path='data/vanilla/vanilla_plants/objects/plant_standard.txt'
+    text=t.text(path)
+    for tree in ('мангра','сагуаро','красного дерева','капока','ивы'):
+        old=f'[GROWTH_NAME:плод {tree}:плод {tree}]'
+        new=f'[GROWTH_NAME:плод {tree}:плоды {tree}]'
+        assert text.count(old)==1,tree
+        text=text.replace(old,new)
+        t.changes.append((t.mark,'data',path,old,new))
+    t.extra[path]=text
     form=table['рот']
     cases=['ротовых отверстий','ротовым отверстиям',form,'ротовыми отверстиями','ротовых отверстиях']
     ph=t.tables['phrases']

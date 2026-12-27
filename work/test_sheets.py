@@ -20,6 +20,40 @@ def colors(rows):
 
 def check(trial):
     L,mod,G,tr=lua_init()
+    samples=[
+        ('She is the expedition leader.',0,'Она — глава экспедиции.'),
+        ('He is a dwarf necromancer.',1,'Он — дварф-некромант.'),
+        ('She is an elf.',0,'Она — эльф.'),
+        ('Урист is a дварф.',1,'Урист — дварф.'),
+        ('She is a poet.',0,'Она — поэтесса.'),
+        ('He is a poet.',1,'Он — поэт.'),
+        ('She is a nervous wreck.',0,'Она живёт на пределе нервного истощения.'),
+        ('He is a friendly individual.',1,'Он держится дружелюбно.'),
+    ]
+    for raw,sex,expected in samples:
+        got=dec(tr[b'personality_text'](enc(raw),sex))
+        assert got==expected,(raw,expected,got)
+        if 'friendly' not in raw and 'nervous' not in raw:
+            assert dec(tr[b'appearance_text'](enc(raw),sex))==expected
+    for raw,expected in [
+        ('Его средней длины волосы аккуратно причёсаны.', 'Волосы средней длины аккуратно причёсаны.'),
+        ('Его средней длины усы аккуратно причёсаны.', 'Усы средней длины аккуратно причёсаны.'),
+        ('Его средней длины борода заплетена в косу.', 'Борода средней длины заплетена в косу.'),
+    ]:
+        for before in (raw,expected):
+            got=dec(G[b'looks_prose'](enc(before)))
+            assert got==expected,(before,got)
+    for source,target in [('She is a human criminal','Она — человек, преступница'),
+                         ('She is a dwarf scout','Она — дварф, разведчица'),
+                         ('He is a human criminal','Он — человек, преступник')]:
+        assert dec(G[b'person_intro'](enc(source)))==target
+    for kind in [b'unit_health',b'personality']:
+        src=enc('She is the expedition leader.')
+        panel=L.table_from([{b'text':src,b'color':bytes([71])*len(src)}],recursive=True)
+        new=tr[b'sheet_process'](kind,src,panel,55)
+        assert new and dec(new[1][b'text'])=='Она — глава экспедиции.'
+        assert new[1][b'color']==bytes([71])*len(new[1][b'text'])
+        assert tr[b'sheet_process'](kind,src,panel,8) is None
     src=W/'screens'/trial/'colData.txt'
     result=[]
     stat=collections.Counter()

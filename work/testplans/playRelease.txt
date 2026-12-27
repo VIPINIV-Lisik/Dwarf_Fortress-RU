@@ -1,0 +1,125 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 118
+snap opening
+tutwords openingWords
+siegefixture 140 168 224 173 235 169 32 163 244 224 244 164 32 146 168 161 160 172 226 165 170 170 227 164 32 162 32 244 245 160 225 173 244 225 226 168 33 32 130 244 169 225 170 160 32 116 104 101 32 163 244 161 171 168 173 32 132 160 172 225 226 244 32 141 235 224 170 244 161 165 225 245 244 233 160 164 173 244 162 160 32 162 235 225 226 227 245 168 171 168 32 162 32 245 244 229 244 164 46 32 143 244 164 32 170 244 172 160 173 164 244 162 160 173 168 165 172 58 32 116 104 101 32 163 244 161 171 168 173 32 143 165 161 227 32 153 165 245 244 164 227 232 165 162 44 32 244 173 168 32 173 168 170 244 163 244 32 173 165 32 245 244 233 160 164 239 226 46
+wait 50
+snap siege
+tutwords siegeWords
+closehelp
+wait 9
+snap advFull
+ifkey dungeonmode/Default A_SEARCH
+wait 24
+snap tipSEARCH1
+closehelp
+wait 34
+untilcaption 7 24 130 235 32 162 225 243 32 226 233 160 226 165 171 236 173 244
+snap outSEARCH1
+adreports hints SEARCH1
+wait 20
+ifkey dungeonmode/Default A_SEARCH
+wait 24
+snap tipSEARCH2
+closehelp
+wait 34
+untilcaption 7 24 130 235 32 173 165 164 160 162 173 244
+snap outSEARCH2
+adreports hints SEARCH2
+wait 20
+ifkey dungeonmode/Default A_HOLD
+wait 24
+snap tipHOLD1
+closehelp
+wait 34
+untilcaption 7 24 151 226 244 161 235 32 227 229 162 160 226 168 226 236 225 239
+snap outHOLD1
+adreports hints HOLD1
+wait 20
+ifkey dungeonmode/Default A_ANNOUNCEMENTS
+wait 28
+closehelp
+wait 45
+snap earlyHold
+wait 110
+snap journalHold
+adreports hints journal
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 38
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 22
+key A_LOG
+wait 28
+snap journalTip
+closehelp
+wait 21
+snap startJ
+key A_LOG_AGREEMENTS
+wait 20
+snap tabAGREEMENTS
+key A_LOG_ENTITIES
+wait 20
+snap tabENTITIES
+key A_LOG_SITES
+wait 20
+snap tabSITES
+key A_LOG_SUBREGIONS
+wait 20
+snap tabSUBREGIONS
+key A_LOG_FEATURE_LAYERS
+wait 20
+snap tabFEATURE_LAYERS
+key A_LOG_PEOPLE
+wait 20
+snap tabPEOPLE
+key A_LOG_EVENTS
+wait 20
+snap tabEVENTS
+key A_LOG_BESTIARY
+wait 20
+snap tabBESTIARY
+quit

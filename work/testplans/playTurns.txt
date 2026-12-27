@@ -1,0 +1,187 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+qavisitor 56
+wait 14
+qaactors adjPeople close
+game advActions adventure
+key A_STATUS
+wait 16
+closehelp
+wait 12
+snap self
+qaviewed myItems
+click 78 15
+wait 14
+snap selfItems
+key LEAVESCREEN
+wait 20
+key A_LOOK
+wait 18
+closehelp
+wait 16
+qafocusunit 56
+wait 10
+key SELECT
+wait 15
+snap before
+key LEAVESCREEN
+wait 15
+ifkey dungeonmode/Look LEAVESCREEN
+wait 14
+snap resume
+key A_ATTACK
+wait 24
+snap combatHelp
+closehelp
+wait 18
+snap combatOpts
+game attackPanel adventure option_list
+game attacks adventure option_list option
+game aimPanel adventure attack
+click 36 59
+wait 17
+snap selection
+game options adventure attack
+game choice adventure attack move_choice
+game combatList adventure attack combat_list
+game custom adventure attack custom_combat
+game special adventure attack special_combat
+click 34 52
+wait 14
+snap targets
+game targetPanel adventure attack
+game targetModifiers adventure attack custom_combat aim_mod
+game targetOptions adventure attack combat_list
+game specialTargets adventure attack special_combat
+click 39 28
+wait 14
+snap optionsBlow
+game blowPanel adventure attack
+game blowList adventure attack custom_combat aim_mod
+game blowInfo adventure attack special_combat
+game sampleBlow adventure attack custom_combat aim_mod 0
+click 43 28
+wait 255
+closehelp
+wait 90
+adreports hitEvent fight
+snap afterHit
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn1
+adreports acts turn1
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn2
+adreports acts turn2
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn3
+adreports acts turn3
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn4
+adreports acts turn4
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn5
+adreports acts turn5
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn6
+adreports acts turn6
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn7
+adreports acts turn7
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn8
+adreports acts turn8
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn9
+adreports acts turn9
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn10
+adreports acts turn10
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn11
+adreports acts turn11
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn12
+adreports acts turn12
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn13
+adreports acts turn13
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn14
+adreports acts turn14
+ifkey dungeonmode/Default A_WAIT
+wait 52
+snap turn15
+adreports acts turn15
+wait 160
+snap current
+ifkey dungeonmode/Default A_ANNOUNCEMENTS
+wait 25
+closehelp
+wait 23
+snap logEarly
+wait 235
+snap log
+adreports acts end
+quit

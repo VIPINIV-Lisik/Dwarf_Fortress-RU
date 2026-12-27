@@ -16,9 +16,18 @@ def run(tag):
     vocab={r[0]:r[1:] for r in (v.split('\t') for v in sources)}
     ok(len(vocab)==len(reference)==len(sources),'term count')
     english={}
-    templates=[v for v in terms if v[0]=='T' and '@skill' in v[1]]
+    typed=[v for v in terms if v[0]=='T' and '@skill' in v[1]]
+    templates=[v for v in typed if v[1].startswith('I have ')]
+    thoughts=[v for v in typed if v[1].startswith('{P} ')]
     keys=[v[1] for v in terms if v[0]=='T']
     ok(len(templates)==2,'templates',templates)
+    ok(len(thoughts)==16 and len(typed)==18,'thought templates',thoughts)
+    for _,source,dest in thoughts:
+        ok(source.count('[C:*]')==dest.count('[C:*]')==2,'colour markers',source,dest)
+        ok(source.endswith(' {X@skill}.') and dest.endswith('«{X}».'),'typed skill',source,dest)
+        if 'satisfied ' in source:
+            generic=source.replace('satisfied','{E@emo_feels}' if ' feels ' in source or ' felt ' in source else '{E@emo_is}')
+            ok(generic in keys and keys.index(source)<keys.index(generic),'specific before general',source)
     for r in templates:
         ok(keys.index(r[1])<keys.index(r[1].replace('@skill','')),'fallback priority',r)
     for key,name in names.items():
@@ -34,6 +43,11 @@ def run(tag):
                 ok(line.endswith('навыком «'+name+'».') and not re.search(r'[a-zA-Z{}]',line),'remark',line)
                 stats['remarks']+=1
             stats['labels']+=1
+            for prefix,want in [('He feels satisfied upon improving ','Он доволен ростом навыка'),
+                                ('She felt satisfied upon mastering ','Она была довольна овладением навыком')]:
+                line=tr[b'skill_thought'](enc(prefix+en+'.'))
+                ok(line and dec(line[0])==want+' «'+name+'».','skill thought',en,name,line)
+                stats['skill thoughts']+=1
     ok(len(english)==280 and not base.keys()-english.keys(),'aliases',base.keys()-english.keys())
     stats['different captions']=len(english)
     groups=collections.defaultdict(set)

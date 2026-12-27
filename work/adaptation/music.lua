@@ -24,6 +24,7 @@ G.music_part=function(part)
 end
 local abc={a='а',b='б',c='к',d='д',e='е',f='ф',g='г',h='х',i='и',j='дж',k='к',l='л',m='м',n='н',o='о',p='п',q='к',r='р',s='с',t='т',u='у',v='в',w='в',x='кс',y='й',z='з'}
 local function name(n)
+    if G.terms and G.terms.instrument[n] then return G.terms.instrument[n] end
     if n:find('[a-zA-Z]') then
         n=G.lower(n):gsub('sh','ш'):gsub('ch','ч'):gsub('th','т'):gsub('zh','ж'):gsub('ee','и'):gsub('oo','у'):gsub('ay','эй'):gsub('[a-z]',abc)
     end
@@ -94,6 +95,9 @@ local function timbre(val)
       ['водный']='водянистый',['жидкий']='жидкий',['милый']='приятный',['грациозный']='изящный',
       ['сверкающий']='блестящий',['носовой']='гнусавый',['круглый']='объёмный',['плавающий']='плывущий',
       ['гладкий']='мягкий',['деликатный']='тонкий',
+      rich='насыщенный',reedy='язычковый',wavering='колеблющийся',sonorous='звучный',
+      quavering='дрожащий',eerie='жутковатый',fragile='хрупкий',raspy='хрипловатый',
+      strong='сильный',dark='тёмный',light='светлый',soft='мягкий',clear='чистый',
     }
     local out,seen={},{}
     for a in val:gmatch('[^ ]+') do
@@ -103,11 +107,20 @@ local function timbre(val)
     return G.list(out)
 end
 local function pitch(x)
+    local original=x:gsub('^an? ','')
+    local compounds={['mid-low']='умеренно низкого',['mid-high']='умеренно высокого',
+          ['extremely high']='предельно высокого',['extremely low']='предельно низкого',
+          ['very high']='очень высокого',['very low']='очень низкого'}
+    if compounds[original] then return compounds[original] end
     return (x:gsub('^an? ',''):gsub('low','низкий'):gsub('high','высокий'):gsub('middle','среднем')
          :gsub('низкий','низкого'):gsub('высокий','высокого'):gsub('среднем','среднего'):gsub('средний','среднего'))
 end
 local function acoustic(s)
     local quantity_,low,high=s:match('^Инструмент может издавать звуки в диапазонеn? (.-) октавы исходит из (.-) to (.-) тона$')
+    if not quantity_ then
+        quantity_,low,high=s:match('^The instrument has an? (.+) octave range going from (.-) to (.-) pitch$')
+        if quantity_ then quantity_=quantity_:gsub('%-and%-a%-half$',' с половиной') end
+    end
     if quantity_ then
         local q=quantity_:gsub('^почти ',''):gsub('с половиной$','')
         local n=numeric(q)
@@ -120,20 +133,23 @@ local function acoustic(s)
     local note=s:match('^Инструмент может издавать звуки только одного (.-) тона$')
     if note then return 'Инструмент издаёт звук лишь одного тона — '..pitch(note) end
     local tone=s:match('^На всех частотах инструмент имеет (.-) тембр$')
+        or s:match('^At all pitches, the instrument has an? (.+) timbre$')
     if tone then return 'Во всём диапазоне тембр '..timbre(tone) end
     tone=s:match('^The инструмент имеет (.-) тембр$')
     if tone then return 'Тембр '..timbre(tone) end
-    local count=s:match('^It has (.-) регистры$')
+    local count=s:match('^It has (.-) регистры$') or s:match('^It has (.-) registers$')
     if count then
         local n=numeric(count)
         if n then return 'У инструмента '..(({[2]='два',[3]='три',[4]='четыре'})[n] or n)..' '..number(n,'регистр','регистра','регистров') end
     end
     local ranges={low='Нижний',['среднем']='Средний',['высокий']='Верхний',top='Самый высокий',middle='Средний',high='Верхний'}
     local reg,start,t=s:match('^The (.-) регистре начинается с (.-) тона и has an? (.-) тембр$')
+    if not reg then reg,start,t=s:match('^The (.-) register begins at (.-) pitch and has an? (.-) timbre$') end
     if reg then return (ranges[reg] or reg)..' регистр начинается с '..pitch(start)..' тона. Тембр '..timbre(t) end
     reg,t=s:match('^The (.-) регистре has an? (.-) тембр$')
+    if not reg then reg,t=s:match('^The (.-) register has an? (.-) timbre$') end
     if reg then
-        local place=({low='нижнем',['среднем']='среднем',['высокий']='верхнем',top='самом высоком'})[reg] or 'этом'
+        local place=({low='нижнем',middle='среднем',high='верхнем',['среднем']='среднем',['высокий']='верхнем',top='самом высоком'})[reg] or 'этом'
         return 'В '..place..' регистре тембр '..timbre(t)
     end
     if s=='The instrument produces a complex sound that cannot be said to be of a single pitch' then
@@ -213,6 +229,22 @@ local function phrase(s)
     return acoustic(s) or part_text(s)
 end
 G.music_title=identity
+-- Earlier English saves can separate the name and the full description
+-- by several paragraphs. Only a known instrument may consume this label.
+function G.old_instrument(s)
+    local lead,m,n,rest=s:match('^(Это )([^%.«»]+) ([a-z]+)(%..*)$')
+    if not n then lead,m,n,rest=s:match('^(— легендарное изделие: )([^%.«»]+) ([a-z]+)(%..*)$') end
+    if not n or not G.terms.instrument[n] or m:find('[a-zA-Z]') then return s end
+    local label='инструмент '..named(n)..' из '..G.gen(m)
+    rest=rest:gsub('%. (The [^%.]+)',function(line)
+        local piece=phrase(line)
+        if piece then return '. '..piece:gsub('^Кожух сделан из ','Корпус сделан из ') end
+    end)
+    rest=rest:gsub(', украшен зуб ([^%.]+)%.','. Украшение сделано из зуба %1.')
+        :gsub(' и украшен рог ([^%.]+)%.','. Украшение сделано из рога %1.')
+        :gsub('Предмет обвивают зуб ([^%.]+)%.','По краю идут полосы из зуба %1.')
+    return lead..label..rest
+end
 function G.instrument_name(raw,id)
     if not id then return end
     local token=id.name
@@ -335,6 +367,13 @@ local exact={
  ['The instrument has flue pipes and both single reed and free reed pipes']='Здесь сочетаются лабиальные трубы и трубы с одинарными или свободными язычками',
 }
 local function wind(s)
+    if s=='Melody pipe cylindrical bore tube' or s=='The melody pipe is a cylindrical bore tube' then
+        return 'Мелодическая трубка с цилиндрическим каналом'
+    end
+    if s:find('^Musician uses an? .+ keyboard to select which of these strings plucked$') then
+        s='The '..G.uncap(s):gsub('strings plucked$','strings are plucked')
+        s=s:gsub('^The Musician ','The musician ')
+    end
     local a,b,c=s:match('^The musician uses an? (.-) keyboard(.-) to select which of these (.+)$')
     if a then
         local act=({['strings are struck']='по каким струнам ударить',['bells are struck']='в какие колокола ударить',
@@ -453,6 +492,26 @@ local function strings(s)
 end
 G.music_phrase=function(s)
     return exact[s] or phrase(s) or instrument(s) or wind(s) or rhythm(s) or strings(s)
+end
+-- In Legends the article and verb can disappear before the item panel's
+-- sentence handler runs. Require an instrument type and playing instructions.
+function G.legend_instrument(s)
+    local mixed=s:find('^«[^«»]+» — ') and s:find('инструмент',1,true) and s:find('The instrument has ',1,true)
+    if not mixed and not s:find('The musician ',1,true) then return end
+    local header,rest=s:match('^([^%.]+)%. (.+)$')
+    if not header then return end
+    local n,size,mode,kind=header:match('^([^ ]+) ([^ ]+) ([^ ]+) (.+)$')
+    if n and sizes[size] and (mode=='hand-held' or mode=='stationary') then
+        header='The '..n..' is a '..size..' '..mode..' '..kind
+    end
+    local start=mixed and header or instrument(header)
+    if not start then return end
+    local lines={start}
+    for line in (rest..'.'):gmatch('([^%.]+)%.') do
+        local part=G.trim(line)
+        lines[#lines+1]=G.music_phrase(part) or part
+    end
+    return table.concat(lines,'. ')..'.'
 end
 G.music_job=job
 return {music_job=job}

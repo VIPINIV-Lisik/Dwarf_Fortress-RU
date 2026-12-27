@@ -1,0 +1,220 @@
+snap title
+click 73 36
+wait 22
+picklocal region20833
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20833 80
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+pickhero HUMAN
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap home
+click 75 63
+wait 24
+snap skills
+click 75 63
+wait 26
+snap look0
+click 75 63
+wait 24
+snap mind
+click 75 63
+wait 30
+snap gear1
+gearwalk open
+supplycatalog offers
+travelpack packs first
+click 117 19
+wait 9
+setfilter pack 161 224 165 162 173 160
+wait 23
+key SELECT
+wait 20
+gearwalk matches allTimber
+click 117 19
+wait 9
+setfilter pack
+wait 15
+key SELECT
+wait 15
+click 117 19
+wait 9
+setfilter pack 161 224 243 162 173 160 32 160 245 165 171 236 225 168 173 244 162 244 163 244
+wait 23
+key SELECT
+wait 20
+gearwalk matches orangeLogs
+click 117 19
+wait 9
+setfilter pack
+wait 15
+key SELECT
+wait 15
+click 117 19
+wait 9
+setfilter pack 161 224 243 162 173 160 32 170 244 170 244 225 244 162 244 169
+wait 23
+key SELECT
+wait 20
+gearwalk matches palmLogs
+click 117 19
+wait 9
+setfilter pack
+wait 15
+key SELECT
+wait 15
+click 117 19
+wait 9
+setfilter pack 161 224 243 162 173 160 32 228 168 173 168 170 244 162 244 169
+wait 23
+key SELECT
+wait 20
+gearwalk matches dateLogs
+click 117 19
+wait 9
+setfilter pack
+wait 15
+key SELECT
+wait 15
+click 117 19
+wait 9
+setfilter pack 168 167 32 164 224 165 162 165 225 168 173 235 32 228 168 173 168 170 244 162 244 169
+wait 23
+key SELECT
+wait 20
+gearwalk matches dateWood
+click 117 19
+wait 9
+setfilter pack
+wait 15
+key SELECT
+wait 15
+click 117 19
+wait 9
+setfilter pack 168 167 32 164 224 165 162 165 225 168 173 235 32 170 244 170 244 225 244 162 244 169
+wait 23
+key SELECT
+wait 20
+gearwalk matches palmWood
+click 117 19
+wait 9
+setfilter pack
+wait 15
+key SELECT
+wait 15
+click 117 19
+wait 9
+setfilter pack 171 168 225 226 236 165 162 32 170 224 160 225 173 244 163 244 32 232 245 168 173 160 226 160
+wait 23
+key SELECT
+wait 20
+gearwalk matches leafDye
+click 117 19
+wait 9
+setfilter pack
+wait 15
+key SELECT
+wait 15
+travelpack packs last
+gearwalk close
+travelpack cart initial
+fields heroInitial csheet 0
+supplypos 4 18 0
+wait 12
+snap beforeorange
+click 149 25
+wait 19
+snap afterorange
+travelpack cart orange
+fields heroorange csheet 0
+supplypos 4 18 0
+wait 12
+snap beforedate
+click 149 31
+wait 19
+snap afterdate
+travelpack cart date
+fields herodate csheet 0
+supplypos 4 18 0
+wait 12
+snap beforepalm
+click 149 55
+wait 19
+snap afterpalm
+travelpack cart palm
+fields heropalm csheet 0
+supplypos 27 34 0
+wait 12
+snap beforepigment
+click 149 25
+wait 19
+snap afterpigment
+travelpack cart pigment
+fields heropigment csheet 0
+supplypos 3 2235 0
+wait 12
+snap beforedateAmulet
+click 149 25
+wait 19
+snap afterdateAmulet
+travelpack cart dateAmulet
+fields herodateAmulet csheet 0
+supplypos 3 2556 0
+wait 12
+snap beforependant
+click 149 25
+wait 19
+snap afterpendant
+travelpack cart pendant
+fields heropendant csheet 0
+packpos 0
+wait 12
+snap cart0
+travelpack cart cart0
+packpos 10
+wait 12
+snap cart10
+travelpack cart cart10
+packpos 20
+wait 12
+snap cart20
+travelpack cart cart20
+packpos 30
+wait 12
+snap cart30
+travelpack cart cart30
+packpos 40
+wait 12
+snap cart40
+travelpack cart cart40
+packpos 50
+wait 12
+snap cart50
+travelpack cart cart50
+packpos 60
+wait 12
+snap cart60
+travelpack cart cart60
+packpos 70
+wait 12
+snap cart70
+travelpack cart cart70
+packpos 80
+wait 12
+snap cart80
+travelpack cart cart80
+quit

@@ -1,0 +1,83 @@
+snap title
+click 73 36
+wait 22
+picklocal region20833
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20833 80
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+pickhero HUMAN
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap home
+click 75 63
+wait 24
+snap skills
+click 75 63
+wait 26
+snap look0
+click 75 63
+wait 24
+snap mind
+click 75 63
+wait 30
+snap gear1
+gearwalk open
+supplycatalog offers
+travelpack packs first
+gearwalk targets
+click 117 19
+wait 9
+setfilter pack 164 171 168 173 173 235 165 32 238 161 170 168
+wait 23
+key SELECT
+wait 19
+gearwalk matches allLong
+click 117 19
+wait 9
+setfilter pack
+wait 14
+key SELECT
+wait 13
+click 117 19
+wait 9
+setfilter pack 168 167 32 239 173 226 160 224 239
+wait 23
+key SELECT
+wait 19
+gearwalk matches amber
+click 117 19
+wait 9
+setfilter pack
+wait 14
+key SELECT
+wait 13
+click 117 19
+wait 9
+setfilter pack 168 167 32 170 244 224 160 171 171 160
+wait 23
+key SELECT
+wait 19
+gearwalk matches coral
+click 117 19
+wait 9
+setfilter pack
+wait 14
+key SELECT
+wait 13
+travelpack packs last
+gearwalk close
+quit

@@ -1,0 +1,158 @@
+snap title
+click 89 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 166
+snap intro
+closehelp
+wait 42
+snap ground
+qaactors steps first
+groundclick 94 30 00
+wait 24
+snap point00
+game info00 adventure option_list
+qaadjacent types00
+key LEAVESCREEN
+wait 20
+snap map00
+groundclick 99 33 01
+wait 24
+snap point01
+game info01 adventure option_list
+qaadjacent types01
+key LEAVESCREEN
+wait 20
+snap map01
+groundclick 89 33 02
+wait 24
+snap point02
+game info02 adventure option_list
+qaadjacent types02
+key LEAVESCREEN
+wait 20
+snap map02
+groundclick 96 36 03
+wait 24
+snap point03
+game info03 adventure option_list
+qaadjacent types03
+key LEAVESCREEN
+wait 20
+snap map03
+groundclick 84 39 04
+wait 24
+snap point04
+game info04 adventure option_list
+qaadjacent types04
+key LEAVESCREEN
+wait 20
+snap map04
+groundclick 113 28 05
+wait 24
+snap point05
+game info05 adventure option_list
+qaadjacent types05
+key LEAVESCREEN
+wait 20
+snap map05
+groundclick 122 33 06
+wait 24
+snap point06
+game info06 adventure option_list
+qaadjacent types06
+key LEAVESCREEN
+wait 20
+snap map06
+groundclick 25 14 07
+wait 24
+snap point07
+game info07 adventure option_list
+qaadjacent types07
+key LEAVESCREEN
+wait 20
+snap map07
+groundclick 166 15 08
+wait 24
+snap point08
+game info08 adventure option_list
+qaadjacent types08
+key LEAVESCREEN
+wait 20
+snap map08
+groundclick 165 51 09
+wait 24
+snap point09
+game info09 adventure option_list
+qaadjacent types09
+key LEAVESCREEN
+wait 20
+snap map09
+groundclick 24 52 10
+wait 24
+snap point10
+game info10 adventure option_list
+qaadjacent types10
+key LEAVESCREEN
+wait 20
+snap map10
+groundclick 91 55 11
+wait 24
+snap point11
+game info11 adventure option_list
+qaadjacent types11
+key LEAVESCREEN
+wait 20
+snap map11
+groundclick 94 11 12
+wait 24
+snap point12
+game info12 adventure option_list
+qaadjacent types12
+key LEAVESCREEN
+wait 20
+snap map12
+qaactors steps last
+quit

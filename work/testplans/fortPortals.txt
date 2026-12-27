@@ -1,0 +1,207 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+addrocks 8
+fortportals samples
+checkshops buildings before
+key D_BUILDING
+wait 9
+closehelp
+wait 8
+key HOTKEY_BUILDING_PORTALS
+wait 9
+key HOTKEY_BUILDING_DOOR
+wait 11
+plotclick 2 60 14
+wait 9
+snap noWall
+fortplacement noWallData
+key LEAVESCREEN
+wait 9
+key D_BUILDING
+wait 9
+closehelp
+wait 8
+key HOTKEY_BUILDING_CONSTRUCTION
+wait 8
+key HOTKEY_BUILDING_CONSTRUCTION_WALL
+wait 10
+snap wallPanel
+plotclick 2 14 14
+wait 9
+snap firstCorner
+plotclick 2 14 14
+wait 10
+snap wallMaterials
+fortplacement wallPick
+click 82 14
+wait 10
+snap wallQueued
+checkshops buildings queued
+key D_PAUSE
+wait 2550
+key D_PAUSE
+wait 10
+snap wallBuilt
+checkshops buildings wall
+key D_BUILDING
+wait 9
+closehelp
+wait 8
+key HOTKEY_BUILDING_PORTALS
+wait 9
+snap menuDoor
+key HOTKEY_BUILDING_DOOR
+wait 11
+snap panelDoor
+fortplacement dataDoor
+plotclick 2 60 14
+wait 9
+snap pickDoor
+fortplacement pickDataDoor
+game choiceDoor construction
+click 82 14
+wait 9
+snap queuedDoor
+checkshops buildings stepDoor
+key D_BUILDING
+wait 9
+closehelp
+wait 8
+key HOTKEY_BUILDING_PORTALS
+wait 9
+snap menuHatch
+key HOTKEY_BUILDING_HATCH
+wait 11
+snap panelHatch
+fortplacement dataHatch
+plotclick 1 14 14
+wait 9
+snap pickHatch
+fortplacement pickDataHatch
+game choiceHatch construction
+click 16 14
+wait 9
+snap queuedHatch
+checkshops buildings stepHatch
+key D_JOBLIST
+wait 9
+closehelp
+wait 9
+snap jobs
+fortjobs earlyJobs
+world doorTask buildings all 1 jobs 0
+world hatchTask buildings all 2 jobs 0
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 125
+key D_PAUSE
+wait 10
+key D_JOBLIST
+wait 9
+snap active
+fortjobs activeJobs
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 12
+closehelp
+wait 8
+snap working
+citizendump activeNames
+click 46 13
+wait 10
+snap walkJob
+game walkView view_sheets
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 2120
+key D_PAUSE
+wait 10
+fortreturn
+wait 9
+checkshops buildings done
+snap complete
+plotclick 2 60 14
+wait 9
+snap viewDoor
+game infoDoor view_sheets
+world flagsDoor buildings all 1 door_flags
+click 116 12
+wait 10
+snap tapLockDoor
+world resultLockDoor buildings all 1 door_flags
+click 119 12
+wait 10
+snap tapFreeDoor
+world resultFreeDoor buildings all 1 door_flags
+click 113 6
+wait 9
+snap removeDoor
+world removalDoor buildings all 1 jobs 0
+checkshops buildings removeDoor
+key LEAVESCREEN
+wait 9
+plotclick 1 14 14
+wait 9
+snap viewHatch
+game infoHatch view_sheets
+world flagsHatch buildings all 2 door_flags
+click 116 12
+wait 10
+snap tapLockHatch
+world resultLockHatch buildings all 2 door_flags
+click 119 12
+wait 10
+snap tapFreeHatch
+world resultFreeHatch buildings all 2 door_flags
+click 113 6
+wait 9
+snap removeHatch
+world removalHatch buildings all 2 jobs 0
+checkshops buildings removeHatch
+key LEAVESCREEN
+wait 9
+key D_JOBLIST
+wait 9
+snap actions
+fortjobs toRemove
+key LEAVESCREEN
+wait 9
+plotclick 2 60 14
+wait 10
+snap pendingDoor
+click 68 16
+wait 10
+snap canceledDoor
+checkshops buildings canceledDoor
+key LEAVESCREEN
+wait 9
+plotclick 1 14 14
+wait 10
+snap pendingHatch
+click 68 16
+wait 10
+snap canceledHatch
+checkshops buildings canceledHatch
+key LEAVESCREEN
+wait 9
+key D_JOBLIST
+wait 9
+snap finalJobs
+fortjobs lastJobs
+key LEAVESCREEN
+wait 10
+snap done
+quit

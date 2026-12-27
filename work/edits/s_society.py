@@ -43,7 +43,12 @@ def apply(t):
          '{A} выигрывает целое состояние в заведении «{B}» в {S:pre}.'),
     ]:event(t,source,target)
     for topic,word,where in [('poetry','поэзией','a performance'),('natural history','естествознанием','a scholarly lecture'),
-                             ('philosophy','философией','a scholarly lecture')]:
+                             ('philosophy','философией','a scholarly lecture'),
+                             ('geography','географией','a scholarly lecture'),
+                             ('mathematics','математикой','a scholarly lecture'),
+                             ('medicine','медициной','a scholarly lecture'),
+                             ('astronomy','астрономией','a scholarly lecture'),
+                             ('history','историей','a scholarly lecture')]:
         event(t,'{A} and {B} became friends due to a shared interest in '+topic+' after '+where+' in {S}.',
              'после '+('выступления' if where=='a performance' else 'научной лекции')+' в {S:pre} {A} и {B} становятся друзьями благодаря общему увлечению '+word+'.')
     for tense in ('is','was'):

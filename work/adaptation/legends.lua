@@ -2,7 +2,7 @@
 -- contain their own links. Translate captions without replacing link objects.
 return function(G)
 local titles={}
-local function lookup(id)
+local function lookup(id,sole)
     if not df or not df.global or not id or id<0 then return end
     local records=df.global.world.artifacts.all
     local record=id<#records and records[id] or nil
@@ -10,27 +10,55 @@ local function lookup(id)
     if not record or record.id~=id then return end
     local item=record.item
     if not item then return end
-    if df.item_bookst:is_instance(item) and item.title~='' then return item.title end
+    local cover=df.item_bookst:is_instance(item) and item.title~='' and item.title
+    if cover and not sole then return cover end
     local ok,improvements=pcall(function() return item.improvements end)
     if not ok or not improvements then return end
+    local work
     for _,im in ipairs(improvements) do
         local found,contents=pcall(function() return im.contents end)
         if found and contents and #contents>0 then
+            if sole and (#contents>1 or work) then return end
             local key=contents[0]
             local wc=df.global.world.written_contents.all
             local w=key>=0 and key<#wc and wc[key] or nil
             if key>=0 and (not w or w.id~=key) then w=df.written_content.find(key) end
-            if w and w.id==key and w.title~='' then return w.title end
+            if w and w.id==key and w.title~='' then
+                if not sole then return w.title end
+                work=w.title
+            elseif sole then return end
         end
     end
+    if work and (not cover or cover==work) then return work end
 end
 local function book(id)
     if not id then return end
     if titles[id]==nil then
         local good,raw=pcall(lookup,id)
-        titles[id]=good and raw and G.booktitle(raw) or false
+        local name=good and raw and G.booktitle(raw)
+        titles[id]=name and name:gsub('[«»]','"') or false
     end
     return titles[id]
+end
+G.codex_title=book
+-- Recover the uncut written title only when this artifact has a single
+-- work and the cover has not been renamed. Its own link supplies the ID.
+local function page_title(box)
+    if #box.word==0 then return end
+    local k=box.word[0].link_index
+    if k<0 or k>=#box.link or box.link[k].type~=3 then return end
+    local ok,raw=pcall(lookup,box.link[k].id,true)
+    if ok and raw then
+        local text=G.booktitle(raw)
+        if text~='' and not text:find('[a-zA-Z]') then return (text:gsub('[«»]','"')) end
+    end
+end
+local function work_heading(s,title)
+    if not title then return s end
+    local a,b=s:match('^(Это [^«%.]+ «).-([»] объёмом в %d+ стр%..*)$')
+    if not a then a,b=s:match('^(На предмете записан текст «).-(»%. Жанр .*)$') end
+    if a then return a..title..b end
+    return s
 end
 local function without(s)
     return (s:gsub('^[Tt]he ',''):gsub('^[Aa]n? ',''))
@@ -39,8 +67,13 @@ local function duel(x,y)
     return 'Поединок. Участники — '..without(x)..' и '..without(y)
 end
 local function battle(n,who,where)
+    if n then
+        n=n:gsub('^(%d+)([a-z]+)$',function(num,endpart)
+            if endpart=='st' or endpart=='nd' or endpart=='rd' or endpart=='th' then return num..'-й' end
+        end)
+    end
     local prefix=n and n~='' and n..' набег' or 'Набег'
-    return prefix..' на '..G.place(where,true)..'. Нападающий — '..without(who)
+    return prefix..' на '..G.place(where,true)..'. Нападающий — '..G.english_label(without(who))
 end
 local function label(s)
     local x=without(s)
@@ -55,6 +88,8 @@ local function label(s)
         return label..'. Место — '..location
     end
     local a,b=x:match('^Дуэль (.+) and (.+)$')
+    local ordinal,l,r=x:match('^([^ ]+) Дуэль (.-) and (.+)$')
+    if ordinal then return ordinal..' '..G.uncap(duel(l,r)) end
     if not a then a,b=x:match('^Duel of (.+) and (.+)$') end
     if not a then a,b=x:match('^Duel between (.+) and (.+)$') end
     if a then return duel(a,b) end
@@ -86,8 +121,29 @@ local function label(s)
     x=x:gsub('^Изгнание (.-) in (.+)$',function(gr,loc) return 'Изгнание '..G.gen(gr)..'. Место — '..loc end)
     return x
 end
+G.legend_event_label=label
 local function material(s)
     local text=s:gsub('^This — легендарный кодекс','Это легендарный кодекс')
+    text=text:gsub('этоn изображение','изображение'):gsub('это хорошего исполнения изображение','умело выполненное изображение')
+    text=G.old_parchment(G.old_slab(text))
+    if text:find('статуэтка',1,true) or text:find('Предмет изображение of a',1,true) then text=G.old_figurine(text) end
+    if text:find('[a-zA-Z]') and (text:find('^Это ') or text:find('^— легендарное изделие: ')) then
+        text=G.old_instrument(text)
+    end
+    if text:find('пергаментный свиток',1,true) then
+        text=text:gsub('^был легендарным пергаментный свиток из кожи ','— легендарное изделие: пергаментный свиток из кожи ')
+        text=text:gsub('^был легендарным (.+) пергаментный свиток%.$',function(animal)
+            if not animal:find('[a-zA-Z]') then
+                return '— легендарное изделие: пергаментный свиток из кожи '..G.gen(animal)..'.'
+            end
+        end)
+    end
+    text=text:gsub('во время события «Кража of (.-) at (.-)»',function(relic,town)
+        return 'во время события «Кража предмета "'..relic..'" в поселении "'..town..'"»'
+    end)
+    text=text:gsub('в области «the idea of source reliability»',function()
+        return 'в области «'..G.terms.clause['the idea of source reliability']..'»'
+    end)
     text=text:gsub('Все детали выполнены с непревзойдённым мастерством%.','Отделка безупречна.')
     text=text:gsub('Валки сделаны из ([^%.]+)%.',function(stone) return 'Валики сделаны из '..G.gen(stone)..'.' end)
     if text:find('-переплётный кодекс',1,true) then
@@ -96,6 +152,7 @@ local function material(s)
         text=text:gsub('^Это ([^%.:]-)%-переплётный кодекс',function(m) return 'Это кодекс в переплёте из '..G.gen(m) end)
     end
     text=text:gsub('^This — легендарный кодекс','Это легендарный кодекс')
+    text=text:gsub('^Это — легендарный кодекс','Это легендарный кодекс')
     text=text:gsub('утку egg','утиное яйцо'):gsub('гуся egg','гусиное яйцо'):gsub('павлина egg','павлинье яйцо')
     text=text:gsub('курицу egg','куриное яйцо'):gsub('индюшку egg','индюшиное яйцо')
     text=text:gsub('похищает (.-) egg из',function(species) return 'похищает яйцо '..G.gen(species)..' из' end)
@@ -118,7 +175,6 @@ local function material(s)
     text=text:gsub('из горный козёл рог','из рога горного козла')
     text=text:gsub('тролль слоновая костяное кольцо','кольцо из бивня тролля')
     text=text:gsub('small висмутовая бронза сапог','малый сапог из висмутовой бронзы')
-    text=text:gsub('этоn изображение','изображение'):gsub('это хорошего исполнения изображение','умело выполненное изображение')
     text=text:gsub(' Rampage in ',' Буйство in ')
     text=text:gsub('«([^«»]+) Буйство in ([^«»]+)»',function(who,place)
         local k,rest=who:match('^([^ ]+) (.+)$')
@@ -135,13 +191,43 @@ local function material(s)
 end
 -- Description strings also appear in the unlinked column of the index.
 -- Read and repaint only those cells. No tab, filter or click target changes.
+local function zombie_name(species)
+    if species:find('-',1,true) then return species..' (зомби)' end
+    return species..'-зомби'
+end
+-- A nameless undead figure has a link to the individual, but DF prints
+-- only a species. The noun supplies both case and grammatical gender.
+local raised={['эльф']=true,['гоблин']=true,['дварф']=true,
+    ['человек']=true,['горлак']=true,['кобольд']=true}
+local function raised_label(s,left)
+    local species,tail=s:match('^зомби ([^ ,%.]+)([%,%.]?)$')
+    if not species then species,tail=s:match('^зомби — ([^ ,%.]+)([%,%.]?)$') end
+    if not raised[species] then return s end
+    local ix=G.governed_case(left) or 1
+    if left:find(' тела$') or left:find(' тело$') then ix=2 end
+    if left:find('дружбу с$') then ix=5 end
+    return zombie_name(G.inflect(species,ix))..tail
+end
+function G.raised_figure(shown,race,index)
+    if not raised[race] or not shown then return end
+    if shown=='зомби '..race then return zombie_name(G.inflect(race,index)),false end
+    local word=shown:match('^([^ ,%.]+)%-зомби[%,%.]?$')
+    if not word then return end
+    for i=1,6 do
+        if G.inflect(race,i)==word then return zombie_name(G.inflect(race,index)),false end
+    end
+end
 local function index_name(s)
+    s=G.english_label(s)
+    s=s:gsub(', зомби ([а-яёоп][а-яёоп %-]*)$',function(species) return ', '..zombie_name(species) end)
     s=s:gsub('тёмный ямы$','тёмные ямы'):gsub('тёмный крепость$','тёмная крепость')
     s=s:gsub('ский богиня$','ская богиня'):gsub('гномий богиня$','гномья богиня')
     s=s:gsub(', Шпиль подземного мира$',', шпиль преисподней')
-    s=s:gsub('рыжая рысь богиня$','богиня в облике рыжей рыси')
-    s=s:gsub('муравей%-рабочий бог$','бог в облике муравья-рабочего')
-    s=s:gsub('муравей%-рабочий божество$','божество в облике муравья-рабочего')
+    local head,animal,divinity=s:match('^(.*, )([^,]+) ([^ ]+)$')
+    if not head then animal,divinity=s:match('^([^,]+) ([^ ]+)$') end
+    if (divinity=='бог' or divinity=='богиня' or divinity=='божество') and G.cases[animal] and not G.d.peoples[animal] then
+        s=(head or '')..divinity..' в облике '..G.inflect(animal,2)
+    end
     s=s:gsub('([^ ,]+) некромант$',function(race) return race..'-некромант' end)
     s=s:gsub('дварф слуга из глубин$','дварф, слуга из глубин')
     return s
@@ -165,13 +251,129 @@ end
 -- Get an uncut description from the corresponding record. The clipped
 -- material at the end of a row is insufficient to identify an item.
 local descriptions={}
-local function art_text(raw,kind)
+-- The native index truncates the text before we see it. Use the item's
+-- actual subtype on both the index and its own page, never a partial word.
+local uncut={['ил']=true,['песок']=true,['глинистый песок']=true,['чугун']=true,['известковое молоко']=true}
+local function known_genitive(noun)
+    if not noun or noun:find('[^абвгдеёжзийклмнопрстуфхцчшщъыьэюя %-]') then return end
+    local genitive=G.inflect(noun,2)
+    if genitive~=noun then return genitive end
+end
+local function artifact_label(raw,kind,def)
+    if kind=='INSTRUMENT' and def and def.name and def.name~='' and
+       not raw:find('[«»"]') and raw:sub(-#def.name-1)==' '..def.name then
+        if raw:find('[a-zA-Z]') then
+            local old=G.old_instrument('Это '..raw..'.')
+            if not old:find('[a-zA-Z]') then return old:match('^Это (.+)%.$') end
+            return
+        end
+        return G.instrument_name(raw,def),raw
+    elseif kind=='TOTEM' then
+        local creature=known_genitive(raw:match('^(.+) череп тотем$'))
+        if creature then
+            local name=creature=='человека' and 'человеческого черепа' or 'черепа '..creature
+            return 'тотем из '..name,'череп '..creature..' тотем'
+        end
+    elseif kind=='HELM' then
+        local creature=known_genitive(raw:match('^(.+) костяной шлем$'))
+        if creature then return 'шлем из кости '..creature,'костяной шлем '..creature end
+        local fibre=raw:match('^(.+) шапка$')
+        local mat=known_genitive(fibre)
+        if mat and G.material_name(fibre,'шапка',2)=='шапка из волокон '..mat then
+            return 'шапка из '..mat
+        end
+    elseif kind=='SHIELD' and raw:match('^[^ ]+ый щит$') and known_genitive(raw) then
+        return raw
+    elseif kind=='SHOES' and raw:find(' носок$') then
+        local fibre=raw:match('^(.+) носок$')
+        local mat=known_genitive(fibre)
+        if mat and G.material_name(fibre,'носок',1)=='носок из волокон '..mat then
+            return 'носок из '..mat,'носок '..mat
+        end
+    elseif kind=='BOX' then
+        local stone=raw:match('^(.+) кофр$')
+        local mat=known_genitive(stone)
+        -- The item pass may already have turned the material into an
+        -- adjective. Only accept that wording for this exact stone.
+        if mat then return 'кофр из '..mat,raw,nil,G.material_name(stone,'кофр',1) end
+    elseif kind=='GEM' then
+        local stone=raw:match('^превосходного качества (.+)$')
+        local mat=known_genitive(stone)
+        if not mat then return end
+        if uncut[stone] then
+            return 'крупный самоцвет превосходного качества из '..mat,raw,'крупный самоцвет из '..mat
+        end
+        local name=G.agree('крупный',G.gem_gender(stone))..' '..stone
+        return name..' превосходного качества',raw,name
+    elseif kind=='TRAPCOMP' then
+        local metal=raw:match('^большой зубчатый (.+) диск$')
+        if known_genitive(metal) then return 'большой зубчатый '..G.material_name(metal,'диск',1) end
+        metal=raw:match('^гигантский (.+) лезвие топора$')
+        if known_genitive(metal) then return 'гигантское '..G.material_name(metal,'лезвие топора',3) end
+    end
+end
+local function art_text(raw,kind,def)
+    local special,_,short=artifact_label(raw,kind,def)
+    if special then return G.cap(short or special) end
+    if kind=='FIGURINE' then
+        local person=G.old_figurine(raw)
+        if person~=raw then
+            -- The subject is kept in full on the card. The list has
+            -- room for the object and its material on two short lines.
+            local mat=raw:match('^(.+) статуэтка of ')
+            if known_genitive(mat) then return G.cap(G.material_name(mat,'статуэтка',2)) end
+            return G.cap(person)
+        end
+    end
+    if raw:find('пергаментный свиток',1,true) then
+        local parchment=G.old_parchment(raw)
+        if parchment~=raw then return G.cap(parchment) end
+    end
+    if kind=='SLAB' and G.old_slab(raw)~=raw then return G.cap(G.old_slab(raw)) end
     if kind=='BOOK' then
         local cover=raw:match('%(([^()]+)%-переплётный кодекс%)$') or raw:match('^([^()]+)%-переплётный кодекс$')
         if cover then return 'Кодекс в переплёте из '..G.gen(cover) end
     end
     local name=G.supply_text and G.supply_text(raw)
     if name and not name:find('[a-zA-Z]') then return G.cap(name) end
+end
+local function item_details(item)
+    local t=item:getType()
+    local kind,def=df.item_type[t]
+    if kind=='INSTRUMENT' and item:getSubtype()>=0 then def=dfhack.items.getSubtypeDef(t,item:getSubtype()) end
+    return dfhack.items.getDescription(item,0),kind,def
+end
+local function artifact_page(scr,page)
+    local refs=scr.artifacts
+    if not refs or page.index>=#refs then return end
+    local id=refs[page.index]
+    local all=df.global.world.artifacts.all
+    local rec=id>=0 and id<#all and all[id]
+    if not rec or rec.id~=id or not rec.item or (rec.name and (rec.name.nickname or '')~='') then return end
+    local label,shown,_,variant=artifact_label(item_details(rec.item))
+    return {id=id,item=rec.item,label=label,shown=shown,variant=variant}
+end
+local function artifact_paragraph(parts,card)
+    if not card.seen then
+        card.seen=true
+        if #parts~=2 or parts[1].kind~=2 or parts[1].id~=card.id or parts[2].link>=0 then return end
+        local lead='— легендарное изделие: '
+        local shown=parts[2].new:match('^— легендарное изделие: (.+)%.$')
+        if not shown or (card.shown and card.shown~=shown and card.variant~=shown) then return end
+        if not card.shown then card.label=shown end
+        card.shown=shown
+        parts[2].new=lead..card.label..'.'
+        card.body=true
+    elseif card.body then
+        card.body=false
+        if #parts~=1 or parts[1].link>=0 then return end
+        local lead='Это '..card.shown..'.'
+        if parts[1].new:sub(1,#lead)==lead then
+            local rest=parts[1].new:sub(#lead+1)
+            local ok,text=pcall(G.artifact_details,rest,card.item)
+            parts[1].new='Это '..card.label..'.'..(ok and text or rest)
+        end
+    end
 end
 local codex_index
 local function codex_name(id)
@@ -230,26 +432,34 @@ local function description(scr,page,j)
     if id<0 or id>=#all then return end
     local rec=all[id]
     if not rec or not rec.item then return end
+    if mode==3 and rec.name and (rec.name.nickname or '')~='' then return end
     local cached=descriptions[id]
     if cached and cached.rec==rec then return cached.text,cached.title end
-    local item=rec.item
-    local raw=dfhack.items.getDescription(item,0)
-    local new=art_text(raw,df.item_type[item:getType()])
+    local new=art_text(item_details(rec.item))
     local name=mode==4 and codex_name(id) or nil
     descriptions[id]={rec=rec,text=new,title=name}
     return new,name
 end
-local function draw_item(x,y,w,h,old,new,text,paint)
+local function draw_item(x,y,w,h,old,new,text,paint,artifact)
     local width=math.min(w-x-2,21)
     if new=='Плита из необработанного адамантина' then new='Плита из сырого адамантина' end
     local first,second=G.fit_pack_name(new,width)
     if second then
-        if y+1>h-3 or text(x,y+1,width):find('%S') then return end
+        if y+1>h-3 or text(x,y+1,width):find('[^ ]') then return end
         local pen=dfhack.screen.readTile(x,y,false)
         if not pen then return end
         dfhack.screen.paintString({fg=pen.fg,bg=pen.bg,bold=pen.bold},x,y+1,second,false)
     end
     paint(x,y,old,first)
+    if artifact then
+        -- DF sometimes draws the end of the old noun beyond the column,
+        -- even across a scrollbar. Clear only matching Cyrillic letters.
+        local tail=text(w-2,y,2)
+        local letters=tail:match('^([абвгдеёжзийклмнопрстуфхцчшщъыьэюя]+) *$')
+        if letters and G.lower(new):find(letters,1,true) then
+            paint(w-2,y,letters,string.rep(' ',#letters))
+        end
+    end
 end
 local function list_draw(scr,w,h,text,paint)
     if w<65 or h<15 or scr.active_page_index<0 or scr.active_page_index>=#scr.page then return end
@@ -269,10 +479,13 @@ local function list_draw(scr,w,h,text,paint)
         elseif mode==9 then
             local n=old:match('^(%d+) соб%.s?$') or old:match('^(%d+) events?$')
             if n then new=event_number(n) end
+            local label=text(3,y,x-5):gsub(' +$','')
+            local era=G.epoch(label)
+            if label~=era and #era<=x-5 then paint(3,y,label,era) end
         elseif item and old~='' then
             local valid,caption,name=pcall(description,scr,page,math.floor((y-13)/3))
             if valid and caption then
-                draw_item(x,y,w,h,old,caption,text,paint)
+                draw_item(x,y,w,h,old,caption,text,paint,mode==3)
             end
             if valid and name and mode==4 and #name<=x-5 then
                 local original=text(3,y,x-5):gsub(' +$','')
@@ -289,6 +502,37 @@ local necromancers={
     ['эльф']='некромант',['эльфа']='некроманта',['эльфу']='некроманту',['эльфом']='некромантом',['эльфе']='некроманте',
     ['гоблин']='некромант',['гоблина']='некроманта',['гоблину']='некроманту',['гоблином']='некромантом',['гоблине']='некроманте',
 }
+-- The native number rule consumes just the first token of e.g. "Four
+-- hundred twenty-two", moving 4 into the suffix of a kill tally.
+local function tally(s)
+    local rest,marker,count=s:match('^(.-) (%(.%)): (%d+) —$')
+    if not count then rest,count=s:match('^(.-) %((%d+)%) —$') end
+    if not count or (marker and marker~='('..string.char(11)..')' and marker~='('..string.char(12)..')') then return s end
+    local prefix=tonumber(count)
+    local scaled,group,seen=0,prefix,false
+    while true do
+        local word,tail=rest:match('^([a-z%-]+) (.+)$')
+        if not word then break end
+        if word=='thousand' and scaled==0 and group>0 then
+            scaled,group=group*1000,0
+        elseif word=='hundred' and group>=1 and group<=9 then group=group*100
+        elseif seen and word=='and' then -- optional connector
+        elseif seen and G.d.num[word] and tonumber(G.d.num[word]) and group%100==0 then
+            group=group+tonumber(G.d.num[word])
+        else break end
+        seen=true
+        rest=tail
+    end
+    if rest:find('[a-zA-Z]') then
+        -- Apostrophes and old creator names can survive the number rule.
+        local role=G.terms.role[rest]
+        rest=G.plural_creature(rest) or (role and role[1]) or rest
+        if rest:find("'s",1,true) or rest:find(' of ',1,true) then rest=G.english_label(rest) end
+    end
+    rest=rest:gsub('^zombie (.+)$',zombie_name)
+    if not marker then return rest..' ('..(scaled+group)..') —' end
+    return rest..' '..marker..': '..(scaled+group)..' —'
+end
 local function undead(s)
     if s:find(' некромант ',1,true) then
         s=s:gsub('([^ ]+) некромант ',function(n)
@@ -332,11 +576,13 @@ local function goods(s)
         return 'Товар — '..(name or G.supply_text(item) or item)..'.'
     end))
 end
+G.trade_goods=goods
 local function caption(s,kind)
+    if kind==-1 or kind==0 then s=G.english_label(s) end
     if kind==-1 then s=index_name(s) end
     if kind==11 then
         local left,body,right=s:match('^(«?)(.-)(»?%.?)$')
-        if left then return left..label(body)..right end
+        if left then return left..G.english_label(label(body))..right end
     end
     if kind~=3 and (s:find('^The ') or s:find('^Age of ') or s:find('^Эпоха ')) then s=G.epoch(s) end
     if kind==0 or kind==2 or kind==3 or kind==-1 then
@@ -345,6 +591,7 @@ local function caption(s,kind)
         if capital then s=G.cap(s) end
         s=s:gsub(' the (.-)%-переплётный кодекс',function(m) return ' — кодекс с переплётом из '..G.gen(m) end)
         s=s:gsub(' the ', ', '):gsub(' , ', ', ')
+        if kind==2 then s=s:gsub(', small бронза сапог([%.]?)$',', маленький бронзовый сапог%1') end
         s=undead(s)
         s=s:gsub('^zombie ','зомби — '):gsub('^Zombie ','Зомби — ')
         s=s:gsub('^Untitled','Без названия')
@@ -360,22 +607,22 @@ local function when(s)
     return (s:gsub('^In (%d+),$','В %1 году'):gsub('^In a time before time,$','В незапамятные времена'))
 end
 local creatures={}
-for _,noun in ipairs(G.words('исчадие чудище огрица урод титан создание гигант вампир исполин великан громила зверь дьявол карга чудовище человек демон огр ужас существо дракон дух призрак рух дварф',' ')) do
+for _,noun in ipairs(G.words('исчадие чудище огрица урод титан создание гигант вампир исполин великан громила зверь дьявол карга чудовище человек женщина мужчина демон огр ужас существо дракон дух призрак рух дварф',' ')) do
     creatures[noun]=true
 end
 local neuter={['исчадие']=true,['чудище']=true,['создание']=true,['чудовище']=true,['существо']=true}
-local function creature_case(s,lead)
+local function creature_case(s,lead,governed)
     local adj,noun,rest=s:match('^([^ ]+) ([^ %.,!%?]+)(.*)$')
-    if not noun or not creatures[noun] or G.lower(adj)~=adj then return s end
+    if not noun or not creatures[noun] or not adj:match('^[абвгдеёжзийклмнопрстуфхцчшщъыьэюя%-]+$') then return s end
     local ix
-    if lead:match('от руки$') or lead:match('от натиска$') or lead:match('от выстрела$')
+    if governed==2 or lead:match('от руки$') or lead:match('от натиска$') or lead:match('от выстрела$')
        or lead:find('^разбивает ') or lead:find('^рассекает ') then
         if adj:find('[ое]го$') or adj:find('[ое]й$') then ix=2 end
-    elseif lead:match('стычку с$') or lead:match('схватку с$') or lead:match('сражается с$') then
+    elseif governed==5 or lead:match('стычку с$') or lead:match('схватку с$') or lead:match('сражается с$') then
         if adj:find('[иы]м$') or adj:find('[ое]й$') then ix=5 end
-    elseif lead:match('помогает$') or lead:match('в дар$') then
+    elseif governed==3 or lead:match(' к$') or lead:match('помогает$') or lead:match('в дар$') then
         if adj:find('[ое]му$') or adj:find('[ое]й$') then ix=3 end
-    elseif lead:match('встречает$') or lead:match('нападает.- на$') or lead:match('убивает$') or lead:match('побеждает$') then
+    elseif governed==4 or lead:match('встречает$') or lead:match('нападает.- на$') or lead:match('убивает$') or lead:match('побеждает$') then
         if adj:find('[ую]ю$') or adj:find('[ое]го$') then
             ix=4
             if neuter[noun] then adj=adj:gsub('ого$','ое'):gsub('его$','ее')
@@ -383,8 +630,10 @@ local function creature_case(s,lead)
         end
     end
     if not ix then return s end
+    if adj~='большой' then adj=adj:gsub('([щшчж])ой$','%1ей') end
     return adj..' '..G.inflect(noun,ix)..rest
 end
+G.creature_descriptor=creature_case
 local function unnamed(s)
     for _,lead in ipairs({'гибнет от руки','спасается от натиска','гибнет от выстрела','вступает в стычку с'}) do
         if s:sub(1,#lead+1)==lead..' ' then
@@ -400,7 +649,8 @@ local function localized(parts,idx)
     local right=parts[idx+1]
     local k=p.kind
     if p.link>=0 then
-        if k==3 then
+        if k==3 or (k==-1 and left and left.link<0 and
+            (left.raw:find('свиток$') or left.raw:find('переплётный кодекс$'))) then
             local name=book(p.id)
             if name then
                 local prefix=s:sub(1,1)=='«' and '' or '«'
@@ -410,8 +660,13 @@ local function localized(parts,idx)
                 s='«'..name..close..tail
             end
         end
-        if k==0 and left and left.link<0 then s=creature_case(s,left.raw) end
+        if k==0 and left and left.link<0 then
+            s=creature_case(G.english_label(s,left.raw),left.raw)
+        end
         s=caption(s,k)
+        if k==0 and s:find('^зомби ') then
+            s=raised_label(s,left and left.link<0 and left.raw or '')
+        end
         if k==0 and right and right.raw=='ревнует.' then s=s:gsub("'s$",'') end
         if left and (left.raw=='was created in' or left.raw=='was stored in') then s='«'..s..'»' end
         if left and left.raw=='in' and idx>=4 and parts[idx-3].raw=='was stored in' then s='«'..s..'»' end
@@ -420,6 +675,29 @@ local function localized(parts,idx)
         if right and (right.raw=='was created in' or right.raw=='was lost in') and not s:find('«',1,true) then s='«'..s..'»' end
         if left and left.raw:find('and получил звание as ',1,true) then s='«'..s:gsub('%.$','')..'».' end
         return s
+    end
+    if s:find('^This — легендарное изделие') then s=s:gsub('^This ','Это ') end
+    if not left and not right and (s:find('The musician ',1,true) or s:find('The instrument has ',1,true)) then
+        local instrument=G.legend_instrument(s)
+        if instrument then return instrument end
+    end
+    if s=='Убийцаs' then return 'Убийцы' end
+    if s:find('Событие носит имя «',1,true) then
+        s=s:gsub('Событие носит имя «([^«»]+)»',function(n) return 'Событие носит имя «'..label(n)..'»' end)
+    end
+    s=G.english_prose(s)
+    if s:find('^пишет сочинение «.+» в$') and s:find('[a-zA-Z]') then
+        s=s:gsub('«(.+)»',function(book) return '«'..G.booktitle(book)..'»' end)
+    end
+    if s:find('случай)',1,true) or s:find(' набег на ',1,true) then
+        s=s:gsub('(%d+)([a-z]+) ([^ ]+)',function(n,ending,what)
+            if (what=='набег' or what:find('^случай%)')) and (ending=='st' or ending=='nd' or ending=='rd' or ending=='th') then
+                return n..'-й '..what
+            end
+        end)
+    end
+    if s:find('^Age of ') or s:find('^The Age of ') then
+        s=s:gsub('^(.-) — время,',function(age) return G.epoch(age)..' — время,' end)
     end
     if left and left.kind==1 then
         s=s:gsub('^— Тёмный ямы%.$','— тёмные ямы.'):gsub('^— Тёмный крепость%.$','— тёмная крепость.')
@@ -439,17 +717,37 @@ local function localized(parts,idx)
         return '. Место написания —'
     end
     if idx==1 and right and (right.kind==1 or right.kind==4) then
+        if s:find(': %d+ —$') or s:find('%(%d+%) —$') then return tally(s) end
         local num,who=s:match('^([^ ]+) (.+) in$')
         local count=num and G.d.num[num]
-        if count then return who..' ('..count..') —' end
+        if count then return tally(who..' ('..count..') —') end
     end
     if s:find('^as "the ') then s=assumed(s) end
     if s=='formed a false friendship where each used the other for information in' then
         return 'притворяются друзьями, чтобы выведать друг у друга тайны в'
     end
     if s:find('Товар — ',1,true) then s=goods(s) end
-    if left and left.kind==0 then
+    if left and (left.kind==0 or left.link>=0 and left.kind==-1 and s:find(', род%.')) then
         s=s:gsub('^son,','сын,'):gsub('^daughter,','дочь,')
+    end
+    if s:find('^был легендарным .+ пергаментный свиток%.$') then return material(s) end
+    local sheet=s:match('^был легендарным (.+) свиток%.$')
+    if sheet and not sheet:find('[a-zA-Z]') then
+        local desc=sheet=='пергамент' and 'пергаментный свиток' or 'свиток из '..G.gen(sheet)
+        return '— легендарное изделие: '..desc..'.'
+    end
+    if s:find('свиток ',1,true) then
+        s=s:gsub('свиток верёвочного тростника','свиток из верёвочного тростника')
+           :gsub('свиток папируса','свиток из папируса')
+    end
+    if s:find('верёвочный тростник headwear',1,true) then
+        s=s:gsub('верёвочный тростник headwear','головные уборы из верёвочного тростника')
+    end
+    if s:find('^and шантажировал раскрытием растраты используя должность ') then
+        local position=s:match('должность (.-) of$')
+        if position and G.terms.occupation[position] and right and right.kind==6 then
+            return 'Шантажист грозит предать огласке растрату на посту '..G.gen(G.terms.occupation[position])..' в сообществе'
+        end
     end
     if s:find('их son',1,true) or s:find('их daughter',1,true) then
         s=s:gsub('их son%.','их сын.'):gsub('их daughter%.','их дочь.')
@@ -475,6 +773,19 @@ local function localized(parts,idx)
         end)
     end
     if s:find('»»',1,true) then s=s:gsub('«([^«»]+)«([^«»]+)»»','«%1"%2"»') end
+    -- The page header is derived from this prose. A title can be entirely
+    -- Cyrillic and still need the same declension as its codex index entry.
+    if s:find('» объёмом в ',1,true) then
+        s=s:gsub('«([^«»]+)» объёмом в ',function(title)
+            return '«'..G.booktitle(title)..'» объёмом в '
+        end)
+    end
+    if s:find('сочинение «',1,true) or s:find('^создаёт «') then
+        s=s:gsub('«([^«»]+)»',function(title)
+            local value=G.booktitle(title):gsub('[«»]','"')
+            return '«'..value..'»'
+        end)
+    end
     if not s:find('[A-Za-z]') and not s:find('слоновая кость',1,true) and not s:find('слоновая костяное',1,true) and not s:find('встретился',1,true) and not s:find('местом."',1,true) and not s:find('авторством',1,true) and not s:find('Текст',1,true) and not s:find('Глава ',1,true) and not s:find('проза',1,true) and not s:find(',.',1,true) and not s:find('кодекс',1,true) and not s:find('Валки',1,true) and not s:find('непревзойдённым',1,true) and not s:find('Произведение',1,true) then return s end
     if idx==1 then s=when(s) end
     if s=='was stored in' then
@@ -488,7 +799,9 @@ local function localized(parts,idx)
     if s=='by' and idx>=3 and parts[idx-2].raw=='was created in' then return '. Создатель —' end
     if s=='встретился' and right and right.raw:match('^the ') then return 'проводит встречу. Собеседник —' end
     if s:match('^and получил звание as ') then
-        return s:gsub('^and получил звание as (.-) of$','В результате встречи присвоено звание «%1» в организации')
+        return (s:gsub('^and получил звание as (.-) of$',function(position)
+            return 'В результате встречи присвоено звание «'..G.legend_office(position)..'» в организации'
+        end))
     end
     s=s:gsub('became obsessed with [a-z]+ own mortality and sought to extend [a-z]+ life by any means due to envy of those that live on%.','из зависти к бессмертным не может избавиться от мыслей о смерти и ищет любой способ продлить свою жизнь.')
     s=s:gsub(', one kill',', убийств — 1'):gsub(', (%d+) kills',', убийств — %1')
@@ -524,6 +837,8 @@ local plural_verb={
     ['заменяет']='заменяют',['делает']='делают',['воздвигает']='воздвигают',
     ['проламывает']='проламывают',['создаёт']='создают',['начинает']='начинают',
     ['учреждает']='учреждают',['вступает']='вступают',['возвращается']='возвращаются',
+    ['переезжает']='переезжают',['исполняет']='исполняют',['восстанавливает']='восстанавливают',
+    ['покупает']='покупают',['разрушает']='разрушают',
     ['становится']='становятся',['предлагает']='предлагают',['заключает']='заключают',
     ['подвешивает']='подвешивают',['проводит']='проводят',['привлекает']='привлекают',
 }
@@ -551,7 +866,36 @@ local function agree_group(parts)
         end
     end
 end
-local function paragraph(box,parts)
+-- The same tale has separate renderings in the list of performances and
+-- in the ceremony. The latter has links for both people and both places.
+local function story_of_shot(p)
+    if #p==5 and p[2].kind==6 and p[4].kind==1 and p[3].link<0 and p[5].link<0 then
+        local target,shooter,site,region,season,year=p[3].new:match(
+            '^held the story of the shooting of (.-) by (.-) in (.-) in (.-) in (the [a-z ]+) of (%d+) in$')
+        local event=p[5].new:match('^as part of (.+)%.$')
+        if not (event and season and G.d.when[season]) then return end
+        local date=G.uncap(G.d.when[season])..' '..year..' года'
+        p[3].new='представляет сказание на празднике «'..event..'» в поселении'
+        p[4].new='«'..p[4].new..'».'
+        p[5].new='Дело происходит '..date..' в поселении «'..site..'» в краю «'..region
+            ..'». Цель выстрела — '..G.english_label(without(target))..', стрелок — '..G.english_label(without(shooter))..'.'
+    elseif #p==13 and p[6].kind==0 and p[8].kind==0 and p[10].kind==1 and p[12].kind==4
+        and p[5].link<0 and p[7].new=='by' and p[9].new=='in' and p[11].new=='in' and p[13].link<0 then
+        local lead=G.trim(p[5].new):match('^(.-) The event featured a telling of the story of the shooting of$')
+        local season,year,work=p[13].new:match('^in (the [a-z ]+) of (%d+), costumes, banners and a recital of (.+)%.$')
+        if not (lead and season and G.d.when[season]) then return end
+        p[5].new=lead..' Звучит рассказ о выстреле. Цель —'
+        p[6].new=G.trim(p[6].new)..','
+        p[7].new='стрелок —'
+        p[8].new=G.trim(p[8].new)..'.'
+        p[9].new='Дело происходит в поселении'
+        p[10].new='«'..p[10].new..'»'
+        p[11].new='в краю'
+        p[12].new='«'..p[12].new..'»'
+        p[13].new=G.uncap(G.d.when[season])..' '..year..' года. В обряде используют костюмы и знамёна. Читают произведение «'..G.booktitle(work)..'».'
+    end
+end
+local function paragraph(box,parts,journal,work,card)
     if #parts==0 then return false end
     local changed=false
     for i,p in ipairs(parts) do
@@ -561,6 +905,7 @@ local function paragraph(box,parts)
     if parts[1].new:find('Автор',1,true) or parts[1].new:find('Текст',1,true) then
         G.legend_chapters(parts)
     end
+    if work and parts[1].link<0 then parts[1].new=work_heading(parts[1].new,work) end
     for i,p in ipairs(parts) do
         local prev=parts[i-1]
         if prev and p.kind==0 and prev.new:match('[%.%!%?]$') then
@@ -574,7 +919,17 @@ local function paragraph(box,parts)
             end
         end
     end
+    story_of_shot(parts)
+    G.annals(parts,journal and not journal.artifact and journal or nil)
+    for i,p in ipairs(parts) do
+        local prev=parts[i-1]
+        if p.kind==6 and prev and prev.new:find('^Шантажист грозит предать огласке растрату на посту ') then
+            p.new='«'..p.new:gsub('%.$','')..'».'
+        end
+    end
     agree_group(parts)
+    if card then artifact_paragraph(parts,card) end
+    if journal then journal:observe(parts) end
     for i,p in ipairs(parts) do
         if p.new~=p.raw then
             substitute(box,p,p.new)
@@ -583,12 +938,12 @@ local function paragraph(box,parts)
     end
     return changed
 end
-local function translate(box)
+local function translate(box,journal,work,card)
     local p={}
     local current,changed=nil,false
     for i,w in ipairs(box.word) do
         if w.flags.NEW_LINE or w.flags.BLANK_LINE then
-            changed=paragraph(box,p) or changed
+            changed=paragraph(box,p,journal,work,card) or changed
             p={}
             current=nil
         end
@@ -596,14 +951,17 @@ local function translate(box)
         local k=w.link_index
         if not current or k~=current.link then
             local kind=k>=0 and k<#box.link and box.link[k].type or -1
-            current={link=k,kind=kind,tmp={},first=i,last=i,id=kind==3 and box.link[k].id or nil}
+              local ref=k>=0 and k<#box.link and kind>=-1 and kind<=7
+            current={link=k,kind=kind,tmp={},first=i,last=i,id=ref and box.link[k].id or nil}
+            if kind==7 then current.structure=box.link[k].subid end
             p[#p+1]=current
         end
         current.tmp[#current.tmp+1]=w.str
         current.last=i
         end
     end
-    changed=paragraph(box,p) or changed
+    changed=paragraph(box,p,journal,work,card) or changed
+    if journal then changed=journal:finish(box,substitute) or changed end
     if changed then box.current_width=0 end
     return changed
 end
@@ -627,6 +985,7 @@ local function artifact(box,title)
     end
     local top=paras[1] or ''
     local name,desc=top:match('^(.-) — легендарное изделие: (.+)%.$')
+    if name=='Это' and title:find('^Без названия, ') then return 'Без названия, '..desc end
     if not name then
         name,desc=top:match('^(.-) — легендарный (кодекс .+)%.$')
     end
@@ -670,6 +1029,7 @@ local function artifact(box,title)
     return title
 end
 local function enter(scr)
+    G.chronicle.step()
     local index=scr.active_page_index
     if index<0 or index>=#scr.page then return end
     local page=scr.page[index]
@@ -684,11 +1044,17 @@ local function enter(scr)
     if state and state.page==page and state.size==#box.word and state.title==page.header and state.first==box.word[0] then return end
     local header=page.header
     local title=material(caption(header,-1))
-    translate(box)
+    local work=page.mode==4 and page_title(box)
+    local card
+    if page.mode==3 then
+        local ok,record=pcall(artifact_page,scr,page)
+        if ok then card=record end
+    end
+    translate(box,G.chronicle.page(scr,page),work,card)
     if page.mode==3 or page.mode==4 then title=artifact(box,title) end
     if title~=header then page.header=title end
     last[index]={page=page,size=#box.word,title=title,first=box.word[0]}
 end
-return {legends=enter,legend_list=list_draw,legend_item_text=art_text,legend_number=event_number,legend_creature=creature_case,legends_clear=function() last={} titles={} descriptions={} codex_index=nil end, translate_label=label,artifact_book=book}
+return {legends=enter,legend_list=list_draw,legend_item_text=art_text,legend_number=event_number,legend_creature=creature_case,legends_clear=function() last={} titles={} descriptions={} codex_index=nil G.chronicle.clear() G.clear_subjects() end, translate_label=label,artifact_book=book}
 end
 

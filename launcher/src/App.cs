@@ -18,8 +18,8 @@ using Path=System.IO.Path;
 [assembly: AssemblyTitle("Dwarf Fortress · Русская локализация")]
 [assembly: AssemblyDescription("Установка русской локализации в Dwarf Fortress для Steam")]
 [assembly: AssemblyProduct("DF-RU для Steam")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace FortressRu {
     internal sealed class View {

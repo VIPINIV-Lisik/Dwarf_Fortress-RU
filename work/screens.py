@@ -1,9 +1,67 @@
 from common import *
 import subprocess, time, socket, argparse
 QA=W/'uitest'
+def verify_overlay(folder):
+    """A completed input script can still be running without the translation."""
+    for filename in ('stderr.log','capture.log'):
+        path=folder/filename
+        if not path.is_file():continue
+        for row in path.read_bytes().split(b'\n'):
+            if re.search(rb'(?:ru-(?:local|view)(?:\.lua:\d+)?: |df-ru/adaptation/[^\r\n]+\.lua:\d+: )',row):
+                raise RuntimeError(f'{path}: {row.decode("utf8",errors="replace")}')
+
+def verify_finished(folder):
+    """A failed action can be followed by a successful quit in the same plan."""
+    status=(folder/'status.txt').read_text('utf8',errors='replace')
+    errors=[line for line in status.splitlines() if line.startswith(('ERROR ','timed out'))]
+    summary=json.loads((folder/'summary.json').read_text('utf8'))
+    if errors or not status.rstrip().endswith('test finished') or summary['rc']!=666:
+        label=errors[0] if errors else status.rstrip()[-170:]
+        raise RuntimeError(f'{folder.name}: incomplete capture ({summary["rc"]}) {label}')
+
+def legend_counts(trial):
+    assert trial.isalnum()
+    home=read(W/'screens'/trial/'homeL.txt').split('\n')
+    return (0,*(int(home[16+3*i].split()[-1]) for i in range(1,10)))
+
+def legend_plan(counts,sections=None,pages=None,wide=False):
+    """Recreate a Legends walk at 160 or 192 columns from an existing index."""
+    plan=(W/'testplans/inspectEnglish.txt').read_text('ascii').split('tab 0')[0].splitlines()
+    # The menu and index are centred. Entries in the opened list stay left aligned.
+    offset=16 if wide else 0
+    if wide:
+        plan=[re.sub(r'^click (\d+) ',lambda m:'click '+str(int(m[1])+offset)+' ',s) for s in plan]
+    if counts[1]>5000:
+        plan=[s.replace('choose_game_type 420','choose_game_type 9000').replace('legends/Default 420','legends/Default 9000') for s in plan]
+        plan.insert(plan.index('snap homeL'),'wait 350')
+    for i in range(9,0,-1):
+        if sections and i not in sections:continue
+        if pages and i not in pages:continue
+        n=counts[i]
+        if not n:continue
+        mode={6:12,7:6}.get(i,i)
+        # The tab changes before the previous category has been repainted.
+        # Let both the home grid and the section heading settle before capture.
+        plan.extend(['tab 0','wait 16',f'snap homeAt{i}',f'click {55+offset} {15+3*i}','wait 36',f'snap listL{i}'])
+        for j in (sorted(pages[i]) if pages else range(n)):
+            if not 0<=j<n:raise ValueError((i,j,n))
+            pos=max(0,min(j//17*17,n-17))
+            plan.append(f'legpos {mode} {pos}')
+            if j%17==0 or j==n-1:plan.append(f'snap L{i}at{pos}i{j}')
+            plan.extend([f'click 9 {13+3*(j-pos)}',f'legend lex{i}p{j} {mode} {j}'])
+            if pages or j==0 or j==n-1:plan.append(f'snap opened{i}p{j}')
+    return '\n'.join(plan+['quit'])
+
 def folder(world):
     return W/('uitest'+(str(world) if world!=20701 else ''))
-def prep(game,world,local,lean=False):
+def menu_save(name):
+    assert re.fullmatch('gameWorld[0-9]+[A-Za-z0-9]+',name)
+    info=json.loads((REP/f'world-{name}.json').read_text('utf8'))
+    saved=(W/info['file']).parent
+    assert saved.parent==W/f'leanqa_empty_{name}/save' and re.fullmatch(r'region\d+',saved.name)
+    assert saved.resolve()==saved and digest(saved/'world.dat')==info['world_sha256']
+    return saved
+def prep(game,world,local,lean=False,generated=None):
     assert QA.resolve().is_relative_to(W)
     if not QA.exists():
         def skip(d,files):
@@ -23,6 +81,13 @@ def prep(game,world,local,lean=False):
         path=W/'QAone/DF-RU-53.18/Game/save/region1'
         assert (path/'world.sav').is_file(),path
         if not (QA/'save'/path.name).exists():shutil.copytree(path, QA/'save'/path.name)
+    elif generated:
+        assert generated.resolve().is_relative_to(W/'staging/world-check') or (
+            generated.resolve()==generated and generated.parents[2]==W and generated.parent.name=='save'
+            and re.fullmatch('leanqa_empty_gameWorld[0-9]+[A-Za-z0-9]+',generated.parents[1].name))
+        target=QA/'save'/generated.name
+        if not target.is_dir():shutil.copytree(generated,target)
+        assert digest(target/'world.dat')==digest(generated/'world.dat')
     elif world:
         path=TEST/'save'/('region'+str(world))
         if not path.is_dir():path=W/'test-test/save'/path.name
@@ -99,19 +164,62 @@ if __name__=='__main__':
     a.add_argument('--verify-stock',action='store_true')
     a.add_argument('--plain',action='store_true')
     a.add_argument('--world',type=int,default=20701)
+    a.add_argument('--generated',help='Use a saved test world from work/world_check.py')
+    a.add_argument('--menu-source',help='Open a copy of the isolated world checked by test_menu_world.py')
     a.add_argument('--trial',required=True)
     a.add_argument('--plan',default='snap menu')
     a.add_argument('--file',default='')
+    a.add_argument('--finish',action='store_true',help='Quit after the last step of an older interactive plan')
+    a.add_argument('--index-from',help='Walk every Legends page using an existing homeL capture')
+    a.add_argument('--verify-local',action='store_true',help='Check the portable save location and loaded region before replaying Legends')
+    a.add_argument('--legend-facts',nargs='+',choices=('aliases','inlays'),
+                   help='Record the original world facts alongside a local Legends replay')
+    a.add_argument('--legend-fps',type=int,choices=(16,48,96),help='Temporary graphics frame cap for the local Legends replay')
+    a.add_argument('--sections',type=int,nargs='+',choices=range(1,10),help='Limit a diagnostic walk to selected list IDs')
+    a.add_argument('--pages',nargs='+',help='Inspect individual Legends entries such as lex2p31 lex1p412')
+    a.add_argument('--menu-years',type=int,choices=(5,50,100,250,500),help='Generate and reopen a world in the fresh test menu')
     a.add_argument('--limit',type=int,default=400)
     args=a.parse_args()
+    if args.verify_local and not (args.index_from and args.lean):
+        a.error('--verify-local needs --index-from and --lean')
+    if args.legend_facts and not (args.index_from and args.lean and args.local):
+        a.error('--legend-facts needs --index-from, --lean and --local')
+    if args.legend_fps and not (args.index_from and args.lean):
+        a.error('--legend-fps needs --index-from and --lean')
+    pages={}
+    if args.pages:
+        if not args.index_from or args.sections:a.error('--pages needs --index-from without --sections')
+        for key in args.pages:
+            m=re.fullmatch(r'lex([1-9])p([0-9]+)',key)
+            if not m:a.error('Invalid page name '+key)
+            pages.setdefault(int(m[1]),set()).add(int(m[2]))
     QA=folder(args.world)
     if args.lean:QA=W/('leanqa'+str(args.world))
+    generated=None
+    if args.generated:
+        assert args.lean and not args.fresh and args.generated.isalnum() and args.world>91
+        source=W/'staging/world-check'/args.generated
+        result=json.loads((source/'qa/generation.json').read_text('utf8'))
+        assert result['world']==args.world and 'exported' in result['times']
+        generated=source/f'save/region{args.world}'
+        assert (generated/'world.dat').stat().st_size==result['world_size']>0
+        QA=W/('leanqa_world_'+args.generated)
+        # A long control capture and its localised counterpart must not
+        # replace each other's plan, log or game files.
+        if args.index_from and args.local:QA=QA.with_name(QA.name+'_ru')
+        if pages:QA=QA.with_name(QA.name+'_inspect')
+    if args.menu_source:
+        name=args.menu_source
+        assert args.lean and not args.fresh and not args.generated
+        generated=menu_save(name)
+        QA=W/('leanqa_menu_'+name+('_ru' if args.local else ''))
+        if pages:QA=QA.with_name(QA.name+'_inspect')
     if args.fresh:
         assert args.lean and not args.world and re.fullmatch('[A-Za-z0-9]+',args.trial)
         QA=W/('leanqa_empty_'+args.trial)
         assert not QA.exists()
     start_wall=time.time()-0.1
-    prep(args.game,args.world,args.local,args.lean)
+    prep(args.game,args.world,args.local,args.lean,generated)
     if args.lean:
         assert 800<=args.x<=3000 and 600<=args.y<=1700
         data=(QA/'prefs/init.txt').read_text('ascii')
@@ -153,8 +261,70 @@ if __name__=='__main__':
     if args.plain:
         db=QA/'df-ru/phrases.txt'
         db.write_bytes(b'\r\n'.join(x for x in db.read_bytes().splitlines() if not x.startswith(b'T\t'))+b'\r\n')
+    if args.menu_years:
+        assert args.fresh and not args.file and not args.index_from and args.x==1280 and args.y==800
+        x=6+22*(5,50,100,250,500).index(args.menu_years)
+        template=(W/'testplans/gameWorld50.txt').read_text('ascii')
+        assert template.count('click 28 9')==1
+        args.plan=template.replace('click 28 9',f'click {x} 9').replace('snap gen50',f'snap gen{args.menu_years}')
+    if args.index_from:
+        assert not args.file and args.world>91
+        args.plan=legend_plan(legend_counts(args.index_from),args.sections,pages,wide=(args.x,args.y)==(1920,1080))
+        if args.verify_local:
+            region=generated.name if generated else f'region{args.world}'
+            assert re.fullmatch('region[0-9]+',region) and (QA/'save'/region/'world.dat').is_file()
+            # Pick the physical test save even when the list also contains
+            # other folders. Check the in-memory region before opening pages.
+            args.plan,n=re.subn(r'^click (?:59|75) 36$',f'picklocal {region}',args.plan,count=1,flags=re.M)
+            assert n==1 and args.plan.count('snap homeL')==1
+            args.plan=args.plan.replace('snap homeL',f'savecheck {region}\nsnap homeL')
+        if args.legend_facts:
+            assert args.plan.count('snap homeL')==1
+            dest=QA/'qa/legend_probe.lua'
+            assert dest.resolve()==dest and dest.is_relative_to(W)
+            assert not dest.exists() or dest.stat().st_nlink==1
+            shutil.copyfile(W/'legend_probe.lua',dest)
+            steps=['snap homeL']+['recordfacts '+x for x in dict.fromkeys(args.legend_facts)]
+            args.plan=args.plan.replace('snap homeL','\n'.join(steps))
     if args.file:
         assert args.file.isalnum()
-        args.plan=(W/'testplans'/(args.file+'.txt')).read_text('ascii')
+        args.plan=(W/'testplans'/(args.file+'.txt')).read_text('ascii').rstrip('\r\n')
+    if args.finish and not args.plan.strip().endswith('quit'):
+        args.plan=args.plan.rstrip()+'\nquit'
+    if 'samples facets ' in args.plan:
+        from test_gem_items import fixture
+        fixture(QA)
+    if 'samples nature ' in args.plan:
+        from test_natural_items import fixture
+        fixture(QA)
+    if 'mintprobe ' in args.plan:
+        from coin_samples import coin_samples
+        samples=list(coin_samples())
+        assert samples
+        (QA/'qa/mint-cards.tsv').write_bytes(enc('\n'.join(samples)+'\n'))
     write(QA/'qa/plan.txt',args.plan.replace(';','\n')+'\n')
-    run(args.trial,args.limit)
+    if generated:
+        path=QA/'save'/generated.name
+        def hashes(p):
+            return {f.relative_to(p):digest(f) for f in p.rglob('*') if f.is_file() and f.suffix!='.log'}
+        initial=hashes(generated)
+        assert initial==hashes(path)
+    if args.legend_fps:
+        prefs=QA/'prefs/init.txt'
+        original=prefs.read_bytes()
+        adjusted,n=re.subn(rb'\[G_FPS_CAP:\d+\]',b'[G_FPS_CAP:%d]'%args.legend_fps,original)
+        assert n==1
+        try:
+            prefs.write_bytes(adjusted)
+            run(args.trial,args.limit)
+        finally:
+            prefs.write_bytes(original)
+    else:
+        run(args.trial,args.limit)
+    if generated:
+        assert initial==hashes(path)==hashes(generated)
+        print('Verified unchanged world:',len(initial),'files')
+    if args.game=='build' and args.local:
+        verify_overlay(W/'screens'/args.trial)
+    if args.finish:
+        verify_finished(W/'screens'/args.trial)

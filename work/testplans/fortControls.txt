@@ -1,0 +1,70 @@
+snap main
+click 77 45
+wait 22
+snap options
+game menu settings
+click 31 1
+wait 9
+snap bindings
+click 10 10
+wait 12
+fortkeys fortKeys
+fortkeys scroll 0
+wait 6
+snap fort0
+game stfort0 settings
+fortkeys scroll 17
+wait 6
+snap fort17
+game stfort17 settings
+fortkeys scroll 34
+wait 6
+snap fort34
+game stfort34 settings
+fortkeys scroll 51
+wait 6
+snap fort51
+game stfort51 settings
+fortkeys scroll 68
+wait 6
+snap fort68
+game stfort68 settings
+fortkeys scroll 85
+wait 6
+snap fort85
+game stfort85 settings
+fortkeys scroll 102
+wait 6
+snap fort102
+game stfort102 settings
+click 10 13
+wait 12
+fortkeys buildKeys
+fortkeys scroll 0
+wait 6
+snap build0
+game stbuild0 settings
+fortkeys scroll 17
+wait 6
+snap build17
+game stbuild17 settings
+fortkeys scroll 34
+wait 6
+snap build34
+game stbuild34 settings
+fortkeys scroll 51
+wait 6
+snap build51
+game stbuild51 settings
+fortkeys scroll 68
+wait 6
+snap build68
+game stbuild68 settings
+fortkeys scroll 85
+wait 6
+snap build85
+game stbuild85 settings
+click 9 7
+wait 9
+snap again
+quit

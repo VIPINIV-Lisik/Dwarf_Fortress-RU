@@ -26,6 +26,6 @@ def check(src):
     (REP/'tab-miss.tsv').write_text(to_tsv([(str(i),*v) for i,v in sorted(miss.items())]),'utf8')
     for i,v in sorted(miss.items())[:12]:print(i,*v)
     assert verified and not miss
-    if src.startswith('tryTabs'):assert len(verified)==16544 and len(actual)==7046
+    if src.startswith(('tryTabs','playTabs')):assert len(verified)==16544 and len(actual)==7046
 if __name__=='__main__':check(sys.argv[1] if len(sys.argv)>1 else 'tryTabs1')
 

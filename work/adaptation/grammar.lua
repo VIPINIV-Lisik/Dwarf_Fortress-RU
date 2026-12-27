@@ -58,22 +58,41 @@ function G.detect(s,sex)
     return sex==0 and 2 or sex==1 and 1 or 3
 end
 local keys={m=1,f=2,n=3,p=4}
-local want={app=true,bp=true,facet=true,skill=true,value=true,mact=true,job=true,reason=true,shift=true,mind=true,pref=true,coll=true,chin=true,death=true,wound=true,body=true,conflict=true,has=true,cverb=true,cverb2=true,app_post=true,injury=true,when=true,whenl=true,feat=true,dream=true,app_have=true,mod=true,dispute=true,story=true,sph=true}
+local want={coin_action=true,coin_pose=true,coin_shape=true,item_tint=true,item_dye=true,stain_species=true,
+    species_intro=true,species_brief=true,app=true,bp=true,facet=true,skill=true,value=true,mact=true,job=true,reason=true,shift=true,mind=true,pref=true,coll=true,chin=true,death=true,wound=true,body=true,conflict=true,has=true,cverb=true,cverb2=true,app_post=true,injury=true,when=true,whenl=true,feat=true,dream=true,app_have=true,mod=true,dispute=true,story=true,sph=true}
 want.num=true
+want.former_action=true
 want.buildru=true
 want.ordf=true
 want.chapter=true
 want.office=true
+want.profession=true
+want.peoples=true
 want.harvest=true
+want.harvest_unit=true
+want.natural_m=true
+want.natural_f=true
+want.natural_n=true
+want.natural_unit=true
+want.gem_pair=true
+want.gem_shape=true
 want.ages=true
+want.terrain=true
 want.era_beast=true
 want.sph_n=true
 want.sph_i=true
+want.emo_feels=true
+want.emo_is=true
 function G.load(path)
     local inp=assert(io.open(path,'rb'))
+    G.quotes={}
     for line in inp:lines() do
         local kind=line:sub(1,1)
-        if kind=='D' or kind=='R' or kind=='A' or kind=='C' or kind=='N' then
+        if kind=='T' then
+            -- Whole sentences only. First entry wins, as in the hook.
+            local source,target=line:match('^T\t([A-Z][^\t]+[.!?])\t([^\t\r]+)\r?$')
+            if source and not G.quotes[source] then G.quotes[source]=target end
+        elseif kind=='D' or kind=='R' or kind=='A' or kind=='C' or kind=='N' then
             local x=G.words(line:gsub('\r$',''),'\t')
             if kind=='D' and want[x[2]] then
                 local d=G.d[x[2]] or {}
@@ -215,6 +234,13 @@ function G.inflect(word,index)
         mods[j]=modifier
     end
     return word
+end
+function G.creature_form(name,index)
+    if index==2 then
+        local adj,noun=name:match('^([^ ]+)ое ([^ ]+)$')
+        if adj and (noun=='исчадие' or noun=='чудище') then return adj..'ого '..G.inflect(noun,2) end
+    end
+    return G.inflect(name,index)
 end
 function G.wrap(s,n)
     local out={}

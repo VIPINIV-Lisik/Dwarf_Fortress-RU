@@ -1,0 +1,285 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples gears
+checkshops buildings before
+fortroom roof inside
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_MACHINE
+wait 8
+key HOTKEY_BUILDING_FLOODGATE
+wait 8
+snap panelGate
+plotclick 1 14 14
+wait 17
+untiltile 86 7 text 6
+snap pickGate
+fortplacement dataGate
+click 98 14
+wait 12
+snap orderGate
+checkshops buildings stepGate
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_TRAP
+wait 9
+key HOTKEY_BUILDING_TRAP_TRIGGER
+wait 12
+snap emptyPlate
+click 117 9
+wait 12
+fortplacement plateSettings
+snap panelWater
+plotclick 2 14 14
+wait 17
+untiltile 86 7 text 6
+snap pickWater
+fortplacement dataWater
+click 98 14
+wait 12
+snap orderWater
+checkshops buildings stepWater
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_CONSTRUCTION
+wait 8
+key HOTKEY_BUILDING_GRATE_FLOOR
+wait 8
+snap panelGrate
+plotclick 3 14 14
+wait 17
+untiltile 86 7 text 6
+snap pickGrate
+fortplacement dataGrate
+click 98 14
+wait 12
+snap orderGrate
+checkshops buildings stepGrate
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_TRAP
+wait 9
+key HOTKEY_BUILDING_TRAP_TRIGGER
+wait 12
+click 131 6
+wait 8
+click 117 15
+wait 11
+fortplacement altSettings
+snap panelTrack
+plotclick 4 14 14
+wait 17
+untiltile 86 7 text 6
+snap pickTrack
+fortplacement dataTrack
+click 98 14
+wait 12
+snap orderTrack
+checkshops buildings stepTrack
+key D_JOBLIST
+wait 10
+closehelp
+wait 10
+snap jobs
+fortjobs earlyJobs
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 125
+key D_PAUSE
+wait 10
+key D_JOBLIST
+wait 9
+snap active
+fortjobs activeJobs
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 10
+closehelp
+wait 9
+snap working
+citizendump activeNames
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 700
+fortroomready
+wait 10
+snap completed
+checkshops buildings done
+plotclick 1 14 14
+wait 12
+untiltile 102 6 text 6
+snap viewGate
+game cardGate view_sheets
+world buildingGate buildings all 1
+key LEAVESCREEN
+wait 10
+plotclick 3 14 14
+wait 12
+untiltile 102 6 text 6
+snap viewGrate
+game cardGrate view_sheets
+world buildingGrate buildings all 3
+key LEAVESCREEN
+wait 10
+plotclick 4 14 14
+wait 12
+untiltile 102 6 text 6
+snap viewTrack
+game cardTrack view_sheets
+world buildingTrack buildings all 4
+key LEAVESCREEN
+wait 10
+plotclick 2 14 14
+wait 12
+untiltile 102 6 text 6
+snap viewWater
+game cardWater view_sheets
+world buildingWater buildings all 2
+world settingsWater buildings all 2 plate_info
+world flagsWater buildings all 2 plate_info flags
+click 133 12
+wait 16
+untiltile 6 6 text 8
+snap connectWater
+game linkWater view_sheets
+plotclick 1 14 14
+wait 17
+untiltile 96 12 text 8
+snap targetWater
+game targetWaterView view_sheets
+world queuedWater buildings all 2
+key LEAVESCREEN
+wait 10
+key D_JOBLIST
+wait 12
+closehelp
+wait 12
+untiltile 6 12 text 8
+snap jobsWater
+fortjobs dataJobsWater
+key LEAVESCREEN
+wait 11
+key D_PAUSE
+wait 1050
+fortroomready
+wait 12
+plotclick 1 14 14
+wait 17
+untiltile 102 6 text 8
+snap linkedWater
+game linkedWaterView view_sheets
+world linkedWaterB buildings all 1
+world gatePartWater buildings all 1 contained_items 1 item
+world sourcePartWater buildings all 2 contained_items 1 item
+world triggerPartWater buildings all 2 linked_mechanisms 0
+click 110 42
+wait 18
+untilcaption 46 10 245 171 168 226 160
+snap reverseWater
+game reverseWaterView view_sheets
+key LEAVESCREEN
+wait 11
+plotclick 2 14 14
+wait 15
+untiltile 102 6 text 8
+snap plateWater
+game plateWaterView view_sheets
+world plateWaterB buildings all 2
+world savedWater buildings all 2 plate_info
+world savedFlagsWater buildings all 2 plate_info flags
+click 110 42
+wait 15
+untilcaption 46 10 232 171 238 167
+snap switchWater
+game switchWaterView view_sheets
+key LEAVESCREEN
+wait 11
+plotclick 4 14 14
+wait 14
+untiltile 102 6 text 8
+snap beginTrack
+world settingsTrack buildings all 4 plate_info
+world flagsTrack buildings all 4 plate_info flags
+click 133 12
+wait 16
+untiltile 6 6 text 8
+snap connectTrack
+game linkTrack view_sheets
+plotclick 3 14 14
+wait 17
+untiltile 96 12 text 8
+snap targetTrack
+game targetTrackView view_sheets
+world queuedTrack buildings all 4
+key LEAVESCREEN
+wait 10
+key D_JOBLIST
+wait 12
+closehelp
+wait 12
+untiltile 6 12 text 8
+snap jobsTrack
+fortjobs dataJobsTrack
+key LEAVESCREEN
+wait 11
+key D_PAUSE
+wait 1050
+fortroomready
+wait 12
+plotclick 3 14 14
+wait 17
+untiltile 102 6 text 8
+snap linkedTrack
+game linkedTrackView view_sheets
+world linkedTrackB buildings all 3
+world gatePartTrack buildings all 3 contained_items 1 item
+world sourcePartTrack buildings all 4 contained_items 1 item
+world triggerPartTrack buildings all 4 linked_mechanisms 0
+click 110 42
+wait 18
+untilcaption 46 10 245 171 168 226 160
+snap reverseTrack
+game reverseTrackView view_sheets
+key LEAVESCREEN
+wait 11
+plotclick 4 14 14
+wait 15
+untiltile 102 6 text 8
+snap plateTrack
+game plateTrackView view_sheets
+world plateTrackB buildings all 4
+world savedTrack buildings all 4 plate_info
+world savedFlagsTrack buildings all 4 plate_info flags
+click 110 42
+wait 15
+untilcaption 46 10 224 165 232 243 226 170 160
+snap switchTrack
+game switchTrackView view_sheets
+key LEAVESCREEN
+wait 11
+checkshops buildings final
+fortroom roof restore
+collectreports reportsLog
+snap finished
+quit

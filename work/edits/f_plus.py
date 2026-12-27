@@ -42,8 +42,6 @@ def histories(t):
         ('{A} happened upon {B}.','{A} случайно встречает {B:acc}.'),
         ('{A} stopped working at {R} in {S}.','{A} оставляет работу в заведении «{R}» в {S:pre}.'),
         ('{A} stopped working at {R}.','{A} оставляет работу в заведении «{R}».'),
-        ('{A} was struck down by {B} with {I} in {C}.','{B} сражает {A:acc} в {C:pre}. Орудие убийства — {I}.'),
-        ('{A} was struck down by {B} with {I}.','{B} сражает {A:acc}. Орудие убийства — {I}.'),
         ('{A} was brought back from the dead by {B} as a {R} in {S}.','{B} возвращает {A:acc} из мира мёртвых в {S:pre}. Новый облик — {R}.'),
         ('{A} was brought back from the dead by {B} as an {R} in {S}.','{B} возвращает {A:acc} из мира мёртвых в {S:pre}. Новый облик — {R}.'),
         ('{A} was brought back from the dead by {B} in {S}.','{B} возвращает {A:acc} из мира мёртвых в {S:pre}.'),

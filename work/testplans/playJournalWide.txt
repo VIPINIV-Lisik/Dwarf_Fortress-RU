@@ -1,0 +1,387 @@
+snap title
+click 89 36
+wait 22
+click 75 36
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+key A_INV_LOOK
+wait 24
+closehelp
+wait 16
+snap pack
+bagitems bagRaw pack
+bagslot SHIELD
+wait 16
+snap shield
+bagitems bagRaw shield
+bagaction drop trace
+journalframe turns drop0
+journalframe turns drop1
+journalframe turns drop2
+journalframe turns drop3
+journalframe turns drop4
+journalframe turns drop5
+journalframe turns drop6
+journalframe turns drop7
+journalframe turns drop8
+journalframe turns drop9
+journalframe turns drop10
+journalframe turns drop11
+journalframe turns drop12
+journalframe turns drop13
+journalframe turns drop14
+journalframe turns drop15
+journalframe turns drop16
+journalframe turns drop17
+journalframe turns drop18
+journalframe turns drop19
+journalframe turns drop20
+journalframe turns drop21
+journalframe turns drop22
+journalframe turns drop23
+journalframe turns drop24
+journalframe turns drop25
+journalframe turns drop26
+journalframe turns drop27
+journalframe turns drop28
+journalframe turns drop29
+journalframe turns drop30
+journalframe turns drop31
+journalframe turns drop32
+journalframe turns drop33
+journalframe turns drop34
+journalframe turns drop35
+journalframe turns drop36
+journalframe turns drop37
+journalframe turns drop38
+journalframe turns drop39
+journalframe turns drop40
+journalframe turns drop41
+journalframe turns drop42
+journalframe turns drop43
+journalframe turns drop44
+journalframe turns drop45
+journalframe turns drop46
+journalframe turns drop47
+journalframe turns drop48
+journalframe turns drop49
+journalframe turns drop50
+journalframe turns drop51
+journalframe turns drop52
+journalframe turns drop53
+journalframe turns drop54
+journalframe turns drop55
+journalframe turns drop56
+journalframe turns drop57
+journalframe turns drop58
+journalframe turns drop59
+snap drop
+adreports messages drop
+wait 85
+key A_GROUND
+wait 35
+closehelp
+wait 30
+snap pickup
+gather SHIELD trace
+journalframe turns take0
+journalframe turns take1
+journalframe turns take2
+journalframe turns take3
+journalframe turns take4
+journalframe turns take5
+journalframe turns take6
+journalframe turns take7
+journalframe turns take8
+journalframe turns take9
+journalframe turns take10
+journalframe turns take11
+journalframe turns take12
+journalframe turns take13
+journalframe turns take14
+journalframe turns take15
+journalframe turns take16
+journalframe turns take17
+journalframe turns take18
+journalframe turns take19
+journalframe turns take20
+journalframe turns take21
+journalframe turns take22
+journalframe turns take23
+journalframe turns take24
+journalframe turns take25
+journalframe turns take26
+journalframe turns take27
+journalframe turns take28
+journalframe turns take29
+journalframe turns take30
+journalframe turns take31
+journalframe turns take32
+journalframe turns take33
+journalframe turns take34
+journalframe turns take35
+journalframe turns take36
+journalframe turns take37
+journalframe turns take38
+journalframe turns take39
+journalframe turns take40
+journalframe turns take41
+journalframe turns take42
+journalframe turns take43
+journalframe turns take44
+journalframe turns take45
+journalframe turns take46
+journalframe turns take47
+journalframe turns take48
+journalframe turns take49
+journalframe turns take50
+journalframe turns take51
+journalframe turns take52
+journalframe turns take53
+journalframe turns take54
+journalframe turns take55
+journalframe turns take56
+journalframe turns take57
+journalframe turns take58
+journalframe turns take59
+journalframe turns take60
+journalframe turns take61
+journalframe turns take62
+journalframe turns take63
+journalframe turns take64
+journalframe turns take65
+journalframe turns take66
+journalframe turns take67
+journalframe turns take68
+journalframe turns take69
+journalframe turns take70
+journalframe turns take71
+journalframe turns take72
+journalframe turns take73
+journalframe turns take74
+journalframe turns take75
+journalframe turns take76
+journalframe turns take77
+journalframe turns take78
+journalframe turns take79
+journalframe turns take80
+journalframe turns take81
+journalframe turns take82
+journalframe turns take83
+journalframe turns take84
+journalframe turns take85
+journalframe turns take86
+journalframe turns take87
+journalframe turns take88
+journalframe turns take89
+snap take
+adreports messages take
+wait 54
+journalopen
+journalframe turns journal0
+journalframe turns journal1
+journalframe turns journal2
+journalframe turns journal3
+journalframe turns journal4
+journalframe turns journal5
+journalframe turns journal6
+journalframe turns journal7
+journalframe turns journal8
+journalframe turns journal9
+journalframe turns journal10
+journalframe turns journal11
+journalframe turns journal12
+journalframe turns journal13
+journalframe turns journal14
+journalframe turns journal15
+journalframe turns journal16
+journalframe turns journal17
+journalframe turns journal18
+journalframe turns journal19
+journalframe turns journal20
+journalframe turns journal21
+journalframe turns journal22
+journalframe turns journal23
+closehelp
+journalframe turns journal24
+journalframe turns journal25
+journalframe turns journal26
+journalframe turns journal27
+journalframe turns journal28
+journalframe turns journal29
+journalframe turns journal30
+journalframe turns journal31
+journalframe turns journal32
+journalframe turns journal33
+journalframe turns journal34
+journalframe turns journal35
+journalframe turns journal36
+journalframe turns journal37
+journalframe turns journal38
+journalframe turns journal39
+journalframe turns journal40
+journalframe turns journal41
+journalframe turns journal42
+journalframe turns journal43
+journalframe turns journal44
+journalframe turns journal45
+journalframe turns journal46
+journalframe turns journal47
+journalframe turns journal48
+journalframe turns journal49
+journalframe turns journal50
+journalframe turns journal51
+journalframe turns journal52
+journalframe turns journal53
+journalframe turns journal54
+journalframe turns journal55
+journalframe turns journal56
+journalframe turns journal57
+journalframe turns journal58
+journalframe turns journal59
+journalframe turns journal60
+journalframe turns journal61
+journalframe turns journal62
+journalframe turns journal63
+journalframe turns journal64
+journalframe turns journal65
+journalframe turns journal66
+journalframe turns journal67
+journalframe turns journal68
+journalframe turns journal69
+journalframe turns journal70
+journalframe turns journal71
+journalframe turns journal72
+journalframe turns journal73
+journalframe turns journal74
+journalframe turns journal75
+journalframe turns journal76
+journalframe turns journal77
+journalframe turns journal78
+journalframe turns journal79
+journalframe turns journal80
+journalframe turns journal81
+journalframe turns journal82
+journalframe turns journal83
+journalframe turns journal84
+journalframe turns journal85
+journalframe turns journal86
+journalframe turns journal87
+journalframe turns journal88
+journalframe turns journal89
+journalframe turns journal90
+journalframe turns journal91
+journalframe turns journal92
+journalframe turns journal93
+journalframe turns journal94
+journalframe turns journal95
+journalframe turns journal96
+journalframe turns journal97
+journalframe turns journal98
+journalframe turns journal99
+journalframe turns journal100
+journalframe turns journal101
+journalframe turns journal102
+journalframe turns journal103
+journalframe turns journal104
+journalframe turns journal105
+journalframe turns journal106
+journalframe turns journal107
+journalframe turns journal108
+journalframe turns journal109
+journalframe turns journal110
+journalframe turns journal111
+journalframe turns journal112
+journalframe turns journal113
+journalframe turns journal114
+journalframe turns journal115
+journalframe turns journal116
+journalframe turns journal117
+journalframe turns journal118
+journalframe turns journal119
+journalframe turns journal120
+journalframe turns journal121
+journalframe turns journal122
+journalframe turns journal123
+journalframe turns journal124
+journalframe turns journal125
+journalframe turns journal126
+journalframe turns journal127
+journalframe turns journal128
+journalframe turns journal129
+journalframe turns journal130
+journalframe turns journal131
+journalframe turns journal132
+journalframe turns journal133
+journalframe turns journal134
+journalframe turns journal135
+journalframe turns journal136
+journalframe turns journal137
+journalframe turns journal138
+journalframe turns journal139
+journalframe turns journal140
+journalframe turns journal141
+journalframe turns journal142
+journalframe turns journal143
+journalframe turns journal144
+journalframe turns journal145
+journalframe turns journal146
+journalframe turns journal147
+journalframe turns journal148
+journalframe turns journal149
+journalframe turns journal150
+journalframe turns journal151
+journalframe turns journal152
+journalframe turns journal153
+journalframe turns journal154
+journalframe turns journal155
+journalframe turns journal156
+journalframe turns journal157
+journalframe turns journal158
+journalframe turns journal159
+snap log
+quit

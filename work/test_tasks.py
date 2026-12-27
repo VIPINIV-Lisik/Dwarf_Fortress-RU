@@ -17,15 +17,17 @@ def data():
         x='empty buckets' if r[2].startswith('Need') else 'alligator' if ' an ' in r[2] else 'goblin'
         why.append(r[2].replace('{X}',x))
     return list(dict.fromkeys(tasks)),list(dict.fromkeys(why))
-def fixture():
+def fixture(lean=False):
     from screens import folder
     j,c=data()
     lines=[f'Урист, Miner cancels {k}: {c[i%len(c)]}.' for i,k in enumerate(j)]
     lines+=[f'Урист, Mason cancels Make rock door: Needs {k}.' for k in sorted(set(r[1] for r in rows('jobitems',BUILD) if r[0]=='N'))]
     print('fixture',len(lines),'max',max(map(len,lines)))
-    (folder(91)/'qa/tasks.in').write_bytes(enc('\n'.join(lines)+'\n'))
+    bench=W/'leanqa91' if lean else folder(91)
+    (bench/'qa/tasks.in').write_bytes(enc('\n'.join(lines)+'\n'))
 def check():
     L,m,G,tr=lua_init()
+    errors=0
     def call(f,s):
         v=tr[enc(f)](enc(s))
         return dec(v if v else b'')
@@ -35,11 +37,13 @@ def check():
         parsed=[(s,call(method,s)) for s in key]
         write(REP/('handled-'+k+'.tsv'),to_tsv(parsed))
         bad=[r for r in parsed if not r[1] or re.search('[a-zA-Z{}]',r[1])]
+        errors+=len(bad)
         print(k,len(parsed),'bad',len(bad),bad[:6])
     nouns=sorted(set(r[1] for r in rows('jobitems',BUILD) if r[0]=='N'))
     stores=[(s,'Needs '+s,call('cancel_cause','Needs '+s)) for s in nouns]
     write(REP/'handled-request.tsv',to_tsv(stores))
     bad=[r for r in stores if not r[-1] or re.search('[a-zA-Z{}]',r[-1])]
+    errors+=len(bad)
     print('stores',len(stores),'bad',len(bad),bad[:5])
     matrix=[]
     for j in jobs:
@@ -55,7 +59,7 @@ def check():
       ('Урист, Miner cancels Dig: Interrupted by a giant cave spider.','Шахтёр Урист отменяет задание «Копка». Помеха — гигантский пещерный паук.'),
       ('The miner cancels Make rock door: Needs logs.','Шахтёр отменяет задание «Изготовить каменную дверь». Нужны брёвна.'),
       ('The carpenter cancels Make bed: Needs log.','Плотник отменяет задание «Изготовить кровать». Нужно бревно.'),
-      ('The dwarf cancels Make rock door: Needs 3 empty bags.','Дварф отменяет задание «Изготовить каменную дверь». Нужны пустые мешки (3 шт.).'),
+      ('The dwarf cancels Make rock door: Needs 3 empty bags.','Дварф отменяет задание «Изготовить каменную дверь». Нужно 3 пустых мешка.'),
       ('You cancel Dig: Stunned.','Вы отменяете задание «Копка». Оглушение.'),
       ('Урист, Carpenter cancels Make bed: Needs log in linked stockpile.','Плотник Урист отменяет задание «Изготовить кровать». На связанном складе нужно бревно.'),
       ('The goblin loses hold of the iron spear!','Гоблин выпускает из рук железное копьё!'),
@@ -67,8 +71,8 @@ def check():
         a=call('translate_report',s)
         if target!=a:failed.append((s,a))
     print('manual',len(examples),'failed',len(failed),failed[:3])
-    return len(bad)+len(failed)
+    return errors+len(bad)+len(failed)
 if __name__=='__main__':
-    if 'fixture' in sys.argv:fixture()
+    if 'fixture' in sys.argv:fixture('--lean' in sys.argv)
     sys.exit(bool(check()))
 

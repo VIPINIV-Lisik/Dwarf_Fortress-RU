@@ -1,0 +1,125 @@
+snap title
+click 73 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+pickhero DWARF
+snap race1
+click 6 63
+wait 16
+snap country0
+click 6 63
+wait 20
+lifecheck member0
+fields sheet0 csheet 0
+glyphs class0 10 11 53 89
+click 75 63
+wait 21
+snap skill0
+click 75 63
+wait 21
+snap appearance0
+click 75 63
+wait 21
+snap nature0
+click 75 63
+wait 21
+snap gear0
+click 75 63
+wait 21
+snap pet0
+click 90 63
+wait 21
+snap continue0
+fields phase0
+pickhero HUMAN
+snap race2
+click 6 63
+wait 16
+snap country1
+click 6 63
+wait 20
+lifecheck member1
+fields sheet1 csheet 1
+glyphs class1 10 11 53 89
+click 75 63
+wait 21
+snap skill1
+click 75 63
+wait 21
+snap appearance1
+click 75 63
+wait 21
+snap nature1
+click 75 63
+wait 21
+snap gear1
+click 75 63
+wait 21
+snap pet1
+click 90 63
+wait 21
+snap continue1
+fields phase1
+pickhero GOBLIN
+snap race3
+click 6 63
+wait 16
+snap country2
+click 6 63
+wait 20
+lifecheck member2
+fields sheet2 csheet 2
+glyphs class2 10 11 53 89
+click 75 63
+wait 21
+snap skill2
+click 75 63
+wait 21
+snap appearance2
+click 75 63
+wait 21
+snap nature2
+click 75 63
+wait 21
+snap gear2
+click 75 63
+wait 21
+snap pet2
+click 61 63
+wait 21
+snap continue2
+fields phase2
+snap party
+fields group
+fields sites final_start_site_id_cand
+glyphs partyMarks 0 11 0 126
+click 48 4
+wait 16
+snap startfirst
+fields startfirstData
+click 48 7
+wait 16
+snap startsecond
+fields startsecondData
+click 48 10
+wait 16
+snap startthird
+fields startthirdData
+click 48 4
+wait 16
+snap startback
+fields startbackData
+quit

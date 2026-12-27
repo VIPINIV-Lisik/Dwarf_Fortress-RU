@@ -44,7 +44,278 @@ local function currentpage()
     assert(dfhack.gui.matchFocusString('legends',scr))
     return scr.page[scr.active_page_index]
 end
-if mode=='survey' then
+if mode=='siteinfo' then
+    local f=file('siteinfo')
+    for i,k in ipairs(scr.sites) do row(f,'ui',i,k) end
+    local seen={}
+    for i,rec in ipairs(w.world_data.sites) do
+        if not seen[rec.type] then
+            seen[rec.type]=true
+            describe(f,'site.'..rec.type,rec)
+        end
+        local label='detail.'..rec.id
+        row(f,'entry',rec.id,rec.type,name(rec,false),name(rec,true))
+        for _,k in ipairs({'size','added_size','infrastructure_pop_level','base_infrastructure_pop_level',
+                'created_year','cur_owner_id','civ_id','resident_count','min_depth','max_depth'}) do
+            row(f,label,k,get(rec,k))
+        end
+        row(f,label,'buildings',#rec.buildings)
+        row(f,label,'x',rec.rgn_max_x-rec.rgn_min_x)
+        row(f,label,'y',rec.rgn_max_y-rec.rgn_min_y)
+        describe(f,'flags.'..rec.id,rec.flag)
+        local detail=get(rec,'subtype_info')
+        if detail then
+            for k,v in pairs(detail) do
+                if type(v)=='number' or type(v)=='string' or type(v)=='boolean' then row(f,label,k,v) end
+            end
+        end
+    end
+    f:close()
+elseif mode=='subjects' then
+    local f=file('subjects')
+    for i,k in ipairs(scr.sites) do row(f,'ui',i,k) end
+    for i,k in ipairs(scr.histfigs) do row(f,'figure',i,k) end
+    local positions=get(scr,'regions')
+    if positions then for i,k in ipairs(positions) do row(f,'map',i,k) end end
+    local buildings=file('structures')
+    local types=get(df,'abstract_building_type')
+    if types then for i=types._first_item,types._last_item do row(buildings,'type',i,types[i]) end end
+    for i,site in ipairs(scr.structure_sites) do row(buildings,'index',i,site,scr.structures_indices[i]) end
+    for i,layer in ipairs(scr.layers) do row(buildings,'layer',i,layer) end
+    local seen={}
+    local function named(k,obj)
+        if not obj or not obj.name or not obj.name.has_name then return end
+        local n=obj.name
+        local pairs={}
+        for i=0,6 do
+            pairs[#pairs+1]=n.words[i]..':'..n.parts_of_speech[i]
+        end
+        row(f,k,get(obj,'id') or get(obj,'index'),name(obj,false),name(obj,true),n.first_name,n.nickname,
+            n.language,n.type,get(obj,'sex') or '-',table.concat(pairs,','))
+    end
+    for _,obj in ipairs(w.world_data.sites) do
+        named('site',obj)
+        for _,b in ipairs(obj.buildings) do
+            if get(b,'name') and get(b.name,'words') then named('building',b) end
+            local kind=get(b,'type')
+            local ok,value=pcall(function() return b:getType() end)
+            row(buildings,'structure',obj.id,b.id,kind or '-',ok and value or '-',pretty(b),name(b,true))
+            local class=pretty(b)
+            if not seen[class] then
+                describe(buildings,class,b)
+                seen[class]=true
+            end
+        end
+    end
+    buildings:close()
+    for _,kind in ipairs({'poetic_forms','musical_forms','dance_forms'}) do
+        local entries=get(w,kind)
+        local all=entries and get(entries,'all')
+        row(f,'count',kind,all and #all or '-')
+        if all then
+            for _,obj in ipairs(all) do
+                if get(obj,'name') and get(obj.name,'words') then named(kind,obj) end
+            end
+        end
+    end
+    for _,obj in ipairs(w.entities.all) do named('entity',obj) end
+    for _,obj in ipairs(w.world_data.regions) do named('region',obj) end
+    for _,obj in ipairs(w.history.figures) do named('hf',obj) end
+    local rawfile=file('population')
+    for _,k in ipairs({'death_type','histfig_site_link_type','histfig_entity_link_type','abstract_building_type'}) do
+        local enum=df[k]
+        if enum then
+            for i=enum._first_item,enum._last_item do row(rawfile,k,i,enum[i]) end
+        end
+    end
+    for i,rec in ipairs(w.raws.creatures.all) do
+        row(rawfile,'race',i,rec.creature_id,rec.name[0],rec.name[1])
+        for j,c in ipairs(rec.caste) do
+            local label=get(c,'caste_name')
+            if label then row(rawfile,'caste',i,j,label[0],label[1]) end
+        end
+    end
+    for _,fig in ipairs(w.history.figures) do
+        row(rawfile,'person',fig.id,fig.race,fig.caste,fig.sex)
+    end
+    local defs=w.raws.itemdefs
+    local instruments=get(defs,'instruments')
+    if instruments then
+        for i,rec in ipairs(instruments) do
+            row(rawfile,'instrument',i,get(rec,'id'),get(rec,'name'),get(rec,'name_plural'))
+            local pieces=get(rec,'pieces')
+            if pieces then
+                for j,piece in ipairs(pieces) do
+                    row(rawfile,'part',i,j,get(piece,'id'),get(piece,'name'),get(piece,'name_plural'))
+                end
+            end
+        end
+    end
+    rawfile:close()
+    local offices=file('offices')
+    local descriptors={}
+    for _,entity in ipairs(w.entities.all) do
+        local p=get(entity,'positions')
+        if p then
+            if not descriptors.entity then
+                describe(offices,'positions',p)
+                descriptors.entity=true
+            end
+            for _,kind in ipairs({'own','site','conquered_site','assignments'}) do
+                local list=get(p,kind)
+                if list then
+                    for j,post in ipairs(list) do
+                        if not descriptors[kind] then describe(offices,kind,post) descriptors[kind]=true end
+                        local function position_name(key)
+                            local label=get(post,key)
+                            if label then return get(label,0) or '' end
+                            return ''
+                        end
+                        row(offices,'post',entity.id,entity.type,kind,j,get(post,'id'),get(post,'code') or '-',
+                            get(post,'position_id') or '-',get(post,'histfig') or '-',position_name('name'),
+                            position_name('name_male'),position_name('name_female'))
+                    end
+                end
+            end
+        end
+    end
+    for _,event in ipairs(w.history.events) do
+        local kind=what(event)
+        if kind=='HIST_FIGURE_TRAVEL' and not descriptors[kind] then
+            describe(offices,kind,event)
+            describe(offices,'group',event.group)
+            describe(offices,'reason',event.reason)
+            descriptors[kind]=true
+        end
+    end
+    offices:close()
+    local campaigns=file('campaigns')
+    local kinds={}
+    for _,col in ipairs(w.history.event_collections.all) do
+        local type_id=col:getType()
+        local kind=df.history_event_collection_type and df.history_event_collection_type[type_id] or 'enum'..type_id
+        if not kinds[kind] then
+            describe(campaigns,kind,col)
+            kinds[kind]=true
+        end
+        row(campaigns,'collection',kind,get(col,'id'),get(col,'start_year'),get(col,'start_seconds'),
+            get(col,'end_year'),get(col,'end_seconds'),get(col,'site'),get(col,'region'))
+        if kind=='BATTLE' then
+            row(campaigns,'battle',col.id,col.start_year,col.start_seconds,col.site,col.region,col.layer,
+                name(col,false),name(col,true),col.name.nickname)
+            for _,side in ipairs({'attacker_hf','defender_hf','noncombat_hf','attacker_merc_hfs','defender_merc_hfs'}) do
+                for i,id in ipairs(col[side]) do
+                    row(campaigns,'fighter',col.id,side,i,id)
+                end
+            end
+        end
+    end
+    for _,event in ipairs(w.history.events) do
+        local kind=what(event)
+        if (kind=='ITEM_STOLEN' or kind=='HIST_FIGURE_WOUNDED' or kind=='HIST_FIGURE_NEW_PET') and not kinds[kind] then
+            describe(campaigns,kind,event)
+            kinds[kind]=true
+        end
+        if kind=='ITEM_STOLEN' or kind=='HIST_FIGURE_WOUNDED' or kind=='HIST_FIGURE_NEW_PET' then
+            local values={}
+            for k,v in pairs(event) do
+                if type(v)=='number' or type(v)=='string' then
+                    values[#values+1]=k..'='..tostring(v)
+                end
+            end
+            row(campaigns,'incident',kind,event.id,table.concat(values,';'))
+            if kind=='HIST_FIGURE_WOUNDED' then
+                local list=w.raws.creatures.all
+                local race=event.woundee_race>=0 and event.woundee_race<#list and list[event.woundee_race]
+                local ca=race and event.woundee_caste>=0 and event.woundee_caste<#race.caste and race.caste[event.woundee_caste]
+                local parts=ca and ca.body_info and ca.body_info.body_parts
+                local bp=parts and event.body_part>=0 and event.body_part<#parts and parts[event.body_part]
+                local parent=bp and get(bp,'con_part_id')
+                local other=parent and parent>=0 and parent<#parts and parts[parent]
+                row(campaigns,'body',event.id,bp and bp.token,bp and bp.name_singular[0].value,
+                    parent,other and other.name_singular[0].value)
+            elseif kind=='HIST_FIGURE_NEW_PET' then
+                for _,person in ipairs(event.group) do row(campaigns,'owner',event.id,person) end
+                for _,species in ipairs(event.pets) do row(campaigns,'pet',event.id,species) end
+            end
+        end
+    end
+    campaigns:close()
+    -- Check which relationship dates can be verified independently of the
+    -- prose rendered by the game. Store observations only in the QA folder.
+    local probe=file('relations')
+    for i,rec in ipairs(w.history.relationship_events) do
+        local used=rec.next_element
+        row(probe,'block',i,rec.start_year,used,#rec.year)
+        assert(used>=0 and used<=#rec.year)
+        for j=0,used-1 do
+            local link=rec.relationship[j]
+            row(probe,'bond',i,j,rec.event[j],link,df.vague_relationship_type[link] or '-',
+                rec.source_hf[j],rec.target_hf[j],rec.year[j])
+        end
+    end
+    for _,extra in ipairs(w.history.relationship_event_supplements) do
+        row(probe,'detail',extra.event,extra.circumstance,extra.reason)
+    end
+    probe:close()
+    for _,obj in ipairs(w.artifacts.all) do
+        named('artifact',obj)
+        -- Names on a cover or scroll can be phonetic renderings of the
+        -- actual work. Record every written-content ID for independent QA.
+        local item=obj.item
+        local changes=item and get(item,'improvements')
+        if changes then
+            for _,change in ipairs(changes) do
+                local ids=get(change,'contents')
+                if ids then
+                    for _,id in ipairs(ids) do row(f,'copy',obj.id,id,get(item,'title') or '') end
+                end
+            end
+        end
+    end
+    local cited={}
+    for i,rec in ipairs(w.written_contents.all) do
+        if i==0 then describe(f,'writing',rec) end
+        row(f,'book',rec.id,rec.title,rec.author,rec.type)
+        local refs=get(rec,'refs')
+        if refs then
+            for _,ref in ipairs(refs) do
+                local kind=ref:getType()
+                if get(ref,'event_id') then cited[ref.event_id]=rec.id end
+                if not seen[kind] then describe(f,'ref'..kind,ref) seen[kind]=true end
+                row(f,'ref',rec.id,kind,get(ref,'written_content_id') or '-',get(ref,'hist_figure_id') or '-',
+                    get(ref,'site_id') or '-',get(ref,'entity_id') or '-',get(ref,'event_id') or '-')
+            end
+        end
+    end
+    for _,e in ipairs(w.history.events) do
+        if cited[e.id] then
+            row(f,'event',e.id,cited[e.id],what(e))
+            describe(f,'event.'..e.id,e)
+        end
+    end
+    f:close()
+elseif mode=='booklinks' then
+    local f=file('booklinks')
+    local got={}
+    for _,e in ipairs(w.history.events) do
+        if what(e)=='WRITTEN_CONTENT_COMPOSED' then
+            local why,how=e.reason,e.circumstance
+            row(f,'entry',e.id,e.histfig,e.site,e.content,why.type,how.type,
+                why.type==df.history_event_reason.glorify_hf and why.data.glorify_hf or -1,
+                how.type==209 and how.data.DreamAbout or how.type==181 and how.data.Prayer or -1)
+            for _,k in ipairs({'reason','circumstance'}) do
+                local part=e[k]
+                local label=k..'.'..part.type
+                if part.type~=-1 and not got[label] then
+                    describe(f,label,part.data)
+                    got[label]=true
+                end
+            end
+        end
+    end
+    f:close()
+elseif mode=='survey' then
     local f=file('access')
     row(f,'version',dfhack.getDFVersion(),dfhack.getDFHackVersion and dfhack.getDFHackVersion() or '-',dfhack.isWorldLoaded(),dfhack.isMapLoaded())
     row(f,'screen',table.concat(dfhack.gui.getFocusStrings(scr),'|'),df.global.cur_year,df.global.cur_year_tick)

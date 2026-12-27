@@ -139,6 +139,10 @@ local function heard(speaker,words,short)
     return speaker,words
 end
 local function report(s,short)
+    if G.adventure_strike and (s:find('^Вы ') or s:find('^You ')) then
+        local hit=G.adventure_strike(s,short)
+        if hit then return hit end
+    end
     local speaker,words=s:match('^(.-):[ \t\r\n]*(.*)$')
     if words then
         local role,speech=heard(speaker,words,short)
@@ -216,7 +220,7 @@ local function previews(v,kind)
             local id=row.parent.id
             while j<n and v[j] and v[j].parent and v[j].parent.id==id do j=j+1 end
             if raw and #raw<=3000 and (raw:find('[A-Za-z]') or raw:find(': Приветствую ',1,true) or raw:find(' (к ',1,true)
-                or raw:find(' начинаете ',1,true) or raw:find(' играют ',1,true)) and (i==0 or not v[i-1].parent or v[i-1].parent.id~=id) then
+                or raw:find(' начинаете ',1,true) or raw:find(' играют ',1,true) or raw:find('^Вы промахиваетесь по ')) and (i==0 or not v[i-1].parent or v[i-1].parent.id~=id) then
                 local value=report(raw,false)
                 if value~=raw then
                     local max_width=kind=='upper' and 96 or 80
@@ -398,8 +402,62 @@ local function mood(s)
     local start=base and 'Отношение к вам — '..base or attitude
     return start..'. Настрой — '..(contextual[emotion] or G.lower(emotion))
 end
+-- DF clips the title *after* the person's name. Keep the spelling used by
+-- the game and reconstruct only the epithet, from this option's own figure.
+local function interlocutor(old,name,sex)
+    if not name or not name.has_name or (name.nickname or '')~='' then return end
+    local shown=old:match('^Разговор — (.+)%.%.%.$') or old:match('^Заговорить с (.+)%.%.%.$')
+    if not shown or shown:find('[«»"]') then return end
+    local person,stub=shown:match('^(.+) —(.*)$')
+    if not person or #person>43 then return end
+    local words={[0]=-1,[1]=-1}
+    for k=2,6 do words[k]=name.words[k] end
+    local title
+    if words[5]>=0 then
+        title=G.generated_name{has_name=true,words=words,parts_of_speech=name.parts_of_speech}
+    elseif words[2]>=0 and words[3]<0 and words[4]<0 and words[6]<0 and (sex==0 or sex==1) then
+        -- A personal epithet can consist of a single adjective ("the Safe").
+        -- Use this figure's own form, never a guess from the surname.
+        local root=G.name_roots[words[2]+1]
+        local base=({[2]=7,[6]=11,[7]=11})[name.parts_of_speech[2]]
+        local adj=root and base and root[base+(sex==0 and 1 or 0)]
+        if adj and adj~='' then title=G.cap(adj) end
+    end
+    stub=G.trim(stub)
+    if not title or #title>43 or G.lower(title:sub(1,#stub))~=G.lower(stub) then return end
+    return person,title
+end
+local function conversation_list(c,w,h,text,paint)
+    local x=math.floor(w/2)-21
+    local list=c.select_option
+    local start=c.select_scroll_position
+    if start<0 or start>=#list then return end
+    for y=h-8,math.max(7,h-53),-3 do
+        if text(x-8,y,26)=='Выберите, с кем заговорить' then
+            for row=y+3,h-8,3 do
+                if start>=#list then break end
+                local opt=list[start]
+                start=start+1
+                local old=text(x,row,45):gsub(' +$','')
+                if old:find('%.%.%.$') and text(x-2,row,2):match('^[a-z] $')
+                    and df.adventure_option_talk_new_conversationst:is_instance(opt) then
+                    local obj=opt.unit_id>=0 and df.unit.find(opt.unit_id)
+                        or opt.hfid>=0 and df.historical_figure.find(opt.hfid)
+                    local first,second=interlocutor(old,obj and obj.name,obj and obj.sex)
+                    if first and G.trim(text(x,row+1,44))=='' then
+                        local pen=dfhack.screen.readTile(x,row,false)
+                        paint(x,row,old,first)
+                        dfhack.screen.paintString({fg=pen.fg,bg=pen.bg,bold=pen.bold},x,row+1,second,false)
+                    end
+                end
+            end
+            return
+        end
+    end
+end
 local function dialogue_draw(c,w,h,text,paint)
-    if w<110 or h<49 or c.selecting_conversation then return end
+    if w<110 or h<49 then return end
+    if c.selecting_conversation then return conversation_list(c,w,h,text,paint) end
     local left=math.floor(w/2)-49
     for row=5,19 do
         if text(left,row,7)=='К вам: ' then
@@ -449,5 +507,5 @@ end
 G.dialogue_draw=dialogue_draw
 return {embedded_speech=embedded,dialogue=choice,topic=topic,announcement=report,previews=previews,
     preview_clear=function() memo={} filter=nil end,choice_option=option,
-    dialogue_draw=dialogue_draw,choice_score=score,dialogue_mood=mood,service_request=service}
+    dialogue_draw=dialogue_draw,interlocutor=interlocutor,choice_score=score,dialogue_mood=mood,service_request=service}
 end

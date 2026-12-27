@@ -2,16 +2,41 @@ from common import *
 from lupa.lua53 import LuaRuntime
 def lua_init():
     L=LuaRuntime(encoding=None)
+    # Release tests may run while another translation draft is being edited.
+    # Always pair the selected script set with the built phrase tables.
+    built=os.environ.get('DF_RU_TEST_BUILT_LUA')=='1'
+    modules=BUILD/'df-ru/adaptation' if built else W/'adaptation'
     def module(n):
-        src=(W/'adaptation'/(n+'.lua')).read_text('utf8').replace("'df-ru/","'work/build/df-ru/")
+        path=modules/(n+'.lua')
+        source=dec(path.read_bytes()) if built else path.read_text('utf8')
+        src=source.replace("'df-ru/","'work/build/df-ru/")
         if n=='legends':src=src.replace('return {legends=enter','return {paragraph=paragraph, translate=translate, material=material, legends=enter')
         return L.execute(enc(src))
     grammar=module('grammar')
     grammar[b'load'](b'work/build/df-ru/phrases.txt')
+    module('bestiary')(grammar)
+    module('english')(grammar)
+    module('inscriptions')(grammar)
+    module('subjects')(grammar)
+    module('literature')(grammar)
+    module('bonds')(grammar)
+    module('duels')(grammar)
+    module('battles')(grammar)
+    module('incidents')(grammar)
+    module('manuscripts')(grammar)
+    module('communities')(grammar)
+    module('offices')(grammar)
+    module('construction')(grammar)
+    module('journeys')(grammar)
+    module('deaths')(grammar)
+    module('chronicle')(grammar)
+    module('long_history')(grammar)
+    module('intrigue')(grammar)
+    module('annals')(grammar)
     module('prose')(grammar)
     tr=module('character')(grammar)
-    for n in ('names','titles','narrative','chapters','background','ages','legends','log','beliefs','conversation','identity','help','items','story','misc','sheets','music','orders','tasks','combat','reports','stock','relics','worldmap','finder','expedition','animals','outfit','workshop','uniform','venues','roster','hauling','supplies','pack','inventory','coins','barter','field','skills'):
-        if (W/'adaptation'/(n+'.lua')).exists():
+    for n in ('names','titles','narrative','chapters','background','ages','legends','log','beliefs','conversation','identity','help','gemstones','items','story','misc','encounters','aim','sheets','music','orders','tasks','harvest','combat','reports','stock','relics','worldmap','finder','expedition','animals','outfit','workshop','placement','options','arena_options','title_options','arena_gear','notification_settings','uniform','venues','roster','hauling','supplies','pack','inventory','coins','barter','field','skills','creation'):
+        if (modules/(n+'.lua')).exists():
             for k,v in module(n)(grammar).items():tr[k]=v
     return L,module,grammar,tr
 def corpus():

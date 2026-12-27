@@ -1,0 +1,646 @@
+-- Plot reports interleave identities, decisions, motives and links. Keep the
+-- prose between links separate even if an actor occurs several times.
+return function(G)
+local mistakes={
+    ['угрожал.']='прибегает к угрозам.',
+    ['сделал лестные замечания.']='пускает в ход лесть.',
+    ['предложил взятку.']='предлагает взятку.',
+    ['предложил бессмертие.']='предлагает бессмертие.',
+    ['сыграв на симпатии.']='пытается вызвать сочувствие.',
+    ['сыграв на симпатии апеллируя к общим верованиям']='взывает к сочувствию, напоминая об общей вере в божество по имени',
+}
+local outcomes={
+    ['уважал закон и отказался']='уважает закон и отказывается',
+    ['и отказался']='и отказывается',['и согласился']='и соглашается',
+    ['отверг закон и охотно согласился']='пренебрегает законом и охотно соглашается',
+    ['не был затронут комментариями и отказался']='не поддаётся на уговоры и отказывается',
+    ['слишком боялся, чтобы не подчиниться']='из страха подчиняется',
+    ['поддался тщеславию']='поддаётся тщеславию',
+    ['был охвачен жадностью']='поддаётся жадности',
+    ['был под влиянием эмоциональных порывов']='действует под влиянием чувств',
+    ['был слишком завистливым, чтобы принять смерть и согласился']='из зависти не желает мириться со смертью и соглашается',
+    ['не боялся']='не боится',['доверился']='доверяется',['испытывал отвращение к']='испытывает отвращение к',
+    ['уважал закон и отказался.']='уважает закон и отказывается.',
+    ['не был затронут комментариями и отказался.']='не поддаётся на уговоры и отказывается.',
+    ['не боялся и отказался.']='не поддаётся страху и отказывается.',
+    ['и отказался.']='и отказывается.',['и согласился.']='и соглашается.',
+    ['отверг закон и охотно согласился.']='пренебрегает законом и охотно соглашается.',
+    ['и предложил взятку.']='Инициатор встречи предлагает взятку.',
+    ['и предложил взятку. План сработал.']='Инициатор встречи предлагает взятку. План срабатывает.',
+    ['ненавидел злоупотребления властью и отказался.']='не терпит злоупотреблений властью и отказывается.',
+    ['принято в восхищении властью.']='соглашается под впечатлением от чужого могущества.',
+    ['согласился из любви к']='соглашается из любви к',
+    ['где последний предложил взятку.']='где собеседник предлагает взятку.',
+    ['где последний предложил взятку. План сработал.']='где собеседник предлагает взятку. План срабатывает.',
+    ['где последний угрожал.']='где собеседник прибегает к угрозам.',
+    ['где последний угрожал. План сработал.']='где собеседник прибегает к угрозам. План срабатывает.',
+    ['где последний сделал лестные замечания.']='где собеседник пускает в ход лесть.',
+}
+local causes={
+    ['будучи напуганным']='страх',['презирая закон']='презрение к закону',
+    ['уважая закон']='уважение к закону',['не находится под влиянием эмоционального порыва']='отсутствие сильных эмоций',
+    ['будучи незатронутым комментариями']='безразличие к этим словам',
+    ['не боясь в тот момент']='отсутствие страха в тот момент',['не боясь']='отсутствие страха',
+    ['не чувствуя жадности']='отсутствие корысти',['ненавидя взяточничество']='ненависть к взяточничеству',
+    ['усилия окружающих союзников, чтобы остановить заговор']='попытки союзников помешать заговору',
+}
+local feelings={
+    ["'s любовь к"]={'любит',4,'испытывает любовь'},
+    ["'s недостаток страха к"]={'не боится',2,'не испытывает страха'},
+    ["'s непочтение к"]={'не уважает',4,'не испытывает уважения'},
+    ["'s недоверие к"]={'не доверяет',3,'испытывает недоверие'},
+    ["'s доверие"]={'доверяет',3,'испытывает доверие'},
+    ["'s страх"]={'боится',2,'испытывает страх'},
+    ["'s ненависть к"]={'ненавидит',4,'испытывает ненависть'},
+}
+local function reasons(s)
+    local outcome,objections=s:match('^(.-)несмотря на(.*)$')
+    if not outcome then return outcomes[s] or s end
+    local before=outcome:gsub(', $','')
+    local opener=(outcomes[before] or before)
+    if opener~='' then opener=opener..', ' end
+    local args=G.trim(objections):gsub(' and$','')
+    if args=='' then return opener..'несмотря на' end
+    local stop=args:match('%.$') or ''
+    local items={}
+    for part in (args:gsub('%.$','')..' and '):gmatch('(.-) and ') do
+        items[#items+1]=causes[part] or part
+    end
+    local result=table.concat(items,' и ')
+    if #items>2 then result=table.concat(items,', ',1,#items-1)..' и '..items[#items] end
+    return opener..'несмотря на '..result..stop
+end
+local purpose={
+    ['в целях обеспечения сохранности растраченных средств в']='чтобы спрятать присвоенные средства в ',
+    ['чтобы иметь агента в']='чтобы обзавестись агентом в ',
+    ['чтобы стража смотрела в другую сторону']='чтобы стража закрыла глаза на происходящее в ',
+    ['для того, чтобы найти исполнителей своих коварных планов в']='чтобы найти исполнителей своих замыслов в ',
+}
+local relative={
+    ['дружественный верующий']={'своего единоверца','свою единоверку'},
+    ['дружественный спортсмен']={'товарища по спорту','подругу по спорту'},
+    ['друг детства']={'друга детства','подругу детства'},['супруг']={'мужа','жену'},
+    ['любовник']={'своего возлюбленного','свою возлюбленную'},['бывший супруг']={'бывшего мужа','бывшую жену'},
+    ['отец']={'отца','отца'},['мать']={'мать','мать'},
+}
+-- The translated alias can change its surname ending on each load.
+-- Match the record using the linked participants and the visible given
+-- name. Never use a gloss or a nearby identity as the person's name.
+local D={kinds={ASSUME_IDENTITY=true,HFS_FORMED_REPUTATION_RELATIONSHIP=true,
+    FAILED_INTRIGUE_CORRUPTION=true,HFS_FORMED_INTRIGUE_RELATIONSHIP=true}}
+G.disguises=D
+local function key(kind,stamp,actor,other,site)
+    return table.concat({kind,stamp,actor,other,site},'/')
+end
+function D.record(index,e,kind,dates)
+    local actor,other,site,alias,second
+    if kind=='ASSUME_IDENTITY' then
+        actor,other,site,alias,second=e.trickster,e.target,-1,e.identity,-1
+    elseif kind=='HFS_FORMED_REPUTATION_RELATIONSHIP' and e.rep1==27 and (e.rep2==5 or e.rep2==27) then
+        if e.site<0 then return end
+        actor,other,site,alias,second=e.histfig1,e.histfig2,e.site,e.identity1,e.identity2
+        kind=e.rep2==27 and 'mutual' or 'friend'
+    elseif kind=='FAILED_INTRIGUE_CORRUPTION' or kind=='HFS_FORMED_INTRIGUE_RELATIONSHIP' then
+        if e.site<0 then return end
+        actor,other,site=e.corruptor_hf,e.target_hf,e.site
+        alias,second=e.corruptor_identity,e.target_identity
+        kind=kind=='FAILED_INTRIGUE_CORRUPTION' and 'attempt' or 'recruited'
+    else return end
+    if actor<0 or other<0 or (alias<0 and second<0) then return end
+    local stamp,date=dates(e)
+    if not stamp then return end
+    local ref=key(kind,stamp,actor,other,site)
+    local list=index[ref] or {}
+    list[#list+1]={date=date,first=alias,second=second}
+    index[ref]=list
+end
+local jobs={MONSTER_SLAYER='monster slayer',BEAST_HUNTER='beast hunter',MERCENARY='mercenary',
+    POET='poet',BARD='bard',DANCER='dancer',SCHOLAR='scholar',CRIMINAL='criminal',PEDDLER='peddler',
+    PROPHET='prophet',PILGRIM='pilgrim',MONK='monk',MERCHANT='merchant'}
+local women={['истребитель чудовищ']='истребительница чудовищ',['охотник на чудовищ']='охотница на чудовищ',
+    ['похититель']='похитительница',['купец']='купчиха'}
+local exceptions={
+    ['истребитель чудовищ']={'истребителя чудовищ','истребителя чудовищ'},
+    ['истребительница чудовищ']={'истребительницы чудовищ','истребительницу чудовищ'},
+    ['наёмница']={'наёмницы','наёмницу'},['похитительница']={'похитительницы','похитительницу'},
+    ['купчиха']={'купчихи','купчиху'},
+}
+local function occupation(a,female,case)
+    local job=df.profession[a.profession]
+    local role=job=='SNATCHER' and 'похититель' or G.terms.occupation[jobs[job]]
+    if not role then return end
+    local feminine=female and (women[role] or G.feminine_job[role])
+    local noun=feminine or role
+    local special=exceptions[noun]
+    local label=special and special[case==2 and 1 or 2] or G.inflect(noun,case)
+    if label~=noun then return label,feminine~=nil and feminine~=false end
+end
+local function persona(w,find,proper,id,owner,shown,case,home)
+    if not (w.identities and w.identities.all and w.entities and w.entities.all) then return end
+    local a=find(w.identities.all,id)
+    if not a or a.histfig_id~=owner or a.impersonated_hf~=-1 or a.type~=3 or a.entity_id<0 then return end
+    local races=w.raws.creatures.all
+    if a.race<0 or a.race>=#races then return end
+    local race=races[a.race]
+    if a.caste<0 or a.caste>=#race.caste then return end
+    local sex=race.caste[a.caste].sex
+    if sex~=0 and sex~=1 and not (sex==-1 and race.creature_id=='SLUG_MAN'
+        and race.name[0]=='человек-слизень') then return end
+    local name=proper(a)
+    if not name or not shown:find(' '..name:match('^[^ ]+')..' ',1,true) then return end
+    local job,feminine=occupation(a,sex==0,case)
+    local group,title=G.communities.caption(w,find,a.entity_id,2)
+    if not job or not title then return end
+    local origin=' из '..group..' '..title
+    if a.entity_id==home then
+        job=(feminine and 'местную ' or 'местного ')..job
+        origin=''
+    end
+    local fig=find(w.history.figures,owner)
+    if not fig then return end
+    if fig.race~=a.race then
+        local label=race.name[0]
+        if not label or label=='' or label:find('[a-zA-Z]') then return end
+        name=name..' ('..label..')'
+    end
+    return job..' по имени '..name..origin
+end
+-- DF can show the same person in the instrumental on the trickster's
+-- page and the dative on the target's. Decline the actual name anew.
+local titles={['некромант']=true,['вампир']=true,['мумия']=true}
+-- The caste, not the actor's race, names a night creature's consort.
+-- In particular, "супругу" alone does not determine the nominative.
+local consorts={
+    ['супруг']={['супругу']=true,['супругом']=true},
+    ['супруга']={['супруге']=true,['супругой']=true},
+    ['жена']={['жене']=true,['женой']=true},
+    ['муж']={['мужу']=true,['мужем']=true},
+    ['спутник']={['спутнику']=true,['спутником']=true},
+    ['спутница']={['спутнице']=true,['спутницей']=true,['спутницой']=true},
+}
+local roles={}
+for _,forms in pairs(G.terms.role) do
+    for _,word in ipairs(forms) do
+        if roles[word]==nil then roles[word]=forms[1]
+        elseif roles[word]~=forms[1] then roles[word]=false end
+    end
+end
+local function description(role,race,fig)
+    local caste=fig.caste and fig.caste>=0 and fig.caste<#race.caste and race.caste[fig.caste]
+    local label=caste and caste.caste_name[0]
+    if label and not label:find('[a-zA-Z]') then
+        local title,rest=label:match('^([^ ]+) (.+)$')
+        local word,tail=role:match('^([^ ]+) (.+)$')
+        if consorts[title] and tail==rest and consorts[title][word] then return label end
+    end
+    if roles[role] then return roles[role] end
+    -- A procedurally generated demonic adjective may be absent from the
+    -- dictionary. Verify both the adjective stem and the separate noun.
+    if race.creature_id and race.creature_id:match('^DEMON_%d+$') then
+        local noun=race.name[0]
+        local stem,head=noun:match('^([^ ]+)[ыо][йе] ([^ ]+)$')
+        if stem and not noun:find('[a-zA-Z]') then
+            local prefix=stem..'ому '
+            if role==prefix..head or role==prefix..G.inflect(head,3) then return noun end
+        end
+    end
+    local species={}
+    for _,noun in ipairs({race.name[0],label}) do
+        if noun and noun~='' and not noun:find('[a-zA-Z]') then
+            for i=1,6 do
+                local form=G.inflect(noun,i)
+                if role==form then return noun end
+                species[form]=noun
+            end
+        end
+    end
+    -- Early worlds can place a profession before or after the species.
+    -- Only separate phrases when both have independently known forms.
+    for pos in role:gmatch('()[ %-]') do
+        local a,b=role:sub(1,pos-1),role:sub(pos+1)
+        local x,y=species[a] or roles[a],species[b] or roles[b]
+        -- A procedural undead title can already be in the nominative
+        -- while just the species preceding it is inflected.
+        if not y and species[a] and role:sub(pos,pos)==' ' then
+            if b:find('^[^ ]+ое создание$') or b:find('^[^ ]+ий труп$') or
+                b:find('^[^ ]+ый охотник$') or b:find('^[^ ]+ый мясник$') then y=b end
+        end
+        if x and y then
+            if titles[x] and species[b] then return y..'-'..x end
+            if titles[y] and species[a] then return x..'-'..y end
+            return x..(role:sub(pos,pos)=='-' and '-' or ', ')..y
+        end
+    end
+    return role
+end
+-- Gift recipients use the same role captions. The item's history also
+-- supports neuter subjects, while the intrigue templates use two genders.
+function G.participant_name(w,find,figure,p,case)
+    local shown=p.new:gsub('^the ','')
+    local name,female=figure(w.history.figures,p.id,case,'')
+    if not name then return end
+    local f=find(w.history.figures,p.id)
+    if f.sex==-1 then return name,female end
+    local role=shown:match(' %(([^()]+)%)[.,]?$')
+        or shown:match('^([абвгдеёжзийклмнопрстуфхцчшщъыьэюя %-]+) [А-ЯЁ]')
+    if role then
+        local races=w.raws.creatures.all
+        if not f.race or f.race<0 or f.race>=#races then return end
+        name=name..' ('..description(role,races[f.race],f)..')'
+    end
+    return name,female
+end
+local function participant(w,find,figure,p,case)
+    local name,female=G.participant_name(w,find,figure,p,case)
+    if female~='neuter' then return name,female end
+end
+local function assume(index,p,page,w,find,proper,figure)
+    if #p~=5 or p[3].new~='вводит в заблуждение сообщество' or p[5].link>=0
+        or not p[5].new:find('^Вымышленная личность — ') then return end
+    local actor,other=p[2].id,p[4].id
+    if page.id~=actor and page.entity~=other and page.mode~=9 then return end
+    local list=index[key('ASSUME_IDENTITY',p[1].new,actor,other,-1)]
+    if not list then return end
+    local who,female=participant(w,find,figure,p[2],1)
+    if not who or female=='neuter' then return end
+    local alias,date
+    for _,event in ipairs(list) do
+        local value=persona(w,find,proper,event.first,actor,p[5].new,4,other)
+        if value then
+            if alias then return end
+            alias,date=value,event.date
+        end
+    end
+    if not alias then return end
+    local group,title=G.communities.caption(w,find,other,2)
+    if not title then return end
+    p[1].new,p[2].new=date,who
+    p[3].new=(female and 'обманула' or 'обманул')..' представителей '..group
+    p[4].new,p[5].new=title..',','выдав себя за '..alias..'.'
+    return true
+end
+local function both_masks(list,w,find,proper,actor,other,left,right,case,other_case)
+    if not list then return end
+    local date,first,second
+    for _,event in ipairs(list) do
+        if (event.first>=0)==(left~=nil) and (event.second>=0)==(right~=nil) then
+            local a=left and persona(w,find,proper,event.first,actor,left,case)
+            local b=right and persona(w,find,proper,event.second,other,right,other_case or case)
+            if (not left or a) and (not right or b) then
+                if date then return end
+                date,first,second=event.date,a,b
+            end
+        end
+    end
+    return date,first,second
+end
+local function friendship(index,p,page,w,find,proper,figure)
+    if (#p~=6 and #p~=7) or p[5].link>=0 or p[6].kind~=1 or not p[6].id then return end
+    local actor,other,site=p[2].id,p[4].id,p[6].id
+    if page.id~=actor and page.id~=other and page.site~=site then return end
+    local left,right=p[3].new,p[5].new
+    local mutual=right:find('притворяются друзьями, чтобы выведать друг у друга тайны в',1,true)
+    if mutual then
+        if #p~=6 or (left~='и' and not left:find('^под личиной «.+», и$')) then return end
+        if left=='и' then left=nil end
+    elseif #p==7 then
+        if p[7].link>=0 or not p[7].new:find('^Вымышленная личность — ') or left~='заводит мнимую дружбу с' then return end
+        left=p[7].new
+    elseif not left:find('и втирается в доверие к$') and not left:find('^под личиной ') then return end
+    if not mutual and not right:find('выведать тайны в',1,true) and not right:find('выведать сведения в',1,true) then return end
+    if not right:find('^под личиной ') then right=nil end
+    local list=index[key(mutual and 'mutual' or 'friend',p[1].new,actor,other,site)]
+    local date,alias,second=both_masks(list,w,find,proper,actor,other,left,right,mutual and 2 or 4)
+    if not date then return end
+    local who,female=participant(w,find,figure,p[2],1)
+    local target,woman=participant(w,find,figure,p[4],mutual and 1 or 3)
+    local town=find(w.world_data.sites,site)
+    local where,name=G.location(town,false),proper(town)
+    if not who or not target or not where or not name then return end
+    if mutual then
+        p[1].new,p[2].new,p[4].new=date,who,target
+        p[3].new=alias and 'под видом '..alias..' и' or 'и'
+        p[5].new=(second and 'под видом '..second..' ' or '')..
+            'притворились друзьями, чтобы выведать друг у друга тайны '..where
+        p[6].new=name..'.'
+        return true
+    end
+    local trick=female and 'выдала себя за ' or 'выдал себя за '
+    local befriended=female and ' и втёрлась в доверие к' or ' и втёрся в доверие к'
+    local goal='чтобы выведать тайны '..where
+    if second then
+        local given=who:match('^([А-ЯЁ][^ ]*)')
+        if not given then return end
+        local reply=woman and 'которая сама выдавала себя за ' or 'который сам выдавал себя за '
+        goal=reply..second..'. '..given..(female and ' хотела ' or ' хотел ')..'выведать тайны '..where
+    end
+    p[1].new,p[2].new,p[3].new=date,who,trick..alias..befriended
+    p[4].new,p[5].new,p[6].new=target..',',goal,name..'.'
+    if p[7] then p[7].new='' end
+    return true
+end
+local function disguise(s)
+    local prefix,rest=s:match('^(под личиной «.+», )(.+)$')
+    return prefix or '',rest or s
+end
+local partners={
+    ['своего единоверца']={'своего единоверца','свою единоверку'},
+    ['своего друга детства']={'своего друга детства','свою подругу детства'},
+    ['своего бывшего супруга']={'своего бывшего супруга','свою бывшую супругу'},
+    ['своего возлюбленного']={'своего возлюбленного','свою возлюбленную'},
+    ['своего отца']={'своего отца','своего отца'},
+}
+local past={
+    ['приводит']={'привёл','привела'},['оценивает']={'оценил','оценила'},
+    ['прибегает']={'прибег','прибегла'},['предлагает']={'предложил','предложила'},
+    ['пускает']={'пустил','пустила'},['поддаётся']={'поддался','поддалась'},
+    ['пренебрегает']={'пренебрёг','пренебрегла'},['отвечает']={'ответил','ответила'},
+    ['доверяет']={'доверял','доверяла'},['соглашается']={'согласился','согласилась'},
+    ['подчиняется']={'подчинился','подчинилась'},
+}
+local function past_action(text,woman)
+    local changed=false
+    local action=text:gsub('[^ .,!]+',function(word)
+        local pair=past[word]
+        if pair then changed=true return pair[woman and 2 or 1] end
+    end)
+    if changed then return action end
+end
+-- A middleman can bring the target to a different speaker. Inflect each
+-- linked participant independently, including the final reply.
+local function meeting(p,w,find,figure)
+    local inflect,subject
+    if p[7].kind==0 and #p==14 and p[8].new=='приводит' and p[10].new=='на встречу, где' then
+        inflect,subject={[7]=1,[9]=4,[11]=1,[13]=1},{[8]=7,[12]=11,[14]=13}
+    elseif p[7].link<0 and p[7].new:find('При встрече с$') then
+        if #p==14 and p[12].new~='доверяет' then return end
+        inflect,subject={[8]=5,[9]=1,[11]=1,[13]=3},{[10]=9,[12]=11,[14]=11}
+    else return end
+    local lines,gender,seen={},{},{[p[2].id]=true,[p[4].id]=true}
+    for i=7,#p do
+        local part=p[i]
+        if inflect[i] then
+            if part.kind~=0 or not part.id then return end
+            local name,female=participant(w,find,figure,part,inflect[i])
+            if not name then return end
+            lines[i]=seen[part.id] and name:gsub(' %([^()]+%)$','') or name
+            gender[i],seen[part.id]=female,true
+        elseif subject[i] then
+            if part.link>=0 then return end
+            lines[i]=past_action(part.new,gender[subject[i]])
+            if not lines[i] then return end
+        elseif part.link>=0 then return end
+    end
+    return lines
+end
+local function plot(index,p,page,w,find,proper,figure)
+    if (#p~=10 and #p~=12 and #p~=14) or p[5].link>=0 or p[6].kind~=1 or not p[6].id then return end
+    local left,verb=disguise(p[3].new)
+    local right,goal=disguise(p[5].new)
+    if left=='' and right=='' then return end
+    local failed=verb:match('^пытается вовлечь в заговор *(.*)$')
+    local whom=failed or verb:match('^вовлекает в заговор *(.*)$')
+    if not whom or (whom~='' and not partners[whom]) or not goal:match('^чтобы .+ в$') then return end
+    local actor,other,site=p[2].id,p[4].id,p[6].id
+    local list=index[key(failed and 'attempt' or 'recruited',p[1].new,actor,other,site)]
+    if not list then return end
+    if page.id and page.id~=actor and page.id~=other then
+        local involved=false
+        for i=7,#p do if p[i].kind==0 and p[i].id==page.id then involved=true break end end
+        if not involved then return end
+    elseif page.site and page.site~=site then return end
+    local date,alias,second=both_masks(list,w,find,proper,actor,other,left~='' and left or nil,right~='' and right or nil,2,4)
+    if not date then return end
+    local who,female=participant(w,find,figure,p[2],1)
+    local target,woman=participant(w,find,figure,p[4],4)
+    local town=find(w.world_data.sites,site)
+    local where,name=G.location(town,false),proper(town)
+    if not who or not target or not where or not name then return end
+    local lines=meeting(p,w,find,figure)
+    if not lines then return end
+    local action=failed and (female and 'попыталась вовлечь' or 'попытался вовлечь') or (female and 'вовлекла' or 'вовлёк')
+    if alias then action='под видом '..alias..' '..action end
+    if whom~='' then whom=' '..partners[whom][woman and 2 or 1] end
+    if second then
+        goal=(woman and 'выдававшую себя за ' or 'выдававшего себя за ')..second..', '..goal
+    end
+    p[1].new,p[2].new,p[3].new=date,who,action..' в заговор'..whom
+    p[4].new,p[5].new=target..',',goal:gsub(' в$',' '..where)
+    p[6].new=name..(p[6].new:match('%.$') or '')
+    for i,line in pairs(lines) do p[i].new=line end
+    return true
+end
+function D.apply(index,p,page,w,find,proper,figure)
+    if p[1].link>=0 or p[3].link>=0 or not p[2].id or not p[4].id then return end
+    if p[4].kind==6 then return assume(index,p,page,w,find,proper,figure) end
+    if p[4].kind==0 then
+        if #p>=10 then return plot(index,p,page,w,find,proper,figure) end
+        return friendship(index,p,page,w,find,proper,figure)
+    end
+end
+local function recruit(p,j,actor,site,bare)
+    if #p<6 or p[2].kind~=0 or p[4].kind~=0 or p[6].kind~=1 or p[3].link>=0 or p[5].link>=0 then return end
+    local left,s=disguise(p[3].new)
+    local right,goal=disguise(p[5].new)
+    local invite=s:match('^пытался коррумпировать *(.*)$')
+    local whom=invite or s:match('^коррумпирован *(.*)$')
+    if not whom or not purpose[goal] or (whom~='' and not relative[whom]) then return end
+    local how=invite and 'пытается вовлечь в заговор' or 'вовлекает в заговор'
+    actor(j,p[2],1)
+    local ok,female=actor(j,p[4],4)
+    if ok then
+        local label=relative[whom]
+        p[3].new=left..how..(label and ' '..label[female and 2 or 1] or '')
+        p[4].new=bare(p[4].new)..','
+        p[5].new=right..purpose[goal]..site(j,p[6])
+    else
+        local title=({['дружественный верующий']='единоверца',['дружественный спортсмен']='товарища по спорту',
+            ['друг детства']='друга детства',['отец']='отца',['мать']='мать',['любовник']='возлюбленного',
+            ['супруг']='супруга',['бывший супруг']='бывшего супруга'})[whom]
+        p[3].new=left..how..(title and ' '..title or ' другого персонажа')..'. Это'
+        p[4].new=bare(p[4].new)..(right=='' and '.' or ',')
+        p[5].new=right:gsub(', $','. ')..'Замысел в том, '..purpose[goal]..site(j,p[6])
+    end
+    for i=7,#p do
+        if p[i].kind==0 and p[i-1].new:find('%.$') then actor(j,p[i],1) end
+    end
+    return true
+end
+
+local function recruitment(p,j,quote,bare,actor,site)
+    local active=recruit(p,j,actor,site,bare)
+    for i,word in ipairs(p) do
+        if word.link<0 then
+            local s=word.new
+            local left,right=p[i-1],p[i+1]
+            if s:find('При встрече с$') or s:find('Собеседник —',1,true) or s:find('на встречу с$') then active=true end
+            if left and left.kind==0 and right and right.kind==0 and s=='встретился' and p[i+2] and p[i+2].new:find('^and') then
+                active=true
+                word.new='проводит встречу. Собеседник —'
+            end
+            if left and left.kind==0 and right and right.kind==0 and s=='via' and p[i-2] and p[i-2].new=='начинает передавать' then
+                word.new=actor(j,right,4) and 'через' or 'через посредника по имени'
+            end
+            if left and left.kind==0 and right and right.kind==6 then
+                local position=s:match('^.-шантажировал раскрытием растраты используя должность (.+) of$')
+                local grant=s:match('^где последний получил звание as (.+) of$')
+                if position and G.terms.occupation[position] then
+                    word.new=(s:find('^and ') and 'Инициатор встречи грозит' or 'где звучит угроза')..
+                        ' раскрыть растрату на посту «'..G.terms.occupation[position]..'» в сообществе'
+                    quote(right,'.')
+                elseif grant then
+                    word.new='где собеседник получает звание «'..G.legend_office(grant)..'» в сообществе'
+                    quote(right,'.')
+                elseif s:find('должность «',1,true) or s:find('пост «',1,true) or s:find('титул «',1,true) then
+                    word.new=s:gsub('«([^«»]+)»',function(n) return '«'..G.legend_office(n)..'»' end)
+                end
+            end
+            if active and left and left.kind==0 then
+                local after=s:match('( План [^%.]+%.)$') or ''
+                local response=mistakes[s:sub(1,#s-#after):match('^and, неправильно оценив ситуацию, (.+)$')]
+                local mistaken=mistakes[s:match('^где последний, неправильно оценив ситуацию, (.+)$')]
+                if response then word.new='Инициатор встречи неверно оценивает обстановку и '..response..after
+                elseif mistaken then word.new='где собеседник неверно оценивает обстановку и '..mistaken
+                elseif s=='привлек' and right and right.kind==0 and p[i+2] and p[i+2].new=='на встречу с' then
+                    if actor(j,right,4) then word.new='приглашает'
+                    else word.new='приглашает персонажа' quote(right) end
+                elseif s=='на встречу с' and right and right.kind==0 then
+                    if not actor(j,right,5) then word.new='на встречу с персонажем' quote(right,',') end
+                elseif s=='проводит встречу. Собеседник —' and right and right.kind==0 and actor(j,right,5) then
+                    word.new='встречается с'
+                elseif s=='согласился будучи верным' and right and right.kind==0 then
+                    if actor(j,right,3) then word.new='соглашается из верности'
+                    else word.new='соглашается из верности персонажу' quote(right,',') end
+                elseif s=='желал мести и охотно подчинился.' then word.new='жаждет мести и охотно подчиняется.'
+                elseif s=='and сыграв на симпатии апеллируя к общим верованиям' then
+                    word.new='Инициатор встречи '..mistakes[s:sub(5)]
+                elseif s=='and предложил месть против преследователя' then
+                    word.new='Инициатор встречи предлагает отомстить за преследования. Цель мести —'
+                elseif feelings[s] and right and right.kind==0 and p[i-2] then
+                    local a,b,c=table.unpack(feelings[s])
+                    local prev=p[i-2]
+                    prev.new=prev.new:gsub(', несмотря на$',''):gsub('^несмотря на$','')
+                    if prev.new~='' then prev.new=prev.new:gsub('%.?$','.')..' При этом' else prev.new='При этом' end
+                    actor(j,left,1)
+                    if actor(j,right,b) then word.new=a
+                    else word.new=c..'. Речь идёт о персонаже' quote(right,right.new:match('%.$')) end
+                    if p[i+2] and p[i+2].new=='и усилия окружающих союзников, чтобы остановить заговор.' then
+                        right.new=right.new..'.'
+                        p[i+2].new='Союзники пытаются помешать заговору.'
+                    end
+                elseif s:find('несмотря на',1,true) or outcomes[s] then
+                    word.new=reasons(s)
+                    if right and right.kind==0 and (s=='не боялся' or s=='доверился' or s=='согласился из любви к') then
+                        if not actor(j,right,s=='не боялся' and 2 or 3) then
+                            word.new=word.new..(s=='не боялся' and ' персонажа' or ' персонажу')
+                            quote(right)
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
+local years={one='один год',two='два года',three='три года',four='четыре года',five='пять лет',six='шесть лет',
+    seven='семь лет',eight='восемь лет',nine='девять лет',ten='десять лет'}
+local offences={
+    ['was convicted of disorderly conduct by']='за нарушение общественного порядка',
+    ['was convicted as a go-between in a conspiracy to commit treason by']='за посредничество в заговоре с целью измены',
+    ['was convicted as a go-between in a conspiracy to commit attempted theft by']='за посредничество в заговоре с целью кражи',
+    ['was convicted as a go-between in a conspiracy to commit attempted murder by']='за посредничество в заговоре с целью убийства',
+}
+local function testimony(p,j,quote,bare,actor,dated)
+    local n=#p
+    local stamp,lead=dated(p[1].new)
+    local plot='due to ongoing surveillance as the plot unfolded,'
+    if not stamp and p[1].new:sub(-#plot)==plot then stamp=p[1].new:sub(1,-#plot-2) lead=plot end
+    if stamp and lead==plot then p[1].new=stamp..' благодаря постоянному наблюдению за ходом заговора' end
+    if stamp and lead=='due to ongoing surveillance on a coconspirator,' and p[2].kind==0 and p[3].new=='as the plot unfolded,' then
+        p[1].new=stamp..' под постоянным наблюдением находится участник заговора —'
+        p[2].new=bare(p[2].new)..'.'
+        p[3].new='По мере раскрытия заговора выясняется следующее.'
+    end
+    if p[2].kind==6 and p[3].new=='осуждает due to ongoing surveillance on the contact' and p[4].kind==0 and p[5].new=='as the plot unfolded,' then
+        p[3].new='принимает во внимание результаты постоянной слежки за связным по имени'
+        p[4].new=bare(p[4].new)..'.'
+        p[5].new='В итоге суд осуждает'
+        if not actor(j,p[6],4) then p[5].new=p[5].new..' персонажа' quote(p[6]) end
+    end
+    for i,word in ipairs(p) do
+        if word.link<0 then
+            local s=word.new
+            local accusation=offences[s]
+            if accusation and i>=3 and p[i-1].kind==0 and p[i+1] and p[i+1].kind==6 then
+                if actor(j,p[i-1],4) then word.new='осуждают '..accusation..'. Приговор выносит суд сообщества'
+                else word.new='предстаёт перед судом. Обвинительный приговор '..accusation..' выносит суд сообщества' end
+                quote(p[i+1],'.')
+                if i+2<=n and p[i+2].link<0 then
+                    local t=p[i+2].new
+                    local tenure=years[t:match('for a term of ([a-z]+) years?%.$')]
+                    if tenure then p[i+2].new='Срок заключения — '..tenure..'.'
+                    elseif t=='и sentenced to death.' then p[i+2].new='Наказание — смертная казнь.' end
+                end
+            elseif s=='implicated' and i>=3 and p[i-1].kind==0 and p[i+1] and p[i+1].kind==0 and
+                (p[n].new=='during interrogation.' or p[n].new=='during interrogation but did not reveal everything.') then
+                if i+2==n then word.new='на допросе называет сообщника. Это'
+                else word.new='на допросе называет сообщников. Это' end
+                p[n-1].new=bare(p[n-1].new)..'.'
+                p[n].new=p[n].new=='during interrogation.' and '' or 'Однако раскрыть удаётся не всё.'
+            end
+        end
+    end
+end
+local function assignment(p,j,shape,quote,bare,actor,site)
+    local s=p[3].new
+    if s=='attempted to frame' and #p==11 and p[5].new=='for treason at the behest of' and p[7].new=='by fooling'
+        and p[4].kind==0 and p[6].kind==0 and p[8].kind==0 and p[10].kind==6 then
+        actor(j,p[2],1)
+        p[3].new=actor(j,p[4],4) and 'пытается ложно обвинить в измене' or 'пытается возвести обвинение в измене. Цель —'
+        p[4].new=p[4].new..'.'
+        p[5].new='Поручение даёт'
+        actor(j,p[6],1)
+        p[6].new=p[6].new..'.'
+        p[7].new=actor(j,p[8],4) and 'Для этого пытаются обмануть' or 'Обман направлен на персонажа'
+        p[9].new='и сообщество'
+        quote(p[10])
+        p[11].new=p[11].new:gsub('сфабрикованными доказательствами','с помощью подложных улик')
+    elseif shape(p,-1,0,-1,0,-1,1) and p[5].new=='at' and s=='sabotaged the activities of' then
+        p[3].new=actor(j,p[4],2) and 'срывает планы' or 'срывает планы противника. Противник —'
+        p[5].new='в '..site(j,p[6])
+    elseif p[4].kind==0 and s=='plotted to sabotage the activities of' and p[5] then
+        if shape(p,-1,0,-1,0,-1,0,-1) and p[5].new=='approached by'
+            and p[7].new=='to handle the matter directly or through another party.' then
+            p[5].new='С просьбой действовать лично или через посредника обращается'
+            p[6].new=p[6].new..'.'
+            p[7].new=''
+        elseif shape(p,-1,0,-1,0,-1,1,-1,0) and p[5].new=='at' and p[7].new=='under the influence of' then
+            p[5].new='Дело происходит в '..site(j,p[6])
+            p[6].new=p[6].new..'.'
+            p[7].new='За замыслом стоит'
+        else return end
+        actor(j,p[2],1)
+        p[3].new=actor(j,p[4],2) and 'замышляет сорвать планы' or 'замышляет саботаж. Цель —'
+        p[4].new=bare(p[4].new)..'.'
+    end
+end
+function G.intrigue(p,j,shape,quote,bare,actor,site,dated)
+    if #p<4 then return end
+    if shape(p,-1,0,-1,0,0,-1,0,-1,0,-1,6) and p[1].new:find('под влиянием$') and p[3].new=='via'
+        and p[6].new=='обещает' and p[8].new=='to give' and p[10].new=='должность в сообществе' then
+        actor(j,p[2],2)
+        p[3].new=actor(j,p[4],2) and 'и при посредничестве' or 'и через посредника по имени'
+        actor(j,p[5],1)
+        actor(j,p[7],3)
+        p[7].new=bare(p[7].new)..','
+        p[8].new='что'
+        actor(j,p[9],1)
+        p[10].new='получит должность в сообществе'
+        return
+    end
+    recruitment(p,j,quote,bare,actor,site)
+    if p[1].link>=0 then return end
+    testimony(p,j,quote,bare,actor,dated)
+    if p[2].kind==0 and p[3].link<0 then assignment(p,j,shape,quote,bare,actor,site) end
+end
+end

@@ -1,0 +1,41 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fortmigrants entries0 0 9
+wait 9
+key D_ANNOUNCE
+wait 14
+closehelp
+wait 10
+snap page0
+key LEAVESCREEN
+wait 10
+fortmigrants entries1 9 18
+wait 9
+key D_ANNOUNCE
+wait 14
+closehelp
+wait 10
+snap page1
+key LEAVESCREEN
+wait 10
+fortmigrants entries2 18 27
+wait 9
+key D_ANNOUNCE
+wait 14
+closehelp
+wait 10
+snap page2
+key LEAVESCREEN
+wait 10
+snap returnFort
+checkshops buildings done
+quit

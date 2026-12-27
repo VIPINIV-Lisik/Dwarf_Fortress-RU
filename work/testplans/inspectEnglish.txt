@@ -1,0 +1,24 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 420
+wait 255
+snap mode
+click 78 29
+until legends/Default 420
+wait 45
+snap homeL
+books titles
+fields legFields
+legart artRows
+tab 0
+wait 5
+click 55 18
+wait 13
+snap listL1
+legpos 1 0
+click 9 13
+legend lex1p0 1 0
+snap opened1p0
+quit

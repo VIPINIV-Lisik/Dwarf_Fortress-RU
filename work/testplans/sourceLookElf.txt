@@ -1,0 +1,517 @@
+snap title
+click 73 36
+wait 22
+picklocal region20833
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20833 80
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+pickhero ELF
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap home
+click 75 63
+wait 24
+snap skills
+click 75 63
+wait 26
+snap look0
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+snap look40
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+snap look80
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+snap look120
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+boxes lookSource
+click 74 59
+wait 5
+snap look160
+boxes lookSource
+quit

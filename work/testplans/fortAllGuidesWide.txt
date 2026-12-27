@@ -1,0 +1,268 @@
+snap main
+click 91 36
+wait 22
+click 90 36
+wait 28
+click 90 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+savecheck region1 50
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+snap topics0
+click 111 13
+wait 27
+guidepage lesson0 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 16
+wait 27
+guidepage lesson1 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 19
+wait 27
+guidepage lesson2 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 22
+wait 27
+guidepage lesson3 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 25
+wait 27
+guidepage lesson4 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 28
+wait 27
+guidepage lesson5 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 31
+wait 27
+guidepage lesson6 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 34
+wait 27
+guidepage lesson7 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 37
+wait 27
+guidepage lesson8 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 40
+wait 27
+guidepage lesson9 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 43
+wait 27
+guidepage lesson10 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 46
+wait 27
+guidepage lesson11 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 49
+wait 27
+guidepage lesson12 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 52
+wait 27
+guidepage lesson13 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 55
+wait 27
+guidepage lesson14 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 0
+wait 14
+click 111 58
+wait 27
+guidepage lesson15 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+snap topics12
+click 111 28
+wait 27
+guidepage lesson16 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+click 111 31
+wait 27
+guidepage lesson17 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+click 111 34
+wait 27
+guidepage lesson18 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+click 111 37
+wait 27
+guidepage lesson19 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+click 111 40
+wait 27
+guidepage lesson20 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+click 111 43
+wait 27
+guidepage lesson21 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+click 111 46
+wait 27
+guidepage lesson22 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+click 111 49
+wait 27
+guidepage lesson23 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+click 111 52
+wait 27
+guidepage lesson24 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+click 111 55
+wait 27
+guidepage lesson25 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+click 111 58
+wait 27
+guidepage lesson26 0
+closehelp
+wait 16
+click 166 1
+wait 28
+scrollhelp 12
+wait 14
+click 111 61
+wait 27
+guidepage lesson27 0
+closehelp
+wait 16
+snap allDone
+quit

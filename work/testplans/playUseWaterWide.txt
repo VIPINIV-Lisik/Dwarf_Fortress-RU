@@ -1,0 +1,77 @@
+snap title
+click 89 36
+wait 22
+click 75 36
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+key A_INV_LOOK
+wait 24
+closehelp
+wait 16
+snap pack
+bagitems bagRaw pack
+bagslot LIQUID_MISC
+wait 16
+snap choices
+bagitems bagRaw choices
+bagaction consume
+wait 14
+snap action
+adreports messages action
+wait 66
+snap later
+adreports messages later
+wait 105
+snap result
+key A_ANNOUNCEMENTS
+wait 24
+closehelp
+wait 22
+snap logEarly
+wait 150
+snap log
+quit

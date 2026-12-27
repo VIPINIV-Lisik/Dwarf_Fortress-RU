@@ -7,7 +7,12 @@ def forms(text):
     a=head[:-2] if reflex else head
     stem=lead+a[:-2]
     suffix=('ся' if reflex else '')+(' '+tail if tail else '')
-    if a.endswith(('щий','ший')):
+    if a in ('девичий','паучий'):
+        endings=('ий ьего ьему ий ьим ьем','ья ьей ьей ью ьей ьей',
+                 'ье ьего ьему ье ьим ьем','ьи ьих ьим ьи ьими ьих')
+    elif a=='большой':
+        endings=('ой ого ому ой им ом','ая ой ой ую ой ой','ое ого ому ое им ом','ие их им ие ими их')
+    elif a.endswith(('щий','ший','чий','жий')):
         endings=('ий его ему ий им ем','ая ей ей ую ей ей','ее его ему ее им ем','ие их им ие ими их')
     else:
         assert a.endswith('ый') and a[-3] in 'твн',(text,a)
@@ -27,7 +32,11 @@ def apply(t):
     for idx,r in enumerate(table):
         for col,part in ((6,2),(10,7)):
             base=r[col]
-            if not base or not (' ' in base or base.endswith('ся')):continue
+            # The native fallback uses -ой for feminine names, including
+            # Нырнувшая and Грезящая. Supply the actual six forms.
+            # Больший shares three nominatives with большой. Keep its
+            # distinct masculine forms and use большой for size in names.
+            if not base or base=='больший' or not (' ' in base or base.endswith(('ся','щий','ший','чий','жий')) or base=='большой'):continue
             corrected=changes.get(base,base)
             group=forms(corrected)
             t.name_adjectives[idx,part]=corrected
@@ -42,8 +51,8 @@ def apply(t):
                     lookup[value]=line
                     extra.append(line)
                     t.changes.append((t.mark,'W',value,'',' / '.join(cases)))
-                assert t.name_forms.get(value,(i,cases))==(i,cases)
+                assert t.name_forms.get(value,(i,cases))==(i,cases),(base,value,cases)
                 t.name_forms[value]=(i,cases)
-    assert len(t.name_adjectives)==78
+    assert len(t.name_adjectives)==232
     phrases[pos:pos]=extra
     t.meta['generated_modifiers']={'words':len(t.name_adjectives),'forms':len(t.name_forms),'new':len(extra)}

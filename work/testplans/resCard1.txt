@@ -1,0 +1,350 @@
+snap main
+click 74 36
+wait 22
+click 74 36
+wait 28
+click 74 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 20
+savecheck region1 50
+snap fort
+qahfnames gods 67 127
+key D_UNITLIST
+wait 19
+click 46 13
+wait 27
+snap Unit0
+click 68 13
+wait 36
+snap relatives0
+sheetlist relations relatives0 ties
+click 79 13
+wait 36
+snap Group0
+click 110 13
+wait 52
+snap Traits0
+sheetinfo sheetLog Traits0
+colors rawTraits0 personality
+colors colData personality
+click 78 17
+wait 52
+snap Values0
+sheetinfo sheetLog Values0
+colors rawValues0 personality
+colors colData personality
+click 88 17
+wait 36
+snap Likes0
+sheetinfo sheetLog Likes0
+colors rawLikes0 personality
+click 103 17
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Needs0
+sheetinfo sheetLog Needs0
+colors rawNeeds0 personality
+sheetpos last
+wait 36
+snap More0
+sheetinfo sheetLog More0
+colors rawMore0 personality
+sheetpos 0
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Back0
+sheetinfo sheetLog Back0
+colors rawBack0 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 16
+wait 27
+snap Unit1
+click 68 13
+wait 36
+snap relatives1
+sheetlist relations relatives1 ties
+click 79 13
+wait 36
+snap Group1
+click 110 13
+wait 52
+snap Traits1
+sheetinfo sheetLog Traits1
+colors rawTraits1 personality
+colors colData personality
+click 78 17
+wait 52
+snap Values1
+sheetinfo sheetLog Values1
+colors rawValues1 personality
+colors colData personality
+click 88 17
+wait 36
+snap Likes1
+sheetinfo sheetLog Likes1
+colors rawLikes1 personality
+click 103 17
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Needs1
+sheetinfo sheetLog Needs1
+colors rawNeeds1 personality
+sheetpos last
+wait 36
+snap More1
+sheetinfo sheetLog More1
+colors rawMore1 personality
+sheetpos 0
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Back1
+sheetinfo sheetLog Back1
+colors rawBack1 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 19
+wait 27
+snap Unit2
+click 68 13
+wait 36
+snap relatives2
+sheetlist relations relatives2 ties
+click 79 13
+wait 36
+snap Group2
+click 110 13
+wait 52
+snap Traits2
+sheetinfo sheetLog Traits2
+colors rawTraits2 personality
+colors colData personality
+click 78 17
+wait 52
+snap Values2
+sheetinfo sheetLog Values2
+colors rawValues2 personality
+colors colData personality
+click 88 17
+wait 36
+snap Likes2
+sheetinfo sheetLog Likes2
+colors rawLikes2 personality
+click 103 17
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Needs2
+sheetinfo sheetLog Needs2
+colors rawNeeds2 personality
+sheetpos last
+wait 36
+snap More2
+sheetinfo sheetLog More2
+colors rawMore2 personality
+sheetpos 0
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Back2
+sheetinfo sheetLog Back2
+colors rawBack2 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 22
+wait 27
+snap Unit3
+click 68 13
+wait 36
+snap relatives3
+sheetlist relations relatives3 ties
+click 79 13
+wait 36
+snap Group3
+click 110 13
+wait 52
+snap Traits3
+sheetinfo sheetLog Traits3
+colors rawTraits3 personality
+colors colData personality
+click 78 17
+wait 52
+snap Values3
+sheetinfo sheetLog Values3
+colors rawValues3 personality
+colors colData personality
+click 88 17
+wait 36
+snap Likes3
+sheetinfo sheetLog Likes3
+colors rawLikes3 personality
+click 103 17
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Needs3
+sheetinfo sheetLog Needs3
+colors rawNeeds3 personality
+sheetpos last
+wait 36
+snap More3
+sheetinfo sheetLog More3
+colors rawMore3 personality
+sheetpos 0
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Back3
+sheetinfo sheetLog Back3
+colors rawBack3 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 25
+wait 27
+snap Unit4
+click 68 13
+wait 36
+snap relatives4
+sheetlist relations relatives4 ties
+click 79 13
+wait 36
+snap Group4
+click 110 13
+wait 52
+snap Traits4
+sheetinfo sheetLog Traits4
+colors rawTraits4 personality
+colors colData personality
+click 78 17
+wait 52
+snap Values4
+sheetinfo sheetLog Values4
+colors rawValues4 personality
+colors colData personality
+click 88 17
+wait 36
+snap Likes4
+sheetinfo sheetLog Likes4
+colors rawLikes4 personality
+click 103 17
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Needs4
+sheetinfo sheetLog Needs4
+colors rawNeeds4 personality
+sheetpos last
+wait 36
+snap More4
+sheetinfo sheetLog More4
+colors rawMore4 personality
+sheetpos 0
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Back4
+sheetinfo sheetLog Back4
+colors rawBack4 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 28
+wait 27
+snap Unit5
+click 68 13
+wait 36
+snap relatives5
+sheetlist relations relatives5 ties
+click 79 13
+wait 36
+snap Group5
+click 110 13
+wait 52
+snap Traits5
+sheetinfo sheetLog Traits5
+colors rawTraits5 personality
+colors colData personality
+click 78 17
+wait 52
+snap Values5
+sheetinfo sheetLog Values5
+colors rawValues5 personality
+colors colData personality
+click 88 17
+wait 36
+snap Likes5
+sheetinfo sheetLog Likes5
+colors rawLikes5 personality
+click 103 17
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Needs5
+sheetinfo sheetLog Needs5
+colors rawNeeds5 personality
+sheetpos last
+wait 36
+snap More5
+sheetinfo sheetLog More5
+colors rawMore5 personality
+sheetpos 0
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Back5
+sheetinfo sheetLog Back5
+colors rawBack5 personality
+key LEAVESCREEN
+wait 19
+key D_UNITLIST
+wait 19
+click 46 31
+wait 27
+snap Unit6
+click 68 13
+wait 36
+snap relatives6
+sheetlist relations relatives6 ties
+click 79 13
+wait 36
+snap Group6
+click 110 13
+wait 52
+snap Traits6
+sheetinfo sheetLog Traits6
+colors rawTraits6 personality
+colors colData personality
+click 78 17
+wait 52
+snap Values6
+sheetinfo sheetLog Values6
+colors rawValues6 personality
+colors colData personality
+click 88 17
+wait 36
+snap Likes6
+sheetinfo sheetLog Likes6
+colors rawLikes6 personality
+click 103 17
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Needs6
+sheetinfo sheetLog Needs6
+colors rawNeeds6 personality
+sheetpos last
+wait 36
+snap More6
+sheetinfo sheetLog More6
+colors rawMore6 personality
+sheetpos 0
+wait 23
+untilcaption 20 24 130 32 230 165 171 244 172 32
+snap Back6
+sheetinfo sheetLog Back6
+colors rawBack6 personality
+key LEAVESCREEN
+wait 19
+quit

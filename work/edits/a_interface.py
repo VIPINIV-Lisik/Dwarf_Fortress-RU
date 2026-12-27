@@ -192,7 +192,7 @@ Shift+Numpad Enter|Shift+Enter (цифр.)
                 if k in ['NNW','NNE','WNW','WSW','ENE','ESE','SSW','SSE','NE','NW','SE','SW']:
                     t.term(k,k.translate(str.maketrans('NSEW','СЮВЗ')),'ui')
     # Preserve the credit names, legal strings, copyrights and marker format.
-    c=read(DF/'data/credits.txt')
+    c=read(t.original/'data/credits.txt')
     credit={
     '*Created By':'*Авторы игры','*Artwork':'*Художники','*Audio Director':'*Звукорежиссёр','*Music By':'*Музыка',
     '*Lead Audio Programmer':'*Ведущий программист звука','*Lead Sound Designer':'*Ведущий звукорежиссёр',

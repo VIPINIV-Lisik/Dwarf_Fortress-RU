@@ -47,6 +47,10 @@ def zipfile_data(z, name, payload):
     z.writestr(item, payload, compresslevel=7)
 
 def make(game):
+    from originals import original_hashes
+    for name, expected in original_hashes().items():
+        if not (game/name).is_file() or sha((game/name).read_bytes()) != expected:
+            raise ValueError(f'Expected an English original for {name}. Run work/originals.py and use work/staging/english.')
     source = WORK / 'build'
     runtime = WORK / 'dfhack-test.zip'
     assert sha((game/'Dwarf Fortress.exe').read_bytes()) == GAME
@@ -96,7 +100,20 @@ def make(game):
     for name in ('dfhooks_dfint.dll','dfhooks_dfint.ini'):
         add(name,None,'off')
     assert all(x in entries for x in ('hack/dfhack.dll','df-ru/phrases.txt',
-        'df-ru/adaptation/chapters.lua','hack/scripts/ru-local.lua','hack/scripts/ru-view.lua','dfhooks.dll'))
+        'df-ru/adaptation/chapters.lua','df-ru/adaptation/chronicle.lua','df-ru/adaptation/annals.lua',
+        'df-ru/adaptation/long_history.lua','df-ru/adaptation/intrigue.lua',
+        'df-ru/adaptation/english.lua','df-ru/adaptation/bestiary.lua','df-ru/adaptation/inscriptions.lua',
+        'df-ru/adaptation/encounters.lua','df-ru/adaptation/aim.lua','df-ru/adaptation/sheets.lua',
+        'df-ru/adaptation/inventory.lua','df-ru/adaptation/conversation.lua','df-ru/adaptation/tasks.lua',
+        'df-ru/adaptation/battles.lua','df-ru/adaptation/incidents.lua','df-ru/adaptation/manuscripts.lua',
+        'df-ru/adaptation/log.lua','df-ru/adaptation/help.lua','df-ru/adaptation/field.lua',
+        'df-ru/adaptation/orders.lua','df-ru/adaptation/roster.lua','df-ru/adaptation/venues.lua',
+        'df-ru/adaptation/harvest.lua','df-ru/adaptation/gemstones.lua','df-ru/adaptation/pack.lua',
+        'df-ru/adaptation/arena_gear.lua','df-ru/adaptation/arena_options.lua','df-ru/adaptation/title_options.lua',
+        'df-ru/adaptation/notification_settings.lua','df-ru/adaptation/placement.lua','df-ru/adaptation/uniform.lua',
+        'df-ru/adaptation/reports.tsv',
+        'df-ru/adaptation/legend_terms.tsv','df-ru/adaptation/name_roots.tsv',
+        'hack/scripts/ru-local.lua','hack/scripts/ru-view.lua','dfhooks.dll'))
     blob = io.BytesIO()
     with zipfile.ZipFile(blob,'w') as z:
         manifest = '\n'.join('\t'.join(map(str, (*entries[k], k))) for k in sorted(entries))+'\n'
@@ -107,7 +124,9 @@ def make(game):
         assert not z.testzip()
     dest = HERE / 'resources/ru.zip'
     dest.parent.mkdir(exist_ok=True)
-    dest.write_bytes(blob.getvalue())
+    temp=dest.with_suffix('.tmp')
+    temp.write_bytes(blob.getvalue())
+    temp.replace(dest)
     print('Payload:',len(payload),'files,',sum(t[0]=='patch' for t in entries.values()),'patches,',dest.stat().st_size,'bytes',sha(blob.getvalue()))
 
 if __name__ == '__main__':

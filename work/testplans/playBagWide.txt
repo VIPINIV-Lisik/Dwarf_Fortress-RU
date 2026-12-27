@@ -1,0 +1,107 @@
+snap title
+click 89 36
+wait 22
+click 75 36
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+key A_INV_LOOK
+wait 24
+closehelp
+wait 16
+snap pack
+bagitems bagRaw pack
+bagslot SHIELD
+wait 16
+snap shield
+bagitems bagRaw shield
+bagaction drop
+wait 26
+snap drop
+adreports messages drop
+wait 115
+key A_GROUND
+wait 35
+closehelp
+wait 30
+snap pickup
+gather SHIELD
+wait 45
+snap take
+adreports messages take
+wait 95
+key A_ANNOUNCEMENTS
+wait 24
+closehelp
+wait 22
+snap logEarly
+wait 110
+snap log
+wait 35
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 32
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 27
+key A_INV_LOOK
+wait 20
+closehelp
+wait 14
+snap pack2
+bagitems bagRaw pack2
+bagslot FLASK
+wait 17
+snap flask
+bagitems bagRaw flask
+key LEAVESCREEN
+wait 15
+bagslot BACKPACK
+wait 15
+snap backpack
+bagitems bagRaw backpack
+bagshow
+wait 22
+snap packed
+quit

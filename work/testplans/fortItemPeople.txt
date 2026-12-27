@@ -1,0 +1,277 @@
+snap init
+click 75 36
+wait 22
+click 74 36
+wait 28
+click 74 36
+until dwarfmode/Default
+wait 185
+closehelp
+wait 20
+snap fort
+savecheck region1
+key D_UNITLIST
+wait 18
+snap units0
+click 46 13
+wait 19
+unitgloss facea0
+unitgloss facea1
+unitgloss facea2
+unitgloss facea3
+unitgloss facea4
+unitgloss facea5
+unitgloss facea6
+unitgloss facea7
+click 77 15
+wait 22
+snap gear0
+click 115 21
+wait 18
+itempeople carda0
+itempeople carda1
+itempeople carda2
+itempeople carda3
+itempeople carda4
+itempeople carda5
+itempeople carda6
+itempeople carda7
+itempeople carda8
+itempeople carda9
+itempeople carda10
+itempeople carda11
+key LEAVESCREEN
+wait 16
+key D_UNITLIST
+wait 18
+snap units1
+click 46 16
+wait 19
+unitgloss faceb0
+unitgloss faceb1
+unitgloss faceb2
+unitgloss faceb3
+unitgloss faceb4
+unitgloss faceb5
+unitgloss faceb6
+unitgloss faceb7
+click 77 15
+wait 22
+snap gear1
+click 115 21
+wait 18
+itempeople cardb0
+itempeople cardb1
+itempeople cardb2
+itempeople cardb3
+itempeople cardb4
+itempeople cardb5
+itempeople cardb6
+itempeople cardb7
+itempeople cardb8
+itempeople cardb9
+itempeople cardb10
+itempeople cardb11
+key LEAVESCREEN
+wait 16
+key D_UNITLIST
+wait 18
+snap units2
+click 46 19
+wait 19
+unitgloss facec0
+unitgloss facec1
+unitgloss facec2
+unitgloss facec3
+unitgloss facec4
+unitgloss facec5
+unitgloss facec6
+unitgloss facec7
+click 77 15
+wait 22
+snap gear2
+click 115 21
+wait 18
+itempeople cardc0
+itempeople cardc1
+itempeople cardc2
+itempeople cardc3
+itempeople cardc4
+itempeople cardc5
+itempeople cardc6
+itempeople cardc7
+itempeople cardc8
+itempeople cardc9
+itempeople cardc10
+itempeople cardc11
+key LEAVESCREEN
+wait 16
+key D_UNITLIST
+wait 18
+snap units3
+click 46 22
+wait 19
+unitgloss faced0
+unitgloss faced1
+unitgloss faced2
+unitgloss faced3
+unitgloss faced4
+unitgloss faced5
+unitgloss faced6
+unitgloss faced7
+click 77 15
+wait 22
+snap gear3
+click 115 21
+wait 18
+itempeople cardd0
+itempeople cardd1
+itempeople cardd2
+itempeople cardd3
+itempeople cardd4
+itempeople cardd5
+itempeople cardd6
+itempeople cardd7
+itempeople cardd8
+itempeople cardd9
+itempeople cardd10
+itempeople cardd11
+key LEAVESCREEN
+wait 16
+key D_UNITLIST
+wait 18
+snap units4
+click 46 25
+wait 19
+unitgloss facee0
+unitgloss facee1
+unitgloss facee2
+unitgloss facee3
+unitgloss facee4
+unitgloss facee5
+unitgloss facee6
+unitgloss facee7
+click 77 15
+wait 22
+snap gear4
+click 115 21
+wait 18
+itempeople carde0
+itempeople carde1
+itempeople carde2
+itempeople carde3
+itempeople carde4
+itempeople carde5
+itempeople carde6
+itempeople carde7
+itempeople carde8
+itempeople carde9
+itempeople carde10
+itempeople carde11
+key LEAVESCREEN
+wait 16
+key D_UNITLIST
+wait 18
+snap units5
+click 46 28
+wait 19
+unitgloss facef0
+unitgloss facef1
+unitgloss facef2
+unitgloss facef3
+unitgloss facef4
+unitgloss facef5
+unitgloss facef6
+unitgloss facef7
+click 77 15
+wait 22
+snap gear5
+click 115 21
+wait 18
+itempeople cardf0
+itempeople cardf1
+itempeople cardf2
+itempeople cardf3
+itempeople cardf4
+itempeople cardf5
+itempeople cardf6
+itempeople cardf7
+itempeople cardf8
+itempeople cardf9
+itempeople cardf10
+itempeople cardf11
+key LEAVESCREEN
+wait 16
+key D_UNITLIST
+wait 18
+snap units6
+click 46 31
+wait 19
+unitgloss faceg0
+unitgloss faceg1
+unitgloss faceg2
+unitgloss faceg3
+unitgloss faceg4
+unitgloss faceg5
+unitgloss faceg6
+unitgloss faceg7
+click 77 15
+wait 22
+snap gear6
+click 115 21
+wait 18
+itempeople cardg0
+itempeople cardg1
+itempeople cardg2
+itempeople cardg3
+itempeople cardg4
+itempeople cardg5
+itempeople cardg6
+itempeople cardg7
+itempeople cardg8
+itempeople cardg9
+itempeople cardg10
+itempeople cardg11
+key LEAVESCREEN
+wait 16
+key D_UNITLIST
+wait 16
+closehelp
+wait 12
+click 20 7
+wait 15
+snap dogList
+click 47 13
+wait 20
+snap dog0
+snap dog1
+snap dog2
+snap dog3
+snap dog4
+snap dog5
+snap dog6
+snap dog7
+glyphs dogHex 5 19 63 139
+key LEAVESCREEN
+wait 16
+key D_UNITLIST
+wait 16
+closehelp
+wait 12
+click 20 7
+wait 15
+snap kidList
+click 47 37
+wait 20
+snap kid0
+snap kid1
+snap kid2
+snap kid3
+snap kid4
+snap kid5
+snap kid6
+snap kid7
+glyphs kidHex 5 19 63 139
+key LEAVESCREEN
+wait 16
+quit

@@ -23,10 +23,30 @@ local function translated(src,token)
     if orders[src] then return orders[src] end
     if token:find('^MAKE_ENT%d+ IN') and G.music_job then return G.music_job(src) end
 end
-G.report_order=function(src)
-    return orders[src] or orders[G.cap(src)] or orders[G.uncap(src)]
+-- DF stores a report with e.g. "деревянный бочка", but its graphics
+-- hook can agree the adjective before the same report reaches the screen.
+-- Match both spellings to the catalogue, never guess from a truncated name.
+local agreed
+local function display_order(src)
+    if not src:find('^[Ии]зготовить: ') or not G.item_name then return end
+    if not agreed then
+        agreed={}
+        for key,value in pairs(orders) do
+            local raw=key:match('^Изготовить: (.+)$')
+            local item=raw and G.item_name(raw)
+            if item and item~=raw then
+                local alias=fold('Изготовить: '..item)
+                if agreed[alias]~=nil and agreed[alias]~=value then agreed[alias]=false
+                else agreed[alias]=value end
+            end
+        end
+    end
+    return agreed[fold(src)] or nil
 end
-G.shop_order=function(src) return by_filter[src] or by_filter[fold(src)] end
+G.report_order=function(src)
+    return orders[src] or orders[G.cap(src)] or orders[G.uncap(src)] or display_order(src)
+end
+G.shop_order=function(src) return by_filter[src] or by_filter[fold(src)] or display_order(src) end
 local offset=0
 local count=0
 local function row(t)
@@ -76,6 +96,361 @@ local function order_text(t,str)
         end
     end
 end
+-- The limit and presets come from two separate renderers. Only the editable
+-- conditions go through the executable's string table. Keep the saved orders,
+-- filters and the count currently being typed untouched.
+local function workshop_limit(n)
+    if n<=0 then return end
+    local suffix=n%10==1 and n%100~=11 and 'мастерской' or 'мастерских'
+    return 'До '..n..' '..suffix
+end
+local function limit_draw(t,w,y,text,paint)
+    if w<132 or t.max_workshops<=0 then return end
+    local raw=text(54,y,w-86)
+    local i,j,num=raw:find('(%d+) shops? макс%.')
+    if not i or tonumber(num)~=t.max_workshops then return end
+    local val=workshop_limit(t.max_workshops)
+    if val and #val<=20 then paint(53+i,y,raw:sub(i,j),val) end
+end
+-- The three selectors are separate native catalogs. In particular, "Color"
+-- is a trait prefix here, not a setting, and "leaf" can be an instrument.
+local type_labels={
+    ['Предмет']='Любой предмет',['Маленький камень']='Мелкие камни',
+    ['Вытяжной столы']='Вытяжные столы',['Головной убор']='Головные уборы',
+    ['Деталь ловушки']='Детали ловушек',['Дублёная шкура']='Дублёные шкуры',
+    ['Доспешная стойка']='Стойки для доспехов',['Оружейная стойка']='Стойки для оружия',
+    ['Жидкий']='Жидкости',['Конечность/тело гипс']='Гипсовые повязки',
+    ['Лист бумаги']='Листы бумаги',['Ловушка для зверей']='Ловушки для зверей',
+    ['Наконечник стрелы баллисты']='Наконечники стрел баллисты',
+    ['Небольшое животное']='Мелкие животные',['Небольшое ручное животное']='Ручные мелкие животные',
+    ['Ручной жёрнов']='Ручные жернова',['Растение']='Растения',['Сырой рыба']='Сырая рыба',
+    ['Труба']='Трубы',['Труп']='Трупы',['Тотем']='Тотемы',['Часть тела']='Части тела',
+    ['Щитs/bucklers']='Щиты и баклеры',['Приготовленное блюдо']='Готовые блюда',
+    ['Инструмент']='Инструменты',
+}
+local irregular={bodies='body',plectra='plectrum'}
+local function music_piece(s)
+    local inst,word=s:match('^([^ ]+) ([a-z][a-z %-]+)$')
+    if not inst then return end
+    local part=G.music_part(irregular[word] or word)
+    if not part then return end
+    return (part.base or part).mp..' для '..G.quoted_instrument(G.uncap(inst))
+end
+local trait_labels={
+    ['Ближайшие предметы']='Предметы поблизости',
+    ['Дойные предметы']='Животные, которых можно доить',
+    ['Убитые предметы']='Останки убитых',
+    ['Неценные предметы']='Материалы для обычных работ',
+    ['Жирные предметы']='Сырьё для мыла',['Жировые предметы']='Жир',
+    ['Сальные предметы']='Топлёный жир',['Молочные предметы']='Молоко',['Мыльные предметы']='Мыло',
+    ['Восковые предметы']='Воск',['Жемчужные предметы']='Жемчуг',
+    ['Винтовые предметы']='Винты',['Гипсовые предметы']='Гипс',
+    ['Красильные предметы']='Красители',['Песчаные предметы']='Песок',
+    ['Глазурные предметы']='Сырьё для глазури',['Глиняные предметы']='Сырьё для обжига',
+    ['Флюсовые предметы']='Флюсы',
+    ['Предметы с гипсом']='Ёмкости с гипсом',['Предметы со щёлоком']='Ёмкости со щёлоком',
+    ['Предметы с песком']='Ёмкости с песком',['Предметы с мёдом']='Соты с мёдом',
+    ['Предметы для путей']='Вагонетки для рельсовых путей',
+    ['Предметы для перевозки тяжестей']='Средства для перевозки тяжестей',
+    ['Предметы для бумажной массы']='Сырьё для бумажной массы',
+    ['Предметы из бумажной массы']='Бумажная масса',
+    ['Предметы для пергамента']='Сырьё для пергамента',
+    ['Пригодные для брожения предметы']='Сырьё для брожения',
+    ['Пригодные для глазури предметы']='Изделия под глазурь',
+    ['Пригодные для дубления предметы']='Шкуры для дубления',
+    ['Пригодные для тотема предметы']='Материалы для тотемов',
+    ['Пригодные для помола предметы']='Сырьё для помола',
+    ['Пригодные для погребения предметы']='Останки, которые можно похоронить',
+    ['Пригодные для обработки (в бочку) предметы']='Для переработки нужна бочка',
+    ['Пригодные для обработки (во флакон) предметы']='Для переработки нужен флакон',
+    ['Пригодные для обработки в мешке предметы']='Для переработки нужен мешок',
+}
+local function property(old,info)
+    local color=old:match('^Color (.+) предметы$')
+    if color then
+        if color:find('^цвета ') then return 'Предметы '..color end
+        if color=='экрю' then return 'Предметы цвета экрю' end
+        -- A pearl colour and a pearl material are different item tests.
+        if color:find('ые$') or color:find('[кгх]ие$') then
+            return 'Предметы '..color:sub(1,-3)..'ого цвета'
+        elseif color:find('ие$') then
+            return 'Предметы '..color:sub(1,-3)..'его цвета'
+        end
+        return G.cap(color)..' предметы'
+    end
+    -- Hardness and the solid state share a Russian label in the base game.
+    if old=='Твёрдые предметы' and info and info.display_string==old then
+        if info.flgn==1 and info.flg==1048576 then return 'Вещество в твёрдом состоянии' end
+        if info.flgn==3 and info.flg==64 then return 'Предметы из твёрдого материала' end
+    end
+    local ore=old:match('^Предметы с содержанием (.+)$')
+    if ore then return 'Руда с содержанием '..ore end
+    return trait_labels[old]
+end
+-- Translate a creature or plant part only while its visible label still
+-- matches the native search key. Already inflected names must pass through.
+local plant_parts={['семя']=true,['лист']=true,['растение']=true,['плод']=true,['цветок']=true}
+local exceptions={['лен']='льна',['человек-еж']='человека-ежа',
+    ['капок']='капока',['малый ямс']='малого ямса',['томатильо']='томатильо',['фонио']='фонио',
+    ['длань страдания']='длани страдания',['создание сумерек']='создания сумерек'}
+local tissues={}
+for _,s in ipairs({
+    'волос','глазная ткань','гной','желудочная ткань','жижа','жир','зобная ткань',
+    'зуб','ихор','кишка','кожа','кость','кровь','лёгочная ткань','мозг','мыло',
+    'мышца','нервная ткань','ноготь','панкреатическая ткань','панцирь','пергамент',
+    'перо','печёночная ткань','почечная ткань','рог','сало','селезёночная ткань',
+    'сердечная ткань','сухожилие','хитин','хрящ','чешуя','шёлк','игла','слоновая кость',
+    'экстракт','кипящий экстракт','замёрзший экстракт','яичная скорлупа','яичный белок',
+    'яичный желток','замёрзший яичный белок','замёрзший яичный желток',
+}) do
+    tissues[s]=true
+    tissues[fold(s)]=true
+end
+local function material_label(old,search,kind,forms)
+    if old=='Mud' then return 'Грязь' end
+    if old=='Salt' then return 'Соль' end
+    if not kind or kind<19 or (kind>=219 and kind<419) then return end
+    local s=G.lower(old)
+    if s:gsub('ё','е')~=search then return end
+    local parts=kind>=419 and plant_parts or tissues
+    for at in s:gmatch('() ') do
+        local mat=s:sub(at+1)
+        if parts[mat] then
+            local source=s:sub(1,at-1)
+            local form=exceptions[source] or forms and forms[source]
+            if form then return G.cap(mat)..' '..form end
+            local animal=source:match('^(.+)%-оборотень$')
+            if animal then form=G.gen(animal)..'-оборотня'
+            else form=G.gen(source) end
+            if forms then forms[source]=form end
+            return G.cap(mat)..' '..form
+        end
+    end
+end
+-- Native search keys may still contain an English plural ending, even
+-- when the corresponding row already has a fully translated title.
+local aliases={
+    ['предметы']='любой предмет',['bags']='мешки',['bins']='ящики',['egg']='яйца',
+    ['large gems']='крупные самоцветы',['small камень']='мелкие камни',['toys']='игрушки',
+    ['вытяжной столes']='вытяжные столы',['музыкальный инструментs']='музыкальный инструмент',
+    ['большой зубчатый диски']='большие зубчатые диски',
+    ['амулетs']='амулеты',['браслетs']='браслеты',['бочкаs']='бочки',['ведроs']='вёдра',
+    ['веткаes']='ветки',['гробs']='гробы',['дверьs']='двери',['жерновs']='жернова',['клеткаs']='клетки',
+    ['кроватьs']='кровати',['кубокs']='кубки',['колчанs']='колчаны',['кольцоs']='кольца',
+    ['коронаs']='короны',['костыльes']='костыли',['люкs']='люки',['монетаs']='монеты',
+    ['наковальняs']='наковальни',['решеткаs']='решётки',['рюкзакs']='рюкзаки',['серьгаs']='серьги',
+    ['скипетрs']='скипетры',['статуэткаs']='статуэтки',['статуяs']='статуи',['столs']='столы',
+    ['сундукs']='сундуки',['тронs']='троны',['флягаs']='фляги',['цепьs']='цепи',['шинаs']='шины',
+    ['шкафs']='шкафы',['шлюзs']='шлюзы',['окноs']='окна',['оружиеs']='оружие',['питьеs']='питьё',
+    ['плитаs']='плиты',['no material']='нет материала',['amber']='янтарь',['ash']='ясень',
+    ['clear glass']='прозрачное стекло',['coal']='уголь',['coral']='коралл',['crystal glass']='хрусталь',
+    ['green glass']='зелёное стекло',['lye']='щёлок',['mud']='грязь',['pearlash']='перлаш',
+    ['potash']='поташ',['salt']='соль',['vomit']='рвота',['water']='вода',
+}
+for src,dst in pairs(type_labels) do aliases[fold(src)]=dst end
+local function type_alias(raw)
+    local direct=aliases[raw] or aliases[(raw:gsub('e?s$',''))]
+    if direct then return direct end
+    local part=music_piece(raw)
+    if part then return part end
+    -- In the game font the letter а occupies byte 0xA0. Match ASCII
+    -- spaces explicitly, since Lua on Windows can treat that byte as space.
+    local adj,noun=raw:match('^([^ ]+[ыои]й) (.+)$')
+    if adj then return G.agree(adj,4)..' '..noun end
+end
+local selected,query
+local material_keys
+local function condition_filter(p)
+    if not p.open or p.change_type<0 or p.filter=='' then
+        selected=nil
+        query=nil
+        return p.open and p.change_type>=0
+    end
+    local kind,n=p.change_type,#p.compare_master
+    local stamp=kind..'/'..n..'/'..p.filter
+    if stamp==query then return true end
+    local mask=kind==0 and p.item_type_on or kind==1 and p.item_material_on or p.item_trait_master
+    if #mask~=n or kind>2 then return end
+    local key=fold(p.filter)
+    local ru=key:find('[\128-\255]')~=nil
+    -- Material lists contain tens of thousands of entries. Cache text
+    -- for a world only. Do not retain native pointers between frames.
+    if kind==1 and ru and (not material_keys or material_keys.count~=n) then
+        material_keys={count=n}
+        local forms={}
+        for i=0,n-1 do
+            local raw=p.compare_master[i].value
+            local alias=aliases[raw] or material_label(raw,raw,p.item_material_master[i],forms)
+            if alias then material_keys[i]=fold(alias) end
+        end
+    end
+    -- DF resets the visibility flags on each edit. Add matches for Russian
+    -- labels to those native results without changing keys, sorting or IDs.
+    local indices={}
+    for i=0,n-1 do
+        local active
+        if kind==2 then active=mask[i].on else active=mask[i] end
+        if not active and ru then
+            local name
+            if kind==0 then name=type_alias(p.compare_master[i].value)
+            elseif kind==1 then name=material_keys[i]
+            else name=property(mask[i].display_string,mask[i]) end
+            if name and (kind==1 and name or fold(name)):find(key,1,true) then
+                if kind==2 then mask[i].on=true else mask[i]=true end
+                active=true
+            end
+        end
+        if active then indices[#indices+1]=i end
+    end
+    selected=indices
+    query=stamp
+    return true
+end
+local function option(p,i,old)
+    if p.change_type==0 then
+        local part=music_piece(old)
+        if part then return G.cap(part) end
+        -- A procedural instrument called "лист" is sometimes interpreted
+        -- as a material adjective. Check its actual part before disambiguating.
+        if old:find('^Лиственные ') and i<#p.compare_master then
+            local raw=p.compare_master[i].value
+            if raw:find('^лист ') then
+                local actual=music_piece(raw)
+                if actual then return G.cap(actual) end
+            end
+        end
+        return type_labels[old]
+    elseif p.change_type==1 then
+        if i>=#p.compare_master or i>=#p.item_material_master then return end
+        return material_label(old,p.compare_master[i].value,p.item_material_master[i])
+    elseif p.change_type==2 then
+        return property(old,i<#p.item_trait_master and p.item_trait_master[i])
+    end
+end
+local function part_name(s,c)
+    if not c or c.item_type~=df.item_type.TOOL or c.item_subtype<0 then return s end
+    local tools=df.global.world.raws.itemdefs.tools
+    if c.item_subtype>=#tools then return s end
+    local item=tools[c.item_subtype]
+    if not item.id:find('^ENT%d+ IN') then return s end
+    local raw=item.name_plural
+    local name=music_piece(raw)
+    if not name then return s end
+    local inst=raw:match('^([^ ]+) ')
+    local original=inst..' '..name:match('^(.-) для ')
+    local i,j=s:find(original,1,true)
+    if not i then i,j=s:find(raw,1,true) end
+    if not i then return s end
+    return s:sub(1,i-1)..name..s:sub(j+1)
+end
+local function description(s,c)
+    s=s:gsub('^неценные твёрдые валуны$', 'обычные твёрдые валуны')
+       :gsub('^color ',''):gsub('^щитs/bucklers$', 'щиты и баклеры')
+    s=part_name(s,c)
+    local prefix,mat,rest=s:match('^(.-)([a-z]+) (.+)$')
+    if mat=='mud' or mat=='salt' then
+        local material=mat=='mud' and ' из грязи' or ' из соли'
+        local b=rest:find(' для «',1,true) or (#rest+1)
+        s=prefix..rest:sub(1,b-1)..material..rest:sub(b)
+    end
+    return s
+end
+local function condition_line(old,c)
+    local new=old:gsub('^Amount of ','Что считать — '):gsub('^available is ','В наличии ')
+    local obj=new:match('^Что считать — (.+)$')
+    if obj then new='Что считать — '..description(obj,c) end
+    new=new:gsub('^В наличии не (%d+)$','Количество не равно %1')
+    if old~=new then return new end
+end
+
+-- Some menus clip the *source* before translating it. In older saves the
+-- create-order catalog may not have been shown yet. Use a static prefix only
+-- if it identifies a single translation, including across item materials.
+local beginnings={}
+local function unambiguous(prefix)
+    if beginnings[prefix]~=nil then return beginnings[prefix] end
+    local found
+    for src,dst in pairs(orders) do
+        if src:sub(1,#prefix)==prefix or dst:sub(1,#prefix)==prefix then
+            if found and found~=dst then found=false break end
+            found=dst
+        end
+    end
+    beginnings[prefix]=found or false
+    return found
+end
+local function condition_name(t,old,compact)
+    local clipped=#old==24
+    local dots=old:sub(-3)=='...'
+    if not clipped and not dots then return end
+    local label=order_text(t,dots and old or old..'...')
+    if not label then label=unambiguous(dots and old:sub(1,-4) or old) end
+    if not label and not clipped then return end
+    local full=label or old
+    if #full>22 then full=full:gsub('^Изготовить ','Сделать ') end
+    if not label and full:sub(-3)~='...' then full=full..'...' end
+    return compact(full,22)
+end
+local function conditions_draw(p,w,h,text,paint,compact)
+    if w<132 or h<42 or not p.open or not p.wq then return end
+    local function title(t,y)
+        local mode=text(36,y,16)
+        if not (mode:find('^Разовый заказ') or mode:find('^Повторять по')) then return end
+        local old=G.trim(text(12,y,24))
+        local new=condition_name(t,old,compact)
+        if new then paint(12,y,old,new) end
+    end
+    local function line(y,width,item)
+        local raw=text(6,y,width)
+        local old=raw:gsub(' +$','')
+        local new=condition_line(old,item)
+        if new and #new>width then new=new:gsub('^Что считать — ','Учёт — ') end
+        if new and #new<=width then paint(6,y,old,new) end
+    end
+    if p.change_type>=0 then
+        line(9,w-46,p.change_wqc)
+        line(10,49)
+        local i=p.scroll_position_change
+        if i<0 then return end
+        -- At 67 rows the last complete choice is at y=60. A 66-row
+        -- window ends one choice earlier, at y=57.
+        for y=15,h-7,3 do
+            if i>=#p.compare_master then break end
+            local old=G.trim(text(6,y,w-46))
+            if old~='' then
+                local index=p.filter~='' and selected and selected[i+1] or i
+                local new=option(p,index,old)
+                if new and #new<=w-46 then paint(6,y,old,new) end
+            end
+            i=i+1
+        end
+        return
+    end
+    title(p.wq,9)
+    if p.selecting_order_condition then
+        local start=p.scroll_position_condition_wq
+        for y=15,h-4,3 do
+            if start<0 or start>=#p.condition_wq then break end
+            title(p.condition_wq[start],y)
+            start=start+1
+        end
+        return
+    end
+    local index=p.scroll_position_conditions
+    local items=p.wq.item_conditions
+    for y=12,h-22,3 do
+        local item=index>=0 and index<#items and items[index] or nil
+        line(y,49,item)
+        if not p.entering_logic_number then line(y+1,49) end
+        index=index+1
+    end
+    if text(6,h-20,15)=='Готовые условия' then
+        for y=h-18,h-4,3 do
+            line(y,w-62)
+            line(y+1,w-62)
+        end
+    end
+end
 local function menu(p)
     local n=#p.jminfo_master
     if not p.open or n==0 then offset=0 count=0 return end
@@ -96,6 +471,8 @@ local function menu(p)
     offset=stop
 end
 return {order_show=menu,order_title=translated,order_text=order_text,order_clear=function() offset=0 count=0 end,
-    catalog_clear=function() catalog={} end}
+    conditions_draw=conditions_draw,limit_draw=limit_draw,workshop_limit=workshop_limit,condition_line=condition_line,
+    condition_option=option,condition_filter=condition_filter,
+    catalog_clear=function() catalog={} material_keys=nil selected=nil query=nil end}
 end
 

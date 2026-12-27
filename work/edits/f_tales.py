@@ -8,10 +8,13 @@ def titles(t):
     book={}
     forms={}
     adjectives={}
+    stems=collections.defaultdict(set)
     for source,r in zip(en,lex):
         for (typ,text) in re.findall(r'\[(NOUN|ADJ|VERB):([^\]]+)\]',source):
             if typ=='NOUN':
                 cols=(0,2)
+                if r[5] and re.fullmatch('[a-z]+',text.split(':')[0]):
+                    stems[text.split(':')[0]].add(r[5])
                 for (word,n,g,gender) in zip(text.split(':'),[r[0],r[2]],[r[1],r[3]],[r[4],'p']):
                     if word and n and gender:
                         forms.setdefault(word.title(),(n,g,gender))
@@ -51,8 +54,21 @@ def titles(t):
         'God-Forsaken':('забытый богами','забытая богами','забытое богами','забытые богами')})
     for k,(n,gen,g) in forms.items():
         if k not in book:book[k]=n.capitalize()
+    from omegat_project import pairs
+    for group,en,ru in pairs():
+        if group=='book':book[en]=ru
+    for key,gen,gender in [
+        ('Art','искусства','n'),('Fairness','справедливости','f'),('Experiments','опытов','p'),
+        ('Oil of Vitriol','купоросного масла','n'),('Notes','заметок','p'),('Steps','ступеней','p'),
+        ('Persecution','преследования','n'),('Religion','религии','f'),('Commander','военачальника','m'),
+        ('Journey','путешествия','n'),('Civilization','цивилизации','f'),('Moves','ходов','p')]:
+        forms[key]=(book[key].lower(),gen,gender)
+    adjectives['Awe-inspiring']=(book['Awe-inspiring'].lower(),'величественная','величественное','величественные')
     t.extra['df-ru/adaptation/bookwords.tsv']=to_tsv(sorted(book.items()))
-    t.extra['df-ru/adaptation/bookforms.tsv']=to_tsv([('N',k,*v) for k,v in sorted(forms.items())]+[('A',k,*v) for k,v in sorted(adjectives.items())])
+    t.extra['df-ru/adaptation/bookforms.tsv']=to_tsv(
+        [('N',k,*v) for k,v in sorted(forms.items())]+
+        [('A',k,*v) for k,v in sorted(adjectives.items())]+
+        [('P',k,*v) for k,v in sorted(stems.items()) if len(v)==1])
     t.meta['title_words']=len(book)
 def apply(t):
     titles(t)

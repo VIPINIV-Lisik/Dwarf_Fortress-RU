@@ -53,6 +53,28 @@ def apply(t):
         matches[family].add(key)
     for k,v in tables.items():
         assert set(v)==matches[k],(k,set(v)-matches[k])
+    # These are names of emotions. Leave reflexive predicates (e.g.
+    # "чувствует себя свободной") and sensations on the original path.
+    experiences={
+        'adoration','affection','anxious','aversion','disappointed','dislike',
+        'displeasure','enjoyment','euphoric','fondness','gratitude','grim satisfaction',
+        'hateful','joy','loathing','love','nostalgic','passionate','pleasure',
+        'regretful','remorseful','indignant','satisfied','self-pity','sympathy',
+        'tenderness','wonder','wrathful','restless','admiration',
+    }
+    found=set()
+    for r in t.tables['phrases']+t.dprep:
+        if r[:2]==['D','emo_feels'] and r[2] in experiences:
+            t.domain('experience',r[2],r[3])
+            found.add(r[2])
+        elif r[:3]==['D','circ','talking with a friend']:
+            t.change(r,3,' во время разговора с другом','D/circ',r[2])
+    assert found==experiences
+    for verb, ru in [('feels','испытывает'),('felt','{испытывал|испытывала|испытывало}')]:
+        en='{P} '+verb+' [C:*]{E@experience} [C:*]'
+        out='{P} '+ru+' [C:*]{E}'
+        t.pattern(en+'remembering [C:*]{W@recall}.',out+' [C:*]при воспоминании [C:*]{W}.')
+        t.pattern(en+'{W@circ}.',out+'[C:*]{W}.')
     t.meta['reviewed_memories']=sum(map(len,matches.values()))
     t.lines("""
 It was raining on me.|На меня лил дождь.

@@ -75,16 +75,23 @@ local function personality(s,g)
     if en==s then return end
     local a=dict[g]
     local dream=en:match('^(.-), and this dream was realized$')
-    if dream and a.dream[dream] then return G.cap(me[g])..' '..a.dream[dream]..' — и эта мечта сбылась' end
+    if dream and a.dream[dream] then
+        local goal=a.dream[dream]:gsub('^мечтает ',G.render('{мечтал|мечтала|мечтало} ',g))
+        return G.cap(me[g])..' '..goal..G.render(', и {его|её|его} мечта сбылась',g)
+    end
     local ru=a.facet[en] or a.dream[en] or a.value[en]
     if not ru then
         for sep,rs in pairs(D.conj or { [', and ']=', и ', [', though ']=', хотя ', [', although ']=', хотя ', [', even though ']=', хотя ' }) do
+            -- A facet can contain its own ", and ". Accept a boundary
+            -- only when both the facet and its conflict are known.
             local i,j=en:find(sep,1,true)
-            if i then
+            while i do
                 local f=a.facet[en:sub(1,i-1)]
                 local c=a.conflict[en:sub(j+1)]
                 if f and c then ru=f..rs..c break end
+                i,j=en:find(sep,j+1,true)
             end
+            if ru then break end
         end
     end
     if ru then return G.cap(me[g])..' '..ru end
@@ -125,16 +132,66 @@ local colour_name={
     ['жжёно-сиенский']='цвета жжёной сиены',['жжёно-умбровый']='цвета жжёной умбры',
     ['красного дерева']='цвета красного дерева',['шартрёз']='жёлто-зелёный',
     ['речной синий']='цвета речной воды',['лесной зелёный']='цвета лесной зелени',
+    ['коричный']='цвета корицы',['латунный']='цвета латуни',['сепиевый']='цвета сепии',
+    ['гелиотроповый']='цвета гелиотропа',['экрю']='цвета экрю',['умбровый']='цвета умбры',
+    ['барвинковый']='цвета барвинка',['индиговый']='цвета индиго',['фуксиевый']='цвета фуксии',
+}
+local hair={['волосы']=true,['борода']=true,['усы']=true,['бакенбарды']=true,['шерсть']=true}
+-- The same adjective can modify a noun or describe it after the verb.
+-- Keep other uses of flattened, crinkly, and splayed out unchanged.
+local ear_degree={
+    ['']={'',''}, slightly={'слегка ','слегка '}, somewhat={'заметно ','заметно '},
+    quite={'довольно сильно ','довольно плотно '}, very={'сильно ','плотно '},
+    extremely={'очень сильно ','очень плотно '}, incredibly={'невероятно сильно ','невероятно плотно '},
+    sharply={'резко ','плотно '}, deeply={'сильно ','плотно '},
+    extraordinarily={'необычайно сильно ','необычайно плотно '},
+}
+local function ears(phrase,pred)
+    local degree=phrase:match('^(.-) *splayed out$')
+    if degree and ear_degree[degree] then
+        return ear_degree[degree][1]..(pred and 'оттопырены' or 'оттопыренные')
+    end
+    degree=phrase:match('^(.-) *flattened$')
+    if degree and ear_degree[degree] then
+        return ear_degree[degree][2]..(pred and 'прижаты к голове' or 'прижатые к голове')
+    end
+end
+local brow_position={
+    high='высоко посажены',low='низко посажены',
+    ['slightly high']='расположены чуть выше обычного',['slightly low']='расположены чуть ниже обычного',
+    ['somewhat high']='расположены довольно высоко',['somewhat low']='расположены довольно низко',
+    ['very high']='расположены очень высоко',['very low']='расположены очень низко',
+    ['extremely high']='посажены чрезвычайно высоко',['extremely low']='посажены чрезвычайно низко',
+    ['incredibly high']='посажены необычайно высоко',['incredibly low']='посажены необычайно низко',
+}
+local eye_position={
+    ['slightly close-set']='посажены чуть ближе обычного',
+    ['slightly wide-set']='посажены чуть шире обычного',
+}
+local teeth={
+    gapped='Между зубами заметны щели',['widely-spaced']='Зубы редко посажены',
+    crowded='Зубы тесно прижаты друг к другу',tangled='Зубы растут внахлёст',
 }
 local function attr(phrase,b,g,pred)
     if not phrase or phrase=='' then return '' end
     phrase=colour_name[phrase] or phrase
-    if pred and b=='губы' then phrase=phrase:gsub('thick$','thick lips') end
-    if pred and b=='уши' and phrase:find('flattened') then
-        return 'плотно прижаты к голове'
+    if b=='губы' then phrase=phrase:gsub('thick$','thick lips') end
+    if b=='уши' then
+        local label=ears(phrase,pred)
+        if label then return label end
     end
-    if pred and b=='волосы' and phrase=='crinkly' then return 'вьются мелкими кудрями' end
+    if hair[b] and phrase:find('crinkly$') then
+        if pred and phrase=='crinkly' then return g==4 and 'вьются мелкими кудрями' or 'мелко вьётся' end
+        local q=G.render(D.app[phrase],g,g)
+        if q then return (q:gsub('сморщенн','курчав')) end
+    end
+    if b=='глаза' and phrase=='коричневый' then return 'карие' end
+    if b=='волосы' and phrase=='коричневый' then return 'каштановые' end
+    if b=='брови' and phrase=='slightly sparse' then return 'негустые' end
+    if pred and b=='брови' and brow_position[phrase] then return brow_position[phrase] end
+    if pred and b=='глаза' and phrase=='bulging' then return 'навыкате' end
     if pred and b=='глаза' and phrase:find('set$') then
+        if eye_position[phrase] then return eye_position[phrase] end
         local q=G.render(D.app[phrase],g,g)
         if q then return (q:gsub('посаженные$','посажены')) end
     end
@@ -159,19 +216,26 @@ local function findpart(lead)
 end
 local function qualify(pre,b,g)
     local a,post={},{}
+    local positions=b=='глаза' and eye_position or b=='брови' and brow_position
+    local position
     local text=pre
     while #text>0 do
         local chosen,after
         for i=#text,1,-1 do
             if i==#text or text:sub(i+1,i+1)==' ' then
                 local p=text:sub(1,i)
-                if D.app[p] or D.app_post[p] or G.adj[p] or colour_name[p] then chosen=p after=text:sub(i+2) break end
+                -- A translated shade such as "цвета морской волны" is
+                -- one phrase. Its genitive never agrees with the eyes.
+                if D.app[p] or D.app_post[p] or G.adj[p] or colour_name[p] or p:match('^цвета [^A-Za-z]+$') then
+                    chosen=p after=text:sub(i+2) break
+                end
             end
         end
         if not chosen then
             chosen,after=text:match('^([^ \t\r\n]+)[ \t\r\n]*(.*)$')
         end
-        if chosen and (colour_name[chosen] or chosen):find('^цвета ') then post[#post+1]=colour_name[chosen] or chosen
+        if positions and positions[chosen] then position=positions[chosen]
+        elseif chosen and (colour_name[chosen] or chosen):find('^цвета ') then post[#post+1]=colour_name[chosen] or chosen
         elseif D.app_post[chosen] then post[#post+1]=D.app_post[chosen]
         elseif chosen=='medium-length' then post[#post+1]='средней длины'
         elseif chosen then a[#a+1]=attr(chosen,b,g,false) end
@@ -179,7 +243,34 @@ local function qualify(pre,b,g)
     end
     a[#a+1]=D.bp[b] or b
     for _,v in ipairs(post) do a[#a+1]=v end
-    return table.concat(a,' ')
+    return table.concat(a,' '),#post==0 and a,position
+end
+local degrees={['довольно']=true,['весьма']=true,['очень']=true,['чрезвычайно']=true,
+    ['невероятно']=true,['необычайно']=true,['слегка']=true}
+-- Keep the source's qualifiers but avoid repeating the same adverb on
+-- both sides of the noun. Postnominal details (e.g. ear lobes) stay put.
+local function describe_parts(parts,b,g,bg,after,desc)
+    if not parts then return end
+    if #parts==2 then
+        local lead=parts[1]:match('^([^ ]+) ')
+        if degrees[lead] and desc:sub(1,#lead+1)==lead..' ' then
+            return G.cap(parts[2])..' '..parts[1]..' и '..desc:sub(#lead+2)
+        end
+    elseif #parts==3 then
+        local first,second,third
+        if hair[b] and (after:match('long$') or after:match('short$')) then
+            first,second,third=desc,parts[2],parts[1]
+        elseif b=='уши' then
+            for _,label in ipairs({parts[1],parts[2],attr(after,b,bg,false)}) do
+                if label:find('короткие$') or label:find('высокие$') then first=label
+                elseif label:find('узкие$') or label:find('широкие$') then second=label
+                elseif label:find('оттопыренные$') or label:find('прижатые к голове$') then third=label end
+            end
+        end
+        if first and second and third then
+            return 'У '..P['p:gen_n'][g]..' '..first..', '..second..' и '..third..' '..parts[3]
+        end
+    end
 end
 local function appearance(s,g)
     if s:match('^She ') or s:match('^He ') or s:match('^It ') then
@@ -195,12 +286,17 @@ local function appearance(s,g)
     if not after then return end
     local pre,b=findpart(before)
     local bg=G.gender[b] or (verb=='are' and 4 or 1)
-    local head=qualify(pre,b,bg)
+    if b=='зубы' and pre=='' and teeth[after] then return teeth[after] end
+    local head,parts,position=qualify(pre,b,bg)
     local z=D.app_have[verb..' '..after]
+    if position then
+        if z then return G.cap(head)..' '..z..' '..position end
+        return G.cap(attr(after,b,bg,false))..' '..head..' '..position
+    end
     if z then return 'У '..P['p:gen_n'][g]..' '..head..' '..z end
     local desc=attr(after,b,bg,true)
     if desc:find('thin irises',1,true) then desc='с узкой радужкой' end
-    return G.cap(head)..' '..desc
+    return describe_parts(parts,b,g,bg,after,desc) or G.cap(head)..' '..desc
 end
 local function sentences(text,g,fn)
     local parts={}
@@ -208,7 +304,7 @@ local function sentences(text,g,fn)
     for raw,delim in (a..'~'):gmatch('(.-)([%.%!%?~]+)') do
         local s=G.clean(raw)
         if s~='' then
-            local res=fn(s,g) or s
+            local res=G.person_intro(s,g) or fn(s,g) or s
             if res:find('[A-Za-z]') and G.onmiss then G.onmiss(s,res) end
             parts[#parts+1]=res..delim:gsub('~','')
         end

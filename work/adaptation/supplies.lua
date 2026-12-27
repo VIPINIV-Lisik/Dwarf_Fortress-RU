@@ -24,6 +24,9 @@ local simple={AMULET='амулеты',BRACELET='браслеты',CROWN='кор�
     SPLINT='шины',CRUTCH='костыли'}
 local clothing={ARMOR=true,HELM=true,GLOVES=true,SHOES=true,PANTS=true,SHIELD=true,WEAPON=true,
     AMMO=true,TRAPCOMP=true,TOY=true,TOOL=true}
+-- The same material and noun can describe both ordinary equipment
+-- and a generated style. Read the latter's adjective on both panels.
+G.styled_gear={ARMOR=true,HELM=true,GLOVES=true,SHOES=true,PANTS=true,SHIELD=true,WEAPON=true}
 local function gem_gender(s)
     if G.gender[s] then return G.gender[s] end
     local head=s:match('([^ ]+)$') or s
@@ -32,6 +35,23 @@ local function gem_gender(s)
     return 1
 end
 G.gem_gender=gem_gender
+-- Both palms share the same adjective in DF. Keep their wood distinct.
+G.palm_wood={['PLANT_MAT:PALM:WOOD']='древесина кокосовой пальмы',
+             ['PLANT_MAT:DATE_PALM:WOOD']='древесина финиковой пальмы'}
+local function logs(mat,stacked)
+    local noun=stacked and 'брёвна ' or 'бревно '
+    if mat=='кокос' then return noun..'кокосовой пальмы' end
+    if mat=='древесина ребра сагуаро' then return noun..'из рёбер сагуаро' end
+    local tree=mat:match('^древесина (.+)$')
+    return noun..(tree or G.item_genitive(mat))
+end
+G.supply_logs=logs
+-- ELK and MOOSE share the same translated name in some worlds.
+-- Match the whole raw id so ELK_BIRD remains a different species.
+local function is_wapiti(token)
+    return token and token:find('CREATURE_MAT:ELK:',1,true)==1
+end
+G.supply_is_wapiti=is_wapiti
 local function part(s,mat,token,sp)
     local instr,noun=s:match('^([^ ]+) (.+)$')
     if not instr then return end
@@ -40,6 +60,7 @@ local function part(s,mat,token,sp)
     return material(mat,type.mp or type.n,4,token,sp)..' для '..G.quoted_instrument(instr)
 end
 local function offer(k,kind,mat,token,sp,sg,pl,ad,id)
+    if is_wapiti(token) then sp='вапити' end
     if kind=='EGG' then
         if sp~='' then return 'яйца '..G.item_genitive(sp) end
         return
@@ -50,6 +71,12 @@ local function offer(k,kind,mat,token,sp,sg,pl,ad,id)
         return
     end
     if mat=='' then return end
+    -- For logs and plant dyes DF may have clipped the native text before
+    -- the dictionary sees it. The material still holds the full name.
+    mat=G.palm_wood[token] or mat
+    if kind=='WOOD' and token:match('^PLANT_MAT:.*:WOOD$') then return logs(mat,true) end
+    if kind=='POWDER_MISC' and token:match('^PLANT_MAT:.*_DYE$') then return mat end
+    if kind=='LIQUID_MISC' and token:match('^CREATURE_MAT:.*:MILK$') and mat:find('^молоко ') then return mat end
     local name=simple[kind]
     local g=4
     if kind=='SMALLGEM' then return mat
@@ -97,7 +124,7 @@ local function values(item)
             local sub=dfhack.items.getSubtypeDef(item.item_type,item.item_subtype)
             if sub then
                 sg,pl,id=sub.name or '',sub.name_plural or '',sub.id
-                if kind=='TRAPCOMP' or kind=='TOOL' then ad=sub.adjective or '' end
+                if kind=='TRAPCOMP' or kind=='TOOL' or G.styled_gear[kind] then ad=sub.adjective or '' end
             end
         end
     end
@@ -107,7 +134,9 @@ local function describe(k,item)
     local kind,mat,token,sp,sg,pl,ad,id=values(item)
     local next=offer(k,kind,mat,token,sp,sg,pl,ad,id)
     if next and next:find('[a-zA-Z]') then next=nil end
-    return next,mat..' '..sp..' '..sg..' '..pl
+    local wapiti=is_wapiti(token)
+    if wapiti then mat,sp=mat:gsub('^лось ','вапити '),'вапити' end
+    return next,mat..' '..sp..' '..sg..' '..pl,wapiti
 end
 G.supply_describe=describe
 local function fold(s) return (G.lower(s):gsub('ё','е')) end
@@ -121,8 +150,8 @@ local function item_info(k,item)
     local key=table.concat({k,item.item_type,item.item_subtype,item.mattype,item.matindex},'/')
     local info=lookup[key]
     if not info then
-        local label,raw=describe(k,item)
-        info={label,fold((label or '')..' '..raw)}
+        local label,raw,wapiti=describe(k,item)
+        info={label,fold((label or '')..' '..raw),wapiti}
         lookup[key]=info
     end
     return info
@@ -136,11 +165,16 @@ local function search(scr,a)
     if filter==key then return end
     if not q:find('[\128-\255]') then filter=key return end
     local match=fold(q)
+    local moose=match:find('лос',1,true)
     local first
     for _,k in ipairs(scr.item_tab_order) do
         if k>=0 and k<#a.etl.list then
             for _,item in ipairs(a.etl.list[k]) do
-                if item.on==0 and item_info(k,item)[2]:find(match,1,true) then item.on=1 end
+                if item.on==0 or moose then
+                    local info=item_info(k,item)
+                    if info[2]:find(match,1,true) then item.on=1
+                    elseif moose and info[3] then item.on=0 end
+                end
                 if not first and item.on~=0 then first=k end
             end
         end

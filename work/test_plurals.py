@@ -28,6 +28,11 @@ def offline():
         expected=re.sub(r'\[[^\]\n]*:STP(?=[:\]])[^\]\n]*\]',translate,source)
         expected=expected.replace('[BODYGLOSS:MAW:рот:пасть:рты:пасти]',
                                   '[BODYGLOSS:MAW:рот:пасть:ротовые отверстия:пасти]')
+        if path.name=='plant_standard.txt':
+            for name in ('ивы','капока','красного дерева','сагуаро','мангра'):
+                token=f'[GROWTH_NAME:плод {name}:плод {name}]'
+                assert expected.count(token)==1
+                expected=expected.replace(token,f'[GROWTH_NAME:плод {name}:плоды {name}]')
         assert enc(expected)==(BUILD/rel).read_bytes(),rel
     assert len(paths)==9
     assert data['рот']=='ротовые отверстия'

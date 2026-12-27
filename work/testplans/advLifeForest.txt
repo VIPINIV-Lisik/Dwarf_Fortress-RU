@@ -1,0 +1,45 @@
+snap title
+click 73 36
+wait 22
+picklocal region20702
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20702 50
+snap fate
+click 118 19
+wait 15
+click 78 63
+wait 20
+snap race0
+wildcheck open
+snap wildMenu
+wildcheck choose BROWN_RECLUSE_SPIDER_MAN
+snap chosenWild
+click 6 63
+wait 24
+wildcheck civ
+fields paths
+lifelist origins
+click 5 21
+wait 15
+snap forestCiv
+click 6 63
+wait 25
+lifecheck home
+click 12 23
+wait 12
+lifecheck roles
+lifecareers all
+click 25 23
+wait 12
+lifecheck force
+lifecheck forceHint 4 26
+click 2 23
+wait 12
+lifelist homes
+lifecheck back
+quit

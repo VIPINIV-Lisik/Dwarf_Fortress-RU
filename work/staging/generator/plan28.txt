@@ -1,0 +1,13 @@
+snap title
+click 73 36
+wait 22
+click 59 36
+until choose_game_type 9000
+wait 250
+snap mode
+click 78 29
+until legends/Default 9000
+wait 350
+snap homeL
+inspector siteinfo start
+quit

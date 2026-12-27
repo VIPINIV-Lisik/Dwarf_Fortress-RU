@@ -1,0 +1,274 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples gallery
+key D_BUILDING
+wait 9
+closehelp
+wait 8
+key HOTKEY_BUILDING_FURNITURE
+wait 9
+key HOTKEY_BUILDING_STATUE
+wait 9
+plotclick 2 14 14
+wait 9
+snap pickStatue
+fortplacement pickDataStatue
+key LEAVESCREEN
+wait 12
+snap back
+key D_STOCKS
+wait 12
+closehelp
+wait 8
+snap stocks
+stockdump kindDump
+stockpage 59
+wait 9
+snap statueType
+click 15 16
+wait 9
+snap statues
+stockdump gallery
+game selectedStock stocks
+fortgallery pageFirst 0
+wait 9
+snap firstPage
+fortgallery pageNext 42
+wait 9
+snap secondPage
+game secondMeta stocks
+fortgallery pageLast 81
+wait 9
+snap thirdPage
+game thirdMeta stocks
+fortgallery pageBack 0
+wait 9
+snap original
+click 112 13
+wait 8
+snap image00
+game info00 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source01
+click 112 16
+wait 8
+snap image01
+game info01 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source02
+click 112 19
+wait 8
+snap image02
+game info02 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source03
+click 112 22
+wait 8
+snap image03
+game info03 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source04
+click 112 25
+wait 8
+snap image04
+game info04 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source05
+click 112 28
+wait 8
+snap image05
+game info05 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source06
+click 112 31
+wait 8
+snap image06
+game info06 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source07
+click 112 34
+wait 8
+snap image07
+game info07 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source08
+click 112 37
+wait 8
+snap image08
+game info08 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source09
+click 112 40
+wait 8
+snap image09
+game info09 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source10
+click 112 43
+wait 8
+snap image10
+game info10 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source11
+click 112 46
+wait 8
+snap image11
+game info11 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source12
+click 112 49
+wait 8
+snap image12
+game info12 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source13
+click 112 52
+wait 8
+snap image13
+game info13 view_sheets
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 9
+closehelp
+wait 7
+stockpage 59
+wait 8
+click 15 16
+wait 9
+snap source14
+click 112 55
+wait 8
+snap image14
+game info14 view_sheets
+key LEAVESCREEN
+wait 8
+snap done
+quit

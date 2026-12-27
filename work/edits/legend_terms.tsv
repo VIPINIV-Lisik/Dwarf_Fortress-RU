@@ -1,0 +1,1883 @@
+role	necromancer	некромант
+role	forgotten beast	забытое чудовище
+role	forest titan	лесной титан
+role	swamp titan	болотный титан
+role	desert titan	пустынный титан
+role	tundra titan	тундровый титан
+role	savanna titan	титан саванны
+role	glacier titan	ледниковый титан
+role	plains titan	равнинный титан
+role	mountain titan	горный титан
+role	marsh titan	болотный титан
+role	grassland titan	степной титан
+role	hills titan	титан холмов
+role	ocean titan	океанский титан
+role	brute of the night	ночной громила
+role	twilight horror	сумеречный ужас
+role	hag of shadow	теневая карга
+role	moon woman husband	муж лунной женщины
+role	doomed hunter	обречённый охотник
+role	night's mistake	ошибка ночи
+role	warrior of night	воин ночи
+role	night creature	ночное создание
+role	night troll	ночной тролль
+role	vampire	вампир
+role	werewolf	оборотень
+role	ghost	призрак
+role	zombie	зомби
+role	undead	нежить
+role	dragon	дракон
+role	hydra	гидра
+role	bronze colossus	бронзовый колосс
+role	giant	великан
+role	ettin	эттин
+role	minotaur	минотавр
+role	cyclops	циклоп
+role	roc	рух
+book	Composition	Композиция
+book	Introspection	Самоанализ
+book	Politeness	Вежливость
+book	Secret Composition	Тайная композиция
+book	Foraging Behavior	Пищевое поведение
+book	Mountainhome	Горная обитель
+book	Mountain Halls	Горные чертоги
+book	Dark Pits	Тёмные ямы
+book	Pits	Ямы
+book	Dark Fortress	Тёмная крепость
+book	Forest Retreat	Лесное убежище
+book	Hillocks	Холмы
+book	Untitled	Без названия
+event	was expelled with dozens of others and several sacred sites were desecrated.	подвергается изгнанию вместе с десятками других жителей. Несколько святынь оскверняют.
+event	was expelled with hundreds of others and several sacred sites were desecrated.	подвергается изгнанию вместе с сотнями других жителей. Несколько святынь оскверняют.
+event	was expelled with dozens of others.	подвергается изгнанию вместе с десятками других жителей.
+event	was expelled with hundreds of others.	подвергается изгнанию вместе с сотнями других жителей.
+event	was expelled.	подвергается изгнанию.
+beast	It has large mandibles and it undulates rhythmically.	У него крупные жвалы, а тело ритмично изгибается.
+beast	It has large mandibles.	У него крупные жвалы.
+beast	It has a long, swinging tail.	Оно размахивает длинным хвостом.
+beast	It undulates rhythmically.	Его тело ритмично изгибается.
+beast	Beware its poisonous sting!	Берегитесь его ядовитого жала!
+beast	Beware its poisonous bite!	Берегитесь его ядовитого укуса!
+beast	Beware its poisonous gas!	Берегитесь ядовитого газа!
+beast	Beware its poisonous dust!	Берегитесь ядовитой пыли!
+beast	Beware its deadly dust!	Берегитесь смертоносной пыли!
+beast	Beware its deadly blood!	Его кровь смертельно опасна!
+beast	Beware its webs!	Берегитесь его паутины!
+beast	Beware its fire!	Берегитесь его пламени!
+beast	It is the only one of its kind.	Это единственное существо в своём роде.
+beast	It was the only one of its kind.	Другого такого существа не было.
+shape	loris	лори
+shape	spider	паук
+shape	scorpion	скорпион
+shape	centipede	сороконожка
+shape	beetle	жук
+shape	bat	летучая мышь
+shape	lizard	ящерица
+shape	snake	змея
+shape	toad	жаба
+shape	frog	лягушка
+shape	worm	червь
+shape	bird	птица
+shape	humanoid	человекоподобное существо
+shape	slug	слизень
+shape	snail	улитка
+shape	turtle	черепаха
+shape	elephant	слон
+shape	bear	медведь
+shape	wolf	волк
+shape	lion	лев
+shape	tiger	тигр
+shape	fish	рыба
+shape	crab	краб
+shape	squid	кальмар
+shape	octopus	осьминог
+material	amber	янтарь
+material	granite	гранит
+material	iron	железо
+material	copper	медь
+material	bronze	бронза
+material	silver	серебро
+material	gold	золото
+material	quartz	кварц
+material	obsidian	обсидиан
+material	salt	соль
+material	ice	лёд
+material	water	вода
+material	fire	огонь
+material	flame	пламя
+material	steam	пар
+material	smoke	дым
+material	ash	пепел
+material	dust	пыль
+material	snow	снег
+material	blood	кровь
+material	mud	грязь
+material	rock	камень
+material	stone	камень
+material	glass	стекло
+material	steel	сталь
+material	tin	олово
+material	lead	свинец
+material	zinc	цинк
+material	brass	латунь
+material	platinum	платина
+material	adamantine	адамантин
+material	nickel	никель
+material	aluminum	алюминий
+material	bone	кость
+material	shell	панцирь
+material	leather	кожа
+material	wool	шерсть
+material	silk	шёлк
+material	oak	дуб
+material	pine	сосна
+material	birch	берёза
+material	linen	лён
+material	cotton	хлопок
+material	clay	глина
+material	porcelain	фарфор
+material	marble	мрамор
+material	basalt	базальт
+material	limestone	известняк
+material	alabaster	алебастр
+material	sandstone	песчаник
+material	shale	глинистый сланец
+material	soapstone	талькохлорит
+material	slate	сланец
+material	slade	слейд
+material	gabbro	габбро
+material	diamond	алмаз
+material	emerald	изумруд
+material	ruby	рубин
+material	sapphire	сапфир
+material	opal	опал
+material	jade	нефрит
+material	garnet	гранат
+material	turquoise	бирюза
+material	pearl	жемчуг
+material	ivory	слоновая кость
+quality	well-crafted	хорошей работы
+quality	finely-crafted	тонкой работы
+quality	superior quality	превосходного качества
+quality	exceptional	исключительного качества
+quality	masterful	мастерской работы
+quality	masterfully crafted	мастерской работы
+people	dwarf	дварф
+people	human	человек
+people	elf	эльф
+people	goblin	гоблин
+people	kobold	кобольд
+people	gorlak	горлак
+people	dwarven child	ребёнок-дварф
+people	dwarven baby	младенец-дварф
+people	elven child	ребёнок-эльф
+people	elven baby	младенец-эльф
+people	human child	ребёнок человека
+people	human baby	человеческий младенец
+people	goblin child	ребёнок-гоблин
+people	goblin baby	младенец-гоблин
+occupation	poet	поэт
+occupation	scholar	учёный
+occupation	performer	исполнитель
+occupation	bard	бард
+occupation	dancer	танцор
+occupation	musician	музыкант
+occupation	scribe	писец
+occupation	priest	священник
+occupation	priestess	священнослужительница
+occupation	monk	монах
+occupation	merchant	купец
+occupation	trader	торговец
+occupation	farmer	фермер
+occupation	miner	шахтёр
+occupation	carpenter	плотник
+occupation	mason	каменщик
+occupation	stonecutter	камнетёс
+occupation	engraver	гравёр
+occupation	blacksmith	кузнец
+occupation	hunter	охотник
+occupation	fisherdwarf	рыбак
+occupation	militia commander	командир ополчения
+occupation	captain of the guard	капитан стражи
+occupation	mayor	мэр
+occupation	expedition leader	глава экспедиции
+occupation	manager	управляющий
+occupation	bookkeeper	счетовод
+occupation	leader	предводитель
+occupation	king	король
+occupation	queen	королева
+occupation	baron	барон
+occupation	baroness	баронесса
+occupation	duke	герцог
+occupation	duchess	герцогиня
+occupation	diagnostician	диагност
+occupation	surgeon	хирург
+occupation	doctor	врач
+occupation	mercenary	наёмник
+occupation	monster slayer	истребитель чудовищ
+occupation	beast hunter	охотник на чудовищ
+occupation	adventurer	искатель приключений
+occupation	visitor	посетитель
+occupation	guest	гость
+occupation	resident	житель
+occupation	citizen	гражданин
+role	servant below	слуга из глубин
+role	tortoise fiend	черепаший демон
+role	hill titan	титан холмов
+role	moon creature	лунное создание
+role	night monster	ночное чудовище
+role	night freak	ночной урод
+role	spouse of the night freak	супруга ночного урода
+role	shadow monster	теневое чудовище
+role	twilight creature	сумеречное создание
+role	dusk horror	сумеречный ужас
+role	gloom monster	чудовище мрака
+role	shadow ogress	теневая огрица
+role	horror of evil	ужас зла
+role	moon creature husband	муж лунного создания
+role	ape brute	обезьяноподобный громила
+role	light follower	последователь света
+role	shining shaman	сияющий шаман
+role	husband of the twilight horror	муж сумеречного ужаса
+role	dusk creature	сумеречное создание
+role	spouse of the dusk creature	супруга сумеречного создания
+role	vile ogress	мерзкая огрица
+role	bloated creature	раздутое создание
+role	shadow troll	теневой тролль
+role	troll of the night	ночной тролль
+role	moon woman	лунная женщина
+role	lilac monster	сиреневое чудовище
+role	monitor monster	вараноподобное чудовище
+role	lizard fiend	ящероподобный демон
+role	dark tan devil	бурый дьявол
+role	brute spouse of the night	супруга ночного громилы
+role	bloated creature groom	жених раздутого создания
+role	midnight monster	полуночное чудовище
+role	wicked hag	злобная карга
+role	husband of the night creature	муж ночного создания
+role	husband of the night monster	муж ночного чудовища
+role	husband of the moon creature	муж лунного создания
+role	husband of the shadow ogress	муж теневой огрицы
+role	spouse of the night creature	супруга ночного создания
+role	spouse of the night monster	супруга ночного чудовища
+role	spouse of the moon creature	супруга лунного создания
+role	night horror	ночной ужас
+role	night beast	ночной зверь
+role	night hag	ночная карга
+role	night ogre	ночной огр
+role	night ogress	ночная огрица
+role	night brute	ночной громила
+role	shadow creature	теневое создание
+role	shadow horror	теневой ужас
+role	twilight monster	сумеречное чудовище
+role	dark creature	тёмное создание
+role	demon	демон
+role	fiend	исчадие
+role	devil	дьявол
+role	troll	тролль
+role	ogre	огр
+role	ogress	огрица
+role	werebear	медведь-оборотень
+role	wereraven	ворон-оборотень
+role	wereboar	кабан-оборотень
+role	werelizard	ящер-оборотень
+occupation	champion	чемпион
+occupation	dungeon master	хранитель подземелий
+occupation	hammerer	молотобоец
+occupation	outpost liaison	связной с поселением
+occupation	diplomat	дипломат
+occupation	ambassador	посол
+occupation	sheriff	шериф
+occupation	militia captain	капитан ополчения
+occupation	chief medical dwarf	главный врач
+occupation	broker	посредник
+occupation	tax collector	сборщик налогов
+occupation	architect	архитектор
+occupation	administrator	администратор
+occupation	mayor consort	супруг мэра
+occupation	high priest	верховный жрец
+occupation	high priestess	верховная жрица
+occupation	messenger	посланник
+occupation	general	генерал
+occupation	militia	ополчение
+occupation	guard	стражник
+occupation	captain	капитан
+occupation	commander	командир
+occupation	veterinarian	ветеринар
+occupation	ranger	егерь
+occupation	herbalist	травник
+occupation	weaver	ткач
+occupation	tailor	портной
+occupation	miller	мельник
+occupation	fisherman	рыбак
+occupation	bowyer	изготовитель луков
+occupation	woodcutter	лесоруб
+occupation	woodworker	мастер по дереву
+occupation	potter	гончар
+occupation	jeweler	ювелир
+occupation	mechanic	механик
+occupation	engineer	инженер
+occupation	armorer	бронник
+occupation	weaponsmith	оружейник
+occupation	cook	повар
+occupation	baker	пекарь
+occupation	beekeeper	пчеловод
+occupation	animal trainer	дрессировщик
+occupation	student	ученик
+occupation	apprentice	подмастерье
+occupation	writer	писатель
+occupation	philosopher	философ
+occupation	astronomer	астроном
+occupation	historian	историк
+occupation	mathematician	математик
+occupation	naturalist	натуралист
+occupation	artist	художник
+occupation	scout	разведчик
+occupation	soldier	солдат
+occupation	swordsman	мечник
+occupation	axeman	секироносец
+occupation	spearman	копейщик
+occupation	archer	лучник
+occupation	axelord	мастер секиры
+occupation	swordmaster	мастер меча
+book	Approach	Подход
+book	New Approach	Новый подход
+book	A New Approach	Новый подход
+material	vomit	рвотная масса
+material	sandy loam	супесь
+material	nickel silver	нейзильбер
+material	citrine	цитрин
+material	sardonyx	сардоникс
+shape	flat worm	плоский червь
+shape	tortoise	сухопутная черепаха
+shape	alligator	аллигатор
+shape	blob	сгусток
+shape	dimetrodon	диметродон
+shape	flycatcher	мухоловка
+shape	harrier	лунь
+shape	ape	обезьяна
+shape	leech	пиявка
+shape	quadruped	четвероногое существо
+shape	wombat	вомбат
+shape	monitor	варан
+shape	lobster	омар
+shape	serpent	змей
+shape	pterosaur	птерозавр
+shape	warthog	бородавочник
+shape	crocodile	крокодил
+shape	shrimp	креветка
+shape	quail	перепел
+shape	theropod	теропод
+shape	sauropod	завропод
+shape	stick insect	палочник
+shape	gila monster	ядозуб
+shape	panda	панда
+shape	swift	стриж
+shape	ankylosaurid	анкилозавр
+shape	stag beetle	жук-олень
+shape	tick	клещ
+shape	skink	сцинк
+shape	rhinoceros beetle	жук-носорог
+shape	ceratopsid	цератопс
+shape	kite	коршун
+shape	grasshopper	кузнечик
+shape	wasp	оса
+shape	cardinal	кардинал
+shape	ribbon worm	немертина
+shape	mite	клещ
+shape	newt	тритон
+shape	goose	гусь
+shape	viper	гадюка
+shape	salamander	саламандра
+shape	ant	муравей
+shape	owl	сова
+shape	eagle	орёл
+shape	hawk	ястреб
+shape	rat	крыса
+shape	mouse	мышь
+shape	deer	олень
+shape	boar	кабан
+shape	hyena	гиена
+shape	shark	акула
+shape	whale	кит
+shape	dolphin	дельфин
+shape	rhinoceros	носорог
+shape	horse	лошадь
+shape	bull	бык
+shape	ox	бык
+shape	duck	утка
+shape	raven	ворон
+shape	falcon	сокол
+shape	caterpillar	гусеница
+shape	moth	мотылёк
+shape	fly	муха
+shape	dragonfly	стрекоза
+shape	butterfly	бабочка
+shape	mantis	богомол
+shape	millipede	многоножка
+shape	mosquito	комар
+shape	weevil	долгоносик
+shape	flea	блоха
+shape	beaver	бобр
+shape	armadillo	броненосец
+shape	armadillo lizard	поясохвост
+shape	cave fish	пещерная рыба
+shape	cave spider	пещерный паук
+shape	cave swallow	пещерная ласточка
+shape	cave crocodile	пещерный крокодил
+shape	giant cave spider	гигантский пещерный паук
+beast	Beware its poisonous vapors!	Берегитесь ядовитых испарений!
+beast	Beware its deadly spittle!	Берегитесь смертоносной слюны!
+beast	Beware its noxious secretions!	Берегитесь ядовитых выделений!
+beast	Beware its hunger for warm blood!	Берегитесь! Это существо жаждет тёплой крови!
+beast	Beware its poisonous blood!	Берегитесь ядовитой крови!
+beast	Beware its poisonous spittle!	Берегитесь ядовитой слюны!
+beast	Beware its deadly gas!	Берегитесь смертоносного газа!
+beast	Beware its deadly vapors!	Берегитесь смертоносных испарений!
+beast	Beware its deadly bite!	Берегитесь смертоносного укуса!
+beast	Beware its deadly sting!	Берегитесь смертоносного жала!
+beast	Now you will know why you fear the night.	Теперь вы узнаете, почему боитесь ночи.
+beast	He was of unknown parentage.	Кто его родители, неизвестно.
+beast	She was of unknown parentage.	Кто её родители, неизвестно.
+beast	It was of unknown parentage.	Родители этого существа неизвестны.
+shade	ash gray-colored	пепельно-серый
+shade	azure-colored	лазурный
+shade	black-colored	чёрный
+shade	blue-gray-colored	сизый
+shade	carmine-colored	карминовый
+shade	charcoal-colored	угольно-чёрный
+shade	clear-colored	прозрачный
+shade	copper-colored	медный
+shade	dark azure-colored	тёмно-лазурный
+shade	dark chestnut-colored	тёмно-каштановый
+shade	dark tan-colored	тёмно-бурый
+shade	eggplant-colored	баклажановый
+shade	eucalyptus-colored	серовато-зелёный
+shade	fern green-colored	папоротниково-зелёный
+shade	glacier blue-colored	льдисто-голубой
+shade	gold-colored	золотой
+shade	golden yellow-colored	золотисто-жёлтый
+shade	lavender-colored	лавандовый
+shade	leaf green-colored	лиственно-зелёный
+shade	light blue-colored	светло-голубой
+shade	lilac-colored	сиреневый
+shade	lime-colored	лаймовый
+shade	mauve-colored	бледно-лиловый
+shade	midnight blue-colored	тёмно-синий
+shade	mint green-colored	мятно-зелёный
+shade	pale chestnut-colored	светло-каштановый
+shade	pale taupe-colored	светло-серо-коричневый
+shade	pearl-colored	жемчужный
+shade	periwinkle-colored	барвинковый
+shade	pine green-colored	хвойно-зелёный
+shade	pumpkin-colored	тыквенный
+shade	purple taupe-colored	серовато-пурпурный
+shade	red-colored	красный
+shade	red-purple-colored	красно-пурпурный
+shade	river blue-colored	серо-голубой
+shade	saffron-colored	шафрановый
+shade	sea foam-colored	нежно-бирюзовый
+shade	sea green-colored	синевато-зелёный
+shade	silver-colored	серебристый
+shade	sky blue-colored	небесно-голубой
+shade	slate gray-colored	аспидно-серый
+shade	spring green-colored	ярко-зелёный
+shade	tan-colored	рыжевато-коричневый
+shade	taupe gray-colored	серо-коричневый
+shade	teal-colored	сине-зелёный
+shade	ultramarine-colored	ультрамариновый
+shade	vermilion-colored	киноварный
+shade	white-colored	белый
+shade	woodland green-colored	насыщенно-зелёный
+shade	yellow-colored	жёлтый
+shade	bronze-colored	бронзовый
+shade	dark scarlet-colored	тёмно-алый
+shade	emerald-colored	изумрудный
+shade	goldenrod-colored	золотисто-охристый
+shade	grass green-colored	травянисто-зелёный
+shade	sepia-colored	светло-коричневый
+shade	amber-colored	янтарный
+shade	aqua-colored	бирюзовый
+shade	chartreuse-colored	жёлто-зелёный
+shade	green-colored	зелёный
+shade	lemon-colored	лимонный
+shade	mahogany-colored	красно-коричневый
+shade	violet-colored	фиолетовый
+shade	blue-colored	синий
+shade	purple-colored	пурпурный
+shade	pink-colored	розовый
+shade	brown-colored	коричневый
+shade	gray-colored	серый
+shade	orange-colored	оранжевый
+shade	light gray-colored	светло-серый
+shade	dark gray-colored	тёмно-серый
+shade	dark green-colored	тёмно-зелёный
+shade	dark blue-colored	тёмно-синий
+shade	dark red-colored	тёмно-красный
+shade	light green-colored	светло-зелёный
+shade	pale blue-colored	бледно-голубой
+shade	scarlet-colored	алый
+shade	crimson-colored	багряный
+shade	indigo-colored	сине-фиолетовый
+shade	ivory-colored	кремовый
+shade	chestnut-colored	каштановый
+shade	rust-colored	ржаво-рыжий
+shade	olive-colored	оливковый
+shade	turquoise-colored	бирюзовый
+shade	maroon-colored	бордовый
+shade	indian red-colored	кирпично-красный
+shade	cobalt-colored	кобальтовый
+shade	amethyst-colored	аметистовый
+shade	plum-colored	сливовый
+shade	jade-colored	нефритовый
+shade	rose-colored	розовый
+shade	cinnamon-colored	коричный
+shade	tangerine-colored	мандариновый
+shade	orchid-colored	лиловый
+shade	coral-colored	коралловый
+shade	sienna-colored	охристо-коричневый
+shade	auburn-colored	рыжевато-каштановый
+feature	a broad shell	широкий панцирь
+feature	a curling trunk	закрученный хобот
+feature	a knobby shell	бугристый панцирь
+feature	a knobby trunk	бугристый хобот
+feature	a long, curly tail	длинный закрученный хвост
+feature	a long, curving horn	длинный изогнутый рог
+feature	a long, hanging tail	длинный свисающий хвост
+feature	a long, spiral horn	длинный спиральный рог
+feature	a long, straight horn	длинный прямой рог
+feature	a long, straight tail	длинный прямой хвост
+feature	a long, swinging trunk	длинный раскачивающийся хобот
+feature	a long, swinging tail	длинный раскачивающийся хвост
+feature	a narrow tail	тонкий хвост
+feature	a pair of branching antennae	пара ветвистых усиков
+feature	a pair of fan-like antennae	пара веерообразных усиков
+feature	a pair of knobby antennae	пара бугристых усиков
+feature	a pair of long antennae	пара длинных усиков
+feature	a pair of spindly antennae	пара тонких усиков
+feature	a pair of squat antennae	пара коротких толстых усиков
+feature	a round shell	круглый панцирь
+feature	a short horn	короткий рог
+feature	a short tail	короткий хвост
+feature	a short trunk	короткий хобот
+feature	a spiral shell	спиральная раковина
+feature	a square shell	квадратный панцирь
+feature	a stubby horn	короткий толстый рог
+feature	a stubby tail	короткий толстый хвост
+feature	a twisting, jointed trunk	извилистый членистый хобот
+feature	an enormous shell	огромный панцирь
+feature	feathered wings	оперённые крылья
+feature	four stubby horns	четыре коротких толстых рога
+feature	lacy wings	ажурные крылья
+feature	large mandibles	мощные жвалы
+feature	thin wings of stretched skin	тонкие перепончатые крылья
+feature	three broad horns	три широких рога
+feature	three long, curly tails	три длинных закрученных хвоста
+feature	three long, hanging tails	три длинных свисающих хвоста
+feature	three long, straight tails	три длинных прямых хвоста
+feature	three narrow tails	три тонких хвоста
+feature	three short horns	три коротких рога
+feature	two broad horns	два широких рога
+feature	two long, curly tails	два длинных закрученных хвоста
+feature	two long, curving horns	два длинных изогнутых рога
+feature	two long, hanging tails	два длинных свисающих хвоста
+feature	two long, spiral horns	два длинных спиральных рога
+feature	two long, straight tails	два длинных прямых хвоста
+feature	two long, straight horns	два длинных прямых рога
+feature	two narrow tails	два тонких хвоста
+feature	two short tails	два коротких хвоста
+feature	two short horns	два коротких рога
+feature	two stubby horns	два коротких толстых рога
+feature	two stubby tails	два коротких толстых хвоста
+feature	wings	крылья
+feature	wings and its limbs jut out at asymmetric angles	крылья, а конечности торчат в разные стороны под разными углами
+motion	appears to be emaciated	Существо выглядит истощённым
+motion	belches and croaks	То и дело рыгает и квакает
+motion	groans from time to time	Время от времени стонет
+motion	has a bloated body	Тело раздуто
+motion	has a gaunt appearance	Существо выглядит измождённым
+motion	howls into high winds	В сильный ветер завывает
+motion	is ravening	Терзается ненасытным голодом
+motion	is slavering	Из пасти течёт слюна
+motion	lopes quickly along the ground	Быстро передвигается широкими прыжками
+motion	moves about carelessly	Двигается небрежно
+motion	moves deliberately	Двигается неторопливо и уверенно
+motion	moves with uneven jerking motions	Двигается неровными рывками
+motion	mutters to itself as it moves aimlessly	Бесцельно бродит, бормоча что-то себе под нос
+motion	shambles sluggishly	Медленно ковыляет
+motion	squirms and fidgets	Извивается и не может усидеть на месте
+motion	stamps the ground and snorts	Бьёт ногами о землю и фыркает
+motion	undulates rhythmically	Мерно изгибается
+epithet	The Phlegm of Ash	Слизь Пепла
+epithet	The Diversion of Thieves	Забава Воров
+epithet	Fiendnightmare the Evil Hate	Бесокошмар — Злобная Ненависть
+epithet	Siltycrawled	Илополз
+epithet	Tarag Runromanced the Lustful Tentacles	Тараг Бегочаров — Сладострастные Щупальца
+dedication	By Ohid the Putrid Bone	Именем Охид Гнилой Кости
+dedication	By Mingtuth	Именем Мингтута
+dedication	By Geshud Blankettower the Barricaded Blockade	Именем Гешуда Одеялобашнова — Забаррикадированной Блокады
+dedication	By Baros	Именем Барос
+dedication	By Sath	Именем Сата
+inscription	The secrets of life and death	Тайны жизни и смерти
+inscription	I bind myself to this place.	Я связываю себя с этим местом.
+material	twisting metal	извивающийся металл
+material	flashing metal	сверкающий металл
+material	glowing metal	светящийся металл
+material	pulsing metal	пульсирующий металл
+material	shimmering metal	мерцающий металл
+material	flickering metal	мерцающий металл
+material	flowing metal	текучий металл
+material	screaming metal	кричащий металл
+material	black metal	чёрный металл
+material	bright metal	яркий металл
+material	blazing metal	пылающий металл
+material	burning metal	горящий металл
+material	frozen metal	ледяной металл
+material	dark metal	тёмный металл
+material	smooth metal	гладкий металл
+material	cold metal	холодный металл
+material	molten metal	расплавленный металл
+material	blue metal	синий металл
+material	red metal	красный металл
+material	white metal	белый металл
+role	filth devil	дьявол скверны
+role	python devil	дьявол-питон
+role	lizard monster	ящероподобное чудовище
+role	brine banshee	соляная банши
+role	winged monster	крылатое чудовище
+role	monitor demon	демон-варан
+role	donkey monster	ослоподобное чудовище
+role	winged demon	крылатый демон
+role	winged devil	крылатый дьявол
+role	winged fiend	крылатое исчадие
+role	lizard demon	ящероподобный демон
+role	snake demon	змеиный демон
+role	python monster	чудовище-питон
+role	filth monster	чудовище скверны
+role	slime monster	слизистое чудовище
+role	slime demon	демон слизи
+role	flying monster	летучее чудовище
+role	blood monster	кровавое чудовище
+role	fire demon	огненный демон
+role	fire devil	огненный дьявол
+role	night demon	ночной демон
+role	shadow demon	теневой демон
+role	marsh monster	болотное чудовище
+role	swamp monster	болотное чудовище
+role	banshee	банши
+role	zombie roc	рух-зомби
+role	zombie hydra	гидра-зомби
+role	zombie dragon	дракон-зомби
+plural	monitor demons	демоны-вараны
+plural	winged monsters	крылатые чудовища
+plural	donkey monsters	ослоподобные чудовища
+plural	lizard monsters	ящероподобные чудовища
+plural	filth devils	дьяволы скверны
+plural	python devils	дьяволы-питоны
+plural	brine banshees	соляные банши
+plural	winged demons	крылатые демоны
+plural	winged devils	крылатые дьяволы
+plural	winged fiends	крылатые исчадия
+occupation	druid	друид
+occupation	princess	принцесса
+occupation	prince	принц
+occupation	acolyte	послушник
+occupation	clerk	делопроизводитель
+occupation	alderperson	старейшина
+occupation	lord consort	супруг леди
+occupation	lady consort	супруга лорда
+occupation	recordkeeper	архивариус
+occupation	road official	смотритель дорог
+occupation	doyen	старейшина
+occupation	doyenne	старейшина
+occupation	abbot	аббат
+occupation	abbess	аббатиса
+occupation	sacred tome	священный том
+occupation	sacred stance	священная стойка
+occupation	sacred grove	священная роща
+occupation	sacred healing	священное исцеление
+occupation	sacred seed	священное семя
+occupation	head priest	главный жрец
+occupation	head priestess	главная жрица
+occupation	seneschal	сенешаль
+occupation	steward	управитель
+occupation	royal guard	королевский стражник
+occupation	administrator of trade	управляющий торговлей
+occupation	trade official	смотритель торговли
+occupation	marshal	маршал
+occupation	guildmaster	глава гильдии
+occupation	guild master	глава гильдии
+occupation	high druid	верховный друид
+occupation	archdruid	архидруид
+occupation	healer	целитель
+occupation	scholar of history	историк
+occupation	speaker	оратор
+occupation	interpreter	переводчик
+occupation	master of ceremonies	распорядитель церемоний
+occupation	teacher	учитель
+occupation	prosecutor	обвинитель
+occupation	judge	судья
+occupation	lawyer	законник
+occupation	jailer	тюремщик
+occupation	warden	смотритель
+work	Commentary on the Village	Комментарии о деревне
+work	Trade: Fact or Fiction?	Торговля — правда или вымысел?
+work	The History of Animal Diets	История питания животных
+work	Trade For Everyone	Торговля для всех
+work	To Mating and Glory!	За потомство и славу!
+work	Discovering Migration	Открытие миграции
+work	Altruism and the First Distraction	Альтруизм и первая помеха
+work	Mysteries of the Struggle	Тайны борьбы
+work	Surveying: The Definitive Guide	Землемерие. Полное руководство
+work	The Pursuit of Surveying	Путь к землемерию
+work	On Surveying	О землемерии
+work	The Evaporated Self-Control	Улетучившееся самообладание
+work	Wind Patterns: The Definitive Guide	Закономерности ветров. Полное руководство
+work	To Stablebend and Glory!	К Прочногибу и славе!
+work	The Birth of Strategems	Рождение хитростей
+work	Amoya Stabbedflower and Other Travesties	Амойа Ридиима и другие нелепости
+work	Secret Duel	Тайный поединок
+work	Against the Trenches	Против траншей
+work	In Pursuit of the Moon's Path	В поисках лунной тропы
+work	Discourse on the Moving Sun	Рассуждение о движении солнца
+work	It Is the Forest	Это лес
+work	The Economy, My Love	Экономика, любовь моя
+book	Altruism	Альтруизм
+book	Surveying	Землемерие
+book	Migration	Миграция
+book	Animal Diets	Питание животных
+book	Wind Patterns	Закономерности ветров
+book	Struggle	Борьба
+book	Duel	Поединок
+book	Self-Control	Самообладание
+book	Strategems	Хитрости
+book	Stratagems	Хитрости
+book	Economy	Экономика
+book	Definitive Guide	Полное руководство
+book	Cartography	Картография
+book	Geography	География
+book	Astronomy	Астрономия
+book	Mathematics	Математика
+book	Natural History	Естествознание
+book	Agriculture	Земледелие
+book	Trade	Торговля
+book	Law	Право
+book	Metallurgy	Металлургия
+book	Poetry	Поэзия
+book	Philosophy	Философия
+book	Friendship	Дружба
+book	Music	Музыка
+book	Medicine	Медицина
+book	Anatomy	Анатомия
+book	Surgery	Хирургия
+book	Optics	Оптика
+book	Mechanics	Механика
+book	Logic	Логика
+book	Ethics	Этика
+book	History	История
+book	Writing	Письменность
+book	Education	Образование
+book	Architecture	Архитектура
+book	Literature	Литература
+book	Nature	Природа
+work	Blocks and Oil	Бруски и масло
+work	Hammer and Alliance	Молот и союз
+work	Dead Bravery and Bed	Мёртвая храбрость и ложе
+work	Rosy Sticks and Muds	Розовые палки и грязь
+work	Anguished Pots and Scourges	Многострадальные горшки и плети
+work	Good Armor and Crusher	Добротные доспехи и сокрушитель
+work	It Must Have Been Bar	Должно быть, это был слиток
+work	The Birth of Root	Рождение корня
+work	And She Sang 'Cup!'	И она пела: «Чаша!»
+work	Fears and Single Root	Страхи и единственный корень
+work	Sun Sets on Creation	Закат над созиданием
+work	Sun Sets on Individuals	Над одиночками заходит солнце
+work	My Friend Falsehoods	Мои друзья — небылицы
+book	Art	Искусство
+book	Experiments	Опыты
+book	Fairness	Справедливость
+book	Oil of Vitriol	Купоросное масло
+book	Notes	Заметки
+book	Steps	Ступени
+book	Persecution	Преследование
+book	Religion	Религия
+book	Commander	Военачальник
+book	Awe-inspiring	Величественный
+occupation	sewer official	смотритель канализации
+occupation	sewer administrator	управляющий канализацией
+occupation	sewer commissioner	распорядитель канализации
+occupation	road administrator	управляющий дорогами
+occupation	road commissioner	распорядитель дорожных работ
+occupation	fire official	смотритель пожарной охраны
+occupation	harvest official	смотритель урожая
+occupation	high doctor	верховный лекарь
+occupation	head chef	главный повар
+occupation	high chef	верховный повар
+occupation	justiciar	юстициар
+occupation	chamberlain	камергер
+occupation	first waviness	первая волна
+occupation	first intricacy	первое сплетение
+occupation	high plate	верховная пластина
+occupation	absolute clash	абсолютное столкновение
+occupation	exalted summer	возвышенное лето
+occupation	exalted action	возвышенное деяние
+occupation	exalted ace	возвышенный туз
+occupation	highest truth	высшая истина
+occupation	dead master	мёртвый владыка
+event	Most property was confiscated.	Большую часть имущества конфискуют.
+event	Several sacred sites were desecrated.	Несколько святынь оскверняют.
+event	Some sacred sites were desecrated.	Часть святынь оскверняют.
+event	revealed nothing during interrogation.	на допросе ничего не выдаёт.
+event	dissolved due to a lack of funds.	прекращает существование из-за нехватки средств.
+event	were hired as scouts by the attackers.	нанимаются к нападающим в качестве разведчиков.
+event	was destroyed along with several smaller sacred sites.	разрушают вместе с несколькими меньшими святынями.
+sentence	was executed in	казнят в
+sentence	was fed to beasts in	отдают на растерзание зверям в
+sentence	was drowned in	топят в
+sentence	was hacked to pieces in	разрубают на части в
+sentence	was burned alive in	сжигают заживо в
+sentence	was beheaded in	обезглавливают в
+sentence	was buried alive in	хоронят заживо в
+wound	torn off by	отрывает
+wound	torn out by	вырывает
+wound	ripped by	разрывает
+wound	ripped off by	отрывает
+wound	stabbed out by	выкалывает
+wound	slashed out by	вырезает
+wound	slashed off by	отсекает
+wound	stabbed by	пронзает
+wound	smashed by	раздробляет
+mood	was taken by a fey mood in	впадает в странное настроение
+mood	was possessed in	впадает в одержимость
+mood	went berserk in	впадает в неистовство
+mood	became crazed in	теряет рассудок
+mood	was striken by melancholy in	впадает в тоску
+mood	withdrew from society in	уходит в затворничество
+mood	aroused general suspicion in	вызывает всеобщие подозрения
+mood	after failing to create an artifact.	после неудачной попытки создать артефакт.
+mood	after a murder.	после убийства.
+dispute	territory	территории
+dispute	water rights	права на воду
+dispute	rights of way	права прохода
+occupation	lord confusion	владыка смятения
+occupation	high tangle	верховное сплетение
+occupation	chief keeper of the seal	главный хранитель печати
+clause	developed an athletic rivalry.	становятся соперниками в спорте.
+clause	was forced to make a hasty escape.	приходится поспешно бежать.
+clause	eventually prevailed and	в конце концов одерживает верх, и
+clause	after praying to	после молитвы божеству по имени
+clause	after dreaming of	после сна о божестве по имени
+dispute	grazing rights	права на выпас скота
+dispute	fishing rights	права на рыбную ловлю
+occupation	high abyss	верховная бездна
+mood	began to skulk and brood in	становится мрачнее и начинает сторониться других
+mood	leapt from a great height in	прыгает с большой высоты
+mood	was taken by a strange mood in	впадает в странное настроение
+event	purchased exceptional equipment.	покупает снаряжение исключительного качества.
+event	purchased masterwork equipment.	покупает снаряжение шедеврального качества.
+event	purchased superior equipment.	покупает превосходное снаряжение.
+event	purchased finely-crafted equipment.	покупает искусно изготовленное снаряжение.
+event	purchased well-crafted equipment.	покупает добротно изготовленное снаряжение.
+event	purchased standard equipment.	покупает обычное снаряжение.
+occupation	canyon commander	командир каньона
+mood	after appearing not to age.	из-за того, что с виду не стареет.
+mood	drowned herself in	топится
+mood	drowned himself in	топится
+mood	leapt into magma in	прыгает в магму
+mood	was seized by a secretive mood in	становится скрытнее
+clause	was bent toward supernatural vengeance upon	решает отомстить с помощью сверхъестественных сил
+clause	thrust a spire of slade up from the underworld, naming it	воздвигает из глубин преисподней шпиль из слейда и даёт ему имя
+clause	and established a gateway between worlds in	и открывает врата между мирами в
+clause	was forced to retreat from	вынужденно отступает
+clause	despite the latter's wounds.	несмотря на раны противника.
+clause	became friends due to a shared interest in dance after a performance in	после представления становятся друзьями благодаря общему увлечению танцами
+clause	was burned alive by	погибает на костре
+clause	was shot and killed by	гибнет от выстрела
+occupation	trapper	ловчий
+occupation	criminal	преступник
+occupation	tavern keeper	трактирщик
+occupation	animal dissector	препаратор животных
+occupation	spinner	прядильщик
+occupation	prophet	пророк
+occupation	gelder	кастратор
+occupation	wood burner	углежог
+occupation	lye maker	варщик щёлока
+occupation	fish dissector	препаратор рыбы
+occupation	shearer	стригальщик
+occupation	fish cleaner	чистильщик рыбы
+occupation	butcher	мясник
+occupation	brewer	пивовар
+occupation	peddler	разносчик
+occupation	fishery worker	рыбопромысловик
+occupation	potash maker	варщик поташа
+occupation	milker	дояр
+occupation	presser	прессовщик
+occupation	thresher	молотильщик
+occupation	geographer	географ
+occupation	cheesemaker	сыровар
+occupation	soap maker	мыловар
+occupation	soaper	мыловар
+occupation	planter	земледелец
+occupation	metal crafter	чеканщик
+occupation	metalcrafter	чеканщик
+occupation	bone carver	косторез
+occupation	leatherworker	кожевник
+occupation	chemist	химик
+occupation	gem cutter	огранщик
+occupation	tanner	дубильщик
+occupation	pilgrim	паломник
+career	became a {1} in	становится {1} в
+career	stopped being a {1} in	перестаёт работать {1} в
+career	gave up being a {1} to become a {2} in	оставляет работу {1} и становится {2} в
+site	dark fortress	тёмная крепость
+site	dark pits	тёмные ямы
+site	cave	пещера
+site	mountain halls	горный город
+site	fortress	крепость
+site	hillocks	пригорки
+site	forest retreat	лесное убежище
+site	town	городок
+site	hamlet	селение
+site	tower	башня
+site	castle	замок
+site	monastery	монастырь
+site	tomb	гробница
+site	mysterious palace	мистический дворец
+site	mysterious dungeon	мистическое подземелье
+site	mysterious lair	таинственное логово
+site	vault	убежище
+book	Civilization	Цивилизация
+book	Journey	Путешествие
+book	Moves	Ходы
+clause	laid a series of oppressive edicts upon	издаёт ряд суровых указов для сообщества
+clause	lifted numerous oppressive laws from	отменяет множество суровых законов для сообщества
+event	were hired as scouts by the defenders.	нанимаются к защитникам в качестве разведчиков.
+clause	as scouts.	для разведки.
+clause	was created by	Автор —
+clause	inherited	наследует здание
+clause	purchased	покупает здание
+occupation	luxury master	распорядитель роскоши
+occupation	road caretaker	смотритель дорог
+occupation	building official	смотритель построек
+occupation	holiest dress	святейшее одеяние
+occupation	most exalted clout	возвышеннейшая затрещина
+occupation	most exalted saturninity	возвышеннейшая угрюмость
+occupation	exalted thorn	возвышенный шип
+occupation	high gloss	верховный блеск
+occupation	first skirt	первая юбка
+occupation	exalted vine	возвышенная лоза
+occupation	first color	первый цвет
+occupation	exalted assault	возвышенный натиск
+occupation	high death	верховная смерть
+topic	Dissection	Препарирование
+topic	Animals and the Climate	Животные и климат
+topic	Maps and the Economy	Карты и экономика
+topic	Staff	Посох
+topic	Water Cycle	Круговорот воды
+topic	Surveying Staff	Мерная рейка
+topic	Trade Maps	Карты торговых путей
+topic	Diseases of Animals	Болезни животных
+topic	Animal Diseases	Болезни животных
+topic	Observation	Наблюдение
+topic	Center	Центр
+topic	Origin of Rainfall	Происхождение осадков
+topic	Rainfall	Осадки
+topic	Evaporation and Condensation	Испарение и конденсация
+topic	Mating	Спаривание
+topic	Daylight and the Seasons	Долгота дня и времена года
+topic	Rising of the Sun	Восход Солнца
+topic	Movement of Animals	Движение животных
+topic	Rainfall and Rivers	Осадки и реки
+topic	Food Chain	Пищевая цепь
+topic	Anatomies	Строение организмов
+topic	Author	Автор
+topic	Trenches	Траншеи
+topic	Path of the Moon	Путь Луны
+topic	Classification	Классификация
+topic	Reproduction	Размножение
+topic	Tides and the Moon	Приливы и Луна
+topic	Animal Societies	Сообщества животных
+topic	Wind Direction	Направление ветра
+topic	Moon's Path	Путь Луны
+topic	Moving Sun	Движение Солнца
+topic	Waxing and Waning	Рост и убывание Луны
+topic	Tides and the Sun	Приливы и Солнце
+topic	Star Charts	Звёздные карты
+topic	Seasons and the Sun	Времена года и Солнце
+topic	Animal Courtship	Брачное поведение животных
+topic	Social Animals	Общественные животные
+topic	Light of Day	Дневной свет
+topic	Sun and Moon	Солнце и Луна
+topic	Animal Embryos	Зародыши животных
+topic	Lunar Phases	Фазы Луны
+topic	Competitor	Соперник
+topic	Height of Tides	Высота приливов
+topic	Moon and Tides	Луна и приливы
+topic	Quality	Качество
+topic	Denial	Отрицание
+topic	Animals	Животные
+topic	Stationary Sun	Неподвижное Солнце
+topic	Competition	Соперничество
+topic	Moving World	Движение мира
+topic	Rest	Отдых
+topic	Stubborness	Упрямство
+topic	Stubbornness	Упрямство
+topic	Process	Процесс
+topic	Prognosis	Прогноз
+topic	Rising of the Moon	Восход Луны
+topic	Willpower	Сила воли
+topic	Phases	Фазы
+topic	Happiness	Счастье
+topic	Adhesives	Клейкие вещества
+topic	Poisons	Яды
+topic	Toxic Substances	Ядовитые вещества
+topic	Animal Development	Развитие животных
+topic	State	Государство
+topic	Existence	Существование
+topic	Distillation	Перегонка
+topic	Whole	Целое
+topic	Gaiety	Веселье
+topic	Processes	Процессы
+topic	Economics	Экономика
+topic	Flask	Колба
+topic	Screw	Винт
+topic	Animal Remedies	Средства для лечения животных
+topic	Ignorance	Невежество
+topic	Dictionary	Словарь
+topic	Grammar	Грамматика
+topic	Facts	Факты
+topic	Self-Examination	Самоанализ
+topic	Valve	Клапан
+topic	Manners	Манеры
+topic	Complaints	Жалобы
+topic	Scratch Test	Проба на твёрдость
+topic	Relations	Отношения
+topic	Individual	Личность
+topic	Toil	Труд
+topic	Fidelity	Верность
+topic	Beaker	Мензурка
+topic	Study	Исследование
+topic	Proof	Доказательство
+topic	Treating Injuries	Лечение травм
+topic	Government	Управление государством
+topic	Predator and Prey	Хищник и добыча
+topic	Beliefs	Верования
+topic	Course of Disease	Течение болезни
+topic	Algorithm	Алгоритм
+topic	Lenses	Линзы
+topic	Disease Classification	Классификация болезней
+topic	Dealings	Деловые связи
+topic	Survival of Animals	Выживание животных
+topic	Scraping	Выскабливание
+topic	Probing	Зондирование
+topic	Rising of Moon	Восход Луны
+topic	Anesthesia	Обезболивание
+topic	Perseverance	Настойчивость
+topic	Decorum	Приличия
+topic	Creativity	Творчество
+topic	Seasons and the Moon	Времена года и Луна
+topic	Reliability	Надёжность
+topic	Events	События
+topic	Glue	Клей
+topic	Caravans	Караваны
+topic	Screws	Винты
+topic	Commerce	Торговля
+topic	Lens	Линза
+topic	Negation	Отрицание
+topic	Pulley	Блок
+topic	Lawlessness	Беззаконие
+topic	Happenings	Происшествия
+topic	Animal Survival	Выживание животных
+topic	Tides	Приливы
+topic	Fouled Water	Загрязнённая вода
+topic	Balancing	Равновесие
+topic	Believer	Верующий
+topic	Ores	Руды
+topic	Medical Ethics	Врачебная этика
+topic	Endemic Diseases	Местные заболевания
+topic	Cooperation	Сотрудничество
+topic	Storage	Хранение
+topic	Funnel	Воронка
+topic	Bond	Связь
+topic	Student	Ученик
+topic	Hard Work	Усердный труд
+topic	Siphons	Сифоны
+topic	Nothingness	Небытие
+topic	Evaporation	Испарение
+topic	Axioms	Аксиомы
+topic	Tranquility	Спокойствие
+topic	Flasks	Колбы
+topic	Division	Деление
+topic	Cause and Effect	Причина и следствие
+topic	Kin	Родня
+topic	Overlord	Повелитель
+topic	Bellows	Кузнечные мехи
+topic	Deal	Сделка
+topic	Captain	Капитан
+topic	Martial Prowess	Боевая доблесть
+topic	Animal Behavior	Поведение животных
+topic	Water	Вода
+topic	Food	Пища
+topic	Disease	Болезнь
+topic	Emotions	Чувства
+topic	Maps	Карты
+topic	Trade Routes	Торговые пути
+topic	Cartographic Conventions	Условные знаки на картах
+topic	Fluid Pressure	Давление жидкости
+topic	Food Web	Пищевая сеть
+topic	Seasons	Времена года
+topic	Calendar	Календарь
+topic	Insight	Проницательность
+topic	Courtship	Ухаживание
+topic	Embryos	Зародыши
+topic	Remedies	Лекарства
+topic	Reproduction of Animals	Размножение животных
+topic	Observation of Animals	Наблюдение за животными
+topic	Disease Prevention	Предупреждение болезней
+wound	slashed by	рассекает
+mood	was taken by a fell mood in	поддаётся зловещему вдохновению
+dispute	livestock ownership	права собственности на скот
+clause	was found in	находят в
+clause	was made a family heirloom by	объявляет семейной реликвией
+clause	received its name in	получает своё имя в
+clause	was looted from	вывозят как добычу из
+clause	after defeating	после победы над
+titlegent	Beyond {1}	За пределами {1}
+titleloct	On {1}	О {1}
+titlenomn	Question {1}	{1} под вопросом
+titleloct	Inquiries on {1}	Вопросы о {1}
+titlegent	Exploring {1}	Исследование {1}
+titlegent	Foundations of {1}	Основы {1}
+titlegent	The Knowledge of {1}	Познание {1}
+titleloct	Factual {1}	Факты о {1}
+titlenomn	First {1}, Then The World!	Сначала {1}, потом весь мир!
+titlenomn	The Student's {1}	{1} для учащихся
+titleaccs	Understanding {1}	Как понять {1}
+titledatv	An Offering to {1}	Подношение {1}
+titleloct	Records of {1}	Записи о {1}
+titlegent	An Exploration of {1}	Исследование {1}
+titlenomn	Doubts About {1}	{1} под сомнением
+titlegent	The Nuanced {1}	Тонкости {1}
+titleloct	A Record of {1}	Запись о {1}
+titlenomn	Could It Be {1}?	Неужели это {1}?
+titlegent	A World of {1}	Целый мир {1}
+titleloct	Concerning {1}	О {1}
+titledatv	Pathways to {1}	Пути к {1}
+titlenomn	Uncanny {1}	{1} и необъяснимое
+titleablt	Reflections on {1}	Размышления над {1}
+titleloct	Questions About {1}	Вопросы о {1}
+titleaccs	Choose {1}	Выбирайте {1}
+titlegent	The Art of {1}	Искусство {1}
+titleloct	Errors In {1}	Ошибки в {1}
+titleloct	More {1}	Ещё о {1}
+titleloct	Misconceptions About {1}	Заблуждения о {1}
+titlegent	The Meaning of {1}	Значение {1}
+titlegent	The Secret of {1}	Секрет {1}
+titlegent	Can {1} Save The World?	Ждать ли миру спасения от {1}?
+titleaccs	An Introduction to {1}	Введение в {1}
+titlegent	Useful {1}	Польза {1}
+titlegent	The Interpretation of {1}	Толкование {1}
+titleloct	The Book of {1}	Книга о {1}
+titleaccs	Do We Understand {1}?	Понимаем ли мы {1}?
+titleloct	Treatise on {1}	Трактат о {1}
+titleaccs	Never Underestimate {1}	Не стоит недооценивать {1}
+titlenomn	Uncovering {1}	{1} без прикрас
+titlenomn	Better {1}	{1} в лучшем виде
+titleloct	The Truth About {1}	Правда о {1}
+titledatv	Victory By {1}	Победа благодаря {1}
+titleloct	About {1}	О {1}
+titleaccs	To {1} and Glory!	За {1} и славу!
+titlenomn	Unusual {1}	{1} с необычной стороны
+titleloct	Book of {1}	Книга о {1}
+titlegent	Explorations of {1}	Исследования {1}
+titleablt	Time Spent With {1}	Время, проведённое с {1}
+titledatv	Commentary on {1}	Комментарии к {1}
+titleaccs	Introduction to {1}	Введение в {1}
+titlegent	Elements of {1}	Элементы {1}
+titleloct	Musings on {1}	Раздумья о {1}
+titleaccs	The Journey into {1}	Путешествие в {1}
+titlegent	The Hidden Meaning of {1}	Скрытый смысл {1}
+titlegent	After {1}	После {1}
+titlegent	Captivated by {1}	Во власти {1}
+titlegent	Interpretations of {1}	Толкования {1}
+titlenomn	It Is {1}	Это {1}
+titlegent	The World Without {1}	Мир без {1}
+titleablt	Life With {1}	Жизнь с {1}
+titlenomn	Did {1} Falter?	Подвёл ли нас {1}?
+titlenomn	{1} In The Time of My Ancestors	{1} во времена моих предков
+titleaccs	Give Me {1}	Дайте мне {1}
+titleloct	Thoughts on {1}	Мысли о {1}
+titleablt	The Pursuit of {1}	В погоне за {1}
+titleloct	A Treatise on {1}	Трактат о {1}
+titledatv	A Humble Offering to {1}	Скромное подношение {1}
+titlegent	The Possibilities of {1}	Возможности {1}
+titlenomn	{1}, Abridged	{1} в сокращении
+titleloct	Discourse on {1}	Рассуждение о {1}
+titleablt	Before {1}	Перед {1}
+titlenomn	{1}: Further Musings	{1}. Дальнейшие размышления
+titlegent	The Future of {1}	Будущее {1}
+titlegent	Against {1}	Против {1}
+titlenomn	{1} In Theory	{1} в теории
+titlegent	The Study of {1}	Изучение {1}
+titleloct	Of {1}	О {1}
+titleablt	The Way With {1}	Путь вместе с {1}
+titleloct	Meditations on {1}	Размышления о {1}
+titlegent	The History of {1}	История {1}
+titlenomn	{1}, My Love	{1}, любовь моя
+titlegent	Start Your Day With {1}	Начните день с {1}
+titlenomn	{1} Without Limits	{1} без границ
+titleloct	My Thoughts on {1}	Мои мысли о {1}
+titlenomn	The Unabridged {1}	{1} без сокращений
+titlegent	The World of {1}	Мир {1}
+titlegent	{1}: A Brief History	Краткая история {1}
+titlenomn	{1}: Before and After	{1} до и после
+titlenomn	{1} and Beyond	{1} и не только
+titlenomn	{1} and The Coming Troubles	{1} и грядущие беды
+titledatv	The Wizard's Guide to {1}	Путеводитель чародея по {1}
+titleaccs	{1} Understood	Как понять {1}
+titlenomn	Traditional {1}	{1} в традиционном понимании
+titleablt	At One With {1}	В единстве с {1}
+titlenomn	{1} In Practice	{1} на практике
+titlenomn	{1} When It Counts	{1} в решающий миг
+titleablt	In Pursuit of {1}	В погоне за {1}
+titlenomn	{1}: Fact or Fiction?	{1} — правда или вымысел?
+titlenomn	Classic {1}	{1} в классическом изложении
+titlenomn	{1} Came Full Circle	{1}. Возвращение к истокам
+titleloct	A Meditation on {1}	Размышление о {1}
+titlenomn	{1} For Students	{1} для учащихся
+titlenomn	{1} and Other Topics	{1} и другие темы
+titledatv	A Course on {1}	Курс по {1}
+titlenomn	{1} Within Reason	{1} в разумных пределах
+titlenomn	{1} Uncovered	{1} без прикрас
+titlenomn	{1}: Natural or Supernatural?	{1} — явление природы или чудо?
+titlegent	{1}: A Quandary	Загадка {1}
+titleloct	Dreams of {1}	Мечты о {1}
+titlenomn	{1} For Everyone	{1} для всех
+titleloct	{1} The Easy Way	Просто о {1}
+titleaccs	{1}: A Brief Introduction	Краткое введение в {1}
+titlenomn	{1} and Other Travesties	{1} и прочие нелепости
+titleaccs	Do You Know {1}?	Знаете ли вы {1}?
+titlenomn	{1} After The End	{1} после конца
+titlegent	{1} Interpreted	Толкование {1}
+titlegent	The Mystery of {1}	Тайна {1}
+titlegent	It All Begins With {1}	Всё начинается с {1}
+titlegent	Principles of {1}	Принципы {1}
+titlenomn	{1} Ever Onward	{1} — всегда вперёд
+titlenomn	{1} In The Modern Era	{1} в наши дни
+titlenomn	{1} For The Beginning Practitioner	{1} для начинающих
+titlenomn	{1} Exposed	{1}. Разоблачение
+titlenomn	{1}: My Only Mistake	{1} — моя единственная ошибка
+titledatv	Journey to {1}	Путешествие к {1}
+titlenomn	We See {1}	Перед нами — {1}
+titlegent	Secret {1}	Тайны {1}
+titlenomn	{1} and More	{1} и многое другое
+titlenomn	New {1}	{1} по-новому
+titleloct	{1} Book	Книга о {1}
+titlegent	The Mysteries of {1}	Тайны {1}
+titlenomn	{1} and Nothing More	{1}, и ничего более
+titlegent	Strange {1}	Странности {1}
+titlenomn	{1}: Problems And Solutions	{1}. Задачи и решения
+titlenomn	Unknown {1}	{1} с неизвестной стороны
+titlegent	Master of {1}	Знаток {1}
+titledatv	For the Love of {1}	Из любви к {1}
+titlenomn	{1} Explained	{1} с пояснениями
+titlenomn	{1}, My Life	{1} — моя жизнь
+titlegent	Great {1}	Величие {1}
+titlegent	True {1}	Подлинная суть {1}
+titlenomn	{1} In The Age of Myth	{1} в эпоху мифов
+titlenomn	{1} and The Universe	{1} и мироздание
+titleaccs	Discovering {1}	Открывая для себя {1}
+titlegent	{1} Might Help	Возможная польза {1}
+titleloct	{1}: The Truth	Правда о {1}
+titlenomn	{1} Questioned	{1} под сомнением
+titlenomn	Common Sense {1}	{1} с точки зрения здравого смысла
+titlegent	Mastering {1}	Освоение {1}
+titlegent	The Birth of {1}	Рождение {1}
+titlenomn	{1}: Common Practice	{1} в повседневной практике
+titlenomn	{1}: Principles and Practice	{1}. Принципы и практика
+titlenomn	{1}: The Definitive Guide	{1}. Полное руководство
+titlenomn	{1}: A New Approach	{1}. Новый подход
+titlenomn	{1} and Glory	{1} и слава
+titlenomn	{1}: The Classic	{1}. Классическое изложение
+titlegent	A Study of {1}	Исследование {1}
+titlenomn	{1}: A Short Introduction	{1}. Краткое введение
+titlegent	The Origins of {1}	Истоки {1}
+titlegent	The Secret History of {1}	Тайная история {1}
+titlegent	The Value of {1}	Ценность {1}
+titleloct	More on {1}	Ещё о {1}
+titleloct	A Few Words on {1}	Несколько слов о {1}
+topic	Everything	Всё
+topic	Minerals	Минералы
+topic	Struggle of Animals	Борьба животных
+topic	Wedges	Клинья
+topic	Dialogue	Диалог
+topic	Eloquence	Красноречие
+topic	Economic Policy	Экономическая политика
+topic	Keep	Цитадель
+topic	Properties	Свойства
+topic	Belief	Вера
+topic	Causes	Причины
+topic	Lever	Рычаг
+topic	Valves	Клапаны
+topic	Large Numbers	Большие числа
+topic	Personal History	История жизни
+topic	Hamlet	Селение
+topic	Object	Предмет
+topic	Combustion	Горение
+topic	Hardness	Твёрдость
+topic	Fluids	Жидкости
+topic	Merriment	Веселье
+topic	Elements	Элементы
+topic	Injury	Травма
+topic	Harm	Вред
+topic	Crucible	Тигель
+topic	Nothing	Ничто
+topic	Tradition	Традиция
+topic	Equation	Уравнение
+topic	Occurrences	События
+topic	Diplomacy	Дипломатия
+topic	Vast Amounts	Огромные количества
+topic	Wheel-and-Axles	Колёсно-осевые механизмы
+topic	Funnels	Воронки
+topic	Perception	Восприятие
+topic	Relationships	Отношения
+topic	Surgical Instruments	Хирургические инструменты
+topic	Fort	Форт
+topic	Event	Событие
+topic	Initiation	Посвящение
+topic	Meaning	Смысл
+topic	Leisure	Досуг
+topic	Levers	Рычаги
+topic	Sources	Источники
+topic	Effect	Следствие
+topic	Injuries	Травмы
+topic	Excision	Иссечение
+topic	Justification	Обоснование
+topic	Absence	Отсутствие
+topic	Parts	Части
+topic	Troupe	Труппа
+topic	Grains of Sand	Песчинки
+topic	Burning	Горение
+topic	Training	Обучение
+topic	Herbal Remedies	Лечебные травы
+topic	Disease and Water	Болезни и вода
+topic	Prosperity	Процветание
+topic	Windlass	Лебёдка
+topic	Objects	Предметы
+topic	Contradiction	Противоречие
+topic	Elf Language	Эльфийский язык
+topic	Dwarf Language	Дварфийский язык
+topic	Human Language	Человеческий язык
+topic	Goblin Language	Гоблинский язык
+topic	Obsession	Одержимость
+topic	Healing Plants	Целебные растения
+topic	Settlement	Поселение
+topic	Relationship	Связь
+topic	Opposites	Противоположности
+topic	Skill	Мастерство
+topic	Wedge	Клин
+topic	Interviews	Беседы
+topic	Artwork	Произведение искусства
+topic	Negativity	Отрицательность
+topic	Postulates	Постулаты
+topic	Crucibles	Тигли
+topic	Examination	Осмотр
+topic	Effects	Следствия
+topic	Interpersonal Conduct	Поведение в обществе
+topic	Chief Executioner	Главный палач
+topic	Surgical Tools	Хирургические инструменты
+topic	Types of Diseases	Виды болезней
+topic	Similar Triangles	Подобные треугольники
+topic	Area of Circles	Площадь кругов
+topic	Rebirth	Возрождение
+topic	Biography	Жизнеописание
+topic	Chieftess	Предводительница
+topic	Approximation	Приближение
+topic	Lineage	Родословная
+topic	Siphon	Сифон
+topic	Exhaustion	Истощение
+topic	Formula	Формула
+topic	Abbot	Настоятель
+topic	Cultures	Культуры
+topic	Ettins	Эттины
+topic	Diseases	Болезни
+topic	Incision	Разрез
+topic	Codex	Кодекс
+topic	Loss	Потеря
+topic	Abduction	Похищение
+topic	Gorlak	Горлак
+topic	Method	Метод
+topic	Wounding	Ранение
+topic	Liquids	Жидкости
+topic	Boss	Глава
+topic	Laboratory	Лаборатория
+topic	Rules	Правила
+topic	Breathing	Дыхание
+topic	Vials	Склянки
+topic	Performance	Выступление
+topic	Sums	Суммы
+topic	Beakers	Мензурки
+topic	Intrigue	Интрига
+topic	Summaries	Краткие изложения
+topic	Assumption	Предположение
+topic	Trauma	Повреждение
+topic	Transactions	Сделки
+topic	Sutures	Швы
+topic	Tyranny	Тирания
+topic	Customs	Обычаи
+topic	Flotation	Плавучесть
+topic	Position	Положение
+topic	Military	Войско
+topic	Model	Модель
+topic	Alternatives	Альтернативы
+topic	Notation	Условные обозначения
+topic	Causation	Причинность
+topic	Solution	Решение
+topic	Shapes	Формы
+topic	Baron	Барон
+topic	Wilds	Дебри
+topic	Independence	Независимость
+topic	Tree	Дерево
+topic	Trees	Деревья
+topic	Gutter	Канава
+topic	Gear	Шестерня
+topic	Brute Of The Night	Ночной громила
+topic	Brutes Of The Night	Ночные громилы
+topic	Genius	Гений
+topic	Forest	Лес
+topic	Sun	Солнце
+topic	Moon	Луна
+titlenomn	{1} In The Age of Legends	{1} в эпоху легенд
+mood	after appearing not to age and a murder.	после убийства и из-за того, что с виду не стареет.
+topic	Floating Bodies	Плавающие тела
+topic	Examination of the Patient	Осмотр больного
+topic	Balancing and Completion	Уравновешивание и восполнение
+topic	Blast Furnace	Доменная печь
+topic	Forgotten Beast Parchment	Пергамент из шкуры забытого чудовища
+topic	Kelenken Woman	Женщина-келенкен
+topic	Sacred Tome	Священный том
+topic	Sacred Glove	Священная перчатка
+topic	Sacred Gem	Священный самоцвет
+topic	Holy Nourishment	Священная пища
+role	night's fist	кулак ночи
+role	bogeyman	бука
+role	three-eyed monster	трёхглазое чудовище
+role	nightmare	ночной кошмар
+role	night's hand	длань ночи
+role	werebison	бизон-оборотень
+role	werecivet	цивета-оборотень
+role	pterosaur monster	птерозавроподобное чудовище
+role	lavender monster	лавандовое чудовище
+role	wereanteater	муравьед-оборотень
+role	creature of night	ночное создание
+role	night's beast	ночной зверь
+role	wererat	крыса-оборотень
+role	chameleon devil	дьявол-хамелеон
+role	disaster of night	бедствие ночи
+role	fortresses Puppet	марионетка крепостей
+role	wolf of night	ночной волк
+role	night's warrior	воин ночи
+role	werecat	кот-оборотень
+role	werecoyote	койот-оборотень
+role	hornbill monster	чудовище с клювом птицы-носорога
+role	weremouse	мышь-оборотень
+role	werejackal	шакал-оборотень
+role	death Angel	ангел смерти
+role	wereelk	олень-оборотень
+role	death Bane	бич смерти
+parchment	{1}'s experiment	творения {1}
+parchment	experiment of {1}	творения {1}
+parchment	Harbinger of {1}	предвестника {1}
+parchment	soldier of {1}	солдата {1}
+parchment	dog of {1}	пса {1}
+parchment	Puppet of {1}	марионетки {1}
+parchment	{1}'s Worker	работника {1}
+parchment	Messenger of {1}	вестника {1}
+epithet	Growthcleaned the Spry Buds	Очищенный Нарост — Бодрые Бутоны
+epithet	Talin Rosepuke the Lovely Yells	Талин Розоблевотинов — Прелестные Крики
+dedication	By Shibbi	Именем Шибби
+dedication	By Med Stunthated	Именем Мед Банспоатак
+role	diseased ghoul	больной вурдалак
+role	dismal butcher	мрачный мясник
+role	crypt stalker	охотник из склепа
+role	mummy	мумия
+role	ghoul	вурдалак
+role	sepulcher ghoul	могильный вурдалак
+role	eye of Seдam	око Сенама
+occupation	absolute hedge	непреложная ограда
+clause	the idea of source reliability	оценка надёжности источников
+clause	after a punishing fight	после изнурительной схватки
+clause	in order to pursue scholarship	чтобы заняться наукой
+role	hag consort of shadow	супруг теневой карги
+occupation	governor	губернатор
+role	corrupted zombie	осквернённый зомби
+clause	made a copy of the original	снимает копию с оригинала
+clause	acquired a copy of	приобретает копию произведения
+clause	keeping it within	Копия хранится в здании
+clause	to gather information	чтобы собрать сведения
+clause	being too proud to give in to death	из гордости не желает покориться смерти
+clause	cornering of	загоняет в угол
+clause	journey of	отправляется в путешествие
+clause	wandering of	странствует
+clause	for theft by	за кражу
+clause	for embezzlement by	за растрату
+report	He married {1}.	Он вступил в брак с {1}.
+report	She married {1}.	Она вступила в брак с {1}.
+report	He divorced {1}.	Он развёлся с {1}.
+report	She divorced {1}.	Она развелась с {1}.
+report	He became the master of {1}.	Он стал наставником {1}.
+report	She became the master of {1}.	Она стала наставницей {1}.
+report	He ceased being the master of {1}.	Он перестал быть наставником {1}.
+report	She ceased being the master of {1}.	Она перестала быть наставницей {1}.
+report	He ceased being the apprentice of {1}.	Он перестал быть учеником {1}.
+report	She ceased being the apprentice of {1}.	Она перестала быть ученицей {1}.
+report	He decided to become a mercenary, operating out of {1}.	Он решил стать наёмником и действовать из {1}.
+report	She decided to become a mercenary, operating out of {1}.	Она решила стать наёмницей и действовать из {1}.
+report	He decided to become a thief, operating out of {1}.	Он решил стать вором и действовать из {1}.
+report	She decided to become a thief, operating out of {1}.	Она решила стать воровкой и действовать из {1}.
+report	He decided to become a baby-snatcher, operating out of {1}.	Он решил похищать детей, действуя из {1}.
+report	She decided to become a baby-snatcher, operating out of {1}.	Она решила похищать детей, действуя из {1}.
+bond	{1} and {2} became childhood friends.	{1} и {2} подружились ещё в детстве.
+bond	{1} and {2} became lovers.	{1} и {2} влюбились друг в друга.
+bond	{1} and {2} broke up.	{1} и {2} расстались.
+bond	{1} and {2} cemented a bond of friendship amidst the horror of combat.	{1} и {2} скрепили дружбу в пылу сражения.
+bond	{1} and {2} developed a business rivalry.	{1} и {2} стали соперниками в делах.
+bond	{1} and {2} become friends over a shared love of athletics.	{1} и {2} подружились благодаря общей любви к спорту.
+report	He became infatuated with {1}.	Он влюбился в {1}.
+report	She became infatuated with {1}.	Она влюбилась в {1}.
+duel	He attacked {1}.	Он напал на {1}.
+duel	She attacked {1}.	Она напала на {1}.
+duel	He surprised {1}.	Он застал {1} врасплох.
+duel	She surprised {1}.	Она застала {1} врасплох.
+duel	He ambushed {1}.	Он из засады напал на {1}.
+duel	She ambushed {1}.	Она из засады напала на {1}.
+duel	He happened upon {1}.	Он случайно встретил {1}.
+duel	She happened upon {1}.	Она случайно встретила {1}.
+duel	He cornered {1}.	Он загнал {1} в угол.
+duel	She cornered {1}.	Она загнала {1} в угол.
+duel	He confronted {1}.	Он вступил в стычку с {1}.
+duel	She confronted {1}.	Она вступила в стычку с {1}.
+duel	He managed to escape from {1}'s onslaught.	Он сумел спастись от натиска {1}.
+duel	She managed to escape from {1}'s onslaught.	Она сумела спастись от натиска {1}.
+duel	He fought with and subdued {1}.	Он вступил в схватку с {1} и одержал верх.
+duel	She fought with and subdued {1}.	Она вступила в схватку с {1} и одержала верх.
+duel	He fought with {1}. Despite his defeat, the latter escaped unscathed.	Он сразился с {1}. Его противник потерпел поражение, но ушёл невредимым.
+duel	He fought with {1}. Despite her defeat, the latter escaped unscathed.	Он сразился с {1}. Его противница потерпела поражение, но ушла невредимой.
+duel	She fought with {1}. Despite his defeat, the latter escaped unscathed.	Она сразилась с {1}. Её противник потерпел поражение, но ушёл невредимым.
+duel	She fought with {1}. Despite her defeat, the latter escaped unscathed.	Она сразилась с {1}. Её противница потерпела поражение, но ушла невредимой.
+duel	He was forced to retreat from {1} despite the latter's wounds (male).	Он был вынужден отступить, хотя {1} был ранен.
+duel	He was forced to retreat from {1} despite the latter's wounds (female).	Он был вынужден отступить, хотя {1} была ранена.
+duel	She was forced to retreat from {1} despite the latter's wounds (male).	Она была вынуждена отступить, хотя {1} был ранен.
+duel	She was forced to retreat from {1} despite the latter's wounds (female).	Она была вынуждена отступить, хотя {1} была ранена.
+report	He became a member of {1}.	Он вступил в {1}.
+report	She became a member of {1}.	Она вступила в {1}.
+report	He became an enemy of {1}.	Он стал врагом {1}.
+report	She became an enemy of {1}.	Она стала врагом {1}.
+report	He was imprisoned by {1}.	Он попал в плен к {1}.
+report	She was imprisoned by {1}.	Она попала в плен к {1}.
+report	He was enslaved by {1}.	Он попал в рабство к {1}.
+report	She was enslaved by {1}.	Она попала в рабство к {1}.
+construction	{1} of {2} founded {3}.	Община {1} из цивилизации {2} основала {3}.
+construction	{1} of {2} constructed {3} in {4}.	Община {1} из цивилизации {2} возвела {3} в {4}.
+report	He settled in the region of {1}.	Он поселился в краю {1}.
+report	She settled in the region of {1}.	Она поселилась в краю {1}.
+report	He began wandering the region of {1}.	Он отправился странствовать по краю {1}.
+report	She began wandering the region of {1}.	Она отправилась странствовать по краю {1}.
+journey	He began wandering the wilds.	Он отправился странствовать по диким землям.
+journey	She began wandering the wilds.	Она отправилась странствовать по диким землям.
+abduction	He abducted {1} from {2}.	Он похитил {1} из {2}.
+abduction	She abducted {1} from {2}.	Она похитила {1} из {2}.
+journey	He became a monster slayer.	Он стал истребителем чудовищ.
+journey	She became a monster slayer.	Она стала истребительницей чудовищ.
+construction	{1} of {2} constructed the site of {3}.	Община {1} из цивилизации {2} возвела {3}.
+construction	{1} constructed {2} in {3}.	{1} возвела {2} в {3}.
+report	He began wandering {1}.	Он отправился странствовать по {1}.
+report	She began wandering {1}.	Она отправилась странствовать по {1}.
+structure	a mead hall	медовый зал
+structure	a keep	крепость
+structure	a temple	храм
+structure	a dark tower	тёмная башня
+structure	a market	рынок
+structure	a tomb	гробница
+structure	a dungeon	подземелье
+structure	an underworld spire	шпиль преисподней
+structure	a tavern	таверна
+structure	a library	библиотека
+structure	a counting house	счётный двор
+structure	a guildhall	зал гильдии
+structure	a tower	башня
+structure	a hospital	больница
+occupation	representative	представитель
+occupation	countess	графиня
+occupation	dean	декан
+occupation	chief chef	главный повар
+occupation	lord tomb	владыка гробницы
+role	hand of night	длань ночи
+role	eye of night	око ночи
+role	hound of night	гончая ночи
+role	dog of night	пёс ночи
+role	beast of night	зверь ночи
+role	experiment of night	творение ночи
+role	night's nightmare	кошмар ночи
+role	troll consort of the night	супруга ночного тролля
+role	midnight monster bridegroom	жених полуночного чудовища
+lineage	a creature of {1}	создание {1}
+lineage	a soldier of {1}	солдат {1}
+lineage	a dog of {1}	пёс {1}
+lineage	a hound of {1}	гончая {1}
+lineage	a mistake of {1}	ошибка {1}
+lineage	a nightmare of {1}	кошмар {1}
+lineage	a disaster of {1}	бедствие {1}
+lineage	an experiment of {1}	творение {1}
+lineage	a hand of {1}	длань {1}
+lineage	an eye of {1}	око {1}
+lineage	a beast of {1}	зверь {1}
+lineage	a wolf of {1}	волк {1}
+lineage	a warrior of {1}	воин {1}
+lineage	a fist of {1}	кулак {1}
+instrument	neth	нэт
+instrument	givel	гивел
+instrument	unu	уну
+clause	performed horrible experiments in	проводит чудовищные опыты
+execution	was buried alive by	хоронит заживо
+execution	was drowned by	топит
+execution	was fed to beasts by	отдаёт на растерзание зверям
+execution	was crucified by	распинает
+clause	to prowl the night in search of blood in	Отныне жертва рыщет по ночам в поисках крови.
+curse	elk monster curse	проклятие оборотня-лося
+curse	elk-like monster	оборотня-лося
+curse	lizard monster curse	проклятие оборотня-ящерицы
+curse	lizard-like monster	оборотня-ящерицы
+curse	jackal monster curse	проклятие оборотня-шакала
+curse	jackal-like monster	оборотня-шакала
+curse	rat monster curse	проклятие оборотня-крысы
+curse	rat-like monster	оборотня-крысы
+curse	cat monster curse	проклятие оборотня-кошки
+curse	cat-like monster	оборотня-кошки
+curse	coyote monster curse	проклятие оборотня-койота
+curse	coyote-like monster	оборотня-койота
+work	The Goblin: A Brief Introduction	Кратко о гоблинах
+work	The Tree: A Brief Introduction	Кратко о деревьях
+work	The Dwarf: A Brief Introduction	Кратко о дварфах
+work	The Human: A Brief Introduction	Кратко о людях
+work	The Elf: A Brief Introduction	Кратко об эльфах
+work	The Kobold: A Brief Introduction	Кратко о кобольдах
+shape	octopod	осьминог
+shade	ecru-colored	светло-бежевый
+feature	a fat, bulging trunk	толстый вздутый хобот
+plural	night's fists	кулаки ночи
+plural	night's hands	длани ночи
+plural	night's beasts	ночные звери
+plural	night's warriors	воины ночи
+plural	night's nightmares	кошмары ночи
+plural	night's mistakes	ошибки ночи
+plural	eyes of night	очи ночи
+plural	hands of night	длани ночи
+plural	dogs of night	псы ночи
+plural	hounds of night	гончие ночи
+plural	beasts of night	звери ночи
+plural	creatures of night	ночные создания
+plural	experiments of night	творения ночи
+plural	wolves of night	ночные волки
+plural	disasters of night	бедствия ночи
+plural	warriors of night	воины ночи
+plural	eyes of {1}	очи {1}
+plural	dogs of {1}	псы {1}
+plural	soldiers of {1}	солдаты {1}
+plural	mistakes of {1}	ошибки {1}
+plural	experiments of {1}	творения {1}
+plural	{1}'s creatures	создания {1}
+plural	{1}'s experiments	творения {1}
+plural	{1}'s disasters	бедствия {1}
+plural	{1}'s nightmares	кошмары {1}
+origin	In the year {1}, {2} (he) of {3} conducted horrible experiments on {4} in {5}.	В {1}-м году {2} из {3} провёл чудовищные опыты над {4} в {5}.
+origin	In the year {1}, {2} (she) of {3} conducted horrible experiments on {4} in {5}.	В {1}-м году {2} из {3} провела чудовищные опыты над {4} в {5}.
+origin	This night creature was first created.	Так появилось первое ночное создание этого вида.
+origin	This night creature was first created accidentally after horrible experiments gone wrong.	Опыты пошли не по плану, и так случайно появилось первое ночное создание этого вида.
+report	He struck down {1}.	Он сразил {1}.
+report	She struck down {1}.	Она сразила {1}.
+report	He was struck down by {1}.	Он погиб при нападении {1}.
+report	She was struck down by {1}.	Она погибла при нападении {1}.
+report	He shot and killed {1}.	Он застрелил {1}.
+report	She shot and killed {1}.	Она застрелила {1}.
+report	He was shot and killed by {1}.	Он погиб от выстрела {1}.
+report	She was shot and killed by {1}.	Она погибла от выстрела {1}.
+report	He murdered {1}.	Он убил {1}.
+report	She murdered {1}.	Она убила {1}.
+report	He was murdered by {1}.	Он погиб от руки {1}.
+report	She was murdered by {1}.	Она погибла от руки {1}.
+report	He devoured {1}.	Он пожрал {1}.
+report	She devoured {1}.	Она пожрала {1}.
+report	He drowned {1}.	Он утопил {1}.
+report	She drowned {1}.	Она утопила {1}.
+death	He buried {1} alive.	Он похоронил {1} заживо.
+death	She buried {1} alive.	Она похоронила {1} заживо.
+death	He fed {1} to beasts.	Он отдал {1} на растерзание зверям.
+death	She fed {1} to beasts.	Она отдала {1} на растерзание зверям.
+death	He died of old age.	Он умер от старости.
+death	She died of old age.	Она умерла от старости.
+death	He was executed.	Он был казнён.
+death	She was executed.	Она была казнена.
+death	He was hacked to pieces.	Он погиб под рубящими ударами.
+death	She was hacked to pieces.	Она погибла под рубящими ударами.
+death	He leapt from a great height.	Он бросился с большой высоты.
+death	She leapt from a great height.	Она бросилась с большой высоты.
+report	It struck down {1}.	Оно сразило {1}.
+report	It was struck down by {1}.	Оно погибло при нападении {1}.
+report	It shot and killed {1}.	Оно застрелило {1}.
+report	It was shot and killed by {1}.	Оно погибло от выстрела {1}.
+report	It murdered {1}.	Оно убило {1}.
+report	It was murdered by {1}.	Оно погибло от руки {1}.
+report	It devoured {1}.	Оно пожрало {1}.
+report	It drowned {1}.	Оно утопило {1}.
+death	It buried {1} alive.	Оно похоронило {1} заживо.
+death	It fed {1} to beasts.	Оно отдало {1} на растерзание зверям.
+death	It died of old age.	Оно умерло от старости.
+death	It was executed.	Оно было казнено.
+death	It was hacked to pieces.	Оно погибло под рубящими ударами.
+death	It leapt from a great height.	Оно бросилось с большой высоты.
+occupation	head	глава
+clause	returned to unknown lands.	возвращается в неведомые земли.
+clause	The building belonged to	Здание принадлежало
+report	He started working at {1}.	Он начал работать в {1}.
+report	She started working at {1}.	Она начала работать в {1}.
+report	It started working at {1}.	Оно начало работать в {1}.
+report	He stopped working at {1}.	Он перестал работать в {1}.
+report	She stopped working at {1}.	Она перестала работать в {1}.
+report	It stopped working at {1}.	Оно перестало работать в {1}.
+report	He ruled from {1}.	Он правил из {1}.
+report	She ruled from {1}.	Она правила из {1}.
+report	It ruled from {1}.	Оно правило из {1}.
+report	He stopped ruling from {1}.	Он перестал править из {1}.
+report	She stopped ruling from {1}.	Она перестала править из {1}.
+report	It stopped ruling from {1}.	Оно перестало править из {1}.
+report	He took up residence in {1}.	Он поселился в {1}.
+report	She took up residence in {1}.	Она поселилась в {1}.
+report	It took up residence in {1}.	Оно поселилось в {1}.
+report	He moved out of {1}.	Он съехал из {1}.
+report	She moved out of {1}.	Она съехала из {1}.
+report	It moved out of {1}.	Оно съехало из {1}.
+report	He made a journey to {1}.	Он отправился в {1}.
+report	She made a journey to {1}.	Она отправилась в {1}.
+report	It made a journey to {1}.	Оно отправилось в {1}.
+report	He returned to {1}.	Он вернулся в {1}.
+report	She returned to {1}.	Она вернулась в {1}.
+report	It returned to {1}.	Оно вернулось в {1}.
+report	He began hunting great beasts in {1}.	Он начал охоту на великих зверей в {1}.
+report	She began hunting great beasts in {1}.	Она начала охоту на великих зверей в {1}.
+report	It began hunting great beasts in {1}.	Оно начало охоту на великих зверей в {1}.
+report	He became {1}.	Он стал {1}.
+report	She became {1}.	Она стала {1}.
+report	It became {1}.	Оно стало {1}.
+report	He ceased to be {1}.	Он перестал быть {1}.
+report	She ceased to be {1}.	Она перестала быть {1}.
+report	It ceased to be {1}.	Оно перестало быть {1}.
+report	He received the title of {1}.	Он получил титул {1}.
+report	She received the title of {1}.	Она получила титул {1}.
+report	It received the title of {1}.	Оно получило титул {1}.
+report	He fulfilled his promise and appointed {1}.	Он сдержал обещание и назначил {1}.
+report	She fulfilled her promise and appointed {1}.	Она сдержала обещание и назначила {1}.
+report	He took part in the battle of {1}.	Он участвовал в сражении {1}.
+report	She took part in the battle of {1}.	Она участвовала в сражении {1}.
+report	It took part in the battle of {1}.	Оно участвовало в сражении {1}.
+report	He fought as a mercenary in the battle of {1}.	Он сражался по найму в битве {1}.
+report	She fought as a mercenary in the battle of {1}.	Она сражалась по найму в битве {1}.
+report	It fought as a mercenary in the battle of {1}.	Оно сражалось по найму в битве {1}.
+report	He smashed {1}.	Он разбил {1}.
+report	She smashed {1}.	Она разбила {1}.
+report	It smashed {1}.	Оно разбило {1}.
+report	He severed {1}.	Он отсёк {1}.
+report	She severed {1}.	Она отсекла {1}.
+report	It severed {1}.	Оно отсекло {1}.
+report	He slashed {1}.	Он рассёк {1}.
+report	She slashed {1}.	Она рассекла {1}.
+report	It slashed {1}.	Оно рассекло {1}.
+report	He cut out {1}.	Он вырезал {1}.
+report	She cut out {1}.	Она вырезала {1}.
+report	It cut out {1}.	Оно вырезало {1}.
+report	He pierced {1}.	Он пронзил {1}.
+report	She pierced {1}.	Она пронзила {1}.
+report	It pierced {1}.	Оно пронзило {1}.
+report	He gouged out {1}.	Он выколол {1}.
+report	She gouged out {1}.	Она выколола {1}.
+report	It gouged out {1}.	Оно выкололо {1}.
+report	He ripped off {1}.	Он сорвал {1}.
+report	She ripped off {1}.	Она сорвала {1}.
+report	It ripped off {1}.	Оно сорвало {1}.
+report	He tore off {1}.	Он оторвал {1}.
+report	She tore off {1}.	Она оторвала {1}.
+report	It tore off {1}.	Оно оторвало {1}.
+report	He tore out {1}.	Он вырвал {1}.
+report	She tore out {1}.	Она вырвала {1}.
+report	It tore out {1}.	Оно вырвало {1}.
+report	He tore {1}.	Он разорвал {1}.
+report	She tore {1}.	Она разорвала {1}.
+report	It tore {1}.	Оно разорвало {1}.
+report	He tamed {1}.	Он приручил {1}.
+report	She tamed {1}.	Она приручила {1}.
+report	It tamed {1}.	Оно приручило {1}.
+report	He stole {1}.	Он похитил {1}.
+report	She stole {1}.	Она похитила {1}.
+report	It stole {1}.	Оно похитило {1}.
+report	He took the loot {1}.	Он унёс добычу {1}.
+report	She took the loot {1}.	Она унесла добычу {1}.
+report	It took the loot {1}.	Оно унесло добычу {1}.
+report	He created {1}.	Он создал {1}.
+report	She created {1}.	Она создала {1}.
+report	It created {1}.	Оно создало {1}.
+report	He acquired {1}.	Он получил {1}.
+report	She acquired {1}.	Она получила {1}.
+report	It acquired {1}.	Оно получило {1}.
+report	He stored {1}.	Он оставил на хранение {1}.
+report	She stored {1}.	Она оставила на хранение {1}.
+report	It stored {1}.	Оно оставило на хранение {1}.
+report	He handed over {1}.	Он передал {1}.
+report	She handed over {1}.	Она передала {1}.
+report	It handed over {1}.	Оно передало {1}.
+shade	aquamarine-colored	аквамариновый
+shade	beige-colored	бежевый
+shade	brass-colored	латунный
+shade	buff-colored	палевый
+shade	burnt sienna-colored	цвета жжёной сиены
+shade	burnt umber-colored	цвета жжёной умбры
+shade	cardinal-colored	насыщенно-красный
+shade	cerulean-colored	небесно-голубой
+shade	chocolate-colored	шоколадный
+shade	cream-colored	кремовый
+shade	dark brown-colored	тёмно-коричневый
+shade	dark indigo-colored	тёмно-индиговый
+shade	dark olive-colored	тёмно-оливковый
+shade	dark peach-colored	тёмно-персиковый
+shade	dark pink-colored	тёмно-розовый
+shade	dark violet-colored	тёмно-фиолетовый
+shade	flax-colored	льняной
+shade	fuchsia-colored	фуксиевый
+shade	green-yellow-colored	зеленовато-жёлтый
+shade	heliotrope-colored	гелиотроповый
+shade	lavender blush-colored	лавандово-розовый
+shade	light brown-colored	светло-коричневый
+shade	mauve taupe-colored	лилово-серый
+shade	moss green-colored	мохово-зелёный
+shade	ochre-colored	охристый
+shade	pale brown-colored	бледно-коричневый
+shade	pale pink-colored	бледно-розовый
+shade	peach-colored	персиковый
+shade	puce-colored	красновато-бурый
+shade	raw umber-colored	умбровый
+shade	russet-colored	красновато-коричневый
+shade	dark taupe-colored	тёмно-серо-коричневый
+shade	taupe-colored	серо-бурый
+shade	rose taupe-colored	розово-серый
+shade	sandy taupe-colored	песочно-серый
+shade	yellow-green-colored	жёлто-зелёный
+shade	apple green-colored	яблочно-зелёный
+shade	bright green-colored	ярко-зелёный
+shade	zesty green-colored	сочно-зелёный
+shade	vibrant green-colored	насыщенно-зелёный
+shade	cornflower-colored	васильковый
+shade	deep sea blue-colored	глубоководно-синий
+shade	sapphire-colored	сапфировый
+shade	crocus purple-colored	крокусово-фиолетовый
+shade	foxglove-colored	наперстянковый
+shade	orchid pink-colored	орхидейно-розовый
+shade	raspberry pink-colored	малиново-розовый

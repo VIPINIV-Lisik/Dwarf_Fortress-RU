@@ -1,8 +1,7 @@
 from leg_corpus import *
 from test_grammar import lua_init
-def check(trial,plain=None):
-    L,m,g,t=lua_init()
-    process=L.eval(rb'''function(source,fn)
+def page_renderer(L):
+    return L.eval(rb'''function(source,fn)
     local box={word={},link={},current_width=153}
     local out={}
     local highest=-1
@@ -15,7 +14,7 @@ def check(trial,plain=None):
                 local link=tonumber(k)
                 if link>=0 then
                     if link>highest then highest=link end
-                    box.link[link]={type=tonumber(typ)}
+                    box.link[link]={type=tonumber(typ),id=tonumber(idx)}
                 end
                 local flags={NEW_LINE=n=='1',BLANK_LINE=b=='1',INDENT=i=='1'}
                 box.word[#box.word+1]={str=str,flags=flags,link_index=link,raw=line:sub(1,#line-#str)}
@@ -27,6 +26,10 @@ def check(trial,plain=None):
     for i,w in ipairs(box.word) do out[#out+1]=w.raw..w.str end
     return table.concat(out,'\n')
     end''')
+
+def check(trial,plain=None):
+    L,m,g,t=lua_init()
+    process=page_renderer(L)
     for f in (W/'screens'/trial).glob('lex*p*.txt'):
         z=W/'screens'/('offline_'+trial)/f.name
         z.parent.mkdir(exist_ok=True,parents=True)

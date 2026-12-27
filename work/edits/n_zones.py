@@ -1,6 +1,16 @@
 from common import *
 
 def apply(t):
+    # The leading space distinguishes the count after a zone name from
+    # unrelated words such as "patient" in a personality description.
+    for key, label in {
+        ' squads assigned': ' отр.',
+        ' present': ' на месте',
+        ' patient': ' пациент',
+        ' imprisoned': ' под стражей',
+    }.items():
+        assert t.value(key, 'exe_dict') is not None, key
+        t.term(key, label, 'existing')
     # The assigned and unassigned versions of the name use separate lookups.
     # The top of the zone editor also has to leave space for the rename button.
     names={

@@ -79,44 +79,119 @@ local function target(s)
     if more:find('[A-Za-z]') then return end
     return 'Выберите '..targets[entity]..' ('..i..' из '..n..more..').'
 end
+-- The same prompt belongs to both ability selection and projectile aiming.
+-- Carry the displayed key and its original emphasis over to the Russian text.
+local function key_hint(x,y,width,ctl,pos,key,prefix,suffix,paint)
+    if not key or #key==0 or #key>=18 or #prefix+#key+#suffix>width then return end
+    local screen=dfhack.screen
+    local ink=screen and screen.readTile and screen.readTile(x+pos-1,y,false)
+    paint(x,y,ctl,prefix..key..suffix)
+    if ink and screen.paintString then
+        screen.paintString({fg=ink.fg,bg=ink.bg,bold=ink.bold},x+#prefix,y,key,false)
+    end
+end
+local function target_prompt(x,y,width,text,paint)
+    local ctl=text(x,y,width):gsub(' +$','')
+    local pos,key=ctl:match('^Click a target or move the cursor and press ()(.-)%.$')
+    key_hint(x,y,width,ctl,pos,key,'Щёлкните по цели или наведите курсор и нажмите ','.',paint)
+end
+local function aim_prompt(p,x,h,text,paint)
+    if not p.show_no_prepped_ammo_warning then return target_prompt(x,h-8,66,text,paint) end
+    target_prompt(x,h-11,66,text,paint)
+    local warning=text(x,h-9,88):gsub(' +$','')
+    if warning:find('^Предупреждение: перед выстрелом оружие будет заряжено ') then
+        paint(x,h-9,warning,'Сначала нужно зарядить оружие. Это займёт время.')
+    end
+    local ctl=text(x,h-8,80):gsub(' +$','')
+    local pos,key=ctl:match('^Вы can prepare in advance with ()(.-) or from the inventory menu%.$')
+    if not key then pos,key=ctl:match('^You can prepare in advance with ()(.-) or from the inventory menu%.$') end
+    key_hint(x,h-8,66,ctl,pos,key,'Зарядить заранее можно клавишей ',' или через инвентарь.',paint)
+end
 local function ability(x,h,text,paint)
     local prompt=text(x,h-9,77):gsub(' +$','')
     local ru=target(prompt)
     if ru and #ru<=76 then paint(x,h-9,prompt,ru) end
-    local ctl=text(x,h-8,77):gsub(' +$','')
-    local key=ctl:match('^Click a target or move the cursor and press (.-)%.$')
-    if key and #key<18 then paint(x,h-8,ctl,'Щёлкните по цели или наведите курсор и нажмите '..key..'.') end
+    target_prompt(x,h-8,77,text,paint)
 end
 local stage_names={[0]='Рассказать историю',[1]='Прочесть стихи',[2]='Сыграть музыку',
     [3]='Станцевать',[20]='Произнести проповедь',[30]='Сочинить стихи'}
-local function perform(p,x,h,text,paint)
-    if not (p.mode==0 or p.mode==1 or p.mode==11) or p.scroll_position_choice~=0
-        or p.entering_filter or p.filter_str~='' or #p.choice>16 or h<52 then return end
+local stage_titles={
+    [1]='О ком или о чём рассказать?',[2]='О каком месте рассказать?',
+    [3]='О ком рассказать?',[4]='Выберите тему рассказа.',[5]='О каком крае рассказать?',
+    [6]='Выберите событие для рассказа.',
+    [7]='Какие стихи прочесть?',[8]='Что сыграть?',[10]='Что станцевать?',
+    [11]='О чём будет проповедь?',[12]='Кому посвятить проповедь?',
+    [13]='Выберите тему проповеди.',[14]='Какую ценность поддержать?',
+    [15]='Против какой ценности выступить?',
+}
+local function perform(p,x,h,text,paint,edge)
+    local title=stage_titles[p.mode]
+    if (p.mode~=0 and not title) or p.entering_filter or p.filter_str~='' or h<52 then return end
+    local offset=p.scroll_position_choice
+    if offset<0 or offset>=#p.choice then return end
     local y0
     -- The space below the header is rounded to a whole number of rows.
     for y=math.max(h-54,1),h-12 do
         if text(x+83,y,1)=='Г' and text(x+83,y,6)=='Готово' then y0=y+3 break end
     end
     if not y0 then return end
+    -- DF clamps its last page at draw time, leaving the raw offset
+    -- unchanged. The 67-row window shows one more shortcut than 66.
+    local page=math.floor((h-9-y0)/3)
+    if page<1 then return end
+    offset=math.min(offset,math.max(0,#p.choice-page))
+    local old='Что вы хотите сделать?'
+    if title and (not edge or x+1+#title<=edge) and text(x+1,y0-3,#old)==old then
+        paint(x+1,y0-3,old,title)
+    end
+    -- Names are centred using the original byte count. Some long labels
+    -- cover their shortcut. Borrow its colour from an intact neighbour.
     local screen=dfhack.screen
     local keypen
     local lines={}
-    for i=0,#p.choice-1 do
+    for i=0,math.min(25,page-1,#p.choice-1-offset) do
         local y=y0+3*i
         if y>=h-7 then break end
         local key=string.char(97+i)
-        local entry=p.choice[i]
+        local entry=p.choice[i+offset]
         local s=entry.print_name
-        if s and #s>1 and #s<78 then
+        if s and #s>1 and #s<=78 then
             local left=x-9
             local line=text(left,y,97)
+            local shown=s
             local pos=line:find(s,1,true)
+            -- The tutorial can hide the right end of a topic. Only
+            -- reposition the exact visible prefix up to the panel edge.
+            if edge and not pos and (p.mode==1 or p.mode==11) then
+                local visible=line:sub(1,edge+2-left)
+                local start=visible:find(s:sub(1,8),1,true)
+                local prefix=start and visible:sub(start)
+                if prefix and #prefix>=8 and #prefix<#s and prefix==s:sub(1,#prefix) then
+                    pos=start
+                    shown=prefix
+                end
+            end
+            -- A personal name can look like an inflected common noun.
+            -- Restore a story title only when its key, beginning and end
+            -- still match the active event. Keep the saved event intact.
+            if not pos and p.mode==6 and entry.type==12 and not edge and #s>=24 then
+                local actual=line:sub(10,91):match('^'..key..' *(.-) *$')
+                if actual and #actual>=24 and actual:sub(1,10)==s:sub(1,10)
+                    and actual:sub(-10)==s:sub(-10) then
+                    shown=actual
+                    pos=line:find(actual,1,true)
+                end
+            end
             if pos then
                 local st=left+pos-1
-                if st>x and text(x,y,1)==key then keypen=screen.readTile(x,y,false) end
+                local has_key=text(x,y,1)==key
+                if st>x and has_key then keypen=screen.readTile(x,y,false) end
                 local ru=p.mode==0 and stage_names[entry.type] or s
-                if st~=x+2 or ru~=s then
-                    lines[#lines+1]={y=y,from=st,name=ru,orig=s,pen=screen.readTile(st,y,false),key=key}
+                if (p.mode==14 and entry.type==27) or (p.mode==15 and entry.type==28) then
+                    ru=G.value_caption(s)
+                end
+                if (st<=x or has_key) and (st~=x+2 or ru~=shown) and (not edge or x+2+#ru<=edge) then
+                    lines[#lines+1]={y=y,from=st,name=ru,orig=shown,pen=screen.readTile(st,y,false),key=key}
                 end
             end
         end
@@ -138,14 +213,39 @@ local function draw(mi,scr,w,h,text,paint)
     if mi.view_sheets.open or w<110 or h<36 then return end
     local a=mi.adventure
     local x=math.floor(w/2)-44
+    if text(0,0,2)=='W'..string.char(176) and text(w-2,0,2)==string.char(176)..'E' then
+        paint(0,0,'W','З')
+        paint(w-1,0,'E','В')
+    end
     if mi.help.open then
+        -- The projectile guide leaves the entire instruction line visible
+        -- beneath it. The exact prompt match refuses a partially covered row.
+        if a.aim_projectile and a.aim_projectile.open and not a.aim_projectile.aiming_carefully
+            and not a.option_list.open and h>=55 then
+            return aim_prompt(a.aim_projectile,x+10,h,text,paint)
+        end
+        if a.perform.open and mi.help.context==62 then
+            local _,edge=G.popup_limit(w,h,text,'perform')
+            if edge then perform(a.perform,x-1,h,text,paint,edge) end
+            return
+        end
         local kind=a.movement_options.open and 'movement' or a.sleep.open and 'sleep'
         local bottom=kind and G.popup_limit(w,h,text,kind)
         if not bottom or h-13<=bottom then return end
         if kind=='movement' then G.popup_text(mi.help,w,h,text,paint) end
     end
+    if not mi.help.open then
+        local log=a.announcements
+        G.inventory_feedback(df.global.world.status.adv_announcement,log.open and log.adv_announcement,w,h,text,paint)
+    end
     if a.assume_identity.open and G.identity_draw then G.identity_draw(a.assume_identity,w,h,text,paint) return end
     if a.barter.open and G.barter_draw then G.barter_draw(a.barter,w,h,text,paint) return end
+    if a.aim_projectile and a.aim_projectile.open and G.projectile_draw then
+        if not a.option_list.open and not a.aim_projectile.aiming_carefully then
+            return aim_prompt(a.aim_projectile,x+10,h,text,paint)
+        end
+        return G.projectile_draw(a,scr,w,h,text,paint)
+    end
     if a.conversation.open and G.dialogue_draw then G.dialogue_draw(a.conversation,w,h,text,paint) end
     if a.sleep.open then
         local prompt=text(x,h-13,82):gsub(' +$','')
@@ -155,10 +255,6 @@ local function draw(mi,scr,w,h,text,paint)
     elseif a.create.open then create(a.create,x-5,h,text,paint)
     elseif a.abilities.open and a.abilities.targeting then ability(x,h,text,paint)
     elseif a.perform.open then perform(a.perform,x-1,h,text,paint) end
-    if text(0,0,2)=='W'..string.char(176) and text(w-2,0,2)==string.char(176)..'E' then
-        paint(0,0,'W','З')
-        paint(w-1,0,'E','В')
-    end
 end
 return {adventure_view=draw,rest_time=sleep_phrase,ability_target=target}
 end

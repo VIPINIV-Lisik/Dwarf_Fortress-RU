@@ -1,0 +1,100 @@
+snap title
+click 89 36
+wait 22
+click 75 36
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+key A_LOG
+wait 28
+snap journalTip
+closehelp
+wait 21
+snap startJ
+key A_LOG_AGREEMENTS
+wait 20
+snap tabAGREEMENTS
+key A_LOG_ENTITIES
+wait 20
+snap tabENTITIES
+key A_LOG_SITES
+wait 20
+snap tabSITES
+key A_LOG_SUBREGIONS
+wait 20
+snap tabSUBREGIONS
+key A_LOG_FEATURE_LAYERS
+wait 20
+snap tabFEATURE_LAYERS
+key A_LOG_PEOPLE
+wait 20
+snap tabPEOPLE
+key A_LOG_EVENTS
+wait 20
+snap tabEVENTS
+key A_LOG_BESTIARY
+wait 20
+snap tabBESTIARY
+key A_LOG_ARTIFACTS
+wait 20
+snap tabARTIFACTS
+key A_LOG_INTRIGUE
+wait 20
+snap tabINTRIGUE
+key A_LOG_MAP
+wait 20
+snap tabMAP
+key A_LOG_PEOPLE
+wait 20
+snap people
+adlog peopleData
+key A_LOG_SORT
+wait 21
+snap sort
+key A_LOG_FILTER
+wait 21
+snap filter
+quit

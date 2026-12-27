@@ -1,0 +1,19 @@
+snap title
+click 73 36
+wait 92
+snap listing
+click 59 36
+until choose_game_type 1440
+wait 110
+snap mode
+click 78 26
+until setupadventure 1440
+wait 530
+savecheck region20701
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+quit

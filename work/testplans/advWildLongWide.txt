@@ -1,0 +1,56 @@
+snap title
+click 89 36
+wait 22
+picklocal region20702
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+savecheck region20702 50
+snap fate
+click 134 19
+wait 15
+click 94 64
+wait 20
+snap race0
+wildcheck open
+snap wildMenu
+wildcheck choose PEACH-FACED_LOVEBIRD_MAN
+snap chosenWild
+click 6 64
+wait 24
+wildcheck civ
+fields paths
+lifelist origins
+click 6 64
+wait 26
+lifecheck home
+wildcheck badge home
+click 12 23
+wait 14
+wildcheck jobs
+lifecheck roles
+wildcheck badge roles
+wildcheck change
+lifecheck roleOne
+wildcheck badge roleOne
+click 25 23
+wait 14
+lifecheck religion
+wildcheck badge religion
+click 91 64
+wait 25
+snap skills
+wildcheck badge skills
+click 91 64
+wait 25
+snap wildLook
+wildcheck badge wildLook
+boxes wildPerson
+click 91 64
+wait 25
+snap traits
+wildcheck badge traits
+quit

@@ -6,8 +6,12 @@ HERE=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(HERE))
 from pack import GAME,sha
 
-def test(game,quick):
+def test(game,quick,previous=None):
     game=game.resolve(strict=True)
+    if isinstance(previous,Path):previous=[previous]
+    archives=[path.resolve(strict=True) for path in previous or ()]
+    if not all(path.is_file() for path in archives):
+        raise SystemExit('Expected a previous ru.zip')
     if sha((game/'Dwarf Fortress.exe').read_bytes())!=GAME:
         raise SystemExit('Expected Dwarf Fortress 53.18 for Windows x64, Steam build 27449225')
     subprocess.run([sys.executable,HERE/'build.py','--preview'],check=True,cwd=HERE)
@@ -23,11 +27,16 @@ def test(game,quick):
             expected=82 if op.startswith('crash') else 0
             if p.returncode!=expected:
                 raise SystemExit(f'{op}: got {p.returncode}, expected {expected}')
+            if op in ('prepare','prepare-clean'):
+                for path in archives:
+                    print('Upgrade from',path,flush=True)
+                    subprocess.run([lab,'upgrade',caseid,path],cwd=HERE,timeout=420,check=True)
             if quick and op=='uninstall':break
     print('Checks passed. Local fixtures remain under',output)
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('game',type=Path)
     p.add_argument('--quick',action='store_true')
+    p.add_argument('--previous',type=Path,action='append',help='Test an earlier ru.zip, upgrade and rollback. Repeat for multiple versions.')
     a=p.parse_args()
-    test(a.game,a.quick)
+    test(a.game,a.quick,a.previous)

@@ -1,0 +1,338 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+addrocks 8
+checkshops buildings before
+key D_BUILDING
+wait 9
+closehelp
+wait 8
+key HOTKEY_BUILDING_WORKSHOP
+wait 9
+key HOTKEY_BUILDING_WORKSHOP_MASON
+wait 11
+snap mason
+fortplacement metaMason
+mappoint target 976 211 place
+wait 9
+snap materials
+checkshops buildings selected
+game chooser construction
+click 95 14
+wait 9
+checkshops buildings queued
+snap designated
+key D_STOCKPILES
+wait 10
+closehelp
+wait 9
+snap startPile
+mappoint pileSpot 730 295 place
+wait 7
+mappoint pileSpot 817 392 place
+wait 12
+snap choosePile
+click 38 6
+wait 12
+snap pileTypes
+click 21 24
+wait 12
+snap pileStone
+game pileData stockpile
+game pileTools stockpile_tools
+checkshops buildings pile
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 1800
+key D_PAUSE
+wait 9
+checkshops buildings built
+snap built
+fortshop 1
+wait 10
+snap workshop
+game workerView view_sheets
+world stoneShop buildings all 1
+click 110 8
+wait 9
+snap workers
+click 97 12
+wait 10
+snap pickMaster
+game masterUI view_sheets
+click 14 14
+wait 14
+snap assigned
+world workerIDs buildings all 1 profile permitted_workers
+game activeView view_sheets
+key LEAVESCREEN
+wait 9
+snap exitMaster
+fortshop 1
+wait 9
+snap beforeLink
+click 137 6
+wait 9
+snap openLink
+game linking stockpile_link
+click 56 6
+wait 10
+snap creating
+game action stockpile_link
+plotclick 3 13 13
+wait 8
+snap linked
+game chosen stockpile_link
+world pileLinks buildings all 2 links
+world shopLinks buildings all 1 profile links
+world shopWorkers buildings all 1 profile permitted_workers
+click 82 6
+wait 9
+snap linkedDone
+key LEAVESCREEN
+wait 9
+snap backLinked
+fortshop 1
+wait 8
+snap revisit
+click 132 12
+wait 10
+snap stoneJobs
+shopdump options all
+fortshopjob 79
+wait 8
+snap queueStatue
+game artJob view_sheets
+checkshops buildings assigned
+world task buildings all 1 jobs 0
+key LEAVESCREEN
+wait 10
+key D_PAUSE
+wait 134
+key D_PAUSE
+wait 9
+checkshops buildings step1
+world active1 buildings all 1 jobs
+world statues1 items other STATUE
+world task1 buildings all 1 jobs 0
+world actor units active 5
+world currentJob units active 5 job current_job
+key D_JOBLIST
+wait 12
+closehelp
+wait 12
+snap listJobs1
+game entries1 info jobs
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 11
+closehelp
+wait 9
+snap residents1
+citizendump units
+click 16 10
+wait 8
+snap sorted
+click 16 10
+wait 8
+snap reverse
+key LEAVESCREEN
+wait 7
+key D_UNITLIST
+wait 9
+snap afterSort
+click 46 19
+wait 12
+snap worker1
+game resident1 view_sheets
+key LEAVESCREEN
+wait 10
+key D_PAUSE
+wait 2500
+key D_PAUSE
+wait 9
+checkshops buildings step2
+world active2 buildings all 1 jobs
+world statues2 items other STATUE
+key D_JOBLIST
+wait 12
+closehelp
+wait 12
+snap listJobs2
+game entries2 info jobs
+key LEAVESCREEN
+wait 9
+key D_UNITLIST
+wait 11
+closehelp
+wait 9
+snap residents2
+click 46 19
+wait 12
+snap worker2
+game resident2 view_sheets
+key LEAVESCREEN
+wait 10
+key D_ANNOUNCE
+wait 14
+closehelp
+wait 11
+snap news
+collectreports reportsLog
+key LEAVESCREEN
+wait 8
+key D_STOCKS
+wait 10
+closehelp
+wait 11
+snap stocks
+stockdump kindDump
+stockpage 59
+wait 9
+snap statueType
+click 15 16
+wait 9
+snap goods
+stockdump goodsDetails
+game selectedStock stocks
+world singleStatue items other STATUE 0
+click 146 13
+wait 11
+untiltile 101 7 text 12
+snap lookAtStatue
+game statueObject view_sheets
+key LEAVESCREEN
+wait 9
+fortgrade 0 STATUE
+key D_STOCKS
+wait 9
+closehelp
+wait 8
+stockpage 59
+wait 7
+click 15 16
+wait 8
+snap gradedList0
+click 146 13
+wait 11
+untiltile 101 7 text 12
+snap rated0
+game cardData0 view_sheets
+key LEAVESCREEN
+wait 8
+fortgrade 1 STATUE
+key D_STOCKS
+wait 9
+closehelp
+wait 8
+stockpage 59
+wait 7
+click 15 16
+wait 8
+snap gradedList1
+click 146 13
+wait 11
+untiltile 101 7 text 12
+snap rated1
+game cardData1 view_sheets
+key LEAVESCREEN
+wait 8
+fortgrade 2 STATUE
+key D_STOCKS
+wait 9
+closehelp
+wait 8
+stockpage 59
+wait 7
+click 15 16
+wait 8
+snap gradedList2
+click 146 13
+wait 11
+untiltile 101 7 text 12
+snap rated2
+game cardData2 view_sheets
+key LEAVESCREEN
+wait 8
+fortgrade 3 STATUE
+key D_STOCKS
+wait 9
+closehelp
+wait 8
+stockpage 59
+wait 7
+click 15 16
+wait 8
+snap gradedList3
+click 146 13
+wait 11
+untiltile 101 7 text 12
+snap rated3
+game cardData3 view_sheets
+key LEAVESCREEN
+wait 8
+fortgrade 4 STATUE
+key D_STOCKS
+wait 9
+closehelp
+wait 8
+stockpage 59
+wait 7
+click 15 16
+wait 8
+snap gradedList4
+click 146 13
+wait 11
+untiltile 101 7 text 12
+snap rated4
+game cardData4 view_sheets
+key LEAVESCREEN
+wait 8
+fortgrade 5 STATUE
+key D_STOCKS
+wait 9
+closehelp
+wait 8
+stockpage 59
+wait 7
+click 15 16
+wait 8
+snap gradedList5
+click 146 13
+wait 11
+untiltile 101 7 text 12
+snap rated5
+game cardData5 view_sheets
+key LEAVESCREEN
+wait 8
+fortgrade original STATUE
+world restored items other STATUE 0
+key D_STOCKS
+wait 9
+closehelp
+wait 8
+stockpage 59
+wait 7
+click 15 16
+wait 8
+snap restoredList
+click 146 13
+wait 11
+untiltile 101 7 text 12
+snap originalCard
+game backData view_sheets
+key LEAVESCREEN
+wait 8
+snap finished
+quit

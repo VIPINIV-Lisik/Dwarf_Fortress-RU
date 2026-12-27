@@ -1,0 +1,658 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+fixedplots plots
+fortfurniture samples mixed
+key D_STOCKS
+wait 12
+closehelp
+wait 10
+snap initial
+stockdump contents
+stockpage 0
+wait 9
+click 13 7
+wait 9
+snap slot00
+game stock00 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card00
+game info00 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 9
+click 13 34
+wait 9
+snap slot09
+game stock09 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card09
+game info09 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 9
+click 13 37
+wait 9
+snap slot10
+game stock10 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card10
+game info10 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 9
+click 13 40
+wait 9
+snap slot11
+game stock11 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card11
+game info11 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 9
+click 13 46
+wait 9
+snap slot13
+game stock13 stocks
+click 112 13
+wait 11
+untiltile 69 7 text 6
+snap card13
+game info13 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 9
+click 13 52
+wait 9
+snap slot15
+game stock15 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card15
+game info15 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 17
+wait 9
+click 13 7
+wait 9
+snap slot17
+game stock17 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card17
+game info17 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 17
+wait 9
+click 13 10
+wait 9
+snap slot18
+game stock18 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card18
+game info18 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 17
+wait 9
+click 13 25
+wait 9
+snap slot23
+game stock23 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card23
+game info23 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 17
+wait 9
+click 13 37
+wait 9
+snap slot27
+game stock27 stocks
+click 112 13
+wait 11
+untiltile 69 7 text 6
+snap card27
+game info27 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 17
+wait 9
+click 13 40
+wait 9
+snap slot28
+game stock28 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card28
+game info28 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 17
+wait 9
+click 13 43
+wait 9
+snap slot29
+game stock29 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card29
+game info29 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 17
+wait 9
+click 13 52
+wait 9
+snap slot32
+game stock32 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card32
+game info32 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 36
+wait 9
+click 13 7
+wait 9
+snap slot36
+game stock36 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card36
+game info36 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 36
+wait 9
+click 13 19
+wait 9
+snap slot40
+game stock40 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card40
+game info40 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 36
+wait 9
+click 13 28
+wait 9
+snap slot43
+game stock43 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card43
+game info43 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 36
+wait 9
+click 13 34
+wait 9
+snap slot45
+game stock45 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card45
+game info45 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 36
+wait 9
+click 13 49
+wait 9
+snap slot50
+game stock50 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card50
+game info50 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 36
+wait 9
+click 13 52
+wait 9
+snap slot51
+game stock51 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card51
+game info51 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 36
+wait 9
+click 13 55
+wait 9
+snap slot52
+game stock52 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card52
+game info52 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 9
+click 13 7
+wait 9
+snap slot54
+game stock54 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card54
+game info54 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 9
+click 13 13
+wait 9
+snap slot56
+game stock56 stocks
+click 112 13
+wait 11
+untiltile 69 7 text 6
+snap card56
+game info56 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 9
+click 13 31
+wait 9
+snap slot62
+game stock62 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card62
+game info62 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 9
+click 13 34
+wait 9
+snap slot63
+game stock63 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card63
+game info63 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 9
+click 13 37
+wait 9
+snap slot64
+game stock64 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card64
+game info64 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 9
+click 13 46
+wait 9
+snap slot67
+game stock67 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card67
+game info67 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 54
+wait 9
+click 13 55
+wait 9
+snap slot70
+game stock70 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card70
+game info70 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 73
+wait 9
+click 13 7
+wait 9
+snap slot73
+game stock73 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card73
+game info73 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 73
+wait 9
+click 13 22
+wait 9
+snap slot78
+game stock78 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card78
+game info78 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 73
+wait 9
+click 13 25
+wait 9
+snap slot79
+game stock79 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card79
+game info79 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 73
+wait 9
+click 13 28
+wait 9
+snap slot80
+game stock80 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card80
+game info80 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 73
+wait 9
+click 13 34
+wait 9
+snap slot82
+game stock82 stocks
+click 112 13
+wait 11
+untiltile 69 7 text 6
+snap card82
+game info82 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 73
+wait 9
+click 13 43
+wait 9
+snap slot85
+game stock85 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card85
+game info85 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 73
+wait 9
+click 13 46
+wait 9
+snap slot86
+game stock86 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card86
+game info86 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 73
+wait 9
+click 13 52
+wait 9
+snap slot88
+game stock88 stocks
+click 112 13
+wait 11
+untiltile 69 7 text 6
+snap card88
+game info88 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 73
+wait 9
+click 13 55
+wait 9
+snap slot89
+game stock89 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card89
+game info89 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 75
+wait 9
+click 13 52
+wait 9
+snap slot90
+game stock90 stocks
+click 114 13
+wait 11
+untiltile 69 7 text 6
+snap card90
+game info90 view_sheets
+key LEAVESCREEN
+wait 9
+key D_STOCKS
+wait 10
+closehelp
+wait 9
+stockpage 0
+wait 11
+click 13 7
+wait 10
+snap back
+stockdump after
+key LEAVESCREEN
+wait 9
+snap finished
+quit

@@ -14,9 +14,9 @@ local function text(x,y,n)
     end
     return table.concat(data)
 end
-local function paint(x,y,old,val)
+local function paint(x,y,old,val,style_x,style_y)
     if not val or val==old or val=='' then return end
-    local p=screen.readTile(x,y,false)
+    local p=screen.readTile(style_y and style_x or x,style_y or y,false)
     if not p then return end
     if #val<#old then val=val..string.rep(' ',#old-#val) end
     screen.paintString({fg=p.fg,bg=p.bg,bold=p.bold},x,y,val,false)
@@ -200,11 +200,19 @@ local function draw_gear(v,w,h)
     local x=w-89
     if x<0 or x+39>w then return end
     for y=18,h-4,3 do
-        if i>=#unit.inventory then break end
         local old=G.trim(text(x,y,39))
-        if old~='' then
+        if old~='' and i<#unit.inventory then
             local dest=shown_title(unit.inventory[i].item,old,38)
             if dest then paint(x,y,old,dest) end
+            if y+1<h then
+                local place=text(x,y+1,36):gsub(' +$','')
+                local label=handlers.inventory_slot(place,nil,unit.inventory[i].item)
+                if label and #label<=38 then paint(x,y+1,place,label) end
+            end
+        elseif y+1<h and (old:find('^слой ') or old:find('^брызги ') or old:find('^пятно ')) then
+            local place=text(x,y+1,38):gsub(' +$','')
+            local site=G.encounters.body(G.lower(place))
+            if site and #site<=38 then paint(x,y+1,place,G.cap(site)) end
         end
         i=i+1
     end
@@ -216,6 +224,22 @@ local function draw_item(p,w,h)
     local x,y=w-91,5
     if x<0 or x+41>w then return end
     handlers.item_weight(p,w,h,text,paint)
+    G.item_refresh(p,w,h,text,paint)
+    handlers.item_people(item,w,h,text,paint)
+    G.fort_storage(item,x,h,text,paint)
+    G.fort_uses(p,w-96,h,text,paint)
+    if item:getType()==df.item_type.STATUE then
+        G.statue_row(item,x,6,40,text,paint)
+    elseif item:getType()==df.item_type.TRAPPARTS then
+        G.mechanism_row(item,x,6,40,text,paint)
+    elseif item:getType()==df.item_type.GEM or item:getType()==df.item_type.SMALLGEM or item:getType()==df.item_type.ROUGH then
+        handlers.gem_row(item,x,6,36,text,paint)
+    elseif item:getType()==df.item_type.PLANT or item:getType()==df.item_type.PLANT_GROWTH or item:getType()==df.item_type.SEEDS then
+        handlers.harvest_row(item,x,6,40,text,paint)
+    elseif item:getType()==df.item_type.BAG or item:getType()==df.item_type.BARREL then
+        G.filled_heading(item,x,6,40,text,paint)
+        handlers.harvest_contents(p,item,x,h,text,paint)
+    end
     local old=G.trim(text(x,y,36))
     if old=='' then return end
     local dest=shown_title(item,old,36)
@@ -241,6 +265,7 @@ local function draw_orders(mi,w,h)
     for y=9,h-3,3 do
         if off>=#list then break end
         local t=list[off]
+        if t then handlers.limit_draw(t,w,y,text,paint) end
         if t and text(x,y,1)~=' ' then
             local line=G.trim(text(x,y,35))
             if line~='' then
@@ -321,12 +346,38 @@ local function stock_labels(stocks,w,h)
         if old~='' and title and #title<=26 then paint(8,y,old,title) end
         off=off+1
     end
-    if df.item_type[stocks.current_type]=='PANTS' then
+    -- The category column grows by one cell for every three columns.
+    local group_x=w//3-3
+    handlers.gem_stock(stocks,w,h,text,paint)
+    handlers.harvest_stock(stocks,w,h,text,paint)
+    local kind=df.item_type[stocks.current_type]
+    if (kind=='STATUE' or kind=='TRAPPARTS') and w>=134 then
+        local draw_row=kind=='STATUE' and G.statue_row or G.mechanism_row
+        -- Group headers and item rows are three cells high. Scrolling
+        -- counts screen lines, including a header even when collapsed.
+        local y=10-stocks.scroll_position_item
+        local index=0
+        local items=stocks.current_type_i_list
+        for i,count in ipairs(stocks.current_type_a_amount) do
+            y=y+3
+            if stocks.current_type_a_expanded[i] then
+                local start=math.max(0,(12-y)//3)
+                for j=start,math.min(count-1,(h-5-y)//3) do
+                    if index+j>=#items then break end
+                    local x=group_x+5
+                    draw_row(items[index+j],x,y+j*3,w-52-x,text,paint)
+                end
+                y=y+3*count
+            end
+            if y>=h-4 then break end
+            index=index+count
+        end
+    elseif kind=='PANTS' then
         for y=10,h-4,3 do
-            local raw=text(50,y,math.min(85,w-50))
+            local raw=text(group_x,y,math.min(85,w-group_x))
             if raw:find('^Пары штаны ') then
                 raw=G.trim(raw:match('^(.-)  ') or raw)
-                paint(50,y,raw,raw:gsub('^Пары штаны ','Штаны '))
+                paint(group_x,y,raw,raw:gsub('^Пары штаны ','Штаны '))
             end
         end
     end
@@ -431,6 +482,23 @@ local function draw_workshop(mi,w,h,scr)
     if dfhack.gui.matchFocusString('dwarfmode/ViewSheets/BUILDING/Workshop/Craftsdwarfs',scr) then
         craft_header(x+5,y-2)
     end
+    if v.active_sub_tab==1 and dfhack.gui.matchFocusString('dwarfmode/ViewSheets/BUILDING/Workshop',scr)
+            and not dfhack.gui.matchFocusString('dwarfmode/UnitSelector',scr) then
+        local b=df.building.find(v.viewing_bldid)
+        local workers=b and b.profile.permitted_workers
+        local u=workers and #workers==1 and df.unit.find(workers[0])
+        if u and u.custom_profession=='' then
+            for _,j in ipairs({y+4,y+11}) do
+                local old=G.trim(text(x+6,j,50))
+                local name,role=old:match('^(.+), ([^,]+),$')
+                if role and G.report_role(role) then
+                    local suffix=j==y+4 and '' or ','
+                    paint(x+6,j,old,name..', '..G.lower(role)..suffix)
+                end
+            end
+        end
+        return
+    end
     local offset=v.scroll_position_building_job
     if offset<0 then return end
     if #p.press_button>0 then
@@ -485,28 +553,68 @@ local function draw_workshop(mi,w,h,scr)
         end
     end
 end
+-- The native "+ 2 tasks" counter can start in the middle of the assigned
+-- master's profession. Keep both columns legible, including on 160 columns.
+local function workshop_row(w,y,x)
+    local info=df.global.game.main_interface.info.buildings
+    local list=info.list[info.mode]
+    local i=info.scrolling_position[info.mode]+(y-11)//3
+    local b=i>=0 and i<#list and list[i]
+    local workers=b and df.building_workshopst:is_instance(b) and b.profile.permitted_workers
+    local u=workers and #workers==1 and df.unit.find(workers[0])
+    local near=math.max(19,x-8)
+    local col,counter=text(near,y+1,40):match('()(%+ %d+ tasks?)')
+    local at=col and near+col-1
+    local raw=text(13,y+1,at and at-13 or 48)
+    local who=G.trim(raw:match('^(.-)  +') or raw)
+    local label=G.item_person(who,u,48,at and #who==#raw)
+    if at then
+        local extra=handlers.shop_extra(counter)
+        local pad=math.max(0,13+#label+2-at)
+        if pad>0 and G.trim(text(at+#counter,y+1,pad+#extra-#counter))~='' then
+            label=G.item_person(who,u,at-15,true)
+            pad=0
+        end
+        paint(at,y+1,counter,string.rep(' ',pad)..extra)
+    end
+    if u and who~='' then paint(13,y+1,who,label) end
+end
 local function draw_jobs(w,h,places)
     if w<100 then return end
     local x=places and math.floor((w-37)/3) or 6
     local limit=places and math.min(54,w-x) or 48
+    local jobs=df.global.game.main_interface.info.jobs
     for y=places and 11 or 9,h-3,3 do
         if places then
             if text(13,y,1)==' ' then break end
             if x>=36 then craft_header(13,y) end
-            local nearby=math.max(19,x-8)
-            local col,old=text(nearby,y+1,40):match('()(%+ %d+ tasks?)')
-            if col then
-                x=nearby+col-1
-                paint(x,y+1,old,handlers.shop_extra(old))
-            end
+            workshop_row(w,y,x)
         else
             if w>=127 then craft_header(102,y) end
             if text(x,y,1)==' ' then break end
         end
         if text(x,y,1)~=' ' then
             local old=G.trim(text(x,y,limit))
-            local val=handlers.shop_current(old)
+            local entry
+            if not places then
+                local i=jobs.scroll_position_cri_job+(y-9)//3
+                if i>=0 and i<#jobs.cri_job then entry=jobs.cri_job[i] end
+            end
+            local job=entry and entry.jb
+            local val,target=G.fitting_job(old,job)
+            val=val or handlers.shop_list_job(old,job)
             if val and #val<=limit then paint(x,y,old,val) end
+            if job and w>=134 then
+                local name=G.trim(text(102,y,math.min(34,w-102)))
+                if target and name=='Витрина' then paint(102,y,name,target)
+                elseif name:find('Склад #',1,true) then
+                    local b=dfhack.job.getHolder(job)
+                    if b and df.building_stockpilest:is_instance(b) then
+                        local label=handlers.pile_name(b,name)
+                        if label and #label<=30 then paint(102,y,name,label) end
+                    end
+                end
+            end
         end
     end
 end
@@ -542,6 +650,7 @@ local function assignment(w,h)
 end
 local function squad_labels(mi,scr,w,h)
     if h<44 or w<128 or mi.help.open then return end
+    handlers.routine_draw(mi,scr,w,h,text,paint)
     if mi.assign_uniform.open then assignment(w,h) end
     local p=mi.squad_equipment
     if p.open then
@@ -569,7 +678,6 @@ local function squad_labels(mi,scr,w,h)
     end
     if mi.squad_schedule.open and dfhack.gui.matchFocusString('dwarfmode/Squads/Schedule',scr) then
         for x=w-112,w-52,20 do
-            if text(x,21,6)=='Готово' then paint(x,21,'Готово','Готовность') end
             for y=27,h-5,6 do
                 local a=text(x,y,7)
                 if a:find('^Edit') then paint(x,y,'Edit','Изм.')
@@ -622,14 +730,33 @@ local function creation_menu(w,h)
         end
     end
 end
+-- The native construction UI switches bottom modes between the menu (0),
+-- map placement (1), and material selection (2).
+local function construction_mode(mi)
+    local mode=mi.bottom_mode_selected
+    return mode==0 or mode==1 or mode==2
+end
 local function draw()
     if not G then return end
     local mi=df.global.game.main_interface
     local w,h=screen.getWindowSize()
+    if mi.settings.open then
+        handlers.options_settings(mi.settings,w,h,text,paint)
+        handlers.building_keys(mi.settings,w,h,text,paint)
+        handlers.notification_settings(mi.settings,w,h,text,paint)
+        return
+    end
+    if mi.hotkey.open then
+        handlers.recenter_labels(w,h,text,paint)
+        return
+    end
     if mi.name_creator.open then names(mi.name_creator,w,h) return end
     local scr=dfhack.gui.getCurViewscreen(true)
     if dfhack.gui.matchFocusString('legends',scr) then handlers.legend_list(scr,w,h,text,paint) return end
     if dfhack.gui.matchFocusString('new_region/Basic',scr) then creation_menu(w,h) return end
+    if dfhack.gui.matchFocusString('new_region/Advanced',scr) then
+        handlers.world_params(scr,w,h,text,paint)
+    end
     if dfhack.gui.matchFocusString('new_region',scr) then handlers.generation_draw(w,h,text,paint) return end
     if dfhack.gui.matchFocusString('setupdwarfgame',scr) then
         handlers.embark_draw(scr,w,h,text,paint,handlers)
@@ -639,19 +766,43 @@ local function draw()
         handlers.site_finder(scr,w,h,text,paint)
         return
     end
+    if dfhack.gui.matchFocusString('choose_start_site',scr) then
+        handlers.landscape(w,h,text,paint,handlers.site)
+        return
+    end
     if mi.adventure.inventory.open and not mi.view_sheets.open then
         handlers.inventory_draw(mi,scr,w,h,text,paint)
     end
     if mi.adventure.option_list.open and not mi.view_sheets.open then
         handlers.inventory_ground(mi,scr,w,h,text,paint)
     end
+    if mi.adventure.attack.open and not mi.view_sheets.open then
+        handlers.aim_draw(mi,scr,w,h,text,paint)
+    end
+    if construction_mode(mi) and not mi.help.open then
+        if dfhack.gui.matchFocusString('dwarfmode/Building/Placement',scr) then
+            handlers.placement_draw(w,h,text,paint)
+            return
+        elseif dfhack.gui.matchFocusString('dwarfmode/Building/PickMaterials',scr) then
+            handlers.pick_fitting(w,h,text,paint)
+            return
+        elseif dfhack.gui.matchFocusString('dwarfmode/Building',scr) then
+            handlers.building_menu(mi.construction,w,h,text,paint)
+        end
+    end
     if mi.bottom_mode_selected==3 or mi.location_selector.open or mi.location_details.open or mi.info.open then
         handlers.venue_draw(mi,scr,w,h,text,paint)
     end
     handlers.roster_draw(mi,scr,w,h,text,paint)
+    if mi.stockpile_link.open then handlers.workshop_links(mi.stockpile_link,w,h,text,paint) end
     if mi.hauling_stop_conditions.open then handlers.haul_draw(mi,scr,w,h,text,paint) end
     if mi.squads.open or mi.assign_uniform.open or mi.squad_equipment.open then
         squad_labels(mi,scr,w,h)
+    end
+    if mi.bottom_mode_selected==5 and not mi.help.open and
+            dfhack.gui.matchFocusString('dwarfmode/Stockpile/Some/Default',scr) then
+        handlers.pile_panel(mi.stockpile,w,h,text,paint)
+        return
     end
     if mi.custom_stockpile.open then
         if dfhack.gui.matchFocusString('dwarfmode/Stockpile/Some/Customize',scr)
@@ -662,16 +813,38 @@ local function draw()
         stock_labels(mi.stocks,w,h)
         return
     end
+    if mi.assign_display_item.open and not mi.help.open and
+            dfhack.gui.matchFocusString('dwarfmode/AssignDisplayItem',scr) then
+        stock_labels(mi.assign_display_item,w,h)
+        return
+    end
+    if mi.arena_tree.open and dfhack.gui.matchFocusString('dwarfmode/DWARF_ARENA/ConfigureTree',scr) then
+        handlers.arena_tree(mi.arena_tree,w,h,text,paint)
+        return
+    end
+    if mi.arena_weather.open and dfhack.gui.matchFocusString('dwarfmode/DWARF_ARENA',scr) then
+        handlers.arena_weather(w,h,text,paint)
+    end
     if mi.arena_unit.open and dfhack.gui.matchFocusString('dwarfmode/DWARF_ARENA/ConfigureUnit',scr) then
+        handlers.arena_unit(mi.arena_unit,w,h,text,paint,handlers)
+        handlers.arena_gear(mi.arena_unit,w,h,text,paint)
         arena_skills(mi.arena_unit,w,h)
         return
     end
     if mi.view_sheets.open then
+        local visitor=dfhack.gui.matchFocusString('dungeonmode/ViewSheets/UNIT',scr)
+        if visitor then handlers.visitor_title(mi.view_sheets,w,text,paint) end
+        if not mi.help.open and (visitor or dfhack.gui.matchFocusString('dwarfmode/ViewSheets/UNIT',scr)) then
+            handlers.unit_gloss(mi.view_sheets,w,h,text,paint)
+        end
         if dfhack.gui.matchFocusString('dwarfmode/ViewSheets/UNIT/Items',scr) then draw_gear(mi.view_sheets,w,h)
         elseif dfhack.gui.matchFocusString('dungeonmode/ViewSheets/UNIT/Items',scr) then
             handlers.worn_gear(mi.view_sheets,w,h,text,paint,compact_title)
         elseif dfhack.gui.matchFocusString('dwarfmode/ViewSheets/UNIT/Overview',scr) then
             handlers.skill_display(mi.view_sheets,w,h,text,paint,true,false)
+            if not mi.help.open then handlers.sheet_thought_refresh(mi.view_sheets,w,h,text,paint,true) end
+        elseif not mi.help.open and dfhack.gui.matchFocusString('dwarfmode/ViewSheets/UNIT/Thoughts/Recent',scr) then
+            handlers.sheet_thought_refresh(mi.view_sheets,w,h,text,paint,false)
         elseif dfhack.gui.matchFocusString('dungeonmode/ViewSheets/UNIT/Overview',scr) then
             handlers.skill_display(mi.view_sheets,w,h,text,paint,true,true)
         elseif dfhack.gui.matchFocusString('dwarfmode/ViewSheets/UNIT/Skills',scr)
@@ -681,30 +854,47 @@ local function draw()
         elseif dfhack.gui.matchFocusString('dungeonmode/ViewSheets/ITEM',scr) then
             handlers.inventory_sheet(mi.view_sheets,w,h,text,paint,compact_title)
         elseif dfhack.gui.matchFocusString('dwarfmode/ViewSheets/BUILDING/Workshop',scr)
-            or dfhack.gui.matchFocusString('dwarfmode/ViewSheets/BUILDING/Furnace',scr) then draw_workshop(mi,w,h,scr) end
+            or dfhack.gui.matchFocusString('dwarfmode/ViewSheets/BUILDING/Furnace',scr) then draw_workshop(mi,w,h,scr)
+        elseif not mi.help.open and dfhack.gui.matchFocusString('dwarfmode/ViewSheets/BUILDING',scr) then
+            handlers.access_panel(mi.view_sheets,w,h,text,paint)
+        end
     elseif dfhack.gui.matchFocusString('dwarfmode/Info/JOBS',scr) then draw_jobs(w,h,false)
     elseif dfhack.gui.matchFocusString('dwarfmode/Info/BUILDINGS/WORKSHOPS',scr) then draw_jobs(w,h,true)
-    elseif dfhack.gui.matchFocusString('dwarfmode/Info/WORK_ORDERS/Default',scr) then draw_orders(mi,w,h) end
+    elseif dfhack.gui.matchFocusString('dwarfmode/Info/BUILDINGS/STOCKPILES',scr) then
+        handlers.pile_list(mi.info.buildings,w,h,text,paint)
+    elseif dfhack.gui.matchFocusString('dwarfmode/Info/WORK_ORDERS/Default',scr) then draw_orders(mi,w,h)
+    elseif dfhack.gui.matchFocusString('dwarfmode/Info/WORK_ORDERS/Conditions',scr) and not mi.help.open then
+        handlers.conditions_draw(mi.info.work_orders.conditions,w,h,text,paint,compact_title)
+    end
 end
 local function visible()
     if not G then return false end
     local mi=df.global.game.main_interface
+    if mi.settings.open then
+        local mode=mi.settings.current_mode
+        return mode==2 or mode==3 or mode==4
+    end
+    if mi.hotkey.open then return true end
     local scr=dfhack.gui.getCurViewscreen(true)
     if dfhack.gui.matchFocusString('new_region',scr)
         or dfhack.gui.matchFocusString('legends',scr)
         or dfhack.gui.matchFocusString('setupdwarfgame',scr)
-        or dfhack.gui.matchFocusString('choose_start_site/SiteFinder',scr) then return true end
-    return mi.name_creator.open or mi.view_sheets.open or mi.info.open or mi.arena_unit.open or mi.stocks.open or mi.custom_stockpile.open
-        or mi.bottom_mode_selected==3 or mi.bottom_mode_selected==7 or mi.bottom_mode_selected==9 or mi.location_selector.open or mi.location_details.open or mi.hauling_stop_conditions.open
+        or dfhack.gui.matchFocusString('choose_start_site',scr) then return true end
+    return mi.name_creator.open or mi.view_sheets.open or mi.info.open or mi.arena_unit.open or mi.stocks.open
+        or mi.arena_tree.open or mi.arena_weather.open
+        or mi.custom_stockpile.open or mi.stockpile_link.open or mi.assign_display_item.open
+        or construction_mode(mi) or mi.bottom_mode_selected==3 or mi.bottom_mode_selected==5
+        or mi.bottom_mode_selected==7 or mi.bottom_mode_selected==9
+        or mi.location_selector.open or mi.location_details.open or mi.hauling_stop_conditions.open
         or mi.squads.open or mi.assign_uniform.open or mi.squad_equipment.open or mi.adventure.inventory.open
-        or mi.adventure.option_list.open
+        or mi.adventure.option_list.open or mi.adventure.attack.open
 end
 local previous
 TranslationLabels=defclass(TranslationLabels,overlay.OverlayWidget)
 TranslationLabels.ATTRS{
     desc='Russian labels in generated text.',
     default_enabled=true,
-    viewscreens={'dwarfmode','dungeonmode','setupadventure','setupdwarfgame','new_region','choose_start_site','legends'},
+    viewscreens={'dwarfmode','dungeonmode','setupadventure','setupdwarfgame','new_region','choose_start_site','legends','title'},
     fullscreen=true,
     visible=visible,
 }
@@ -753,6 +943,8 @@ function PackLabels:onRenderFrame(dc,rect)
         if ok then ok,err=pcall(handlers.adventure_view,df.global.game.main_interface,scr,w,h,text,paint) end
     else
         ok,err=pcall(handlers.pack_draw,scr,w,h,text,paint)
+        if ok then ok,err=pcall(handlers.creation_draw,scr,w,h,text,paint,handlers) end
+        if ok then ok,err=pcall(handlers.home_list,w,h,text,paint) end
     end
     if not ok and err~=previous then previous=err dfhack.printerr('ru-view: '..tostring(err)) end
 end

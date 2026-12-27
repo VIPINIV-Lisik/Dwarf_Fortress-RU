@@ -1,0 +1,314 @@
+snap title
+click 73 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20701
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+key A_PERFORM
+wait 24
+snap helpStage
+closehelp
+wait 22
+snap choices
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforeFolk
+click 41 19
+wait 24
+snap categoryFolk
+click 41 19
+wait 32
+snap menuFolk
+game dataFolk adventure perform
+hover 41 19
+wait 26
+snap firstFolk
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterFolk
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforePlace
+click 41 19
+wait 24
+snap categoryPlace
+click 41 22
+wait 32
+snap menuPlace
+game dataPlace adventure perform
+hover 41 19
+wait 26
+snap firstPlace
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterPlace
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforeCiv
+click 41 19
+wait 24
+snap categoryCiv
+click 41 25
+wait 32
+snap menuCiv
+game dataCiv adventure perform
+hover 41 19
+wait 26
+snap firstCiv
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterCiv
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforeCountry
+click 41 19
+wait 24
+snap categoryCountry
+click 41 28
+wait 32
+snap menuCountry
+game dataCountry adventure perform
+hover 41 19
+wait 26
+snap firstCountry
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterCountry
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforeGod
+click 41 22
+wait 24
+snap categoryGod
+click 41 19
+wait 32
+snap menuGod
+game dataGod adventure perform
+hover 41 19
+wait 26
+snap firstGod
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterGod
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforeWorld
+click 41 22
+wait 24
+snap categoryWorld
+click 41 22
+wait 32
+snap menuWorld
+game dataWorld adventure perform
+hover 41 19
+wait 26
+snap firstWorld
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterWorld
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforeVirtue
+click 41 22
+wait 24
+snap categoryVirtue
+click 41 25
+wait 32
+snap menuVirtue
+game dataVirtue adventure perform
+hover 41 19
+wait 26
+snap firstVirtue
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterVirtue
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforeVice
+click 41 22
+wait 24
+snap categoryVice
+click 41 28
+wait 32
+snap menuVice
+game dataVice adventure perform
+hover 41 19
+wait 26
+snap firstVice
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterVice
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforeRecite
+click 41 25
+wait 24
+snap categoryRecite
+snap menuRecite
+game dataRecite adventure perform
+hover 41 19
+wait 26
+snap firstRecite
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterRecite
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforePlay
+click 41 28
+wait 24
+snap categoryPlay
+snap menuPlay
+game dataPlay adventure perform
+hover 41 19
+wait 26
+snap firstPlay
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterPlay
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforeDance
+click 41 31
+wait 24
+snap categoryDance
+snap menuDance
+game dataDance adventure perform
+hover 41 19
+wait 26
+snap firstDance
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterDance
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+ifkey dungeonmode/Default A_PERFORM
+wait 16
+closehelp
+wait 17
+snap beforeWrite
+click 41 34
+wait 24
+snap categoryWrite
+snap menuWrite
+game dataWrite adventure perform
+hover 41 19
+wait 26
+snap firstWrite
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+snap afterWrite
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 17
+quit

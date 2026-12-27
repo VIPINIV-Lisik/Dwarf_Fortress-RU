@@ -1,0 +1,95 @@
+snap title
+click 73 36
+wait 22
+picklocal region20833
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 1100
+savecheck region20833 80
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+pickhero HUMAN
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+ifkey dungeonmode/Default A_PERFORM
+wait 24
+closehelp
+wait 32
+click 41 19
+wait 28
+click 41 22
+wait 28
+perf list sites
+snap placeTable
+pickperf 8 119
+wait 28
+wait 65
+perf list attacks
+scrollperf 0
+wait 30
+snap eventPage0
+game side0 adventure perform
+scrollperf 7
+wait 30
+snap eventPage7
+game side7 adventure perform
+hover 41 22
+wait 22
+snap eventHover
+scrollperf 17
+wait 30
+snap eventPage17
+game side17 adventure perform
+scrollperf 25
+wait 30
+snap eventPage25
+game side25 adventure perform
+scrollperf 7
+wait 25
+snap eventBack
+click 41 22
+wait 28
+snap tellStart
+game afterChoice adventure perform
+adreports recital after
+wait 41
+snap tellLater
+quit

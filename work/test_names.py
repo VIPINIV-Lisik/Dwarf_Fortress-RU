@@ -19,5 +19,7 @@ def check(src):
     print(src,'checked',len(verified|set(miss)),'passed',len(verified),'mismatches',len(miss),'latin',sum(bool(re.search('[a-zA-Z]',v[3])) for v in miss.values()))
     (REP/'name-miss.tsv').write_text(to_tsv([(str(i),*v) for i,v in sorted(miss.items())]),'utf8')
     for i,v in sorted(miss.items())[:12]:print(i,*v)
+    if src=='playNames110':
+        assert not miss and len(rows)==len(verified)==3217
 if __name__=='__main__':check(sys.argv[1] if len(sys.argv)>1 else 'tryNamesAll')
 

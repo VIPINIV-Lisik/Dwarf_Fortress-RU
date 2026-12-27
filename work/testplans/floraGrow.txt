@@ -1,0 +1,36 @@
+snap title
+click 78 36
+until new_region/Basic
+untilcaption 22 180 149 244 224 244 232 244
+wait 115
+snap welcome
+fields welcomeFields
+hover 79 22
+wait 34
+click 79 22
+wait 92
+hover 9 4
+wait 42
+hover 79 22
+wait 22
+click 79 22
+wait 48
+hover 9 4
+untilcaption 14 180 147 172 165 224 165 173 173 244
+wait 38
+snap basic
+click 29 4
+wait 15
+click 28 9
+wait 18
+snap gen50
+fields worldopts
+click 104 62
+wait 27
+snap worlding
+untilcaption 22 6500 145 244 229 224 160 173 168 226 236 32 172 168 224
+wait 15
+snap worldDone
+fields worldInfo
+pluraldata plurals
+quit

@@ -21,9 +21,18 @@ def sample(trial):
         assert int(i)==len(data[tag])
         data[tag].append((raw,simple,on))
     return base,kinds,types,sizes,data
-def test(reference,compare=None):
+def test(reference,compare=None,strict=False):
     p,keys,types,sizes,data=sample(reference)
     L,m,G,tr=lua_init()
+    for raw,expected_name in [('Приготовленный глаз','Обработанный глаз'),
+                              ('Приготовленный глиптодон глаз','Обработанный глаз глиптодона'),
+                              ('Рубленый печень','Рубленая печень')]:
+        def display(s):
+            return dec(tr[b'stock_label'](b'FoodMeat',enc(s)) or enc(s))
+        assert display(raw)==expected_name and display(expected_name)==expected_name,(raw,display(raw))
+    for kind in (b'FurnitureType',b'RefuseItems'):
+        for raw in ('Тракционный столes','Вытяжной столes','Вытяжной столы'):
+            assert tr[b'stock_label'](kind,enc(raw))==enc('Вытяжные столы'),(kind,raw)
     expected=collections.defaultdict(list)
     faults=collections.Counter()
     processed=[]
@@ -78,4 +87,15 @@ def test(reference,compare=None):
     write(REP/'stock-screen.tsv',to_tsv(actual))
     print('screen differences',len(actual),'latin',faults['screen-latin'])
     print('label examples',misses[:2],actual[:2])
-if __name__=='__main__':test('tryPile1',sys.argv[1] if len(sys.argv)>1 else None)
+    if strict:
+        # --verify-stock records changes to the strings alongside the
+        # number of unchanged flags and the number of valid pointers.
+        checks=[row.split() for row in read(q/'stderr.log').split('\n') if row.startswith('RUQA stock ')]
+        assert checks and all(len(r)==7 and r[-1]==r[-2]==r[-3] for r in checks)
+        assert sum(int(r[-3]) for r in checks)>=sum(a!=b for _,_,a,b in processed)
+        assert len(k2)==len(keys)==94 and count==input_count==29181
+        assert not misses and not actual and not any(faults.values()),faults
+        print('Flag and pointer checks',len(checks))
+if __name__=='__main__':
+    if len(sys.argv)==3:test(sys.argv[1],sys.argv[2],strict=True)
+    else:test('tryPile1',sys.argv[1] if len(sys.argv)>1 else None)

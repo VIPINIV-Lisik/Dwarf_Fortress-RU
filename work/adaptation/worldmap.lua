@@ -11,7 +11,7 @@ local function strip(s)
     return (s:gsub('^[Tt]he ',''):gsub('^[Aa]n? ',''))
 end
 local function title(s)
-    s=strip(s):gsub('^дварф некромант ','дварф-некромант '):gsub('^эльф некромант ','эльф-некромант ')
+    s=G.english_label(strip(s)):gsub('^дварф некромант ','дварф-некромант '):gsub('^эльф некромант ','эльф-некромант ')
     s=s:gsub('^гоблин некромант ','гоблин-некромант '):gsub('^человек некромант ','человек-некромант ')
     return s
 end

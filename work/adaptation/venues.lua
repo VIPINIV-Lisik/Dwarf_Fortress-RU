@@ -54,6 +54,38 @@ local function number(n,a,b,c)
     local m=tonumber(n)
     return n..' '..(m%100>=11 and m%100<=14 and c or m%10==1 and a or (m%10>=2 and m%10<=4) and b or c)
 end
+-- DF appends the same suffix to names and counts. Keep user-supplied names
+-- intact and translate only the separate assignment line of the zone.
+local function squad_assignment(s,count)
+    if count==1 then
+        local name=s:match('^(.+) назначен$')
+        if name then return 'Отряд «'..name..'»' end
+    elseif count>1 then
+        local n=s:match('^(%d+) отр%.$')
+        if n and tonumber(n)==count then return number(n,'отряд','отряда','отрядов') end
+    end
+end
+-- The sidebar truncates even a single squad at 22 letters plus dots.
+-- Restore only a matching prefix from the assigned squad itself. Keep
+-- aliases exactly as supplied and leave room for the controls at x=41.
+local function full_squad_label(old,name)
+    local prefix=old:match('^(.+)%.%.%.$')
+    if not prefix or not name or #name<=#prefix or name:sub(1,#prefix)~=prefix
+        or name:find('[%z\1-\31\127]') or #name>61 then return end
+    if #name<=30 then return name end
+    local rows=G.wrap(name,30)
+    if #rows==2 and #rows[1]<=30 and #rows[2]<=30 and table.concat(rows,' ')==name then
+        return rows[1],rows[2]
+    end
+end
+local function occupancy(s)
+    local n=s:match('^(%d+) назначен$')
+    if n then return 'Назначено — '..n end
+    n=s:match('^(%d+) на месте$')
+    if n then return 'На месте — '..n end
+    n=s:match('^(%d+) пациент$')
+    if n then return number(n,'пациент','пациента','пациентов') end
+end
 local function people(s)
     if s=='Нет верующие' or s=='Нет верующих' or s=='Нет поклонники' then return 'Нет прихожан' end
     local n=s:match('^(%d+) верую') or s:match('^(%d+) поклонник') or s:match('^(%d+) worshipper')
@@ -120,6 +152,47 @@ local function draw(mi,scr,w,h,text,paint)
             field(x,y,limit,sanctuary)
         end
     end
+    if mi.info.open and focus('Info/BUILDINGS/ZONES') then
+        local a=mi.info.buildings
+        local first=a.scrolling_position[0]
+        local rows=a.list[0]
+        -- This column moves with the width of the panel. Keep its original
+        -- left edge or a repaint can leave the end of the old text visible.
+        local function counter(y)
+            local raw=text(41,y,math.min(80,w-41))
+            local start=raw:find('[^ ]')
+            if not start then return end
+            local old=G.trim(raw)
+            local val=occupancy(old)
+            if val and #val<=22 then paint(40+start,y,old,val) end
+        end
+        for j=0,math.min(#rows-first-1,math.floor((h-17)/3)) do
+            local z=rows[first+j]
+            if z and df.building_civzonest:is_instance(z) then
+                local y=11+3*j
+                local count=#z.squad_room_info
+                if count>0 then
+                    field(13,y+1,55,function(s)
+                        local label=squad_assignment(s,count)
+                        if count==1 and label then
+                            -- Unlike the zone sidebar, DF's summary can still show
+                            -- the generated name after the squad has been renamed.
+                            local id=z.squad_room_info[0].squad_id
+                            local unit=id>=0 and df.squad.find(id)
+                            if unit and unit.alias and unit.alias~='' and #unit.alias<=47 then
+                                return 'Отряд «'..unit.alias..'»'
+                            end
+                        end
+                        return label
+                    end)
+                else
+                    counter(y)
+                    counter(y+1)
+                end
+            end
+        end
+        return
+    end
     if mi.info.open and focus('Info/BUILDINGS/LOCATIONS') then
         local a=mi.info.buildings
         local first=a.scrolling_position[1]
@@ -156,7 +229,23 @@ local function draw(mi,scr,w,h,text,paint)
     end
     if mi.bottom_mode_selected==3 and focus('Zone/Some') then
         local z=mi.civzone.cur_bld
-        if z then guild(10,10,for_zone(z),22,false) end
+        if z and #z.squad_room_info>1 then
+            field(10,10,22,function(s) return squad_assignment(s,#z.squad_room_info) end)
+        elseif z and #z.squad_room_info==1 then
+            local old=G.trim(text(10,10,30))
+            if old:find('%.%.%.$') then
+                local id=z.squad_room_info[0].squad_id
+                local unit=id>=0 and df.squad.find(id)
+                -- The DFHack accessor returns the English gloss for a
+                -- generated name. Rebuild only this squad's actual roots.
+                local name=unit and (unit.alias~='' and unit.alias or G.generated_name(unit.name,true))
+                local a,b=full_squad_label(old,name)
+                if a and (not b or G.trim(text(10,11,30))=='') then
+                    paint(10,10,old,a)
+                    if b then paint(10,11,'',b,10,10) end
+                end
+            end
+        elseif z then guild(10,10,for_zone(z),22,false) end
     end
     local details=mi.location_details
     if not details.open or not focus('LocationDetails') or details.context~=0 then return end
@@ -179,5 +268,6 @@ local function draw(mi,scr,w,h,text,paint)
         end)
     end
 end
-return {venue_draw=draw,guild_label=guild_label,venue_people=people,venue_crew=crew,sanctuary=sanctuary}
+return {venue_draw=draw,guild_label=guild_label,venue_people=people,venue_crew=crew,sanctuary=sanctuary,
+    squad_assignment=squad_assignment,full_squad_label=full_squad_label,zone_occupancy=occupancy}
 end

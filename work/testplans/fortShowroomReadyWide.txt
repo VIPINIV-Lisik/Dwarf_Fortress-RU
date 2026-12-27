@@ -1,0 +1,242 @@
+snap main
+click 89 36
+wait 22
+click 75 36
+wait 28
+click 77 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+savecheck region1 50
+fixedplots plots
+fortfurniture samples showroom
+checkshops buildings before
+fortroom roof inside
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_CHAIR
+wait 8
+plotclick 2 14 14
+wait 9
+snap pickChair
+fortplacement pickDataChair
+click 98 14
+wait 9
+snap orderChair
+checkshops buildings stepChair
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_BOOKCASE
+wait 8
+plotclick 1 14 14
+wait 9
+snap pickBookcase
+fortplacement pickDataBookcase
+click 98 14
+wait 9
+snap orderBookcase
+checkshops buildings stepBookcase
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_DISPLAY_FURNITURE
+wait 8
+plotclick 3 14 14
+wait 9
+snap pickDisplayFurniture
+fortplacement pickDataDisplayFurniture
+click 98 14
+wait 9
+snap orderDisplayFurniture
+checkshops buildings stepDisplayFurniture
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_FURNITURE
+wait 8
+key HOTKEY_BUILDING_OFFERING_PLACE
+wait 8
+plotclick 4 14 14
+wait 9
+snap pickOfferingPlace
+fortplacement pickDataOfferingPlace
+click 98 14
+wait 9
+snap orderOfferingPlace
+checkshops buildings placed
+key D_PAUSE
+wait 810
+fortroomready
+wait 12
+snap completed
+checkshops buildings ready
+plotclick 3 14 14
+wait 9
+snap firstCase
+game firstCard view_sheets
+fortexhibits oldLists
+world firstBuilding buildings all 3
+click 105 33
+wait 12
+snap firstAssign
+fortdisplay firstAll 59
+wait 12
+click 12 16
+wait 12
+untiltile 66 13 text 6
+snap firstList
+game firstItems assign_display_item
+fortdisplay firstSelection
+click 158 13
+wait 7
+click 158 16
+wait 7
+click 158 19
+wait 7
+click 158 22
+wait 7
+click 158 25
+wait 7
+click 158 28
+wait 7
+click 158 31
+wait 7
+click 158 34
+wait 7
+click 158 37
+wait 7
+click 158 40
+wait 7
+click 158 43
+wait 7
+click 158 46
+wait 7
+click 158 49
+wait 7
+click 158 52
+wait 7
+fortdisplay firstChanged
+snap firstChosen
+key LEAVESCREEN
+wait 9
+snap firstAfter
+world firstStored buildings all 3
+plotclick 3 14 14
+wait 11
+untiltile 98 33 text 6
+snap pending
+game pendingCard view_sheets
+fortexhibits requested
+fortexhibits pendingSetMiddle 3 0
+wait 42
+untiltile 98 33 text 6
+snap pendingMiddle
+fortexhibits pendingCheckMiddle
+game pendingViewMiddle view_sheets
+fortexhibits pendingSetEnd 7 0
+wait 42
+untiltile 98 33 text 6
+snap pendingEnd
+fortexhibits pendingCheckEnd
+game pendingViewEnd view_sheets
+fortexhibits pendingSetReturn 0 0
+wait 42
+untiltile 98 33 text 6
+snap pendingReturn
+fortexhibits pendingCheckReturn
+game pendingViewReturn view_sheets
+key LEAVESCREEN
+wait 10
+key D_PAUSE
+wait 5
+fortexhibitjob carrier
+wait 10
+key D_JOBLIST
+wait 10
+closehelp
+wait 8
+snap earlyJobs
+fortjobs earlyData
+key LEAVESCREEN
+wait 9
+key D_PAUSE
+wait 310
+fortroomready 3
+wait 10
+checkshops buildings end
+plotclick 3 14 14
+wait 9
+untiltile 98 33 text 6
+snap secondCase
+game secondCard view_sheets
+fortexhibits delivered
+world secondBuilding buildings all 3
+fortexhibits deliveredSetMiddle 3 3
+wait 42
+untiltile 98 33 text 6
+snap deliveredMiddle
+fortexhibits deliveredCheckMiddle
+game deliveredViewMiddle view_sheets
+fortexhibits deliveredSetEnd 7 8
+wait 42
+untiltile 98 33 text 6
+snap deliveredEnd
+fortexhibits deliveredCheckEnd
+game deliveredViewEnd view_sheets
+fortexhibits deliveredSetFirst 1 1
+wait 42
+untiltile 98 33 text 6
+snap deliveredFirst
+fortexhibits deliveredCheckFirst
+game deliveredViewFirst view_sheets
+fortexhibits deliveredSetHalf 2 2
+wait 42
+untiltile 98 33 text 6
+snap deliveredHalf
+fortexhibits deliveredCheckHalf
+game deliveredViewHalf view_sheets
+fortexhibits deliveredSetNext 4 13
+wait 42
+untiltile 98 33 text 6
+snap deliveredNext
+fortexhibits deliveredCheckNext
+game deliveredViewNext view_sheets
+fortexhibits deliveredSetLater 5 20
+wait 42
+untiltile 98 33 text 6
+snap deliveredLater
+fortexhibits deliveredCheckLater
+game deliveredViewLater view_sheets
+fortexhibits deliveredSetLast 7 24
+wait 42
+untiltile 98 33 text 6
+snap deliveredLast
+fortexhibits deliveredCheckLast
+game deliveredViewLast view_sheets
+fortexhibits deliveredSetReturn 0 0
+wait 42
+untiltile 98 33 text 6
+snap deliveredReturn
+fortexhibits deliveredCheckReturn
+game deliveredViewReturn view_sheets
+key LEAVESCREEN
+wait 10
+checkshops buildings final
+fortroom roof restore
+collectreports reportsLog
+snap finished
+quit

@@ -2,6 +2,8 @@
 return function(G)
 local ends={}
 local forms={}
+local roots={}
+G.name_roots=roots
 local singular,plural={},{}
 local unusual={
  ['дитя']='дитяти',['дитё']='дитяти',['гарпия']='гарпии',['зверь']='зверя',
@@ -19,9 +21,10 @@ local unusual={
 local f=assert(io.open('df-ru/words.txt','rb'))
 for l in f:lines() do
     local x=G.words(l:gsub('\r$',''),'\t')
+    roots[#roots+1]=x
     for _,i in ipairs({7,11}) do
         local base=x[i]
-        if base and (base:find('ся$') or base:find(' ',1,true)) then
+        if base and base~='больший' and (base:find('ся$') or base:find(' ',1,true) or base:match('[шщчж]ий$') or base=='большой') then
             G.register_modifier({x[i],x[i+1],x[i+2],x[i+3]})
         end
     end
@@ -108,6 +111,173 @@ function G.place(s,acc)
     return table.concat(words,' ')
 end
 function G.gen(w) return G.place(w) end
+
+-- Only a confirmed historical figure can supply this pair of names. The
+-- first component is shared, but the Russian gloss has a Slavic surname.
+local function personal(word,female)
+    local last,base=word:sub(-1),word:sub(1,-2)
+    if last=='а' and base:find('[бвгджзклмнпрстфхцчшщ]$') then
+        local gen=base:find('[гкхжчшщ]$') and 'и' or 'ы'
+        local ins=base:find('[жчшщц]$') and 'ей' or 'ой'
+        return {word,base..gen,base..'е',base..'у',base..ins,base..'е'}
+    elseif last=='я' then
+        local dat=base:find('и$') and 'и' or 'е'
+        return {word,base..'и',base..dat,base..'ю',base..'ей',base..dat}
+    elseif not female and word:find('[бвгджзклмнпрстфхцчшщ]$') then
+        return {word,word..'а',word..'у',word..'а',word..'ом',word..'е'}
+    elseif not female and (last=='й' or last=='ь') then
+        return {word,base..'я',base..'ю',base..'я',base..'ем',base..'е'}
+    end
+    return {word,word,word,word,word,word}
+end
+function G.personal_case(name,female,index)
+    local first,last=name:match('^([^ %-,]+) ([^ %-,]+)$')
+    if not first then return end
+    return personal(first,female)[index]..' '..personal(last,female)[index]
+end
+function G.generated_person_case(name,female,index)
+    if name:find('[^абвгдеёжзийклмнопрстуфхцчшщъыьэюяАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ ]') then return end
+    return (name:gsub('[^ ]+',function(w) return personal(w,female)[index] end))
+end
+-- о and п occupy special slots outside the usual CP866 range. Use exact
+-- letters so that quotes and line-drawing glyphs cannot pass as a name.
+local small='абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
+local segment='[А-ЯЁ]['..small..']+'
+local component='('..segment..')'
+local compound='('..segment..'%-'..segment..')'
+local function displayed_name(s,tail)
+    local head,first,last,punct=s:match('^(.-)'..component..' '..component..tail)
+    if not first and s:find('-',1,true) then
+        head,first,last,punct=s:match('^(.-)'..component..' '..compound..tail)
+    end
+    return head,first,last,punct
+end
+function G.linked_name(name,shown,female,index,race)
+    if shown:find('^[А-ЯЁ]') and shown:find(' [А-ЯЁ][^ ]+ [А-ЯЁ][^ ]+[.,]?$') then shown=G.uncap(shown) end
+    local head,first,last=displayed_name(shown,'[.,]?$')
+    if not first or head:find('[^'..small..' %-]') or name:sub(1,#first+1)~=first..' ' then return end
+    local inflected=G.personal_case(name,female,index)
+    if not inflected then return end
+    head=G.trim(head)
+    if race and head~='' and head~=race then
+        for i=2,6 do
+            if head==G.inflect(race,i) then head=race break end
+        end
+    end
+    return inflected..(head=='' and '' or ' ('..head..')'),female
+end
+-- The native spelling and gloss of a historical name are structured
+-- differently. Only a name with the game's extra word slots populated
+-- can have a gloss such as "Тефин Осенелистов — Бодрый".
+function G.name_style(n)
+    if not n or not n.has_name or (n.nickname or '')~='' or not n.first_name or n.first_name=='' then return end
+    local w=n.words
+    if not w or w[0]<0 or w[1]<0 then return end
+    for i=2,6 do if w[i]>=0 then return 'epithet' end end
+    return 'family'
+end
+local function capitalized(s)
+    if not s or s=='' or s:find('  ',1,true) or s:find('^ ') or s:find(' $') then return end
+    for word in s:gmatch('[^ ]+') do
+        if not word:match('^'..segment..'$') and not word:match('^'..compound..'$') then return end
+    end
+    return true
+end
+local function extended(name,alias,female,style)
+    local first,rest=name:match('^'..component..' (.+)$')
+    if not first or alias:sub(1,#first+1)~=first..' ' or name==alias or rest:find('-',1,true) or not capitalized(rest) then return end
+    local family=alias:sub(#first+2)
+    local epithet
+    if style=='epithet' and rest:find(' ',1,true) then
+        family,epithet=family:match('^(.+) — (.+)$')
+        if not capitalized(epithet) then return end
+    elseif style~='family' or rest:find(' ',1,true) or not family:find(' ',1,true) then return end
+    if not capitalized(family) or not family:find(female and '[оеё]ва$' or '[оеё]в$') then return end
+    local forms={[alias]=name,extended=alias,epithet=epithet}
+    for i=2,6 do forms[i+6]=G.generated_person_case(name,female,i) end
+    return forms
+end
+function G.person_forms(name,alias,female,style)
+    if style and alias:find(' [^ ]+ ') then return extended(name,alias,female,style) end
+    local first,last=name:match('^([^ %-,]+) ([^ %-,]+)$')
+    local same,gloss=alias:match('^'..component..' '..component..'$')
+    if not same then same,gloss=alias:match('^'..component..' '..compound..'$') end
+    if not first or first~=same or name==alias then return end
+    local result={[alias]=name}
+    local suffix
+    if female and (gloss:find('[оеё]ва$') or gloss:find('[иы]на$')) then
+        gloss=gloss:sub(1,-2)
+        suffix={'а','ой','ой','у','ой','ой'}
+    elseif not female and (gloss:find('[оеё]в$') or gloss:find('[иы]н$')) then
+        suffix={'','а','у','а','ым','е'}
+    else return result end
+    local given,family=personal(first,female),personal(last,female)
+    for i=2,6 do
+        local src=given[i]..' '..gloss..suffix[i]
+        local dst=given[i]..' '..family[i]
+        result[i]=src
+        result[i+6]=dst
+        if result[src]==nil then result[src]=dst
+        elseif result[src]~=dst then result[src]=false end -- ambiguous ending
+    end
+    return result
+end
+local governed={
+    ['вступает в брак с']=5,['расстаётся с']=5,['сражается с']=5,['встречается с']=5,
+    ['вступает в схватку с']=5,['вступает в стычку с']=5,
+    ['нападает из засады на']=4,['побеждает']=4,['влюбляется в']=4,['убивает']=4,
+    ['гибнет от руки убийцы']=2,['при посредничестве']=2,['становится наставником']=2,
+    ['поступает в ученики к']=3,['помогает']=3,
+}
+function G.name_in_sentence(forms,base,lead)
+    if not forms then return end
+    local v=forms[base]
+    if forms.extended==base and lead then
+        local k=governed[lead] or G.governed_case(lead)
+        if k then return forms[k+6] end
+    end
+    if v~=false or not lead then return v end
+    local k=governed[lead] or G.governed_case(lead)
+    if k and forms[k]==base then return forms[k+6] end
+end
+-- Cross references use the translated surname, even when the heading
+-- gives the original spelling. Accept only the native -ов/-ев family of
+-- endings and an independently matching given name in the same case.
+function G.peer_label(name,female,shown,cache,lead)
+    if cache and cache.style and shown:find(' [^ ]+ ') then
+        local given=name:match('^'..component..' ')
+        local start=given and shown:find(given,1,true)
+        if start then
+            local head=shown:sub(1,start-1)
+            local base,tail=shown:sub(start):match('^(.-)([.,!?]*)$')
+            if base:find(' [^ ]+ ') and (head=='' or (head:sub(-1)==' ' and not G.uncap(head):find('[^'..small..' %-]'))) then
+                local forms=cache.long or extended(name,base,female,cache.style)
+                if not forms or base~=forms.extended then return end
+                cache.long=forms
+                return head..G.name_in_sentence(forms,base,lead)..tail
+            end
+        end
+    end
+    local head,first,last,tail=displayed_name(shown,'([.,!?]*)$')
+    if not first or G.uncap(head):find('[^'..small..' %-]') then return end
+    local given,surname=name:match('^'..component..' '..component..'$')
+    if not given or first:sub(1,1)~=given:sub(1,1) then return end
+    local base,ending=last:match('^(.*[оеё]в)(.*)$')
+    if not base or #base<3 then return end
+    if female then
+        if ending~='а' and ending~='у' and ending~='ой' then return end
+        base=base..'а'
+    elseif ending~='' and ending~='а' and ending~='у' and ending~='ым' and ending~='е' then
+        return
+    end
+    if base==surname then return end
+    if cache and cache.alias and cache.alias~=base then return end
+    local forms=cache and cache.forms or G.person_forms(name,given..' '..base,female)
+    local result=G.name_in_sentence(forms,first..' '..last,lead)
+    if not result or result==first..' '..last then return end
+    if cache then cache.alias,cache.forms=base,forms end
+    return head..result..tail
+end
 return {}
 end
 
