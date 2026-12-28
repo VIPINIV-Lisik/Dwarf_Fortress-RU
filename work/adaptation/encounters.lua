@@ -40,7 +40,16 @@ local function role(s,names)
     end
 end
 local torso={['верх тела']='верхняя часть тела',['низ тела']='нижняя часть тела'}
+local limb_names={
+    ['left forearm']='левое предплечье',['right forearm']='правое предплечье',
+    ['left paw']='левая лапа',['right paw']='правая лапа',
+    ['left front paw']='левая передняя лапа',['right front paw']='правая передняя лапа',
+    ['left rear paw']='левая задняя лапа',['right rear paw']='правая задняя лапа',
+    fist='кулак',['left fist']='левый кулак',['right fist']='правый кулак',
+}
 local function body(s)
+    s=G.d.gear_limb[s] or limb_names[s] or s
+    if s=='кулак' or s=='левый кулак' or s=='правый кулак' then return s,1 end
     local part=G.d.bp[s]
     if not part then return end
     if torso[part] then return torso[part],2 end
@@ -75,6 +84,8 @@ local function describe(s)
     end
 end
 local function actor(s,c,names)
+    local pronoun=G.personal(s,c)
+    if pronoun then return pronoun end
     local key=s:gsub('^[Tt]he ',''):gsub('^an? ','')
     local job,name=role(key,names)
     local root,extra
@@ -129,15 +140,24 @@ local liquids={
     ['dust']='пыль',['пыль']='пыль',['ice']='наледь',['лёд']='наледь',
     ['dirty water']='грязная вода',['salt water']='солёная вода',['stagnant water']='стоячая вода',
     ['грязная вода']='грязная вода',['солёная вода']='солёная вода',['стоячая вода']='стоячая вода',
+    ['stagnant salt water']='стоячая солёная вода',['стоячая солёная вода']='стоячая солёная вода',
 }
 local genitive={['сукровица']='сукровицы',['снег']='снега',['наледь']='наледи',
-    ['стоячая вода']='стоячей воды'}
+    ['стоячая вода']='стоячей воды',['стоячая солёная вода']='стоячей солёной воды'}
 local source_case={
     ['детёныш чёрного ворона']='детёныша чёрного ворона',
     ['детёныш гигантского чёрного ворона']='детёныша гигантского чёрного ворона',
+    ['детёныши чёрного ворона']='детёнышей чёрного ворона',
+    ['детёныши гигантского чёрного ворона']='детёнышей гигантского чёрного ворона',
     ['огриха']='огрихи',['муравьеженщина-рабочая']='муравьеженщины-рабочей',
     ['молодой эгирокассис']='молодого эгирокассиса',
 }
+local seen_case={['огриха']='огриху',['муравьеженщина-рабочая']='муравьеженщину-рабочую'}
+function E.species_form(name,c)
+    if c==4 and seen_case[name] then return seen_case[name] end
+    if (c==2 or c==4) and source_case[name] then return source_case[name] end
+    return G.creature_form(name,c)
+end
 local species={
     human='человека',dwarf='дварфа',elf='эльфа',goblin='гоблина',kobold='кобольда',
     ['человек']='человека',['дворф']='дворфа',['дварф']='дварфа',['эльф']='эльфа',['гоблин']='гоблина',
@@ -179,13 +199,44 @@ local layers={
     ['spattering']='брызги',['spatter']='брызги',['covering']='слой',
     ['coating']='слой',['smear']='мазок',['пятно']='пятно',['pool']='лужа',
     ['dusting']='налёт',['налёт']='налёт',['лужа']='лужа',
+    ['layer']='слой',['thin layer']='тонкий слой',['thick layer']='толстый слой',
+    ['pile']='куча',['small pile']='кучка',
 }
+-- Ground descriptions carry no figure ID. Keep the more permissive
+-- handling of named owners in the character sheet only.
+local deposits={['тонкий слой']='тонкий слой',['толстый слой']='толстый слой',
+    ['кучка']='кучка',['куча']='куча',['брызги']='брызги',['пятно']='пятно',['лужа']='лужа'}
+local powders={ash='золы',['зола']='золы',['ясень']='золы',ice='льда',['лёд']='льда'}
+function E.ground_layer(key)
+    if not key:find(' ',1,true) or key:find("['«»%[%]]") then return end
+    local prefix,raw=key:match('^(.-) of (.+)$')
+    if prefix=='толстый layer' or prefix=='thick слой' then prefix='thick layer' end
+    local label=prefix=='dusting' and 'тонкий слой' or layers[prefix]
+    if not raw then
+        prefix,raw=key:match('^([^ ]+ слой) (.+)$')
+        if not raw then prefix,raw=key:match('^([^ ]+) (.+)$') end
+        label=deposits[prefix]
+    end
+    if not label then return end
+    local of=powders[raw] or liquids[raw] and substance(raw,true,true)
+    if not of then
+        local creature,liquid=raw:match('^(.+) ([^ ]+)$')
+        if liquids[liquid]=='кровь' then
+            local who=G.gear_species(creature)
+            if who then of='крови '..E.species_form(who,2) end
+        end
+    end
+    if of then return label..' '..of end
+end
 local function clipped(s,n)
     if #s<=n then return s end
     if s:sub(-1)==')' then return G.trim(s:sub(1,n-4))..'...)' end
     return G.trim(s:sub(1,n-3))..'...'
 end
 local function spatter(s,limit,hint)
+    local winter=G.winter_tile(s)
+    if winter and not s:find('dusting of ',1,true) and not s:find('coating of ',1,true)
+        and not s:find('covering of ',1,true) then return clipped(winter,limit) end
     local prefix,raw=s:gsub('^[Aa] ',''):match('^(.-) of (.+)$')
     local layer=layers[prefix]
     if not layer then return end
@@ -231,16 +282,25 @@ local compass={
     {'Юго-восток','SE','Southeast','ЮВ'},{'Юго-запад','SW','Southwest','ЮЗ'},
 }
 local dirs={}
-for _,d in ipairs(compass) do for _,v in ipairs(d) do dirs[v]=d end end
+for _,d in ipairs(compass) do
+    for _,v in ipairs(d) do dirs[v],dirs[G.lower(v)]=d,d end
+    dirs[G.lower(d[1])..'а']=d
+end
 -- Combat status lines use both abbreviation keys and inflected compass
 -- points. Keep those aliases out of the item and character dictionaries.
-local bearing={}
-for value,d in pairs(dirs) do
-    local name=G.lower(d[1])
-    bearing[G.lower(value)]=name
-    bearing[name..'а']=name
+function E.bearing(s)
+    local key=G.lower(s)
+    local d=dirs[key]
+    if not d and key:find('е$') then
+        local base=key:sub(1,-2)
+        if dirs[base] and G.lower(dirs[base][1])==base then d=dirs[base] end
+    end
+    if d then return G.lower(d[1]) end
 end
-function E.bearing(s) return bearing[G.lower(s)] end
+function E.track_code(s)
+    local d=dirs[s]
+    if d and (s==d[2] or s==d[4]) then return d[4] end
+end
 local function direction(src,dst)
     if not src or not dst or src.z~=dst.z then return end
     local x=dst.x-src.x
@@ -262,23 +322,55 @@ local function fill_action(s,opt,n)
 end
 local commands={
     {'Разговор — ','Поговорить с ',5},{'Talk to ','Поговорить с ',5},
-    {'Осмотреть ','Осмотреть ',4},{'View ','Осмотреть ',4},{'Look at ','Осмотреть ',4},
+    {'Осмотреть ','Осмотреть ',4,true},{'View ','Осмотреть ',4,true},{'Look at ','Осмотреть ',4,true},
     {'Атаковать ','Атаковать ',4},{'Attack ','Атаковать ',4},
     {'Бой ','Выбрать приём — ',1},{'Combat ','Выбрать приём — ',1},
     {'Выбрать приём — ','Выбрать приём — ',1},
 }
-local paths={['Путь сюда']='Идти сюда',['Путь сюда (нет карабкания/прыжка)']='Идти сюда без лазания и прыжков'}
+local paths={
+    ['Путь сюда']='Идти сюда',['Путь сюда (нет карабкания/прыжка)']='Идти сюда без лазания и прыжков',
+    ['Path to here']='Идти сюда',['Path to here (no climbing/jumping)']='Идти сюда без лазания и прыжков',
+    ['Make Campfire']='Развести костёр',['Развести костёр']='Развести костёр',
+    ['Развести костер']='Развести костёр',['Go below hatch']='Спуститься в люк',
+    ['Спуститься в люк']='Спуститься в люк',['Climb down']='Спуститься',['Карабкаться вниз']='Спуститься',
+}
+-- The two pickup menus have different widths. Shorten only a complete
+-- brilliant-cut suffix, preserving the stone, size, quality and count.
+function E.fit_pickup(s,n)
+    if not s or #s<=n or not s:find('^Подобрать ') or not s:find(' бриллиантовой огранки',1,true) then return s end
+    local name,left,right,count=G.gear_marks(s:sub(#'Подобрать '+1))
+    local stone,shape=name:match('^(.+) ([^ ]+) бриллиантовой огранки$')
+    local cut=shape=='квадратной' and 'кв.' or shape=='круглой' and 'кругл.'
+    if not cut or stone:find('["«»]') then return s end
+    local function fit(body,verb)
+        local base=(verb or 'Подобрать ')..left..body..' '..cut
+        for _,suffix in ipairs({' бриллиантовой огранки',' брилл. огранки',' брилл. огр.',' брилл.',' бр.'}) do
+            local label=base..suffix..right..count
+            if #label<=n then return label end
+        end
+    end
+    local short=stone:gsub('^крупн[^ ]+ ','кр. ')
+    local brief=short:gsub('благородный огненный опал$','благор. огн. опал')
+    return fit(stone) or fit(short) or fit(brief) or fit(short,'Взять ') or fit(brief,'Взять ') or s
+end
 local function near(s,n,opt)
     n=n or 54
-    if s:find('^Fill ') then return fill_action(s,opt,n) end
+    if s:find('^Fill ') and opt then
+        local label=fill_action(s,opt,n)
+        if label then return label end
+    end
     local main,dir=s:match('^(.+) %(([^()]+)%)$')
-    local d=dirs[dir]
+    local d=dir and dirs[G.lower(dir)]
+    -- In "Ice Track (NE) (W)" only the last group is the action's
+    -- direction. Leave the first group attached to the rail label.
+    if d and #dir<=2 and E.rail_end and E.rail_end(main) then d=nil end
     if not d then
         main=s
         local cut,stub=s:match('^(.+) %(([^()]*)%.%.%.$')
         if cut then
+            stub=G.lower(stub)
             for _,candidate in ipairs(compass) do
-                if candidate[1]:sub(1,#stub)==stub then
+                if G.lower(candidate[1]):sub(1,#stub)==stub or G.lower(candidate[3]):sub(1,#stub)==stub then
                     if d then d=nil break end
                     d=candidate
                 end
@@ -289,32 +381,71 @@ local function near(s,n,opt)
             if d then main=cut end
         end
     end
-    local action=paths[main]
+    local action=paths[main] or E.field_action and E.field_action(main)
     local jump=main:match('^Прыгнуть на (.+)$') or main:match('^Jump to the (.+)$')
-    if jump and dirs[jump] then action='Прыгнуть на '..G.lower(dirs[jump][1]) end
-    local item=main:match('^Get (.+)$') or (main:find("'s ",1,true) and main:match('^Подобрать (.+)$'))
-    local move=main:match('^Переход к (.+)$')
+    local point=jump and E.bearing(jump)
+    if point then action='Прыгнуть на '..point end
+    local item=main:match('^Get (.+)$') or main:match('^Pick up (.+)$')
+        or (main:find('[a-zA-Z]') and main:match('^Подобрать (.+)$'))
+    local native_move=main:match('^Переход к (.+)$')
+    local move=native_move or main:match('^Move to (.+)$') or main:match('^Go to (.+)$')
+        or main:match('^Идти на (.+)$')
+    local tile=G.field_tile(move or main)
     if item and not item:find('[«»]') then
         item=item:gsub('^an? ',''):gsub('^[Tt]he ','')
-        local name=substance(item) or G.supply_text(item) or item
-        if not name:find('[a-zA-Z]') and not name:find("'s ",1,true) then
+        local joined=G.gear_series(item,function(v) return G.gear_phrase(v,4,'your') end)
+        local name=G.winter_tile(item) or substance(item) or G.supply_text(item) or item
+        if joined then
+            action='Подобрать '..joined
+        elseif not name:find('[a-zA-Z]') and not name:find("'s ",1,true) then
             action='Подобрать '..G.inflect(name,4)
+        elseif G.gear_phrase then
+            local label=G.gear_phrase(item,4,'your')
+            if label then action='Подобрать '..label end
         end
-    elseif move and not move:find('[a-zA-Z]') then
-        action='Перейти к '..G.inflect(move,3)
-    else
-        for _,cmd in ipairs(commands) do
-            if main:sub(1,#cmd[1])==cmd[1] then
-                local who=main:sub(#cmd[1]+1)
-                local label=actor(who,cmd[3])
-                if label then action=cmd[2]..label end
+    elseif move and (tile or native_move and not move:find('[a-zA-Z()«»%[%]]')) then
+        local inflect=E.tile_case or G.inflect
+        action=E.sound_target and E.sound_target(tile) or 'Перейти к '..inflect(tile or move,3)
+    elseif tile then
+        -- DF also has a different building labelled "Дерево-дом".
+        action=tile=='дерево-дом' and 'Дерево-Дом' or G.cap(tile)
+    elseif not action then
+        local cmd,who
+        for _,entry in ipairs(commands) do
+            if main:sub(1,#entry[1])==entry[1] then
+                cmd,who=entry,main:sub(#entry[1]+1)
                 break
+            end
+        end
+        local detail=cmd and cmd[4] and E.field_inspection and E.field_inspection(who)
+        if detail then action=cmd[2]..detail end
+        if not action and G.gear_command then action=G.gear_command(main) end
+        if not action and cmd then
+            local label=G.personal(who,cmd[3],cmd[3]==5) or actor(who,cmd[3])
+            if label then
+                local prefix=cmd[3]==5 and (label=='мной' or label=='всеми') and 'Поговорить со ' or cmd[2]
+                action=prefix..label
             end
         end
     end
     if not action then return end
     local tail=d and ' ('..d[1]..')' or ''
     if #action+#tail>n and d then tail=' ('..d[4]..')' end
+    if item then action=E.fit_pickup(action,n-#tail) end
+    if item and #action+#tail>n and action:find('^Подобрать ') then
+        local name,left,right,count=G.gear_marks(action:sub(#'Подобрать '+1))
+        if right~='' or count~='' then
+            local room=n-#tail-#left-#right-#count
+            local cmd=room>=#'Подобрать '+6 and 'Подобрать ' or 'Взять '
+            if room<#cmd+4 then return end
+            return cmd..left..clipped(name,room-#cmd)..right..count..tail
+        end
+    end
+    if #action+#tail>n and E.field_suffix then
+        local name,marker=E.field_suffix(action,n-#tail)
+        action,tail=name,marker..tail
+    end
+    if #action+#tail>n and n-#tail<4 then return end
     if #action+#tail>n then
         action=action:gsub('^Выбрать приём — ','Приём — '):gsub('^Поговорить с ','Беседа с ')
     end
@@ -324,9 +455,10 @@ E.near_action=near
 
 local owners={
     His=1,Her=2,Its=3,['Его']=1,['Её']=2,['Ее']=2,
+    Your=4,Their=5,My=6,Our=7,['Ваш']=4,['Ваша']=4,['Ваше']=4,['Ваши']=4,['Их']=5,
 }
-local own={'Его','Её','Его'}
-local poss={'У него','У неё','У него'}
+local own={'his','her','its','your','their','my','our'}
+local poss={'У него','У неё','У него','У вас','У них','У меня','У нас'}
 local flow={
     dripping={'С ',' капает '},oozing={'Из ',' сочится '},gushing={'Из ',' хлещет '},
     leaking={'Из ',' вытекает '},spurting={'Из ',' бьёт струёй '},
@@ -342,6 +474,42 @@ for _,parts in ipairs({
 end
 local broken={broken=true,['сломан']=true,['сломана']=true,['сломано']=true,['сломаны']=true}
 local hurt={'повреждён','повреждена','повреждено','повреждены'}
+-- The health panel assembles predicates from adjective fragments.
+-- Inflect the verb for the body part, independently of the owner's sex.
+local states={
+    frozen={'замёрз','замёрзла','замёрзло','замёрзли'},
+    rotten={'сгнил','сгнила','сгнило','сгнили'},
+    spilled={'выпал','выпала','выпало','выпали'},
+}
+states['заморожен']=states.frozen
+local swelling={
+    swollen='опух',['slightly swollen']='слегка опух',['quite swollen']='заметно опух',
+    ['very swollen']='сильно опух',['heavily swollen']='сильно распух',['completely swollen']='распух',
+    ['слегка опух']='слегка опух',['раздут']='опух',['слегка распух']='слегка распух',
+    ['очень распух']='очень распух',['сильно распух']='сильно распух',['полностью распух']='распух',
+}
+for key,stem in pairs(swelling) do states[key]={stem,stem..'ла',stem..'ло',stem..'ли'} end
+local function condition(tail,person,compact,label,b,gen)
+    if tail=='has a compound fracture' or tail=='have compound fractures' then
+        if soft[label:match('([^ ]+)$')] then return end
+        local noun=tail=='have compound fractures' and 'открытые переломы ' or 'открытый перелом '
+        return (compact and G.cap(noun) or poss[person]..' '..noun)..gen
+    end
+    if tail=='fractured' then
+        local noun=b==4 and 'трещины ' or 'трещина '
+        local place=G.combat_limb and G.combat_limb(label,6) or G.inflect(label,6)
+        local prep=place:find('^в[нс]') and 'во ' or 'в '
+        if label=='лоб' then place,prep='лбу','во ' end
+        return (compact and G.cap(noun) or poss[person]..' '..noun)..prep..place
+    end
+    local forms=states[tail]
+    if not forms then return end
+    local all=tail=='completely swollen' or tail=='полностью распух'
+    local pred=forms[b]
+    if all then label=({'весь ','вся ','всё ','все '})[b]..label end
+    if compact then return G.cap(label)..' '..pred end
+    return poss[person]..' '..(all and label..' '..pred or pred..' '..label)
+end
 -- Match whole sentences, then require a real anatomical subject. In older
 -- saves the native translator sometimes translated only the possessive.
 local function wound(s,compact)
@@ -349,15 +517,25 @@ local function wound(s,compact)
     local person=owners[pron]
     if not person then return end
     for i in rest:gmatch('() ') do
-        local bp=rest:sub(1,i-1)
+        local raw=rest:sub(1,i-1)
+        local bp=G.d.gear_limb[raw] or raw
         local label,b=body(bp)
         if bp=='лёгкие' then label,b=bp,4 end
+        -- Combat also knows unsided limbs and smaller face parts. It
+        -- calls body() first, so keep this fallback here, outside body().
+        local from_combat=false
+        if not label and G.combat_limb then
+            label,b=G.combat_limb(bp)
+            from_combat=label~=nil
+        end
         if label and b and not liquids[label] then
             local tail=rest:sub(i+1):gsub('^is ',''):gsub('^are ','')
-            local gen=G.inflect(label,2)
+            local gen=from_combat and G.combat_limb(bp,2) or G.inflect(label,2)
             if tail=='gone' or tail=='missing' or tail=='отсутствует' or tail=='отсутствуют' then
                 return (compact and 'Нет ' or poss[person]..' нет ')..gen
             end
+            local state=condition(tail,person,compact,label,b,gen)
+            if state then return state end
             local verb,what=tail:match('^([^ ]+) (.+)$')
             local how=flow[verb]
             if how then
@@ -365,22 +543,36 @@ local function wound(s,compact)
                 if fluid then return how[1]..gen..how[2]..fluid end
             end
             local injury=G.d.injury[tail]
+            local lead=compact and G.cap(label) or G.cap(G.possessive(own[person],b,1))..' '..label
+            local cover=tail:match('^covered in (.+)$') or tail:match('^covered with (.+)$')
+                or tail:match('^покрытый with (.+)$')
+            if cover then
+                local function deposit(v)
+                    local title=G.winter_tile(v)
+                    if title then return G.inflect(title,5) end
+                    local raw=liquids[G.lower(v):gsub('^the ','')]
+                    if raw then return G.inflect(raw,5) end
+                end
+                local layer=G.gear_series(cover,deposit) or deposit(cover)
+                if layer then return lead..' '..({'покрыт','покрыта','покрыто','покрыты'})[b]..' '..layer end
+            end
+            local gender=person<=3 and person or 3
             if not injury and torso[bp] then
                 -- A previously rendered predicate may already use the wrong
                 -- number ("верх тела рассечены") or the old masculine form.
                 for _,pattern in pairs(G.d.injury) do
-                    if tail==G.render(pattern,person,4) or tail==G.render(pattern,person,1) then
+                    if tail==G.render(pattern,gender,4) or tail==G.render(pattern,gender,1) then
                         injury=pattern break
                     end
                 end
             end
             if broken[tail] and soft[label:match('([^ ]+)$')] and hurt[b] then
-                return (compact and G.cap(label) or own[person]..' '..label)..' '..hurt[b]
+                return lead..' '..hurt[b]
             end
             if injury then
-                local pred=G.render(injury,person,b)
-                if torso[bp] and not compact then return poss[person]..' '..pred..' '..label end
-                return (compact and G.cap(label) or own[person]..' '..label)..' '..pred
+                local pred=G.render(injury,gender,b)
+                if (torso[bp] or from_combat) and not compact then return poss[person]..' '..pred..' '..label end
+                return lead..' '..pred
             end
         end
     end
