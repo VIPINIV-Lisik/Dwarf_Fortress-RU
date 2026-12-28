@@ -29,6 +29,10 @@ define(impact,'плотный удар','fairly solid','довольно точ�
 define(impact,'прямой удар','square','квадрат')
 define(impact,'почти идеальный удар','very square','очень точный','почти прямой удар','почти идеальный удар')
 define(impact,'прямое попадание','direct hit','прямое попадание')
+local brief_risk={
+    ['Попасть просто']='Просто',['Очень легко попасть']='Очень легко',['Легко попасть']='Легко',
+    ['Обычная сложность']='Средне',['Непросто попасть']='Непросто',['Сложно попасть']='Сложно',
+}
 local function rating(s)
     local main,degree=s:match('^(.-), (.+)$')
     if not impact[degree] then return end
@@ -40,7 +44,7 @@ local function rating(s)
             local limit=49
             local mid=tempo=='' and '' or ' · '..tempo
             if #first+#mid+#tail+3>limit then
-                first=first:gsub(' попасть$',''):gsub('Обычная сложность','Средне')
+                first=brief_risk[first] or first
                 tail=tail:gsub('почти идеальный удар','почти идеально')
             end
             return first..mid..' · '..tail
@@ -53,35 +57,81 @@ local blows={
     ['пинаете']='Пинок',['режете']='Режущий удар',['хлещете']='Удар',
     ['колотить']='Удар',['рубить']='Рубящий удар',['резать']='Режущий удар',['колоть']='Укол',
     ['бить']='Удар',['бить кулаком']='Удар',['кусаете']='Укус',['жалите']='Укол',
+    ['пинать']='Пинок',['хватать']='Захват',['кусать']='Укус',['жалить']='Укол',
+    ['плеть']='Удар',['пощёчина']='Удар',
     strike='Удар',bash='Удар',punch='Удар',kick='Пинок',stab='Укол',hack='Рубящий удар',
-    slash='Режущий удар',bite='Укус',lash='Удар',pommel='Удар навершием',
+    slash='Режущий удар',bite='Укус',lash='Удар',pommel='Удар',
+    slap='Удар',snatch='Захват',sting='Укол',
+    ['snatch at']='Захват',['цапаете']='Захват',['хватаете']='Захват',
+    ['stab at']='Укол',['тычете']='Укол',stick='Укол',['втыкаете']='Укол',
+    gore='Удар',['бодаете']='Удар',claw='Режущий удар',['полосуете когтями']='Режущий удар',
+    slice='Режущий удар',scratch='Удар',['царапаете']='Удар',
+    drill='Удар',['сверлите']='Удар',saw='Удар',['пилите']='Удар',
+    peck='Удар',['клюёте']='Удар',pummel='Удар',hit='Удар',whip='Удар',pierce='Укол',['пронзаете']='Укол',
 }
-local limb={
-    ['правая кисть']='правой рукой',['левая кисть']='левой рукой',
-    ['правая ступня']='правой ногой',['левая ступня']='левой ногой',
+-- Name the action in the attack picker. In a defense description,
+-- "parry a blow with ..." still takes a noun and its own case.
+local actions={scratch='Царапнуть',['царапаете']='Царапнуть',drill='Сверлить',['сверлите']='Сверлить',
+    saw='Пилить',['пилите']='Пилить'}
+-- Quality and wear marks enclose the inflected noun. Requiring a matching
+-- closing sequence also keeps an ordinary final x inside the item name.
+local closing={['«']='»',['{']='}',['(']=')',['[']=']',['<']='>',['>']='<'}
+function G.combat_marks(s)
+    local core,pre,post,stack=G.gear_marks(s)
+    if pre~='' then return core,pre,post,stack end
+    local first=core:match('^[xX«{(<%[>%*%+%-%=]+')
+    if first then
+        local last=first:reverse():gsub('.',closing)
+        if core:sub(-#last)==last and #core>#first+#last then
+            return core:sub(#first+1,-#last-1),first,last,stack
+        end
+    end
+    return core,pre,post,stack
+end
+local function equipment(s,case,allow_label)
+    local core,pre,post,stack=G.combat_marks(s)
+    local body=G.combat_limb(core)
+    -- A material followed by a truncated word can look like a phrase
+    -- even when the noun is incomplete. Only inflect a recognized item.
+    local item=not body and (G.item_name(core) or G.supply_text(core))
+    local gear=item and G.combat_item(core,case)
+    if gear and not gear:find('[a-zA-Z]') then return pre..gear..post..stack end
+    local name=body or item or (allow_label and core)
+    if not name or name=='' or name:find('[a-zA-Z]') then return end
+    local label=case==5 and G.combat_instrument[name] or body and G.combat_limb(core,case) or G.inflect(name,case)
+    return pre..label..post..stack
+end
+-- Combat reports use "the shaft of his spear", while the attack menu
+-- uses "bash/shaft/spear". Both name the same striking surface.
+G.combat_face={
+    ['древко']='древком',['навершие']='навершием',['рукоять']='рукоятью',
+    ['плоская сторона']='плашмя',['flat of the blade']='плашмя',['остриё']='остриём',
+    ['лезвие']='лезвием',['клинок']='клинком',shaft='древком',haft='древком',pommel='навершием',
+    flat='плашмя',handle='рукоятью',hilt='рукоятью',tip='остриём',blade='клинком',edge='лезвием',
 }
-local function weapon(s,raw,limit)
+local function weapon(s,raw,limit,wrap)
     local verb,equip=s:match('^([^/]+)/(.+)$')
-    local action=blows[verb]
+    local action=actions[verb] or blows[verb]
     if not action then return end
-    if limb[equip] then return action..' '..limb[equip] end
     local face,item=equip:match('^([^/]+)/(.+)$')
+    if verb=='pommel' and not face then face='pommel' end
     local shown=item or equip
     -- The game truncates the text before adding the dot leaders. Expand
     -- only a matching prefix of this choice's actual weapon.
     if raw and #shown>=3 and #shown<#raw and raw:sub(1,#shown)==shown then shown=raw end
-    local name=G.item_name(shown) or E.body(shown)
-    if not name or name:find('[a-zA-Z]') then return end
-    local label
+    local endname
     if face then
-        local endname=({['древко']='древком',['навершие']='навершием',['рукоять']='рукоятью',
-            ['плоская сторона']='плашмя',shaft='древком',pommel='навершием',flat='плашмя'})[face]
+        endname=G.combat_face[face]
         if not endname then return end
-        label=action..' '..endname..' '..G.inflect(name,endname=='плашмя' and 5 or 2)
-    else label=action..' '..G.inflect(name,5) end
+    end
+    local name=equipment(shown,face and endname~='плашмя' and 2 or 5)
+    if not name then return end
+    local lead=action..(endname and ' '..endname or '')
+    local label=lead..' '..name
     if limit and #label>limit then
         label=label:gsub('^Удар навершием ','Навершием '):gsub('^Удар древком ','Древком ')
             :gsub('^Удар плашмя ','Плашмя '):gsub('^Режущий удар ','Разрез '):gsub('^Рубящий удар ','Рубка ')
+        if wrap and #label>limit and #lead<=limit then return lead,name end
     end
     return label
 end
@@ -98,15 +148,15 @@ end
 -- digit has a second, comma-separated parent (e.g. "палец, правая кисть").
 local function grip_part(s,case)
     if not s or s=='' then return end
+    s=s:gsub('^[Tt]he ','')
     local digit,parent=s:match('^(.-), (.+)$')
-    if digit and E.body(parent) then
-        digit=digit:gsub(' палец ноги$',' палец')
-        return G.inflect(digit,case)..' '..G.inflect(parent,2)
+    local whole=parent and G.combat_limb(parent)
+    if whole then
+        digit=(G.combat_limb(digit) or digit):gsub(' палец ноги$',' палец')
+        if digit:find('[a-zA-Z]') then return end
+        return G.inflect(digit,case)..' '..G.inflect(whole,2)
     end
-    local before,core,after=s:match('^([xX«%{%(<>%[%]%*%+%-%=]*)(.-)([xX»%}%)<>%[%]%*%+%-%=]*)$')
-    local word=E.body(core) or G.item_name(core) or core
-    if word:find('[a-zA-Z]') or word=='' then return end
-    return before..G.inflect(word,case)..after
+    return equipment(s,case,true)
 end
 local move={
     ['Хватать']='Схватить за ',['Grab']='Схватить за ',
@@ -115,13 +165,55 @@ local move={
     ['Запереть']='Заломить ',['Lock']='Заломить ',
     ['Щипок']='Ущипнуть за ',['Pinch']='Ущипнуть за ',
     ['Удушение']='Сдавить ',['Choke']='Сдавить ',
+    ['Душить']='Сдавить ',Strangle='Сдавить ',
+    ['Выбить']='Выдавить ',Gouge='Выдавить ',
+    ['Трясти']='Встряхнуть, удерживая за ',Shake='Встряхнуть, удерживая за ',
 }
+-- The native prefixes for releasing a joint lock and a normal hold overlap.
+-- Match the longer forms first, regardless of the ordering of Lua tables.
+local release_options={
+    {'Break joint lock of ','Разбить захват сустава ','Высвободить ',4,' из болевого захвата'},
+    {'Break choke of ','Разбить удушающий захват ','Высвободить ',4,' из удушающего захвата'},
+    {'Release joint lock of ','Освободить захват сустава ','Снять болевой захват с ',2},
+    {'Loosen joint lock of ','Ослабить захват сустава ','Ослабить болевой захват ',2},
+    {'Release choke of ','Освободить удушающий захват ','Снять удушающий захват с ',2},
+    {'Loosen choke of ','Ослабить удушающий захват ','Ослабить удушающий захват ',2},
+    {'Break grip of ','Разбить захват ','Высвободить ',4},
+    {'Release grip of ','Освободить захват ','Отпустить ',4},
+}
+local shared_items={
+    {'Gain possession of ','Захватывает ','Завладеть ',5},
+    {'Both holding ','Оба держат ','Оба держат ',4},
+    {'Sharing ','Делит ','Вместе держите ',4},
+}
+local function grip_status(s)
+    for _,row in ipairs(shared_items) do
+        local en,ru,label,c=table.unpack(row)
+        local prefix=s:sub(1,#en)==en and en or s:sub(1,#ru)==ru and ru
+        if prefix then
+            local gear=G.combat_gear(s:sub(1+#prefix),c)
+            if gear then return label..gear end
+            return
+        end
+    end
+    local yours=s:match('^Grabbed your (.+)$') or s:match('^Хватает ваш (.+)$')
+    local raw=yours or s:match('^Grabbed their (.+)$') or s:match('^Хватает их (.+)$')
+    if not raw then return end
+    local _,gender=G.combat_limb(raw:match('^[^,]+'))
+    local body=gender and grip_part(raw,1)
+    if body then
+        local name=yours and G.possessive('your',gender,1)..' '..body or body..' противника'
+        return 'В захвате — '..name
+    end
+end
 local function wrestle(s)
     local title=s:match('^Борьба (.+)$') or s:match('^Wrestle (.+)$')
-    if title then
-        local name=E.actor(title,5)
-        if name then return 'Борьба с '..name end
+    if title and G.combat_fighter(title) then
+        local name=G.combat_actor(title,5,true,true)
+        if name then return 'Борьба '..G.combat_with(name) end
     end
+    local status=grip_status(s)
+    if status then return status end
     local src=s:match('^Хватать with (.+)$') or s:match('^Grab with (.+)$')
     if src then
         local hand=grip_part(src,5)
@@ -135,6 +227,12 @@ local function wrestle(s)
         return
     end
     local left,right=s:match('^(.-) with (.+)$')
+    local joint=(left or s):match('^Break (.+)$') or (left or s):match('^Разбить (.+)$')
+    if joint and G.combat_limb(joint) then
+        local hand=right and grip_part(right,5)
+        if right and not hand then return end
+        return 'Сломать '..grip_part(joint,4)..(hand and ' ('..hand..')' or '')
+    end
     if left then
         local hand=grip_part(right,5)
         if not hand then return end
@@ -148,16 +246,29 @@ local function wrestle(s)
             end
         end
     end
-    local held,target=s:match('^Освободить захват (.-) on (.+)$')
-    if not held then held,target=s:match('^Release grip of (.-) on (.+)$') end
-    if held then
-        local hand,part=grip_part(held,5),grip_part(target,4)
-        if hand and part then return 'Отпустить '..part..' (захват '..hand..')' end
+    local held,target=s:match('^(.+) on (.+)$')
+    if not held then return end
+    for _,entry in ipairs(release_options) do
+        local en,ru,label,c,kind=table.unpack(entry)
+        local prefix=held:sub(1,#en)==en and en or held:sub(1,#ru)==ru and ru
+        if prefix then
+            local hand,part=grip_part(held:sub(#prefix+1),5),grip_part(target,c)
+            if hand and part then
+                local prefix=label:match('^(.* )с $')
+                local action=prefix and prefix..G.combat_with(part) or label..part
+                return action..(kind or '')..(c==4 and not kind and ' (захват ' or ' (')..hand..')'
+            end
+            return
+        end
     end
 end
 local defenses={
     ['Блок']='Блок',['Парирование']='Парирование',['Парировать']='Парирование',['Уклонение']='Уклонение',
     Dodge='Уклонение',Parry='Парирование',Block='Блок',
+}
+local evaded={
+    ['Удар']='удара',['Укол']='укола',['Пинок']='пинка',['Укус']='укуса',['Захват']='захвата',
+    ['Режущий удар']='режущего удара',['Рубящий удар']='рубящего удара',
 }
 local function defense(s)
     if s=='Атака you' or s=='Attacking you' then return 'Атакует вас' end
@@ -174,8 +285,13 @@ local function defense(s)
     if not blows[hit] or not defenses[verb] then return end
     local tool=grip_part(raw,5)
     if not tool then return end
-    local act=defenses[verb]=='Блок' and 'Блокировать ' or 'Парировать '
-    local label=act..G.uncap(blows[hit])..' '..tool
+    local label
+    if defenses[verb]=='Уклонение' then
+        label='Уклониться от '..evaded[blows[hit]]..' '..tool
+    else
+        local act=defenses[verb]=='Блок' and 'Блокировать ' or 'Парировать '
+        label=act..G.uncap(blows[hit])..' '..tool
+    end
     return G.rank_label(label,grade) or label..' ('..grade..')'
 end
 -- Leave the coloured attitude prefix and the action icon untouched.
@@ -184,7 +300,7 @@ local function opponent(x,y,n,text,paint)
     local prefix,name=row:match('^(.-: )(.+)$')
     name=name or row
     name=name:gsub('^[Tt]he ','')
-    local shown=E.actor(name,1)
+    local shown=G.combat_actor(name,1,false,true)
     if not shown and not row:find('The ',1,true) and not prefix then return end
     local offset=prefix and #prefix or 0
     if offset+#(shown or name)<=n then paint(x+offset,y,row:sub(offset+1),G.cap(shown or name)) end
@@ -202,17 +318,59 @@ end
 local function held_row(x,y,name,text,paint)
     if text(x,y,2)~='Вы' then return end
     local old=text(x+55,y,42):gsub(' +$','')
-    if G.lower(old:sub(-#name))~=G.lower(name) then return end
-    local part=old:sub(1,-#name-1):gsub('[Tt]he $',''):gsub(' +$','')
-    local label=E.actor(name,1) or name
-    label=label:match('%(([^()]+)%)$') or G.cap(label)
-    local value=(grip_part(part,1) or part)..' — '..label
-    if #value>42 then value=part..' — '..label end
+    if old:find(' — ',1,true) then return end
+    local actor=G.combat_actor(name,1,false,true) or name
+    local personal=actor:match('%(([^()]+)%)$')
+    local label=personal or G.cap(actor)
+    local part
+    if G.lower(old:sub(-#name))==G.lower(name) then
+        local field=old:sub(1,-#name-1)
+        part=field:gsub('[Tt]he $',''):gsub(' +$','')
+        -- A left-aligned body part can overwrite the start of the article.
+        if #old==42 and field:sub(-1)==' ' and not G.combat_limb(part) then
+            local body=part:match('^(.-)he$') or part:match('^(.-)e$')
+            if body and G.combat_limb(body) then part=body end
+        end
+    end
+    -- If the body overwrote the title, its final letter can even coincide
+    -- with the start of the title. Require a complete limb and the visible
+    -- suffix of the heading. A translated title retains the personal name.
+    if #old==42 and personal and not (part and G.combat_limb(part)) then
+        local expected=name:find('^со? ') and name:sub(-1)==')' and personal or name
+        local lower=G.lower(expected)
+        if G.lower(old:sub(-5))==lower:sub(-5) then
+            for n=37,1,-1 do
+                local length=math.min(42-n,#expected)
+                if G.lower(old:sub(-length))==lower:sub(-length) then
+                    local body=old:sub(1,n)
+                    if G.combat_limb(body) then part=body break end
+                end
+            end
+        end
+    end
+    if not part then return end
+    local body=grip_part(part,1) or part
+    local value=body..' — '..label
+    if #value>42 then
+        if #body<=42 and #label<=40 and not text(x+55,y+1,42):find('%S') then
+            paint(x+55,y+1,string.rep(' ',#label+2),'— '..label,x+55,y)
+            value=body
+        else value=part..' — '..label end
+    end
     if #value<=42 then paint(x+55,y,old,value) end
 end
-local function wrestle_draw(a,x,h,text,paint)
+-- Each wrestling option occupies three rows. Keep the tool in one
+-- piece below a long action, without touching either neighbouring icon.
+local function grip_lines(label,limit)
+    if #label<=limit then return label end
+    local action,tool=label:match('^(.-) (%b())$')
+    if action and #action<=limit and #tool<=limit then return action,tool end
+    local rows=G.wrap(label,limit)
+    if #rows==2 and rows[1]..' '..rows[2]==label then return rows[1],rows[2] end
+end
+local function wrestle_draw(a,x,h,text,paint,bottom)
     local head,title,heading
-    for y=h-8,math.max(1,h-90),-1 do
+    for y=h-8,math.max(1,h-90,(bottom or 0)+1),-1 do
         if text(x,y,1)=='Б' then
             local line=text(x,y,90):gsub(' +$','')
             title=line:match('^Борьба (.+)$')
@@ -241,9 +399,16 @@ local function wrestle_draw(a,x,h,text,paint)
         local code=df.interface_key['OPTION'..i]
         local key=code and dfhack.screen.getKeyDisplay(code) or ''
         local row=text(x+8,y,89):gsub(' +$','')
-        local label=G.trim(row)
+        local full=G.trim(row)
+        local label=full
         if #key>0 and label:sub(1,#key)==key then label=G.trim(label:sub(#key+1)) end
         local new,item,short=wrestle(label)
+        -- A native label can overwrite its own key. "B" may be the
+        -- first letter of "Break", not a separate choice binding.
+        if not new and label~=full then
+            label=full
+            new,item,short=wrestle(label)
+        end
         if not item or (hand and hand~=item) then same=false end
         hand=item
         rows[i]={y=y,key=key,src=row,at=x+8+#row-#label,full=new,short=short}
@@ -259,9 +424,12 @@ local function wrestle_draw(a,x,h,text,paint)
         local new=common and r.short or r.full
         if new and #key<=7 then
             local gap=math.max(5,#key+1)
-            if #new+gap<=83 then
+            local label,tool=grip_lines(new,83-gap)
+            local next_x=x+8+gap
+            if label and (not tool or not text(next_x,y+1,83-gap):find('%S')) then
                 local p=dfhack.screen.readTile(r.at,y,false)
-                paint(x+8,y,r.src,string.rep(' ',gap)..new,r.at,y)
+                if tool then paint(next_x,y+1,string.rep(' ',#tool),tool,r.at,y) end
+                paint(x+8,y,r.src,string.rep(' ',gap)..label,r.at,y)
                 if p and key~='' then
                     dfhack.screen.paintString({fg=2,bg=p.bg,bold=true},x+7+gap-#key,y,key,false)
                 end
@@ -301,22 +469,31 @@ local function projectile_choice(s,native,limit)
     for _,v in ipairs(projectile_verbs) do
         if s:sub(1,#v[1])==v[1] then
             local raw=complete_target(s:sub(1+#v[1]):gsub('^в ',''),native):gsub('^[Tt]he ','')
-            local noun=E.actor(raw,4)
-            if not noun and G.cases[G.uncap(raw)] then noun=G.inflect(G.uncap(raw),4) end
+            local noun=G.combat_actor(raw,4,true,true)
+            if not noun and native and G.lower(raw)==G.lower(native) then noun=raw end
             if not noun and raw:find('[a-zA-Z]') then return end
             -- The careful and quick actions for a given target should use
             -- the same level of detail even with a long attitude prefix.
-            local longest=v[2]:gsub('^Быстро ','Прицельно ')
-            if noun and #longest+#noun<=limit then return v[2]..noun end
-            local person=E.actor(raw,1) or raw
+            local lead=noun and noun:find('^вз') and v[2]:gsub(' в $',' во ') or v[2]
+            local longest=lead:gsub('^Быстро ','Прицельно ')
+            if noun and #longest+#noun<=limit then return lead..noun end
+            local person=G.combat_actor(raw,1,false,true) or raw
             local title,lead=v[3],'Прицельно'
             if v[2]:find('выстрелить',1,true) and (title=='Быстро' or title=='Прицельно') then
                 title=title=='Быстро' and 'Быстрый выстрел' or 'Прицельный выстрел'
                 lead='Прицельный выстрел'
             end
-            if #lead+3+#person>limit then person=person:match('%(([^()]+)%)$') or person end
+            if #lead+3+#person>limit then
+                local role,name=person:match('^(.-) %(([^()]+)%)$')
+                if name then person=name..(role:match(' %d+$') or '') end
+            end
+            if #lead+3+#person>limit then title=v[3] end
             local label=title..' — '..person
-            if #label>limit then label=label:sub(1,limit-3)..'...' end
+            if #label>limit then
+                local number=person:match(' %d+$') or ''
+                if limit<=#number+3 then return end
+                label=label:sub(1,limit-3-#number)..'...'..number
+            end
             return label
         end
     end
@@ -388,14 +565,16 @@ local function draw(mi,scr,w,h,text,paint)
     local a=mi.adventure.attack
     if not a.open or mi.view_sheets.open or w<108 or h<32
         or not dfhack.gui.matchFocusString('dungeonmode/Attack',scr) then return end
-    -- The first wrestling lesson and the confirmation stay on screen
-    -- together. Translate only the question below the visible lesson.
+    -- Require the lesson's own title and bottom button. Never search for
+    -- wrestling headers or bindings inside the panel.
+    local bottom
     if mi.help.open then
-        local bottom=a.mode==1 and G.popup_limit(w,h,text,'wrestle')
+        if a.mode~=1 and a.mode~=8 and a.mode~=9 then return end
+        bottom=G.popup_limit(w,h,text,'wrestle')
         if not bottom or h-9<=bottom then return end
     end
     local x=math.floor(w/2)-49
-    if a.mode==8 or a.mode==9 then return wrestle_draw(a,x,h,text,paint) end
+    if a.mode==8 or a.mode==9 then return wrestle_draw(a,x,h,text,paint,bottom) end
     if a.mode==0 then
         for y=h-13,math.max(1,h-5-8*#a.unit_choice),-8 do
             opponent(x+14,y,78,text,paint)
@@ -447,13 +626,17 @@ local function draw(mi,scr,w,h,text,paint)
             local length=#label+#dots
             if new and #new<=#raw and length>=24 then
                 paint(x+5+length,y,old,new)
-                local name
+                local name,second
                 if a.mode==3 then name=E.body(label) or (label:find(', ',1,true) and grip_part(label,1))
                 elseif label:find('/',1,true) then
                     local full=#dots==2 and attack_item(a,row) or nil
-                    name=weapon(label,full,length-2)
+                    name,second=weapon(label,full,length-2,true)
                 end
-                if name and #name<length-1 and name~=label then
+                -- Keep the complete marked item together below the action.
+                -- The modifier at x+93 and neighbouring rows belong to DF.
+                if name and #name<length-1 and name~=label
+                    and (not second or (#second<=88 and not text(x+5,y+1,88):find('%S'))) then
+                    if second then paint(x+5,y+1,string.rep(' ',#second),second,x+5,y) end
                     paint(x+5,y,label..dots,name..string.rep('·',length-#name))
                 end
             end
