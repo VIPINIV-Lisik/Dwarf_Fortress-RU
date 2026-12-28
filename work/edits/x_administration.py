@@ -19,7 +19,7 @@ def apply(t):
         'Cannot assign work details': 'Нельзя включить в бригаду',
         'No assigned rooms': 'Нет закреплённых комнат',
         'No dedicated workshop assignments': 'Нет закреплённых мастерских',
-        'No location assignments': 'Нет обязанностей в заведениях',
+        'No location assignments': 'Нет назначений',
         'No assigned or assignable work animals': 'Нет ни закреплённых, ни свободных рабочих животных',
         'Cannot assign work animals': 'Нельзя закрепить рабочее животное',
         'This item is a tool assigned by a work detail.': 'Инструмент выдан для работы в бригаде.',

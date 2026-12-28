@@ -27,7 +27,10 @@ def apply(t):
                 t.change(r,i,v,'C','sweetbread')
     t.lines("""Undyed|Неокрашенные
 Weapons/trap comps|Оружие, части ловушек
-Furniture/siege ammo|Мебель и осад. снаряды
+Furniture/siege ammo|Мебель, осад. снаряды
+Click an icon to add a new zone.|Чтобы добавить зону, нажмите значок.
+Children do chores|Дети помогают дома
+Children don't do chores|Дети не помогают дома
 large pots/food storage|большие горшки и ёмкости для еды
 Click an icon to set stockpile type.|Выберите тип склада.
 Warning: stockpile has no type.|У склада пока нет типа.
@@ -114,9 +117,18 @@ Forbidding of death objects occurs at time of death.|Запрет на вещи 
         label('Workers save '+en,'Сохранять '+ru)
         label('Workers dump '+en,'Выбрасывать '+ru)
     for en,ru in {'your death items':'вещи павших жителей','other death items':'вещи погибших чужаков','used ammunition':'использованные боеприпасы','toppled building items':'обломки построек','cages from sprung traps':'клетки из сработавших ловушек','your dead':'тела погибших жителей','other non-hunted dead':'чужие тела, кроме охотничьей добычи'}.items():
-        label('Claim '+('other dead' if en=='other non-hunted dead' else en),'Разрешить забирать '+ru)
-        label('Forbid '+en,'Запретить забирать '+ru)
-        label('Forbid '+en+' during sieges','При осаде запрещать забирать '+ru)
+        other = en == 'other non-hunted dead'
+        label('Claim '+('other dead' if other else en),('Брать ' if other else 'Разрешить забирать ')+ru)
+        label('Forbid '+en,('Не брать ' if other else 'Запретить забирать ')+ru)
+        # Only 48 cells remain to the right of the switch.
+        if other:
+            siege = 'В осаду не брать чужие тела, кроме добытой дичи'
+        elif en=='cages from sprung traps':
+            siege = 'В осаду не брать '+ru
+        else:
+            siege = 'При осаде не брать '+ru
+        assert len(siege)<=48, siege
+        label('Forbid '+en+' during sieges',siege)
     for en,ru in {'floor/wall cleaning':'уборку полов и стен','trap cleaning':'чистку ловушек','trap rearming':'перезарядку ловушек'}.items():
         label('Allow '+en,'Разрешить '+ru)
         label('Forbid '+en,'Запретить '+ru)

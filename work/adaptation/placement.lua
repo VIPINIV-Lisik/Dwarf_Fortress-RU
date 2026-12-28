@@ -40,6 +40,10 @@ local function plate(req,raws,w,h,text,paint)
     if w<80 or h<42 then return end
     local flags=req.plate_info.flags
     local x=w-76
+    if text(x+4,14,7)=='Вагонет' then
+        local label=text(x+4,14,9)
+        paint(x+4,14,label=='Вагонетка' and label or 'Вагонет','Вагон.')
+    end
     if flags.track and text(x+4,15,5)=='Масса' and text(x+24,15,2)=='to' then
         -- 0xE2 is the game's weight symbol (capital gamma) in CP437 but
         -- Russian т in CP866. Use the matching Г glyph in these two fields.
@@ -370,6 +374,40 @@ local function recenter_labels(w,h,text,paint)
     end
 end
 
-return {placement_draw=draw,plate_range=bounds,plate_labels=plate,building_keys=building_keys,
+-- These labels share dictionary keys with other screens. Only repaint a
+-- complete match in its native slot, leaving other uses and hotkeys alone.
+local function compact_labels(scr,w,h,text,paint)
+    if w<128 or h<37 then return end
+    local function replace(x,y,old,new)
+        if text(x,y,#old)==old then paint(x,y,old,new) end
+    end
+    local focus=dfhack.gui.matchFocusString
+    if focus('title/Default',scr) then
+        for y=h-30,h-26 do
+            replace(w//2+23,y,'Готово',' ОК')
+        end
+    elseif focus('dwarfmode/Info/LABOR/WORK_DETAILS/Details',scr) then
+        replace(38,11,'Готово',' ОК')
+        replace(38,13,'Готово',' ОК')
+    elseif focus('dwarfmode/ViewSheets/UNIT',scr) then
+        replace(w-76,15,'Здоровье','Здор.')
+        if focus('dwarfmode/ViewSheets/UNIT/Personality',scr) then
+            replace(w-61,17,'Потребности','Нужды')
+        elseif focus('dwarfmode/ViewSheets/UNIT/Thoughts',scr) then
+            replace(w-77,17,'Воспоминания','Память')
+        elseif focus('dwarfmode/ViewSheets/UNIT/Labor',scr) then
+            replace(w-56,17,'Рабочие животные','Животные')
+        elseif focus('dwarfmode/ViewSheets/UNIT/Overview',scr) then
+            -- The portrait can hide the first two letters of the idle status.
+            local start=text(w-87,9,14):find('Без задания',1,true)
+            if start then
+                local x=w-88+start
+                local left=math.max(w-84,x+2)
+                paint(x,9,'Без задания',string.rep(' ',left-x)..'Нет дел')
+            end
+        end
+    end
+end
+return {compact_labels=compact_labels,placement_draw=draw,plate_range=bounds,plate_labels=plate,building_keys=building_keys,
     recenter_labels=recenter_labels,pick_fitting=pick_fitting,access_panel=access,building_menu=building_menu}
 end

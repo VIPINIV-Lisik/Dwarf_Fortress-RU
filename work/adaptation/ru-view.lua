@@ -755,6 +755,9 @@ local function draw()
     end
     if mi.name_creator.open then names(mi.name_creator,w,h) return end
     local scr=dfhack.gui.getCurViewscreen(true)
+    if not mi.help.open and (mi.view_sheets.open or mi.info.open or dfhack.gui.matchFocusString('title/Default',scr)) then
+        handlers.compact_labels(scr,w,h,text,paint)
+    end
     if dfhack.gui.matchFocusString('legends',scr) then handlers.legend_list(scr,w,h,text,paint) return end
     if dfhack.gui.matchFocusString('new_region/Basic',scr) then creation_menu(w,h) return end
     if dfhack.gui.matchFocusString('new_region/Advanced',scr) then
@@ -879,7 +882,8 @@ local function visible()
     end
     if mi.hotkey.open then return true end
     local scr=dfhack.gui.getCurViewscreen(true)
-    if dfhack.gui.matchFocusString('new_region',scr)
+    if dfhack.gui.matchFocusString('title/Default',scr)
+        or dfhack.gui.matchFocusString('new_region',scr)
         or dfhack.gui.matchFocusString('legends',scr)
         or dfhack.gui.matchFocusString('setupdwarfgame',scr)
         or dfhack.gui.matchFocusString('choose_start_site',scr) then return true end

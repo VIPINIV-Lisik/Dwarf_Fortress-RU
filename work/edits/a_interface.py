@@ -36,6 +36,8 @@ Retirement|Отставка
 Retire at this location (or rest a while)|Осесть здесь или немного отдохнуть
 Retire the fortress (for the time being)|На время оставить крепость
 Abandon the fortress to ruin|Бросить крепость на произвол судьбы
+Abandon|Бросить
+Delayed repeat|Повтор с паузой
 Your fortress has settled into the rhythm of day-to-day living, beyond your meticulous concern.|Жизнь в крепости вошла в привычную колею. Теперь жители управятся и без вашей опеки.
 Quit|Выход
 Portable mode|Переносной режим
@@ -74,7 +76,7 @@ Maximum interface percentage (not counting minimap/elevation)|Ширина ин�
 Change it to [SOUND:YES] for audio.|Чтобы включить звук, задайте [SOUND:YES].
 Check data/init/init_default.txt and prefs/init.txt for [SOUND:NO] or similar.|Проверьте настройку [SOUND:NO] в data/init/init_default.txt и prefs/init.txt.
 Created By|Создатели игры
-This version of DF uses SDL: Simple DirectMedia Layer,|В игре используются библиотеки SDL (Simple DirectMedia Layer),
+This version of DF uses SDL: Simple DirectMedia Layer,|Игра использует SDL (Simple DirectMedia Layer),
 See the SDL folder for license information.|Условия лицензии находятся в папке SDL.
 Artwork|Художники
 Audio Director|Звукорежиссёр
@@ -102,7 +104,7 @@ You've finally got your equipment together, such as it is.  Now it's time for ac
   A foolhardy soul might try to rescue the |  Если хватит отваги, попробуйте спасти 
   Perhaps some of your friends here can remind you.|  Может, кто-нибудь из местных друзей вам напомнит.
   Perhaps some of your friends here have ideas.|  Спросите у друзей. Вдруг они что-нибудь подскажут?
-Export XML|Экспорт в XML
+Export XML|Экспорт XML
 Chronicles by age|Летописи по эпохам
 Never Married|Браков не было
 No Children|Детей нет

@@ -132,7 +132,7 @@ def apply(t):
         'Select filter box': 'перейти в поле поиска',
     }.items():
         edit('Main: '+key, 'Крепость — '+label)
-    edit('Add new recenter location', 'Добавить точку быстрого перехода')
+    edit('Add new recenter location', 'Добавить точку перехода')
     edit('Unnamed recenter location', 'Точка без названия')
 
     # These are labels for individual construction shortcuts. The input

@@ -9,12 +9,14 @@ LABELS={
     'Hear eloquence':'Слушать ораторов',
     'See great beast':'Видеть могучих зверей',
 }
-LEVELS={
+# The saved screens predate the change to fit a 17-cell column.
+ARCHIVED_LEVELS={
     'Slight Need':'Слабая потребность',
     'Moderate Need':'Умеренная потребность',
     'Strong Need':'Сильная потребность',
     'Intense Need':'Острая потребность',
 }
+LEVELS={key: label.replace('потребность', 'нужда') for key, label in ARCHIVED_LEVELS.items()}
 
 
 def words():
@@ -24,6 +26,7 @@ def words():
         for key,want in {**LABELS,**LEVELS}.items():
             if table.get(key)!=want:errors.append((source,key,table.get(key),want))
     assert all(len(k)<22 for k in LABELS.values())
+    assert all(len(v)<=17 for v in LEVELS.values())
     print('Character need labels',len(LABELS),'levels',len(LEVELS),'failures',len(errors))
     assert not errors,errors[:3]
     return table
@@ -73,7 +76,8 @@ def overview(trial,table,sample=False):
             text=page[y][x+22:].strip()
             test.expect(int(index)==i and level.isdigit(),tag,'need order',i,index,code)
             test.expect(name and name==table.get(key) and page[y][x+21]==' ',tag,'name',i,symbol,name,table.get(key))
-            test.expect(int(level) in intensities and text==LEVELS[intensities[int(level)]],tag,'strength',i,text,level)
+            captions=ARCHIVED_LEVELS if trial.startswith('advUIRelease110') else LEVELS
+            test.expect(int(level) in intensities and text==captions[intensities[int(level)]],tag,'strength',i,text,level)
             names.add(name)
             levels.add(level)
             test.stats['entries']+=1

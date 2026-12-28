@@ -551,7 +551,7 @@ def labels():
     assert ui['Shift+Numpad Enter'] == 'Shift+Enter (цифр.)'
     assert ui['Numpad Enter'] == 'Enter (цифр.)'
     for table in (ui, exe):
-        assert table['Export XML'] == 'Экспорт в XML'
+        assert table['Export XML'] == 'Экспорт XML'
         assert table['Dwarf Fortress'] == 'Dwarf Fortress'
         assert table['Welcome to Dwarf Fortress'] == 'Добро пожаловать в Dwarf Fortress'
     print('P6-01..04: numeric ranges, Enter, XML and product name OK')

@@ -10,10 +10,10 @@ Randomize personality|Случайный характер
 Accept personality|Принять характер
 Your personality facets might be restricted based on your creature type.|Некоторые черты характера зависят от вида существа.
  denotes the default cultural value.| — принятое в этой культуре значение.
-Slight Need|Слабая потребность
-Moderate Need|Умеренная потребность
-Strong Need|Сильная потребность
-Intense Need|Острая потребность
+Slight Need|Слабая нужда
+Moderate Need|Умеренная нужда
+Strong Need|Сильная нужда
+Intense Need|Острая нужда
 Certain shapes and colors might not occur without full randomization.|Некоторые черты и цвета встречаются только при полностью случайном выборе.
 Note: This character's appearance is governed by local population information.|Внешность героя зависит от того, как выглядят местные жители.
 Fully randomize appearance, without respecting population information|Случайная внешность без учёта происхождения

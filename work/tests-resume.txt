@@ -1,6 +1,7 @@
 test_grammar.py
 test_creature_cases.py
 test_cover_names.py
+test_115_labels.py
 test_music.py check
 test_theatre.py theatre1 theatreBig1 theatreBig2
 test_items.py

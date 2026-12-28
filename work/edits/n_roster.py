@@ -17,7 +17,7 @@ Building track stops is recommended!|Здесь стоит построить п
 Track stop|Путевой упор
 Track Stop|Путевой упор
 Loading vehicles...|Загрузка вагонеток...
-(Vehicle moved to next stop if any condition triggered.)|Для отправления достаточно выполнить одно из условий.
+(Vehicle moved to next stop if any condition triggered.)|Достаточно одного.
 Minecart rollers can vary in length.|Длину роликового конвейера можно менять.
 Remove assignment|Снять назначение
 No relevant skills|Нет подходящих навыков

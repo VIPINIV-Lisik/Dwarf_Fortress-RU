@@ -36,6 +36,13 @@ local function draw(mi,scr,w,h,text,paint)
     local a=mi.hauling_stop_conditions
     if w<132 or h<37 or not a.open or mi.help.open then return end
     if not dfhack.gui.matchFocusString('dwarfmode/HaulingStopConditions',scr) then return end
+    -- Leave the short dictionary caption in place beside the Done button
+    -- when the full hint cannot fit between columns 62 and w-48.
+    local hint='Для отправления хватит одного условия.'
+    local short='Достаточно одного.'
+    if 62+#hint<=w-47 and text(62,7,#short)==short then
+        paint(62,7,short,hint)
+    end
     local route=find(df.global.plotinfo.hauling.routes,a.route_id)
     local stop=route and find(route.stops,a.stop_id)
     if not stop then return end
