@@ -4,6 +4,11 @@ return function(G)
 local orders={}
 local by_filter={}
 local function fold(s) return (G.lower(s):gsub('ё','е')) end
+-- Once a display label is ambiguous, keep it ambiguous even on repetition.
+local function remember(index,key,title)
+    if index[key]~=nil and index[key]~=title then index[key]=false
+    else index[key]=title end
+end
 local catalog={}
 local function key(t)
     return table.concat({t.job_type,t.reaction_name,t.item_type,t.item_subtype,t.mat_type,t.mat_index},'/')
@@ -13,15 +18,18 @@ for l in f:lines() do
     local k,v=l:gsub('\r$',''):match('^([^\t]+)\t([^\t]+)$')
     if k then
         orders[k]=v
-        local s=fold(k)
-        if by_filter[s]~=nil and by_filter[s]~=v then by_filter[s]=false
-        else by_filter[s]=v end
+        remember(by_filter,fold(k),v)
     end
 end
 f:close()
+-- A report can differ from its menu entry by case or е/ё. Only share a
+-- normalised label when all matching catalogue entries have the same title.
+local function regular(src)
+    return orders[src] or by_filter[fold(src)] or nil
+end
 local function translated(src,token)
-    if orders[src] then return orders[src] end
     if token:find('^MAKE_ENT%d+ IN') and G.music_job then return G.music_job(src) end
+    return regular(src)
 end
 -- DF stores a report with e.g. "деревянный бочка", but its graphics
 -- hook can agree the adjective before the same report reaches the screen.
@@ -35,18 +43,60 @@ local function display_order(src)
             local raw=key:match('^Изготовить: (.+)$')
             local item=raw and G.item_name(raw)
             if item and item~=raw then
-                local alias=fold('Изготовить: '..item)
-                if agreed[alias]~=nil and agreed[alias]~=value then agreed[alias]=false
-                else agreed[alias]=value end
+                remember(agreed,fold('Изготовить: '..item),value)
             end
         end
     end
     return agreed[fold(src)] or nil
 end
-G.report_order=function(src)
-    return orders[src] or orders[G.cap(src)] or orders[G.uncap(src)] or display_order(src)
+-- Announcements have no reaction ID. Build a read-only index of the
+-- current world's generated recipes, including the two display orders
+-- ("make NAME keyboard" and "Изготовить: клавиатура NAME"). Never infer
+-- an instrument from an unknown English word or a truncated caption.
+local generated,components
+local function index_recipes()
+    if generated then return true end
+    local world=df and df.global and df.global.world
+    local raws=world and world.raws
+    local list=raws and raws.reactions and raws.reactions.reactions
+    if not list or #list==0 then return end
+    generated,components={},{}
+    local prefixes={make='изготовить: ',assemble='собирать ',forge='ковать '}
+    for i=0,#list-1 do
+        local r=list[i]
+        if r.code:match('^MAKE_ENT%d+ IN') then
+            local raw=G.lower(r.name)
+            local caption=G.music_job(raw)
+            local verb,what=raw:match('^([^ ]+) (.+)$')
+            local prefix=prefixes[verb]
+            if caption and prefix then
+                remember(generated,raw,caption)
+                remember(generated,prefix..what,caption)
+                local name,token=what:match('^([^ ]+) (.+)$')
+                local part=G.music_part(token)
+                if part then
+                    remember(generated,prefix..token..' '..name,caption)
+                    remember(generated,prefix..part.n..' '..name,caption)
+                    remember(generated,prefix..name..' '..part.n,caption)
+                    components[name]=components[name] or {}
+                    components[name][part.base or part]=true
+                end
+            end
+        end
+    end
+    return true
 end
-G.shop_order=function(src) return by_filter[src] or by_filter[fold(src)] or display_order(src) end
+function G.recipe_component(name,part)
+    if index_recipes() then
+        return components[name]~=nil and components[name][part.base or part]==true
+    end
+end
+G.report_order=function(src)
+    local title=regular(src) or display_order(src)
+    if title then return title end
+    if index_recipes() then return generated[G.lower(src)] or nil end
+end
+G.shop_order=function(src) return regular(src) or display_order(src) end
 local offset=0
 local count=0
 local function row(t)
@@ -79,7 +129,8 @@ local function order_text(t,str)
         end
         return G.music_job(str:gsub('Изготовить: ','Make '):gsub('^Ковать ','Forge '))
     end
-    if orders[str] then return orders[str] end
+    local title=regular(str)
+    if title then return title end
     if t and str:sub(-3)=='...' then
         local k=key(t)
         local record=catalog[k]
@@ -129,10 +180,16 @@ local type_labels={
     ['Инструмент']='Инструменты',
 }
 local irregular={bodies='body',plectra='plectrum'}
+function G.order_part(word)
+    -- The regular plural aliases in music_part only add an English 's'.
+    -- Reuse the same plural record via the Russian name for irregular forms.
+    local base=irregular[word] and G.music_part(irregular[word])
+    return G.music_part(base and base.mp or word)
+end
 local function music_piece(s)
     local inst,word=s:match('^([^ ]+) ([a-z][a-z %-]+)$')
     if not inst then return end
-    local part=G.music_part(irregular[word] or word)
+    local part=G.order_part(word)
     if not part then return end
     return (part.base or part).mp..' для '..G.quoted_instrument(G.uncap(inst))
 end
@@ -353,12 +410,23 @@ local function description(s,c)
         local b=rest:find(' для «',1,true) or (#rest+1)
         s=prefix..rest:sub(1,b-1)..material..rest:sub(b)
     end
+    if s:find('[a-zA-Z]') then
+        local label=G.condition_item(s)
+        if label then return label end
+    end
     return s
 end
+local comparisons={
+    ['at least']='не меньше',['at most']='не больше',['less than']='меньше',
+    ['greater than']='больше',['more than']='больше',exactly='ровно',
+    ['equal to']='ровно',['not equal to']='не',['not']='не',
+}
 local function condition_line(old,c)
     local new=old:gsub('^Amount of ','Что считать — '):gsub('^available is ','В наличии ')
     local obj=new:match('^Что считать — (.+)$')
     if obj then new='Что считать — '..description(obj,c) end
+    local operator,amount=new:match('^В наличии (.+) (%d+)$')
+    if comparisons[operator] then new='В наличии '..comparisons[operator]..' '..amount end
     new=new:gsub('^В наличии не (%d+)$','Количество не равно %1')
     if old~=new then return new end
 end
@@ -473,6 +541,9 @@ end
 return {order_show=menu,order_title=translated,order_text=order_text,order_clear=function() offset=0 count=0 end,
     conditions_draw=conditions_draw,limit_draw=limit_draw,workshop_limit=workshop_limit,condition_line=condition_line,
     condition_option=option,condition_filter=condition_filter,
-    catalog_clear=function() catalog={} material_keys=nil selected=nil query=nil end}
+    catalog_clear=function()
+        catalog={} material_keys=nil selected=nil query=nil
+        generated=nil components=nil
+    end}
 end
 

@@ -47,6 +47,46 @@ for row in f:lines() do
     elseif terms[kind] then terms[kind][en]=ru end
 end
 f:close()
+-- A figure with a spouse title is a single link. The older parser can
+-- turn the second article into a comma before the label reaches us.
+local function partner(head,race)
+    local forms={}
+    for i=1,6 do forms[i]=G.inflect('супруг',i)..' '..terms.role[race][2] end
+    local key=head..' of the '..race
+    terms.role[key]=forms
+    local list=roles[head] or {}
+    for _,middle in ipairs({' of the ',' of, ',' of '}) do
+        list[#list+1]={middle..race,forms,key}
+    end
+    roles[head]=list
+end
+partner('mate','shadow troll')
+partner('spouse','vile ogress')
+partner('mate','wicked hag')
+terms.lineage.folly={}
+for i=1,6 do terms.lineage.folly[i]=G.inflect('безумие',i)..' {1}' end
+local function alternate(key,forms)
+    local head,rest=key:match("^([a-z']+)(.*)$")
+    terms.role[key]=forms
+    roles[head]=roles[head] or {}
+    table.insert(roles[head],{rest,forms,key})
+end
+local soldiers,folly={},{}
+for i,form in ipairs(terms.lineage.soldier) do soldiers[i]=form:gsub('{1}','ночи') end
+for i,form in ipairs(terms.lineage.folly) do folly[i]=form:gsub('{1}','ночи') end
+alternate('folly of night',folly)
+alternate('monitor demon',{'демон-варан','демона-варана','демону-варану','демона-варана','демоном-вараном','демоне-варане'})
+alternate('donkey monster',{'чудовище-осёл','чудовища-осла','чудовищу-ослу','чудовище-осла','чудовищем-ослом','чудовище-осле'})
+alternate('winged monster',{'крылатое чудовище','крылатого чудовища','крылатому чудовищу',
+    'крылатое чудовище','крылатым чудовищем','крылатом чудовище'})
+for kind,animal in pairs({civet={'виверру','виверры'},bison={'бизона','бизона'},anteater={'муравьеда','муравьеда'}}) do
+    terms.curse[kind..'-like monster']='оборотня-'..animal[1]
+    terms.curse[kind..' monster curse']='проклятие оборотня-'..animal[2]
+end
+alternate("night's soldier",soldiers)
+alternate("night's monster",terms.role['night monster'])
+alternate("night's creature",terms.role['night creature'])
+alternate('nightmare of night',terms.role["night's nightmare"])
 for _,list in pairs(roles) do table.sort(list,function(a,b) return #a[1]>#b[1] end) end
 
 local races={}
@@ -84,7 +124,7 @@ local function created(s,lead)
     end
     if not prefix then prefix,body=s:match('^([^,«»"]+, "[^"]+", %([^%)]+%) )(.+)$') end
     if not prefix then prefix,body=s:match('^([^,«»"]+, "[^"]+", )(.+)$') end
-    if not prefix then prefix,body=s:match('^([^,«»":%.]+, )([^,]+,?)$') end
+    if not prefix then prefix,body=s:match('^([^,«»":%.]+, )([^,]+,?) *$') end
     if not prefix then prefix,body=s:match('^([^,«»":%.]+ — )(.+%. .+)$') end
     if not prefix then prefix,body='',s end
     local owner,tail,kind,rest=body:match("^([A-Z][^ ,%.!%?«»\"']+)'s("..russian..") ([a-z]+)(.*)$")
@@ -93,7 +133,7 @@ local function created(s,lead)
         if owner then kind='nightmare' end
     end
     if not owner then
-        kind,tail,owner,rest=body:match('^([a-z]+)('..russian..') of ([A-Z][^ ,%.!%?«»"]+)(.*)$')
+        kind,tail,owner,rest=body:match('^([a-z]+)('..russian..') of ([A-ZА-ЯЁ][^ ,%.!%?«»"]+)(.*)$')
     end
     if not owner or not terms.lineage[kind] or (tail~='' and not ending[tail]) then return end
     if rest~='' and not rest:find('^[ ,%.!%?]') then return s end
@@ -105,6 +145,7 @@ local function created(s,lead)
     local title,person,stop=rest:match('^ ([a-z ]+) ([А-ЯЁ][^«»"%.%,]+)([%.%,]?)$')
     if title and terms.role[title] then
         local origin=terms.lineage[kind][1]:gsub('{1}',function() return who end)
+        if person:find("'s$") then person,stop=person:sub(1,-3),"'s"..stop end
         return prefix..terms.role[title][ix]..' '..person..' ('..origin..')'..stop
     end
     local role,after=rest:match('^ ([a-z ]+)([%,%.].*)$')
@@ -248,13 +289,101 @@ local function identity(s,g)
     end
     return (pronouns[subject] or subject)..' — '..body
 end
+local first_of_kind={
+    ['He was the first of his kind.']='Он — первый в своём роде.',
+    ['She was the first of her kind.']='Она — первая в своём роде.',
+    ['He was one of the only ones of his kind.']='Он — один из немногих в своём роде.',
+    ['She was one of the only ones of her kind.']='Она — одна из немногих в своём роде.',
+    ['He was the only one of his kind.']='Он — единственный в своём роде.',
+    ['She was the only one of her kind.']='Она — единственная в своём роде.',
+    ['It was the only one of its kind.']='Это единственное существо в своём роде.',
+    ['He was one of the first of his kind.']='Он — один из первых в своём роде.',
+    ['She was one of the first of her kind.']='Она — одна из первых в своём роде.',
+    ['It was one of the first of its kind.']='Это одно из первых существ в своём роде.',
+}
+local origins={He='Его родители неизвестны.',She='Её родители неизвестны.',It='Родители этого существа неизвестны.'}
+-- The same generated form occurs in a biography and after "changed ...
+-- into ...". Use one dictionary entry for the two grammatical cases.
+function G.legend_creature_forms(kind)
+    if not kind then return end
+    local role=terms.role[kind]
+    if role then return role[1],role[4] end
+    local owner,word=kind:match("^([A-Z][^ ,%.']+)'s ([a-z]+)$")
+    if not word then word,owner=kind:match('^([a-z]+) of ([A-ZА-ЯЁ][^ ,%.]+)$') end
+    local forms=word and terms.lineage[word]
+    local who=forms and G.generated_owner(owner)
+    if not who then return end
+    return (forms[1]:gsub('{1}',who)),(forms[4]:gsub('{1}',who))
+end
+local function biography_role(race)
+    local base,role=race:match('^([^ ]+) (.+)$')
+    if races[base] and terms.role[role] then return label(race) end
+    local form=G.legend_creature_forms(race)
+    if form then return form end
+    for _,tag in ipairs({'sepulcher ghoul','dismal butcher','diseased ghoul','crypt stalker'}) do
+        if race:sub(-#tag-1)==' '..tag then
+            local first=race:sub(1,-#tag-2)
+            local source=G.legend_creature_forms(first) or (G.cases[first] and first)
+            if source then return terms.role[tag][1]..' ('..source..')' end
+        end
+    end
+end
+function G.figure_intro(name,race,year)
+    -- In the game font the lowercase letters о, п and ё lie outside а-я.
+    if not race then return end
+    if race:find('[a-zA-Z]') then
+        race=biography_role(race)
+        if not race or race:find('[a-zA-Z]') then return end
+    elseif not race:match('^[а-нр-яёоп][а-нр-яёоп %-]+$') then return end
+    if not name:match('^[А-ЯЁ]') or name:find('[«»"%.]') then return end
+    race=race:gsub('^([^ ]+) некромант$','%1-некромант')
+    name=name:gsub('^(.-) — (.+)$','%1 по прозвищу «%2»')
+    return name..' — '..race..'. '..(year and 'Год рождения — '..year..'. ' or '')
+end
+local function biography(s)
+    local subject,animal=s:match('^([А-ЯЁ][^"«»%.]+) was an? ([^%.]+)%.$')
+    if animal and G.cases[animal] then
+        local intro=G.figure_intro(subject,animal)
+        if intro then return G.trim(intro) end
+    end
+    local name,race,rest=s:match('^([А-ЯЁ][^"«»%.]+) was an? ([^%.]+)%. (.+)$')
+    if not name then return end
+    local born,year=race:match('^(.+) born in (%d+)$')
+    if born then race=born end
+    local detail,tail=rest:match('^([^%.]+%.)(.*)$')
+    if not detail then return end
+    local pronoun=detail:match('^(%a+) was of unknown parentage%.$')
+    local translated=first_of_kind[detail] or origins[pronoun]
+    if not translated then return end
+    local intro=G.figure_intro(name,race,year)
+    if intro then return intro..translated..describe(tail) end
+end
 local function prose(s)
     if events[s] then return events[s] end
     if not s:find('[a-z]') then return s end
+    if s:find(' was a',1,true) then
+        local zombie,beast=s:match('^([А-ЯЁ][^"«»%.]+) was a зомби (.+), animated by unknown forces%.$')
+        if not beast then
+            zombie,beast=s:match('^([А-ЯЁ][^"«»%.]+) was a zombie ([a-z ]+), animated by unknown forces%.$')
+            if beast then beast=label(beast) end
+        end
+        if beast and G.cases[beast] then
+            return G.figure_intro(zombie,'зомби')..'Неведомые силы оживили тело '..G.inflect(beast,2)..'.'
+        end
+        local age,era=s:match('^The (Эпоха [^%.]+) was a time when ([^%.]+)%.$')
+        if age and not era:find('[a-zA-Z]') then return G.epoch(age)..' — время, когда '..era..'.' end
+        local intro=biography(s)
+        if intro then return intro end
+    end
     local old=s:match('^На плите начертано: "([^"]+)"%.$')
     if old then
         local new=G.old_inscription(old)
         if new then return 'На плите начертано: «'..new..'».' end
+        local name,title,god=old:match('^I am ([^,]+), ([^,]+), из самых глубин Преисподней%. By ([^,]+), Я связываю себя с этим местом%.$')
+        if god and not (name..title..god):find('[a-zA-Z]') then
+            return 'На плите начертано: «Я — '..name..', '..title..' из глубин преисподней. Именем '..
+                G.gen(god)..' я связываю себя с этим местом».'
+        end
         return s
     end
     local from,changed=s:match('^(из .- в )([a-zA-Z][^«»"%.]+)%.$')

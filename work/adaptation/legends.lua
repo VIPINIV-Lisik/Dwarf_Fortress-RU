@@ -77,6 +77,10 @@ local function battle(n,who,where)
 end
 local function label(s)
     local x=without(s)
+    local item,town=x:match('^Кража of (.-) at (.+)$')
+    if item and not (item..town):find('[a-zA-Z]') then
+        return 'Кража артефакта '..item..' в поселении '..town
+    end
     local ordinal,location=x:match('^(.-) *Кража at (.+)$')
     if location then
         local label=ordinal=='' and 'Кража' or (G.d.ordf[ordinal] or G.agree(ordinal,2))..' кража'
@@ -122,7 +126,22 @@ local function label(s)
     return x
 end
 G.legend_event_label=label
+-- Older artifact pages can have an untranslated material only in the
+-- last sentence. Read it before the description strips any English plural.
+local function inlaid_artifact(s)
+    local intro,inlay,rim,spikes=s:match(
+        '^(This is an? [^%.]+%. Все ремесленникство высшего качества%.) It is инкрустирован ([^%.]+) and обвит полосами '..
+        '([^%.]+ кабошоны)%. Этот предмет угрожает шипами из ([^%.]+)%.$')
+    local mat=spikes and G.d.pref[spikes] and G.material_name(spikes,'шипы',4):match('^шипы из (.+)$')
+    if not mat then return end
+    local body=G.relic_description(intro)
+    local gems=G.gem_name(inlay)
+    local band=G.gem_name(rim)
+    if not gems or not band or (body..gems..band..mat):find('[a-zA-Z]') then return end
+    return body..' Инкрустация — '..gems..'. По краю — '..band..'. Предмет усажен шипами из '..mat..'.'
+end
 local function material(s)
+    if s:find('^This is an? ') then s=inlaid_artifact(s) or s end
     local text=s:gsub('^This — легендарный кодекс','Это легендарный кодекс')
     text=text:gsub('этоn изображение','изображение'):gsub('это хорошего исполнения изображение','умело выполненное изображение')
     text=G.old_parchment(G.old_slab(text))
@@ -147,6 +166,9 @@ local function material(s)
     text=text:gsub('Все детали выполнены с непревзойдённым мастерством%.','Отделка безупречна.')
     text=text:gsub('Валки сделаны из ([^%.]+)%.',function(stone) return 'Валики сделаны из '..G.gen(stone)..'.' end)
     if text:find('-переплётный кодекс',1,true) then
+        text=text:gsub('^This был легендарным ([^%.:]-)%-переплётный кодекс%.$',function(m)
+            if G.cases[m] then return 'Это легендарный кодекс в переплёте из '..G.gen(m)..'.' end
+        end)
         text=text:gsub('^был легендарным ([^%.:]-)%-переплётный кодекс',function(m) return '— легендарный кодекс в переплёте из '..G.gen(m) end)
         text=text:gsub('легендарное изделие: ([^%.:]-)%-переплётный кодекс',function(m) return 'легендарный кодекс в переплёте из '..G.gen(m) end)
         text=text:gsub('^Это ([^%.:]-)%-переплётный кодекс',function(m) return 'Это кодекс в переплёте из '..G.gen(m) end)
@@ -169,7 +191,10 @@ local function material(s)
         end)
     end
     text=text:gsub('large (.-) хитиновый gem',function(v) return 'крупный самоцвет из хитина '..G.gen(v) end)
-    text=text:gsub('large (.-) gem',function(v) return 'крупный самоцвет из '..G.gen(v) end)
+    text=text:gsub('large (.-) gem',function(v)
+        if v=='хрусталь' then return G.material_name(v,'крупный самоцвет',1) end
+        return 'крупный самоцвет из '..G.gen(v)
+    end)
     text=text:gsub('large (.-) из ',function(v) return 'крупный камень ('..v..') из ' end)
     text=text:gsub('из кабана слоновая кость','из клыка кабана')
     text=text:gsub('из горный козёл рог','из рога горного козла')
@@ -502,6 +527,26 @@ local necromancers={
     ['эльф']='некромант',['эльфа']='некроманта',['эльфу']='некроманту',['эльфом']='некромантом',['эльфе']='некроманте',
     ['гоблин']='некромант',['гоблина']='некроманта',['гоблину']='некроманту',['гоблином']='некромантом',['гоблине']='некроманте',
 }
+function G.necromancer(race)
+    local form=necromancers[G.lower(race)]
+    if form then return race..'-'..form end
+end
+local singular_heading={
+    ['Известные убийства']='Известное убийство',['Прочие убийства']='Прочее убийство',['Убийства']='Убийство',
+}
+local function kill_heading(s)
+    local amount=s:match('^(.+) Notable Kills?$')
+    local prefix='Известные убийства'
+    if not amount then
+        amount=s:match('^(.+) Other Kills?$')
+        prefix='Прочие убийства'
+    end
+    if not amount then amount=s:match('^(.+) Kills?$') prefix='Убийства' end
+    local count=amount and (G.d.num[amount] or amount:match('^%d+$'))
+    if not count then return end
+    if count=='1' then prefix=singular_heading[prefix] end
+    return prefix..': '..count
+end
 -- The native number rule consumes just the first token of e.g. "Four
 -- hundred twenty-two", moving 4 into the suffix of a kill tally.
 local function tally(s)
@@ -536,8 +581,8 @@ end
 local function undead(s)
     if s:find(' некромант ',1,true) then
         s=s:gsub('([^ ]+) некромант ',function(n)
-            local form=necromancers[G.lower(n)]
-            if form then return n..'-'..form..' ' end
+            local form=G.necromancer(n)
+            if form then return form..' ' end
         end)
     end
     s=s:gsub('^[Zz]ombieа ([^ ]+) ',function(k)
@@ -561,11 +606,39 @@ end
 local trade_parts={['кишка']='кишки',['мозг']='мозг',['сердце']='сердце',
     ['лёгкое']='лёгкое',['печень']='печень',['желудок']='желудок',['кость']='кости',
     ['мясо']='мясо',['кожа']='кожа',['сало']='сало',['почка']='почка'}
+local textiles={
+    bodywear={'верхняя одежда',2},cloth={'ткань',2},headwear={'головные уборы',4},
+    handwear={'перчатки',4},legwear={'штаны',4},footwear={'обувь',2},
+}
+local metal_goods={
+    ['leg armor']={'поножи',4},['hand armor']={'латные рукавицы',4},
+    ['foot armor']={'латная обувь',2},armor={'доспехи',4},ammunition={'боеприпасы',4},
+    crafts={'поделки',4},
+}
+local old_equipment={
+    ['бронежилет']='foot armor',['латная обувь']='foot armor',
+    ['наручи']='hand armor',['латные рукавицы']='hand armor',
+}
+local function equipment(item)
+    local material,kind=item:match('^([^ ]+) (.+)$')
+    local metal=kind and metal_goods[old_equipment[kind] or kind]
+    if metal and G.cases[material] then return G.material_name(material,metal[1],metal[2]) end
+    local cloth,part=item:match('^(.+) ([a-z]+)$')
+    local goods=textiles[part]
+    if not goods then return end
+    local animal=cloth:match('^(.+) кожа$')
+    if animal and G.cases[animal] then
+        return goods[1]..' из кожи '..G.inflect(animal,2)
+    end
+    if G.cases[cloth] then return G.material_name(cloth,goods[1],goods[2]) end
+end
 local function goods(s)
     return (s:gsub('Товар — (.+)%.$',function(item)
         local species,n=item:match('^(.+) ([^ ]+)$')
         local name
-        if n=='crafts' then
+        if n=='boxes' and G.cases[species] then
+            name=G.material_name(species,'сундуки',4)
+        elseif n=='crafts' then
             local animal,part=species:match('^(.+) ([^ ]+)$')
             local genitive=animal=='кость' or animal=='кожа' or animal=='рог'
             if genitive then animal,part=part,animal end
@@ -573,10 +646,37 @@ local function goods(s)
             if kind then name='поделки из '..kind..' '..(genitive and animal or G.inflect(animal,2)) end
         end
         if n and trade_parts[n] then name=trade_parts[n]..' '..G.inflect(species,2) end
-        return 'Товар — '..(name or G.supply_text(item) or item)..'.'
+        return 'Товар — '..(name or equipment(item) or G.supply_text(item) or item)..'.'
     end))
 end
 G.trade_goods=goods
+-- On older pages the cover, its description and later references may
+-- contain the same partially localized title. Resolve its original frame
+-- through the book dictionary, including this world's subject names.
+local partial_titles={
+    ['Sacred Фолиант и Coming Беды']='The Sacred Tome and The Coming Troubles',
+    ['Exploration of Стезя of Луна']='An Exploration of the Path of the Moon',
+    ['Record of Свет of День']='A Record of the Light of Day',
+    ['Course on Осадки и Реки']='A Course on Rainfall and Rivers',
+    ['Смиренный Offering to Восхождение of Солнце']='A Humble Offering to the Rising of the Sun',
+    ['Город и Other Topics']='The City and Other Topics',
+    ['Give Me Орден of Леопарды']='Give Me The Order of Leopards',
+    ['Особый Леса Uncovered']='The Special Forests Uncovered',
+    ['Монастырь и More']='The Monastery and More',
+    ['Мастер of Человек']='Master of the Human',
+    ['Башня Easy Путь']='The Tower The Easy Way',
+    ['Истинный Birdscurse']='The True Birdscurse',
+}
+local function recorded_title(s)
+    local name=G.booktitle(s)
+    if name:find('[a-zA-Z]') then
+        local full=partial_titles[s] or s:gsub('^Смиренный Offering to ','Humble Offering to ')
+            :gsub('^Раздумье on ','Meditation on ')
+        if full~=s then name=G.booktitle(full) end
+        if name:find('[a-zA-Z]') then return s end
+    end
+    return (name:gsub('[«»]','"'))
+end
 local function caption(s,kind)
     if kind==-1 or kind==0 then s=G.english_label(s) end
     if kind==-1 then s=index_name(s) end
@@ -595,7 +695,17 @@ local function caption(s,kind)
         s=undead(s)
         s=s:gsub('^zombie ','зомби — '):gsub('^Zombie ','Зомби — ')
         s=s:gsub('^Untitled','Без названия')
-        if kind==3 then s=G.booktitle(s) end
+        if kind==3 then
+            -- Sentence punctuation is sometimes part of the final linked
+            -- word. It must not change the gender of a title's last noun.
+            local title,stop=G.trim(s):match('^(.-)([.,]?)$')
+            local quoted=title:match('^«([^«»]+)»$')
+            if quoted and quoted:find('[a-zA-Z]') then
+                s='«'..recorded_title(quoted)..'»'..stop
+            else
+                s=G.booktitle(title)..stop
+            end
+        end
         s=s:gsub('ому громила ','ому громиле '):gsub('ому дьявол ','ому дьяволу ')
         s=s:gsub('ого исчадие ','ого исчадия '):gsub('ому исчадие ','ому исчадию ')
     end
@@ -606,6 +716,7 @@ local function when(s)
     if m and G.d.when[m] then return G.d.when[m]..' '..y..' года' end
     return (s:gsub('^In (%d+),$','В %1 году'):gsub('^In a time before time,$','В незапамятные времена'))
 end
+G.legend_when=when
 local creatures={}
 for _,noun in ipairs(G.words('исчадие чудище огрица урод титан создание гигант вампир исполин великан громила зверь дьявол карга чудовище человек женщина мужчина демон огр ужас существо дракон дух призрак рух дварф',' ')) do
     creatures[noun]=true
@@ -642,21 +753,84 @@ local function unnamed(s)
     end
     return s
 end
+-- Earlier worlds printed malformed action nouns in the final slot of
+-- generated names. Compare the entire slot with the previous dictionary.
+local former={}
+for id,old in pairs(G.d.former_action or {}) do
+    local row=G.name_roots[tonumber(id)+1]
+    if row and row[16] then
+        local key=old:gsub('[^ %-]+',G.cap)
+        local last=key:match('[^ ]+$')
+        former[last]=former[last] or {}
+        former[last][key]=row[16]:gsub('[^ %-]+',G.cap)
+    end
+end
+local function former_caption(s)
+    local last,stop=s:match('^.* ([А-ЯЁ][а-нр-яёоп]+)([%.%,%!%?»:;"]* *)$')
+    local forms=former[last]
+    if not forms then return s end
+    local name=s:sub(1,#s-#stop)
+    if G.subject_caption(name:gsub('^«','')) then return s end
+    local suffix
+    for key in pairs(forms) do
+        if name:sub(-#key-1)==' '..key and (not suffix or #key>#suffix) then suffix=key end
+    end
+    if not suffix then return s end
+    local head=name:sub(1,-#suffix-1)
+    if head:find('[А-ЯЁ][а-нр-яёоп%-]+ $') then return head..forms[suffix]..stop end
+    return s
+end
+local function former_titles(p,prev,nextpart)
+    local s=p.new
+    if p.link>=0 and p.kind==0 then
+        if not s:find(' — ',1,true) then return s end
+        local title,role=s:match('^(.+ — [^,]+)(, .+,)$')
+        return title and former_caption(title)..role or former_caption(s)
+    end
+    if p.link>=0 and p.kind<=7 then return former_caption(s) end
+    if p.kind==11 then
+        if s:find('"',1,true) then s=s:gsub('"([^"]+)"',function(t) return '"'..former_caption(t)..'"' end) end
+        if s:find(' — ',1,true) then s=former_caption(s) end
+    elseif p.link<0 then
+        if prev and prev.kind==0 and nextpart and nextpart.kind==1 then
+            local title=s:match('^создаёт ([А-ЯЁ][^«»]+) в$')
+            if title and former_caption(title)~=title then return 'создаёт «'..former_caption(title)..'» в' end
+        end
+        local title,tail=s:match('^Тема произведения — ([А-ЯЁ][^«»%.]+)( как музыкальный жанр%..*)$')
+        if title then return 'Тема произведения — '..former_caption(title)..tail end
+    end
+    if s:find('«',1,true) then
+        s=s:gsub('«([^«»]+)»',function(t) return '«'..former_caption(t)..'»' end)
+    end
+    return s
+end
+local counted_motifs={
+    ['two тронs']='два трона',
+    ['four рогатые дыни']='четыре рогатые дыни',
+    ['three спаржа']='три побега спаржи',
+}
 local function localized(parts,idx)
     local p=parts[idx]
     local s=p.raw
     local left=parts[idx-1]
     local right=parts[idx+1]
     local k=p.kind
+    if p.link<0 and s:find(' — ',1,true) then
+        local name,tail=s:match('^(.+ — .+) (was a .+)$')
+        if not name then name,tail=s:match('^(.+ — .+) (— [^%.]+%. Другого такого существа не было%. .+)$') end
+        if name then s=former_caption(name)..' '..tail end
+    end
     if p.link>=0 then
         if k==3 or (k==-1 and left and left.link<0 and
             (left.raw:find('свиток$') or left.raw:find('переплётный кодекс$'))) then
             local name=book(p.id)
             if name then
-                local prefix=s:sub(1,1)=='«' and '' or '«'
+                -- A caption may already contain both quotes. Only leave it
+                -- open when the closing quote belongs to the next fragment.
+                local split=s:sub(1,1)=='«' and right and right.link<0 and right.raw:find('^ *»')
                 local tail=s:match('([%.%,%!%?]+)$') or ''
                 if name:find('[!?]$') and tail:sub(1,1)==name:sub(-1) then tail=tail:sub(2) end
-                local close=prefix=='«' and '»' or ''
+                local close=split and '' or '»'
                 s='«'..name..close..tail
             end
         end
@@ -676,7 +850,68 @@ local function localized(parts,idx)
         if left and left.raw:find('and получил звание as ',1,true) then s='«'..s:gsub('%.$','')..'».' end
         return s
     end
+    -- Old Legends pages can contain the same complete description as
+    -- an item card. Never pass an isolated fragment of a link to it.
+    if idx==2 and left.kind==2 and not right and G.relic_description then
+        local label=s:match('^был легендарным ([^%.]+)%.$')
+        if label and label:find('[a-zA-Z]') then
+            local description=G.relic_description('This is a '..label..'.')
+            local item=description and G.old_instrument(description):match('^Это (.+)%.$')
+            if item and not item:find('[a-zA-Z]') then return '— легендарное изделие: '..item..'.' end
+        end
+    end
+    if not left and not right and s:find('^This был легендарным .+ пергаментный свиток%.$') then
+        local scroll=material(s:sub(#'This '+1)):match('^— легендарное изделие: (пергаментный свиток .+%.)$')
+        if scroll then return 'Это легендарный '..scroll end
+    end
+    if not left and not right and s:find('^This is an? ') and G.relic_description then
+        -- Early instrument records separate three decorations with a
+        -- comma and a conjunction. Let the card parser see both verbs.
+        local raw=s:gsub('(It is инкрустирован [^%.]+), украшен ','%1 and украшен ')
+        local text=G.item_inlay(raw) or G.relic_description(raw)
+        if text and raw:find(' копыто%.') then
+            -- A picture following the improvement may leave a single
+            -- material in the older card parser. Never cross a list here.
+            text=text:gsub('из ([^%. ,]+) копыто%.','из копыта %1.')
+        end
+        if text and text:find('На нём ',1,true) then
+            text=text:gsub('На нём ([^%.]+)%.',function(scene)
+                if counted_motifs[scene] then return 'На нём '..counted_motifs[scene]..'.' end
+            end)
+        end
+        if text and text:find('[a-zA-Z]') then text=G.old_instrument(text) end
+        if text and text:find(' статуэтка of ',1,true) then
+            text=text:gsub('^Это ([^%.]+) статуэтка of ',function(source)
+                if G.cases[source] then return 'Это '..G.material_name(source,'статуэтка',2)..' of ' end
+            end)
+            text=G.old_figurine(text:gsub('Предмет этоn? изображение of ', 'Предмет изображение of '))
+        end
+        if text and text:find('На предмете это хорошего исполнения изображение of ',1,true) then
+            text=text:gsub('На предмете это хорошего исполнения изображение of (.-) in ([^%.]+)%.',function(subject,source)
+                subject=subject:gsub('^an? ','')
+                if G.cases[subject] and G.cases[source] then
+                    return 'На предмете — умело выполненное изображение из '..G.gen(source)..'. На нём '..subject..'.'
+                end
+            end)
+        end
+        if text and text:find('^Это ') and not text:find('[a-zA-Z]') then
+            return (text:gsub('Размер рассчитан на ([^%.]+)%.',function(race)
+                if G.cases[race] then return 'Размер рассчитан на '..G.inflect(race,4)..'.' end
+            end))
+        end
+    end
+    if not left and right and right.kind==0 then
+        local n,kind,title=s:match('^Текстовая часть состоит из an? (%d+) page (.-) *, озаглавленный как (.-) *за авторством$')
+        if n and not kind:find('[a-zA-Z]') then
+            local name=G.booktitle(title):gsub('[«»]','"')
+            return 'Это '..kind..' «'..name..'» объёмом в '..n..' стр. Автор —'
+        end
+    end
     if s:find('^This — легендарное изделие') then s=s:gsub('^This ','Это ') end
+    if not left and not right and s:find(' Kills?$') then
+        local title=kill_heading(s)
+        if title then return title end
+    end
     if not left and not right and (s:find('The musician ',1,true) or s:find('The instrument has ',1,true)) then
         local instrument=G.legend_instrument(s)
         if instrument then return instrument end
@@ -709,7 +944,10 @@ local function localized(parts,idx)
     end
     if idx==1 and s:find('was authored by$',1) then
         local stamp,work=s:match('^(In [^,]+,) (.+) was authored by$')
-        if stamp then return when(stamp)..' появляется сочинение «'..G.booktitle(work)..'». Автор —' end
+        if stamp then
+            local title=G.booktitle(work):gsub('«([^«»]+)»','"%1"')
+            return when(stamp)..' появляется сочинение «'..title..'». Автор —'
+        end
         stamp=s:match('^(In [^,]+,) was authored by$')
         if stamp then return when(stamp)..' появляется сочинение без названия. Автор —' end
     end
@@ -720,7 +958,10 @@ local function localized(parts,idx)
         if s:find(': %d+ —$') or s:find('%(%d+%) —$') then return tally(s) end
         local num,who=s:match('^([^ ]+) (.+) in$')
         local count=num and G.d.num[num]
-        if count then return tally(who..' ('..count..') —') end
+        if count then
+            if who:match(' %(['..string.char(11,12)..']%)$') then return tally(who..': '..count..' —') end
+            return tally(who..' ('..count..') —')
+        end
     end
     if s:find('^as "the ') then s=assumed(s) end
     if s=='formed a false friendship where each used the other for information in' then
@@ -777,14 +1018,26 @@ local function localized(parts,idx)
     -- Cyrillic and still need the same declension as its codex index entry.
     if s:find('» объёмом в ',1,true) then
         s=s:gsub('«([^«»]+)» объёмом в ',function(title)
-            return '«'..G.booktitle(title)..'» объёмом в '
+            return '«'..recorded_title(title)..'» объёмом в '
+        end)
+    elseif s:find('^На предмете записан текст «') and s:find('[a-zA-Z]') then
+        s=s:gsub('^На предмете записан текст «([^«»]+)»%. Жанр ',function(title)
+            return 'На предмете записан текст «'..recorded_title(title)..'». Жанр '
         end)
     end
-    if s:find('сочинение «',1,true) or s:find('^создаёт «') then
+    if s:find('сочинение «',1,true) or s:find('^создаёт «') or s:find('^пишет «') then
         s=s:gsub('«([^«»]+)»',function(title)
-            local value=G.booktitle(title):gsub('[«»]','"')
-            return '«'..value..'»'
+            return '«'..recorded_title(title)..'»'
         end)
+    end
+    if left and left.kind==0 and right and right.kind==1 then
+        local role=G.trim(s):match('^восстаёт из мёртвых в облике «([a-z ]+)» в поселении$')
+        local forms=role and G.terms.role[role]
+        if forms then return 'восстаёт из мёртвых в облике '..forms[2]..' в поселении' end
+    end
+    if right and right.kind==1 and s:find(' as a part of ',1,true) then
+        s=s:gsub('завершено строительство дороги «([^«»]+) as a part of ([^«»]+)»%. Она соединяет поселения',
+            'завершено строительство участка «%1» дороги «%2». Он соединяет поселения')
     end
     if not s:find('[A-Za-z]') and not s:find('слоновая кость',1,true) and not s:find('слоновая костяное',1,true) and not s:find('встретился',1,true) and not s:find('местом."',1,true) and not s:find('авторством',1,true) and not s:find('Текст',1,true) and not s:find('Глава ',1,true) and not s:find('проза',1,true) and not s:find(',.',1,true) and not s:find('кодекс',1,true) and not s:find('Валки',1,true) and not s:find('непревзойдённым',1,true) and not s:find('Произведение',1,true) then return s end
     if idx==1 then s=when(s) end
@@ -895,6 +1148,55 @@ local function story_of_shot(p)
         p[13].new=G.uncap(G.d.when[season])..' '..year..' года. В обряде используют костюмы и знамёна. Читают произведение «'..G.booktitle(work)..'».'
     end
 end
+-- A title may itself quote a subject or a place. Keep the outer pair
+-- around the work even when its last character is a question mark.
+local function inner_quotes(s)
+    return (s:gsub('«([^«»]*)«([^«»]+)»([^«»]*)»','«%1"%2"%3»'))
+end
+-- The first chapter can share a slot with the number of chapters. The
+-- chapter pass splits the subject from its date, so finish the two parts
+-- together and keep the original links to the writer, person and site.
+local function book_parts(parts)
+    -- Older pages leave blank words after a translated run. These pad
+    -- both the topic and the linked figure before the chapter pass.
+    for _,word in ipairs(parts) do word.new=G.trim(word.new) end
+    G.legend_chapters(parts)
+    for i,word in ipairs(parts) do
+        if word.link<0 then
+            if word.new:find('settling of$') then
+                local a,b,c,d=table.unpack(parts,i+1,i+4)
+                if d and a.kind==0 and b.link<0 and b.new=='in' and (c.kind==1 or c.kind==4) and d.link<0 then
+                    local date,tail=d.new:match('^([^%.]+)%. *(.*)$')
+                    local year=date and date:match('^in (%d+)$')
+                    local stamp=year and 'в '..year..' году'
+                    local season,y=G.trim(d.raw or ''):match('^in (the [a-z ]+) of (%d+)%.')
+                    if season and G.d.whenl[season] and date==G.d.whenl[season]..' '..y..' года' then stamp=date end
+                    local prefix,ord=word.new:match('^(.-)The ([^ ]+) глава охватывает the settling of$')
+                    local chapter=ord and (prefix=='' or prefix:match('%. $')) and G.d.chapter[ord]
+                    if stamp and (chapter or word.new=='Тема произведения — settling of') then
+                        word.new=chapter and prefix..chapter..'. '..G.cap(stamp) or 'В произведении рассказано, как '..stamp
+                        b.new=c.kind==4 and 'обосновывается в краю' or 'обосновывается в поселении'
+                        c.new='«'..c.new..'».'
+                        d.new=tail
+                    end
+                end
+            end
+            if word.new:find('Работа состоит из [a-z]+ главы%. Глава ') then
+                word.new=G.book(word.new)
+            end
+            if word.new:find('In order to pursue scholarship ',1,true) then
+                local a,b,c=table.unpack(parts,i+1,i+3)
+                local lead,date=word.new:match('^(.*%. )In order to pursue scholarship ([^%.]+ %d+ год[ау])$')
+                if lead and c and a.kind==0 and b.link<0 and b.new=='переезжает учиться в поселение'
+                    and c.kind==1 and c.new:find('^«[^«»]+»%.$') then
+                    word.new=lead..G.cap(date)
+                    c.new=c.new:sub(1,-2)..', '..G.terms.clause['in order to pursue scholarship']..'.'
+                end
+            end
+            word.new=inner_quotes(word.new)
+        end
+    end
+end
 local function paragraph(box,parts,journal,work,card)
     if #parts==0 then return false end
     local changed=false
@@ -903,7 +1205,7 @@ local function paragraph(box,parts,journal,work,card)
     end
     for i,p in ipairs(parts) do p.new=localized(parts,i) end
     if parts[1].new:find('Автор',1,true) or parts[1].new:find('Текст',1,true) then
-        G.legend_chapters(parts)
+        book_parts(parts)
     end
     if work and parts[1].link<0 then parts[1].new=work_heading(parts[1].new,work) end
     for i,p in ipairs(parts) do
@@ -923,8 +1225,11 @@ local function paragraph(box,parts,journal,work,card)
     G.annals(parts,journal and not journal.artifact and journal or nil)
     for i,p in ipairs(parts) do
         local prev=parts[i-1]
+        p.new=former_titles(p,prev,parts[i+1])
+        if p.kind==3 then p.new=inner_quotes(p.new) end
         if p.kind==6 and prev and prev.new:find('^Шантажист грозит предать огласке растрату на посту ') then
-            p.new='«'..p.new:gsub('%.$','')..'».'
+            local name=G.trim(p.new):gsub('%.$',''):gsub('^«(.*)»$','%1')
+            p.new='«'..name..'».'
         end
     end
     agree_group(parts)

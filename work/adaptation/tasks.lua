@@ -3,12 +3,33 @@
 return function(G)
 local nouns,adjs,tails,terms,types={},{},{},{},{}
 local gender={m=1,f=2,n=3,p=4}
-local counts={}
+local counts,animals,phrases={},{},{}
+local function quantity(g,one,many,few,gen)
+    local forms={one,few,gen,g}
+    phrases[one],phrases[many]=forms,forms
+end
+-- With two to four, feminine labels use the catalogue plural. Masculine
+-- and neuter labels take plural adjectives but a genitive singular noun.
+-- Leave any complement following the noun ("с экстрактом") intact.
+local function small_count(g,many,pair,gen)
+    if g==2 then return many end
+    if not pair:find(' ',1,true) then return pair end
+    local words,group=G.words(pair,' '),G.words(gen,' ')
+    for i,word in ipairs(words) do
+        if not word:find('[ое]го$') or not group[i] or not group[i]:find('[ыи]х$') then break end
+        words[i]=group[i]
+    end
+    return table.concat(words,' ')
+end
 local function countable(one,many,g,pair,gen)
-    if one==many or (one..many):find(' ',1,true) then return end
+    if one==many then return end
     local a,b=G.cases[one],G.cases[many]
     pair,gen=pair or a and a[2],gen or b and b[2]
     if not pair or not gen then return end
+    if one:find(' ',1,true) or many:find(' ',1,true) then
+        if one:find(' или ',1,true) or one:find(' и ',1,true) then return end
+        return quantity(g,one,many,small_count(g,many,pair,gen),gen)
+    end
     local t={one,pair,gen,g}
     counts[one],counts[many]=t,t
 end
@@ -20,6 +41,7 @@ end
 unpack_rows('df-ru/adaptation/names-en.tsv',function(x)
     if x[1] and x[2] then terms[x[1]]=x[2] end
 end)
+G.register_workshops(terms)
 unpack_rows('df-ru/jobitems.txt',function(x)
     if x[1]=='N' then
         local g=gender[x[5]] or 1
@@ -33,8 +55,16 @@ unpack_rows('df-ru/jobitems.txt',function(x)
 end)
 countable('брусок','бруски',1)
 countable('ёмкость','ёмкости',2,'ёмкости','ёмкостей')
+countable('комок','комки',1)
+countable('кусок','куски',1)
+countable('шкура','шкуры',2)
+countable('лоскут','лоскуты',1)
+countable('рыба','рыбы',2,'рыбы','рыб')
+countable('паутина','паутины',2,'паутины','паутин')
 unpack_rows('df-ru/agree.txt',function(x)
-    if x[1]=='N' then
+    if x[1]=='C' then
+        animals[x[2]]=gender[x[5]]
+    elseif x[1]=='N' then
         local noun=x[4] and x[4]~='' and x[4] or x[2]
         types[noun]=gender[x[3]] or types[noun]
         nouns[x[2]]={noun,types[noun] or 1}
@@ -62,18 +92,36 @@ for _,forms in pairs(adjs) do
     end
 end
 local complements={['с']=true,['со']=true,['из']=true,['в']=true,['для']=true}
+local dependent={['комок']='воска',['кусок']='жира',['лоскут']='ткани'}
+-- Labels without a full pair of catalogue entries.
+quantity(1,'арбалетный болт','арбалетные болты','арбалетных болта','арбалетных болтов')
+quantity(2,'стрела баллисты','стрелы баллисты','стрелы баллисты','стрел баллисты')
+quantity(1,'учебный топор','учебные топоры','учебных топора','учебных топоров')
+quantity(1,'учебный меч','учебные мечи','учебных меча','учебных мечей')
+quantity(3,'учебное копьё','учебные копья','учебных копья','учебных копий')
+local sets={'комплект','комплекта','комплектов',1}
+local function count_index(amount)
+    local last=tonumber(amount:sub(-2))
+    local digit=last%10
+    return (last>=11 and last<=14 or digit==0 or digit>=5) and 3 or digit==1 and 1 or 2
+end
+G.fort_count_form=count_index
 -- DF can give a plural noun with any count, even 1 or 21. Keep the
 -- contents of containers and the source of a material out of agreement.
 local function counted(amount,val)
     local words=G.words(val,' ')
-    local last=tonumber(amount:sub(-2))
-    local digit=last%10
-    local form=(last>=11 and last<=14 or digit==0 or digit>=5) and 3 or digit==1 and 1 or 2
+    local form=count_index(amount)
+    -- One TOOL item is the whole set of rollers for one scroll.
+    if val=='валики для свитка' then
+        return amount..' '..sets[form]..' валиков для свитка',form==1 and 1 or 3
+    end
     local leading={}
     for i,word in ipairs(words) do
-        local noun=counts[word]
+        local fixed=i<#words and phrases[table.concat(words,' ',i)]
+        local noun=fixed or counts[word]
         if noun then
-            if words[i+1] and not complements[words[i+1]]
+            if not fixed and words[i+1] and not complements[words[i+1]]
+               and dependent[noun[1]]~=words[i+1]
                and word~='брусок' and word~='бруски' then return end
             for j,adj in ipairs(leading) do
                 local a=adj[form==1 and noun[4] or 4]
@@ -86,7 +134,7 @@ local function counted(amount,val)
                 words[j]=a
             end
             words[i]=noun[form]
-            return amount..' '..table.concat(words,' '),form==1 and noun[4] or 3
+            return amount..' '..table.concat(words,' ',1,fixed and i or #words),form==1 and noun[4] or 3
         end
         if not modifiers[word] or i>3 then return end
         leading[i]=modifiers[word]
@@ -131,6 +179,8 @@ end
 local contents={
     sand='с песком',lye='со щёлоком',milk='с молоком',water='с водой',honey='с мёдом',
     plaster='с гипсом',['plaster powder']='с гипсовым порошком',['gypsum plaster']='с гипсом',
+    ['powder for casts']='с гипсом для повязок',
+    ['gypsum plaster powder']='с гипсовым порошком',['milk of lime']='с известковым молоком',
     powder='с порошком',clay='с глиной',oil='с маслом',dye='с красителем',
     flour='с мукой',sugar='с сахаром',salt='с солью',ash='с золой',ashes='с золой',potash='с поташом',
     ['plant oil']='с растительным маслом',syrup='с сиропом',seeds='с семенами',
@@ -139,14 +189,59 @@ local contents={
 local supplies={
     ash={'зола',2},flour={'мука',2},honey={'мёд',1},plaster={'гипс',1},
     ['plaster powder']={'гипсовый порошок',1},['gypsum plaster']={'гипс',1},
+    ['gypsum plaster powder']={'гипсовый порошок',1},
+    ['powder for casts']={'гипс для повязок',1},
+    ['squad equipment']={'снаряжение отряда',3},['squad ammunition']={'боеприпасы отряда',4},
+    weapons={'оружие',3},webs={'паутина',2},
+    ['crossbow bolt']={'арбалетный болт',1},['crossbow bolts']={'арбалетные болты',4},
+    ['suture thread']={'нить для наложения швов',2},['suture threads']={'нити для наложения швов',4},
+    ['thread for sutures']={'нить для наложения швов',2},['threads for sutures']={'нити для наложения швов',4},
+    ['cloth for bandages']={'ткань для перевязок',2},
+    ['piece of cloth for bandages']={'лоскут ткани для перевязок',1},
+    ['pieces of cloth for bandages']={'лоскуты ткани для перевязок',4},
     oil={'масло',3},['plant oil']={'растительное масло',3},syrup={'сироп',1},
     sugar={'сахар',1},salt={'соль',2},rye={'рожь',2},wheat={'пшеница',2},
     ['longland grass']={'долгоземные травы',4},['quarry bush leaves']={'листья карьерного куста',4},
     ['any stone']={'любой камень',1},['any metal']={'любой металл',1},
+    ['any rock']={'любой камень',1},['any wood']={'любая древесина',2},
+    ['any cloth']={'любая ткань',2},['any leather']={'любая кожа',2},
+    ['any bar']={'любой слиток',1},['any bars']={'любые слитки',4},
+    ['any logs']={'любые брёвна',4},['any blocks']={'любые блоки',4},
+    ['any thread']={'любая нить',2},['any gem']={'любой самоцвет',1},
+    ['non-economic hard boulders']={'обычные твёрдые валуны',4},
+    ['empty food storage item']={'пустая ёмкость для еды',2},
+    ['empty food storage items']={'пустые ёмкости для еды',4},
+    ['empty liquid storage items']={'пустые ёмкости для жидкостей',4},
+    ['empty liquid storage item']={'пустая ёмкость для жидкостей',2},
+    ['unrotten cookable solid items']={'свежие твёрдые продукты для готовки',4},
+    ['unrotten cookable liquid items']={'свежие жидкости для готовки',4},
+    ['unrotten brewable plants']={'свежие растения для варки напитков',4},
+    ['unrotten brewable fruits']={'свежие плоды для варки напитков',4},
+    ['unrotten plants']={'свежие растения',4},['unrotten fruit']={'свежие плоды',4},
+    ['unrotten raw fish']={'свежая сырая рыба',2},['unrotten meat']={'свежее мясо',3},
     ['unrotten cookable item']={'свежий продукт для готовки',1},
     ['unrotten cookable items']={'свежие продукты для готовки',4},
+    ['sand bag']={'мешок с песком',1},['sand bags']={'мешки с песком',4},
+    ['wax glob item']={'комок воска',1},['wax glob items']={'комки воска',4},
+    ['unrotten renderable fat glob item']={'свежий кусок жира для перетопки',1},
+    ['unrotten renderable fat glob items']={'свежие куски жира для перетопки',4},
+    ['metal metal bars']={'металлические слитки',4},
+    ['milk of lime-containing item']={'ёмкость с известковым молоком',2},
+    ['milk of lime-containing items']={'ёмкости с известковым молоком',4},
+    -- Same supply labels as the workshop's [Требуется ...] popups.
+    ['брёвна']={'брёвна',4},['окно']={'окно',3},['лист']={'лист',1},
+    ['переплёт']={'переплёт',1},['валики для свитка']={'валики для свитка',4},
+    ['выделанная шкура']={'выделанная шкура',2},
+    ['свежая костяная часть тела']={'свежая кость',2},
+    ['свежая пригодная для дубления часть тела']={'свежая шкура для дубления',2},
+    ['свежее растение для изготовления бумаги']={'свежее растение для бумаги',3},
+    ['свежее пригодное для обработки в мешке растение']={'свежее растение для сбора в мешок',3},
 }
-local pressed={soap='мыла',ash='золы',potash='поташа',coal='угля'}
+supplies['восковой glob предмет']=supplies['wax glob item']
+supplies['свежий жировой пригодный для перетопки glob предмет']=supplies['unrotten renderable fat glob item']
+supplies['металлические металлические слитки']=supplies['metal metal bars']
+supplies['молочный of lime-containing предмет']=supplies['milk of lime-containing item']
+local pressed={soap='мыла',ash='золы',potash='поташа',coal='угля',charcoal='древесного угля',coke='кокса'}
 local flour={wheat='пшеницы',rye='ржи',barley='ячменя',oat='овса',
     ['cave wheat']='пещерной пшеницы',['longland grass']='долгоземных трав',
     ['whip vine']='хлыстовой лозы'}
@@ -337,6 +432,7 @@ local function natural_item(lower,amount,request,measure)
 end
 -- Item sheets can contain the same count and plant name without
 -- the English request prefix. Do not treat free text as a material.
+G.natural_item=natural_item
 function G.counted_natural(name,amount)
     if natural[name] and amount:match('^%d+$') then return (natural_item(name,amount)) end
 end
@@ -358,6 +454,7 @@ local plural_units={
     ['орех']='орехи',['зерно']='зёрна',['боб']='бобы',['семя']='семена',['клочок']='клочки',
 }
 function G.harvest_form(kind,raw,n,caption)
+    if raw:find('[a-zA-Z]') then raw=terms[raw] or raw end
     local pair=crop_names[kind] and crop_names[kind][raw]
     if not pair or not n or n<1 or n%1~=0 then return end
     local measure=measures[kind..'/'..pair.many]
@@ -374,6 +471,34 @@ function G.harvest_form(kind,raw,n,caption)
     end
     return n==1 and pair.one or pair.many
 end
+-- Reports lack the reaction token available in the workshop. Require a
+-- generated Russian name and a known part. Ordinary material + item pairs
+-- such as "гранит blocks" and "стальной bar" are not instruments.
+local function instrument_piece(name,part)
+    local piece=G.order_part(part)
+    if not piece then return end
+    local known=G.recipe_component(name,piece)
+    if known~=nil then return known and piece or nil end
+    if not name or not name:match('^[абвгдеёжзийклмнопрстуфхцчшщъыьэюя]+$') then return end
+    if G.cases[name] or G.modifier[name] or types[name] or adjs[name] then return end
+    if not part:find('[a-z]') and part~='плектр' and part~='молоточки' then return end
+    return piece
+end
+local function component_request(s,amount)
+    local name,part=s:match('^([^ ]+) (.+)$')
+    local piece=instrument_piece(name,part)
+    if not piece then return end
+    local tail=' для '..G.quoted_instrument(name)
+    if not amount then return piece.n..tail,piece.g end
+    local p=piece.base or piece
+    local i=count_index(amount)
+    if p.g==4 then -- bellows
+        tail=' '..p.mg..tail
+        return amount..' '..sets[i]..tail,i==1 and 1 or 3
+    end
+    local label=i==1 and p.n or i==2 and small_count(p.g,p.mp,p.gen,p.mg) or p.mg
+    return amount..' '..label..tail,i==1 and p.g or 3
+end
 local function resolve(src,request)
     if not src or #src==0 then return src end
     local s=G.trim(src):gsub('^[Tt]he ',''):gsub('^[Aa]n? ','')
@@ -382,6 +507,10 @@ local function resolve(src,request)
     local base=s:gsub('^(%d+) ','')
     local lower=G.lower(base)
     local val,g
+    if request then
+        val,g=component_request(lower,amount)
+        if val then return val,g end
+    end
     if amount or not supplies[lower] then
         val,g=G.gem_request(lower,terms,amount)
         if val then return val,g end
@@ -423,16 +552,61 @@ local function thing(src)
     return (resolve(src))
 end
 G.thing=thing
+-- The manager receives either the complete English line or the already
+-- translated prefix followed by an English item and material in parentheses.
+function G.condition_item(raw)
+    local s=G.lower(raw)
+    local label,mat=s:match('^(.+) %(([^()]+)%)$')
+    label=label or s
+    local available=label:match('^available (.+)$')
+    if available then label=available end
+    local val=resolve(label,true)
+    if mat then val=val..' ('..thing(mat)..')' end
+    if val:find('[a-zA-Z]') or val==raw then return end
+    if available then return val..' в наличии' end
+    return val
+end
+local function resident(raw)
+    local key=G.lower(raw):gsub('^the ',''):gsub('^an? ','')
+    local tame=key:match('^(.-) %(tame%)$') or key:match('^(.-) %(приручено%)$')
+        or key:match('^(.-) %(ручной%)$')
+    if tame then
+        local species=tame:gsub('^stray ',''):gsub('^ничей ',''):gsub('^ничья ','')
+        local name=terms[species] or G.resident_term(species) or thing(species)
+        local gender=animals[name] or G.juvenile_gender(name)
+        if gender then
+            return G.agree('ручной',gender)..' '..name..(species~=tame and ' без хозяина' or ''),gender
+        end
+        if not name:find('[a-zA-Z]') then
+            return name..(species~=tame and ' (ручн., без хозяина)' or ' (ручн.)')
+        end
+    end
+    local val=G.resident_term(key) or thing(raw)
+    if val:find('[A-Za-z]') then
+        return G.d.profession[key] or G.d.office[key] or val
+    end
+    return val,animals[val] or G.juvenile_gender(val)
+end
+-- Keep the grammatical gender alongside the species. With a tame animal
+-- the displayed label may also include the owner status.
+function G.report_animal(raw)
+    local name,gender=resident(raw)
+    if gender and gender~=4 then return name,gender end
+end
+function G.report_occupation(raw)
+    local title=G.position_title(raw) or resident(raw)
+    if G.report_role then title=G.report_role(title) or title end
+    return title
+end
 local function actor(raw)
     local src=G.trim(raw)
     local first,last=src:match('^(.+), ([^,]+)$')
     if first and last then
-        local title=thing(last)
-        if G.report_role then title=G.report_role(title) or title end
+        local title=G.report_occupation(last)
         if not title:find('[a-zA-Z]') then return G.uncap(title)..' '..G.cap(thing(first)) end
         return thing(first)..', '..title
     end
-    return thing(src)
+    return G.named_official(src) or resident(src)
 end
 G.report_actor=actor
 local aliases={
@@ -457,17 +631,136 @@ local verbs={
     {'Encrust ','Инкрустировать '},{'Stud with ','Отделать ',5},{'Decorate with ','Украсить ',5},
     {'Pen/pasture ','Перевести в загон '},{'Pit/pond ','Отправить в яму или пруд '},{'Handle ','Ухаживать за ',5},
 }
+local inlays={
+    ['finished goods']='готовые изделия',furniture='мебель',ammo='боеприпасы',
+    ammunition='боеприпасы',['готовая продукция']='готовые изделия',
+    ['готовые изделия']='готовые изделия',['мебель']='мебель',['боеприпасы']='боеприпасы',
+}
+local decoration={
+    gems='самоцветами',['cut gems']='огранёнными самоцветами',['rough gems']='необработанными самоцветами',
+    glass='стеклом',['cut glass']='гранёным стеклом',['polished stones']='полированными камнями',
+    ['огранённые самоцветы']='огранёнными самоцветами',['гранёное стекло']='гранёным стеклом',
+    ['полированные камни']='полированными камнями',['cut green glass']='гранёным зелёным стеклом',
+    ['cut clear glass']='гранёным прозрачным стеклом',['cut crystal glass']='гранёным хрусталём',
+}
+local function craft(src)
+    local lower=G.lower(src)
+    local object,material=lower:match('^encrust (.+) with (.+)$')
+    if not object then object,material=lower:match('^инкрустировать (.+) with (.+)$') end
+    if inlays[object] then
+        local with=decoration[material]
+        if not with then
+            local label=thing(material)
+            local ins=G.inflect(label,5)
+            if not ins:find('[a-zA-Z]') and ins~=label then with=ins end
+        end
+        if with then return 'Инкрустировать '..inlays[object]..' '..with end
+    end
+    local blocks=lower:match('^make four (.+ blocks)$') or lower:match('^make 4 (.+ blocks)$')
+    if blocks then
+        local label=resolve('4 '..blocks,true)
+        if not label:find('[a-zA-Z]') then return 'Изготовить '..label end
+    end
+    local memorial=lower:match('^make (.+slab) %(engrave memorial%)$')
+    if memorial then
+        local slab=thing(memorial)
+        if not slab:find('[a-zA-Z]') then return 'Изготовить '..G.inflect(slab,4)..' с памятной надписью' end
+    end
+end
+-- These are DF's activity status suffixes. A parenthesis elsewhere can
+-- denote a filter, a count, a tame animal or part of a customised name.
+local duty_status={
+    ['cannot individually drill']='нельзя тренироваться в одиночку',
+    ['does not exist']='не существует',['improper barracks']='казарма не подходит',
+    ['no activity']='нет занятия',['unreachable location']='место недоступно',
+    ['invalid location']='неверно указано место',['no archery target']='нет мишени',
+    ['improper building']='постройка не подходит',['activity cancelled']='занятие отменено',
+    ['no barracks']='нет казармы',['cannot leave site']='не удаётся покинуть поселение',
+    ['location no longer in zone']='место теперь за пределами зоны',
+    ['no library']='нет библиотеки',['no item']='нет предмета',chained='на цепи',
+    ['cannot follow order']='не может выполнить приказ',caged='в клетке',
+    ['not in squad']='не состоит в отряде',['no patrol route']='нет маршрута патруля',
+    ['no reachable valid target']='нет доступной цели',['no burrow']='нет участка',
+    ['invalid order']='неверный приказ',['no temple']='нет храма',
+    ['no reachable point on route']='все точки маршрута недоступны',
+    ['not following order']='не выполняет приказ',
+}
+local meetings={
+    ['attend parley']='Участвовать в переговорах',
+    ['attend meeting']='Присутствовать на встрече',
+    ['conduct meeting']='Провести встречу',
+}
+local translated_status,duty_names={},{}
+for _,label in pairs(duty_status) do translated_status[label]=label end
+for _,title in pairs(G.d.fort_activity) do duty_names[G.lower(title)]=title end
+for _,title in pairs(G.d.job) do duty_names[G.lower(title)]=title end
+for _,name in ipairs({'return treasure','read','individual combat drill','train','meditate'}) do
+    if terms[name] then
+        duty_names[name]=G.cap(terms[name])
+        duty_names[terms[name]]=G.cap(terms[name])
+    end
+end
+for key,title in pairs(meetings) do
+    duty_names[key]=title
+    duty_names[G.lower(title)]=title
+end
+local function status_text(raw)
+    local key=G.lower(raw)
+    return duty_status[key] or translated_status[key]
+end
+local function known_job(src,key)
+    local k=G.cap(key)
+    return aliases[src] or meetings[key] or aliases[k] or G.d.job[src] or G.d.job[k]
+        or G.d.fort_activity[key]
+end
+local function duty(src)
+    if src:sub(-1)~=')' then return end
+    local task,suffix=src:match('^(.+) %(([^()]+)%)$')
+    if not task then return end
+    local label=status_text(suffix)
+    if not label then return end
+    local key=G.lower(task)
+    local title=known_job(task,key) or duty_names[key]
+    if title and not title:find('{',1,true) then return title,label end
+end
 local function job(src)
     if aliases[src] then return aliases[src] end
     src=src:gsub('^[Кк]летка ','Cage '):gsub('^[Цц]епь ','Chain '):gsub('^[Пп]латье ','Dress ')
-    local k=G.cap(G.lower(src))
-    if aliases[k] then return aliases[k] end
-    if G.d.job[src] or G.d.job[k] then return G.d.job[src] or G.d.job[k] end
-    local ore=G.lower(src):match('^smelt (.+) ore$')
+    local key=G.lower(src)
+    local activity=known_job(src,key)
+    if activity then return activity end
+    local task,status=duty(src)
+    if task then return task..' ('..status..')' end
+    local k=G.cap(key)
+    local ore=key:match('^smelt (.+) ore$')
     if ore and terms[ore] then return 'Переплавить руду ('..terms[ore]..')' end
     if G.report_order then
         local x=G.report_order(src)
         if x then return x end
+    end
+    -- In the translated workshop caption the component precedes the
+    -- instrument. Resolve it before the generic "make <material> <item>".
+    local verb,name,part=k:match('^([A-Za-z]+) ([^ ]+) ([a-z][a-z %-]+)$')
+    if not verb then
+        part,name=k:match('^Изготовить: ([a-z][a-z %-]+) ([^ ]+)$')
+        verb='Make'
+    end
+    if (verb=='Make' or verb=='Forge') and instrument_piece(name,part) then
+        return G.music_job(verb..' '..name..' '..part)
+    end
+    -- On the announcement screen the native hook can translate just the
+    -- verb. Keep exact catalogue forms above, then parse the English tail.
+    if src:find('[A-Za-z]') then
+        local order=src:gsub('^[Ии]зготовить: ','Make '):gsub('^[Кк]овать ','Forge ')
+            :gsub('^[Вв]ыковать ','Forge '):gsub('^[Пп]остроить ','Construct ')
+        if order~=src then return job(order) end
+    end
+    local order=craft(src)
+    if order then return order end
+    local site=k:match('^Construct (.+)$') or k:match('^Build (.+)$')
+    if site then
+        local building=G.report_structure(site)
+        if building then return 'Построить '..G.inflect(building,4) end
     end
     if not src:find('[a-zA-Z]') then return src end
     for _,q in ipairs(verbs) do
@@ -478,12 +771,116 @@ local function job(src)
     end
     if terms[G.lower(src)] then return G.cap(terms[G.lower(src)]) end
 end
+local bulk={
+    weapon='оружия',weapons='оружия',metal='металла',
+    ['raw green glass']='сырого зелёного стекла',['raw clear glass']='сырого прозрачного стекла',
+    ['raw crystal glass']='сырого хрусталя',
+    fuel='топлива',coal='угля',charcoal='древесного угля',coke='кокса',
+    ['refined coal']='очищенного угля',water='воды',milk='молока',lye='щёлока',
+    oil='масла',sand='песка',clay='глины',dye='красителя',ash='золы',potash='поташа',
+    flour='муки',thread='нити',cloth='ткани',yarn='пряжи',soap='мыла',leather='кожи',
+    ['plant oil']='растительного масла',plaster='гипса',['gypsum plaster']='гипса',
+    ['plaster powder']='гипсового порошка',['gypsum plaster powder']='гипсового порошка',
+}
+local units={'единица','единицы','единиц',2}
+local pieces={'предмет','предмета','предметов',1}
+local portions={'порция','порции','порций',2}
+local explicit_measure={
+    furniture={pieces,'мебели'},armor={pieces,'доспехов'},footwear={pieces,'обуви'},
+    handwear={pieces,'одежды для рук'},legwear={pieces,'одежды для ног'},
+    meat={portions,'мяса'},cheese={portions,'сыра'},
+    ['catapult parts']={sets,'деталей катапульты'},['ballista parts']={sets,'деталей баллисты'},
+    ['bolt thrower parts']={sets,'деталей болтомёта'},
+}
+for _,name in ipairs({'fuel','coke','refined coal','charcoal','coal','yarn','metal','weapon','weapons',
+                       'raw green glass','raw clear glass','raw crystal glass'}) do
+    explicit_measure[name]={units,bulk[name]}
+end
+-- "Лист" shares its singular with a sheet of paper, but their genitive
+-- plurals differ. Keep the English category until its quantity is known.
+local harvest={
+    leaf={'лист','листа','листьев'},fruit={'плод','плода','плодов'},seeds={'семя','семени','семян'},
+    ['leaf or fruit']={'лист или плод','листа или плода','листьев или плодов'},
+    ['leaves and fruit']={'предмет из категории «Листья и плоды»','листа и плода','листьев и плодов'},
+}
+harvest.leaves,harvest.fruits=harvest.leaf,harvest.fruit
+harvest['leaves or fruit']=harvest['leaf or fruit']
+local function measured(src)
+    local s=G.lower(src)
+    local amount,rest=s:match('^(%d+) (.+)$')
+    if not amount then
+        rest=s:gsub('^a ','')
+        if not rest:find('^pair of ') then return end
+    end
+    local product=harvest[rest]
+    if product then
+        local form=count_index(amount)
+        return amount..' '..product[form],form==1 and rest~='seeds' and 1 or 3
+    end
+    local pairs=rest:match('^pairs? of (.+)$')
+    local unit=rest:match('^units? of (.+)$') or rest:match('^bars? of (fuel)$')
+    local tail,nouns
+    local measure=explicit_measure[rest]
+    if measure then
+        nouns,tail=measure[1],measure[2]
+    elseif pairs then
+        local item=thing(pairs)
+        if not item:find('[a-zA-Z]') then
+            tail=G.inflect(item,2):gsub('носок','носков')
+            if not amount then return 'пара '..tail,2 end
+            nouns={'пара','пары','пар'}
+        end
+    elseif unit and bulk[unit] then
+        tail,nouns=bulk[unit],units
+    elseif rest:match(' cloth$') or rest=='cloth' then
+        local cloth=thing(rest)
+        if cloth:match('^ткань ') or cloth=='ткань' then
+            tail=cloth:gsub('^ткань','ткани')
+            nouns=units
+        elseif cloth:match(' ткань$') then
+            local gen=G.inflect(cloth,2)
+            if gen:match(' ткани$') then tail=gen nouns=units end
+        end
+    end
+    if not tail then return end
+    local i=count_index(amount)
+    return amount..' '..nouns[i]..' '..tail,i==1 and (nouns[4] or 2) or 3
+end
 local function need(src,linked)
-    local request,g=resolve(src,true)
-    if request:find('[a-zA-Z]') then return end
-    g=g or guess(request:gsub(' %(%d+ шт%.%)$',''))
+    -- Translate a bill of materials atomically. If one ingredient is
+    -- unknown, leave the original reason available to the fallback rules.
+    -- A category can itself contain a conjunction ("leaves or fruit").
+    local key=G.lower(src):gsub('^%d+ ','')
+    local whole=nouns[key] or supplies[key]
+    local list=whole and src or src:gsub(', and ',' и '):gsub(', or ',' или '):gsub(' and ',' и '):gsub(' or ',' или ')
+    if not whole then
+        list=list:gsub('([Ll]eaves) или fruit','%1 or fruit'):gsub('([Ll]eaf) или fruit','%1 or fruit')
+            :gsub('([Ll]eaves) и fruit','%1 and fruit')
+    end
+    local pos,label,g=1,''
+    repeat
+        local i,j
+        if not whole then
+            i,j=list:find(', ',pos,true)
+            for _,sep in ipairs({' и ',' или '}) do
+                local a,b=list:find(sep,pos,true)
+                if a and (not i or a<i) then i,j=a,b end
+            end
+        end
+        local part=list:sub(pos,i and i-1 or -1)
+        local request,gender=measured(part)
+        if not request then request,gender=resolve(part,true) end
+        if request=='' or request:find('[a-zA-Z]') then return end
+        if pos==1 then g=gender or guess(request:gsub(' %(%d+ шт%.%)$','')) end
+        label=label..request
+        if not i then break end
+        local connector=list:sub(i,j)
+        if connector~=' или ' then g=src:match('^%d+ ') and 3 or 4 end
+        label=label..connector
+        pos=j+1
+    until pos>#list
     local word=({'нужен ','нужна ','нужно ','нужны '})[g] or 'нужно '
-    return (linked and 'на связанном складе ' or '')..word..request
+    return (linked and 'на связанном складе ' or '')..word..label
 end
 local function reason(src)
     -- The hook can already have translated "Needs " as the noun used
@@ -492,22 +889,45 @@ local function reason(src)
     if src=='Ведро full of extraneous material' or src=='ведро full of extraneous material' then src='Bucket full of extraneous material' end
     local t=G.d.reason[src] or G.d.reason[G.cap(G.lower(src))]
     if t then return G.uncap(t) end
+    local suffix=src:match('^%(([^()]+)%)$')
+    if suffix then return status_text(suffix) end
     local thing1=src:match('^[Ii]nterrupted by (.+)$')
     if thing1 then return 'помеха — '..thing(thing1) end
-    local arg=src:match('^[Nn]eeds? (.+) in linked stockpile$')
+    local arg=src:match('^[Nn]eeds? (.+) in linked stockpiles?$')
+        or src:match('^[Nn]eeds? (.+) in a linked stockpile$')
+        or src:match('^[Nn]eeds? (.+) на связанном складе$')
     if arg then return need(arg,true) end
     arg=src:match('^[Nn]eeds? (.+)$')
     if arg then return need(arg) end
     if not src:find('[a-zA-Z]') then return G.uncap(src) end
-    local k=terms[G.lower(src)]
-    if k then return k end
+    local key=G.lower(src)
+    return terms[key] or duty_status[key]
 end
 G.report_job=job
 G.report_reason=reason
+-- The menu already quotes instrument names. A report adds an outer
+-- pair around the whole job, just like titles in the book of legends.
+function G.quoted_job(title)
+    return '«'..title:gsub('«([^«»]+)»','"%1"')..'»'
+end
+local personal_status={
+    ['не состоит в отряде']='вы не состоите в отряде',
+    ['не может выполнить приказ']='вы не можете выполнить приказ',
+    ['не выполняет приказ']='вы не выполняете приказ',
+}
 local function cancellation(s)
+    local label,flag=duty(s)
+    if label then return label..' ('..flag..')' end
     if s:sub(1,11)=='You cancel ' then s='You cancels '..s:sub(12) end
     local who,doit,why,ending=s:match('^(.-) cancels (.-): (.+)([.!])$')
     if not who then who,doit,why,ending=s:match('^(.-) отменяет задание «(.-)»: (.+)([.!])$') end
+    if not who and s:find('%)[.!]$') then
+        local worker,raw,stop=s:match('^(.+) cancels (.+)([.!])$')
+        if worker then
+            local task,status=duty(raw)
+            if task then who,doit,why,ending=worker,task,status,stop end
+        end
+    end
     if who then
         -- DF may send "Изготовить: деревянный бочка: Потребности брёвна".
         -- Rejoin a split job only when the complete job exists in the order
@@ -515,18 +935,35 @@ local function cancellation(s)
         local product,rest=why:match('^(.-): (.+)$')
         if product and G.report_order then
             local whole=doit..': '..product
-            if G.report_order(whole) then doit,why=whole,rest end
+            if G.report_order(whole) or (whole:match('^[Ии]зготовить: ') and product:find('[a-zA-Z]') and job(whole)) then
+                doit,why=whole,rest
+            end
         end
         local jobtitle,cause=job(doit) or doit,reason(why) or why
-        if who=='You' or who=='Вы' then return 'Вы отменяете задание «'..jobtitle..'». '..G.cap(cause)..ending end
-        return G.cap(actor(who))..' отменяет задание «'..jobtitle..'». '..G.cap(cause)..ending
+        -- With no reaction ID, require a matching part in the same report
+        -- before identifying the object of "Assemble" as an instrument.
+        local inst=G.lower(doit):match('^assemble ([^ ]+)$')
+        if inst and cause:find(' для '..G.quoted_instrument(inst),1,true) then
+            jobtitle=G.music_job(doit) or jobtitle
+        end
+        local player=who=='You' or who=='Вы'
+        if player then cause=personal_status[cause] or cause end
+        local action=player and 'Вы отменяете' or G.cap(actor(who))..' отменяет'
+        local head=action..' задание '..G.quoted_job(jobtitle)..'. '
+        -- The narrow journal has space for one line per entry. Use the
+        -- short form only for combinations that would exceed its width.
+        if #head+#cause+1>119 and why=='Wrong justice state' then
+            cause='на этой стадии дела действие недоступно'
+        end
+        return head..G.cap(cause)..ending
     end
     local task,cause,e=s:match('^(.-) cancelled: (.+)([.!])$')
     if task and (job(task) or reason(cause)) then
-        return 'Задание «'..(job(task) or task)..'» отменено. '..G.cap(reason(cause) or cause)..e
+        return 'Задание '..G.quoted_job(job(task) or task)..' отменено. '..G.cap(reason(cause) or cause)..e
     end
     local task,who=s:match('^(.+) has been completed by (.+)%.$')
-    if task and job(task) then return G.cap(actor(who))..' завершает задание «'..job(task)..'».' end
+    local title=task and job(task)
+    if title then return G.cap(actor(who))..' завершает задание '..G.quoted_job(title)..'.' end
 end
 G.cancellation=cancellation
 return {work_label=job,cancel_cause=reason,thing=thing}

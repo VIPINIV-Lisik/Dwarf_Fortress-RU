@@ -121,6 +121,11 @@ local function food(kind,s)
         end
     elseif kind=='FoodMiscLiquid' and s=='Lye' then return 'Щёлок' end
 end
+-- A stolen provision can also appear by itself on a Legends page.
+function G.stock_meat(s)
+    local name=food('FoodMeat',G.cap(s))
+    if name then return G.uncap(name) end
+end
 local qualities={
     ['Простой']='Обычное',['Хорошего качества']='Хорошее',['Замечательного качества']='Отличное',
     ['Превосходного качества']='Превосходное',['Необыкновенный']='Исключительное',
