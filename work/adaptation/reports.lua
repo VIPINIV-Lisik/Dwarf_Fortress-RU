@@ -31,11 +31,25 @@ for _,ls in pairs(rules) do table.sort(ls,function(a,b) return a.len>b.len end) 
 local cases={gen=2,dat=3,acc=4,ins=5,pre=6}
 local function convert(word,form,role)
     local s=word:gsub('^the ',''):gsub('^The ',''):gsub('^an? ','')
+    local idx=cases[form]
+    local pro=G.personal(s,idx,idx==6)
+    if pro then return pro end
+    -- A trailing arena number identifies a fighter, not an item count.
+    if role=='X' and s:find('[a-zA-Z]') and s:find(' %d+$') and G.combat_fighter and G.combat_fighter(s) then
+        local name=G.combat_actor(s,idx or 1)
+        if name then return name end
+    end
     if s:find('[a-zA-Z]') then
         if role=='X' and G.report_actor then s=G.report_actor(s)
-        elseif G.thing then s=G.thing(s) end
+        elseif G.thing then
+            local key=G.lower(s)
+            local label=G.thing(s)
+            if label:find('[a-zA-Z]') then
+                label=G.report_structure(s) or G.d.office[key] or G.d.profession[key] or label
+            end
+            s=G.resident_term(key) or label
+        end
     end
-    local idx=cases[form]
     if idx then
         local v=G.inflect(s,idx)
         if idx==4 and v==s and G.place and not s:find('[A-Za-z]') then return G.place(s,true) end
@@ -43,11 +57,75 @@ local function convert(word,form,role)
     end
     return s
 end
+-- Match the ability shown in the adventure menu (CDI:ADV_NAME).
+-- Ordinary commands like Clean have a different meaning outside this message.
+local powers={
+    ['Pet animal']='Погладить животное',
+    ['Clean']='Умыться',
+    ['Head bump']='Боднуть головой',
+    ['Spit']='Плюнуть',
+    ['Spit molten rock']='Плюнуть расплавленным камнем',
+    ['Spray juice']='Брызнуть соком',
+    ['Squirt ink']='Выпустить чернила',
+    ['Breathe fire']='Дохнуть огнём',
+    ['Hurl fireball']='Метнуть огненный шар',
+    ['Spray jet of fire']='Выпустить струю огня',
+    ['Spray web']='Выпустить паутину',
+}
+
+-- The native rider check can follow an already translated prefix. Keep
+-- custom mount names intact and inflect only a known translated animal.
+local function riding(s)
+    if not (s:find('mount ',1,true) or s:find('^Вы не можете сесть верхом ')) then return end
+    local tail=s:match('^You fail to mount (.+)$') or s:match('^You cannot mount (.+)$')
+        or s:match('^Вы не можете сесть верхом (.+)$')
+    if not tail then
+        local animal=s:match('^You mount ([^%.!?]+)%.$')
+        local from=s:match('^You dismount from ([^%.!?]+)%.$')
+        local raw=animal or from
+        if not raw or raw:find('[a-zA-Z]') or G.lower(raw)~=raw then return end
+        if animal then return 'Вы садитесь верхом на '..convert(animal,'acc','A')..'.' end
+        return 'Вы слезаете с '..convert(from,'gen','A')..'.'
+    end
+    local busy=tail:match('^(.+) due to the presence of an existing rider%.$')
+    local raw=busy or tail:match('^(.+) in time%.$')
+    if not raw then return end
+    raw=raw:gsub('^the ',''):gsub('^The ','')
+    local name=convert(raw,busy and 'pre' or 'acc','A')
+    if name:find('[A-Za-z]') or (G.lower(raw)~=raw and name==raw) then
+        name=(busy and 'животном' or 'животное')..' «'..raw..'»'
+    end
+    if busy then return 'Вы не можете сесть верхом. На '..name..' уже сидит другой наездник.' end
+    return 'Вы не успеваете сесть верхом на '..name..'.'
+end
+
+local work_lead={
+    written='Вы закончили работу над произведением ',
+    authored='Вы написали произведение ',
+}
+local function written_work(s)
+    local verb,title,ending=s:match('^You have ([a-z]+) (.+)([%.!])$')
+    local lead=work_lead[verb]
+    if not lead then return end
+    title=title:match('^«(.+)»$') or title:match('^"(.+)"$') or title
+    if G.booktitle and title:find('[a-zA-Z]') then
+        -- Reject partial word substitutions in player-supplied titles.
+        local known=G.booktitle(title)
+        if known and known~='' and not known:find('[a-zA-Z]') then title=known end
+    end
+    return lead..'«'..title..'»'..ending
+end
+
 local function translate(input)
     if not input then return end
     if not input:find('[A-Za-z]') then
-        if G.combat and (input:find('^Сила удара ') or input:find(' теряет захват ',1,true)) then
-            return G.combat(G.clean(input))
+        if input:find(') было завершено',1,true) then return G.fortress_report(G.clean(input)) end
+        if G.combat and G.combat_preview(input) then
+            local combat=G.combat(G.clean(input))
+            if combat then return combat end
+        end
+        if G.field_preview(input) then
+            return G.field_event(G.clean(input))
         end
         return
     end
@@ -62,9 +140,48 @@ local function translate(input)
         if not event:find('[a-zA-Z]') then return event..' х'..n end
     end
     if full[s] then return full[s] end
+    if s:find('^You have ') then
+        local work=written_work(s)
+        if work then return work end
+    end
+    local mounted=riding(s)
+    if mounted then return mounted end
+    local power=s:match('^You have learned the power "([^"]+)"!$')
+    if power then return 'Вы освоили способность «'..(powers[power] or power)..'»!' end
+    local scene=G.field_event(s)
+    if scene then return scene end
+    -- In an exchange the words after "but" describe the defender's move.
+    -- The equipment parser would otherwise include them in the unit name.
+    if G.adventure_strike and s:find('^You attack ') and s:find(' but ',1,true) then
+        local hit=G.adventure_strike(s,false)
+        if hit then return hit end
+    end
+    if G.inventory_report and (s:find('^You ') or s:find('^They ') or s:find('^She ') or s:find('^He ')) then
+        local event=G.inventory_report(s,false)
+        if event then return event end
+    end
+    local fortress=G.fortress_report(s)
+    if fortress then return fortress end
     if G.cancellation then
         local job=G.cancellation(s)
         if job then return job end
+    end
+    -- Generic slots can swallow the second limb, the launcher after a
+    -- target or the substance of a cloud. Let combat try the complete
+    -- sentence first. Its nil result still falls through to the templates.
+    local grip=s:find(' unable to break the grip of ',1,true)
+    local shot=s:find('^You shoot ') or s:find('^You finish nocking ') or s:find('^You finish loading ')
+        or s:find(' shoots a glob of ',1,true) or s:find(' breathes a cloud of ',1,true)
+        or s:find(' caught in a cloud of ',1,true) or s:find(' caught in a burst of ',1,true)
+    local collision=s:find(' slams into ',1,true) or s:find(' slam into ',1,true)
+    local victim=s:find(' has been drained of blood by ',1,true) or s:find(' has been murdered by ',1,true)
+    local strike=s:find(' batters the ',1,true) or s:find(' convulses and retches',1,true)
+    -- One unit in the combat log can require a plural verb in Russian.
+    local guts=s:find('[Ff]loating guts') or s:find('[Пп]арящие потроха')
+    if G.combat and (shot or grip or collision or victim or strike or guts
+        or s:find(' loses hold of ',1,true) or s:find(' lose hold of ',1,true)) then
+        local event=G.combat(s)
+        if event then return event end
     end
     -- Some headers end in a name rather than a fixed punctuation mark.
     for pass=1,2 do
@@ -83,7 +200,24 @@ local function translate(input)
             end
         end
     end
-    if G.combat then return G.combat(s) end
+    if G.combat then
+        local event=G.combat(s)
+        if event then return event end
+    end
+    -- The log may already have a Russian owner or limb. Only the wound
+    -- parser can confirm the whole clause and choose the body part's case.
+    if G.encounters and G.encounters.wound_text and
+        (s:find(' is ',1,true) or s:find(' are ',1,true)
+         or s:find(' has ',1,true) or s:find(' have ',1,true)) then
+        local wound=G.encounters.wound_text(s,false)
+        if wound and wound~=s then return wound end
+    end
+    -- Third-person actors introduced by an article also occur in combat.
+    -- Keep those rules first when checking the additional item subjects.
+    if G.inventory_report and (s:find('^The ') or s:find('^A ') or s:find('^An ')
+        or s:find('^I ') or s:find('^We ')) then
+        return G.inventory_report(s,false)
+    end
 end
 G.translate_report=translate
 -- The vanilla alert window has a separate line-to-event index used for zoom

@@ -298,10 +298,42 @@ if __name__=='__main__':
         from test_natural_items import fixture
         fixture(QA)
     if 'mintprobe ' in args.plan:
-        from coin_samples import coin_samples
-        samples=list(coin_samples())
+        if 'mintprobe 69' in args.plan:
+            # The archive suite replays 69 actual descriptions in a fixed order.
+            # Keep the original and restored item out of the sample file.
+            raw=read(W/'screens/playMintUnified110S/coinproof.txt').splitlines()
+            samples=[row.split('\t')[2] for row in raw[1:-1]]
+            assert len(samples)==len(set(samples))==69
+            checksum=hashlib.sha256(enc('\n'.join(samples)+'\n')).hexdigest()
+            assert checksum=='61f31229f4946be57a33836d39833ab0f65ccedc4398b9c4892be79d4ba9c085'
+        else:
+            from coin_samples import coin_samples
+            samples=list(coin_samples())
         assert samples
         (QA/'qa/mint-cards.tsv').write_bytes(enc('\n'.join(samples)+'\n'))
+    if 'winterprobe ' in args.plan:
+        from test_winter import CARDS,JOURNAL
+        (QA/'qa/winter-cards.tsv').write_bytes(enc('\n'.join(CARDS)+'\n'))
+        if 'samples winter113 ' in args.plan:
+            (QA/'qa/winter113.in').write_bytes(enc('\n'.join(JOURNAL)+'\n'))
+    if 'samples shared114 ' in args.plan:
+        from test_114_release import JOURNAL
+        (QA/'qa/shared114.in').write_bytes(enc('\n'.join(JOURNAL)+'\n'))
+    if 'samples observe114 ' in args.plan:
+        from test_114_release import OBSERVATIONS
+        (QA/'qa/observe114.in').write_bytes(enc('\n'.join(OBSERVATIONS)+'\n'))
+    if 'samples native114 ' in args.plan:
+        from test_114_release import native_messages
+        (QA/'qa/native114.in').write_bytes(enc('\n'.join(native_messages())+'\n'))
+    if 'samples action114 ' in args.plan:
+        from test_114_release import action_messages
+        (QA/'qa/action114.in').write_bytes(enc('\n'.join(action_messages())+'\n'))
+    if 'samples travel114 ' in args.plan:
+        from test_114_release import travel_messages
+        (QA/'qa/travel114.in').write_bytes(enc('\n'.join(travel_messages())+'\n'))
+    if 'samples impact114 ' in args.plan:
+        from test_114_release import impact_messages
+        (QA/'qa/impact114.in').write_bytes(enc('\n'.join(impact_messages())+'\n'))
     write(QA/'qa/plan.txt',args.plan.replace(';','\n')+'\n')
     if generated:
         path=QA/'save'/generated.name

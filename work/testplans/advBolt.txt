@@ -1,0 +1,342 @@
+snap title
+click 73 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 78 26
+until setupadventure
+wait 530
+savecheck region20701 30
+snap fate
+click 78 19
+wait 15
+click 78 63
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 63
+wait 14
+snap civ0
+click 6 63
+wait 20
+snap hero
+click 75 63
+wait 30
+snap step1
+click 4 19
+wait 24
+snap crossbow
+click 75 63
+wait 30
+snap sampleApp
+click 75 63
+wait 22
+snap sampleChar
+click 44 14
+wait 9
+click 75 63
+wait 14
+click 75 63
+wait 15
+snap pets1
+click 75 63
+wait 13
+snap readyC
+click 71 63
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+qavisitor 56
+wait 14
+qaactors adjPeople close
+game advActions adventure
+key A_STATUS
+wait 20
+closehelp
+wait 19
+snap mySheet
+key LEAVESCREEN
+wait 24
+ifkey dungeonmode/Default A_SHOOT
+wait 32
+snap shotHelp
+closehelp
+wait 25
+snap shotPrompt
+game shotState adventure aim_projectile
+pens shotInk 0 64
+adreports firstShot start
+throwcursor 56
+wait 24
+game pointOne adventure aim_projectile cursor
+key SELECT
+wait 30
+snap targetOne
+pens targetInkOne 0 64
+game stateOne adventure aim_projectile
+game listOne adventure option_list
+game kindsOne adventure option_list option
+game optShot adventure option_list option 0
+key OPTION1
+wait 41
+snap careful
+pens carefulCells 5 64
+game carefulPos adventure aim_projectile
+key ADVENTURE_LIST_SCROLL_PAGEDOWN
+wait 24
+snap aimPageC1
+game projectileC1 adventure aim_projectile
+pens cellsPageC1 7 63
+key ADVENTURE_LIST_SCROLL_PAGEDOWN
+wait 24
+snap aimPageC2
+game projectileC2 adventure aim_projectile
+pens cellsPageC2 7 63
+key ADVENTURE_LIST_SCROLL_PAGEDOWN
+wait 24
+snap aimPageC3
+game projectileC3 adventure aim_projectile
+pens cellsPageC3 7 63
+key ADVENTURE_LIST_SCROLL_PAGEDOWN
+wait 24
+snap aimPageC4
+game projectileC4 adventure aim_projectile
+pens cellsPageC4 7 63
+key ADVENTURE_LIST_SCROLL_PAGEDOWN
+wait 24
+snap aimPageC5
+game projectileC5 adventure aim_projectile
+pens cellsPageC5 7 63
+key ADVENTURE_LIST_SCROLL_PAGEUP
+wait 24
+snap aimPageD1
+game projectileD1 adventure aim_projectile
+pens cellsPageD1 7 63
+key ADVENTURE_LIST_SCROLL_PAGEUP
+wait 24
+snap aimPageD2
+game projectileD2 adventure aim_projectile
+pens cellsPageD2 7 63
+key ADVENTURE_LIST_SCROLL_PAGEUP
+wait 24
+snap aimPageD3
+game projectileD3 adventure aim_projectile
+pens cellsPageD3 7 63
+key ADVENTURE_LIST_SCROLL_PAGEUP
+wait 24
+snap aimPageD4
+game projectileD4 adventure aim_projectile
+pens cellsPageD4 7 63
+key OPTION1
+wait 280
+snap releaseFirst
+adreports earlyFirst start
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceShot1
+adreports stepShot1 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceShot2
+adreports stepShot2 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceShot3
+adreports stepShot3 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceShot4
+adreports stepShot4 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceShot5
+adreports stepShot5 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceShot6
+adreports stepShot6 turn
+ifkey dungeonmode/Default A_ANNOUNCEMENTS
+wait 50
+ifkey dungeonmode/Default A_ANNOUNCEMENTS
+wait 42
+closehelp
+wait 38
+snap reportViewTurn
+adreports reportDataTurn b
+pens reportInkTurn 0 64
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 34
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 30
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 27
+snap postTurn
+ifkey dungeonmode/Default A_NOCK
+wait 50
+snap nockGuide
+closehelp
+wait 30
+snap nock
+adreports nockLog nock
+pens nockInk 4 65
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceNock1
+adreports stepNock1 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceNock2
+adreports stepNock2 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceNock3
+adreports stepNock3 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceNock4
+adreports stepNock4 turn
+qavisitor 57
+wait 24
+qaactors unitNear close
+ifkey dungeonmode/Default A_SHOOT
+wait 26
+snap preparedHelp
+closehelp
+wait 24
+snap preparedShot
+game preparedState adventure aim_projectile
+pens preparedInk 21 64
+throwcursor 57
+wait 24
+game pointTwo adventure aim_projectile cursor
+key SELECT
+wait 30
+snap targetTwo
+pens targetInkTwo 0 64
+game stateTwo adventure aim_projectile
+game listTwo adventure option_list
+game kindsTwo adventure option_list option
+key OPTION2
+wait 280
+snap afterFire
+adreports firedRows fire
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceBolt1
+adreports stepBolt1 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceBolt2
+adreports stepBolt2 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceBolt3
+adreports stepBolt3 turn
+ifkey dungeonmode/Default A_ANNOUNCEMENTS
+wait 50
+ifkey dungeonmode/Default A_ANNOUNCEMENTS
+wait 42
+closehelp
+wait 38
+snap reportViewBolt
+adreports reportDataBolt b
+pens reportInkBolt 0 64
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 34
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 30
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 27
+snap outJournal
+qaactors shotObservers close
+ifkey dungeonmode/Default A_NOCK
+wait 44
+snap nock2
+adreports nockLog2 nock2
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceNock21
+adreports stepNock21 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceNock22
+adreports stepNock22 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceNock23
+adreports stepNock23 turn
+ifkey dungeonmode/Default A_WAIT
+wait 117
+snap advanceNock24
+adreports stepNock24 turn
+snap completeNock
+ifkey dungeonmode/Default A_NOCK
+wait 57
+snap reloaded
+adreports twiceLog twice
+ifkey dungeonmode/Default A_ANNOUNCEMENTS
+wait 50
+ifkey dungeonmode/Default A_ANNOUNCEMENTS
+wait 42
+closehelp
+wait 38
+snap reportViewFinish
+adreports reportDataFinish b
+pens reportInkFinish 0 64
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 34
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 30
+ifkey dungeonmode/Announcements LEAVESCREEN
+wait 27
+qavisitor 57
+wait 24
+qaactors currentNPCs close
+ifkey dungeonmode/Default A_LOOK
+wait 24
+closehelp
+wait 24
+snap within
+qaactors observerHere close
+qafocusunit 57
+wait 10
+game cursor adventure look cursor
+key SELECT
+wait 30
+snap confirm
+pens readyActionsInk 17 64
+game nearbyOptions adventure option_list option
+game optionState adventure option_list
+qaadjacent optionData
+adreports hitEvent delayed
+game actionZero adventure option_list option 0
+game actionOne adventure option_list option 1
+qainspectunit view
+wait 18
+snap observed
+pens cells 15 31
+minddata mindNPC primary
+qaviewed npcInventory
+click 78 15
+wait 18
+snap belongings
+pens bloodPens 17 64
+game gearFields view_sheets
+click 86 15
+wait 19
+snap state
+click 75 17
+wait 15
+snap wounds
+click 86 17
+wait 20
+snap describe
+game bodyFields view_sheets
+colors healthData unit_health
+quit

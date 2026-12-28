@@ -1,0 +1,214 @@
+snap main
+click 74 36
+wait 22
+click 74 36
+wait 28
+click 74 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 20
+savecheck region1 50
+snap fort
+residentemotions 828 ECSTASY Rain 50
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 19
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 28
+untiltile 76 6 text 24
+snap Face50
+pens inkFace50 47 47
+minddata mindLog Face50
+click 99 13
+until dwarfmode/ViewSheets/UNIT/Thoughts/Recent
+wait 32
+snap Now50
+pens inkNow50 20 20
+minddata mindLog Now50
+key LEAVESCREEN
+wait 18
+residentemotions 828 ENVY Rain 58
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 19
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 28
+untiltile 76 6 text 24
+snap Face58
+pens inkFace58 47 47
+minddata mindLog Face58
+click 99 13
+until dwarfmode/ViewSheets/UNIT/Thoughts/Recent
+wait 32
+snap Now58
+pens inkNow58 20 20
+minddata mindLog Now58
+key LEAVESCREEN
+wait 18
+residentemotions 828 GRIEF Rain 78
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 19
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 28
+untiltile 76 6 text 24
+snap Face78
+pens inkFace78 47 47
+minddata mindLog Face78
+click 99 13
+until dwarfmode/ViewSheets/UNIT/Thoughts/Recent
+wait 32
+snap Now78
+pens inkNow78 20 20
+minddata mindLog Now78
+key LEAVESCREEN
+wait 18
+residentemotions 828 INSECURITY Rain 94
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 19
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 28
+untiltile 76 6 text 24
+snap Face94
+pens inkFace94 47 47
+minddata mindLog Face94
+click 99 13
+until dwarfmode/ViewSheets/UNIT/Thoughts/Recent
+wait 32
+snap Now94
+pens inkNow94 20 20
+minddata mindLog Now94
+key LEAVESCREEN
+wait 18
+residentemotions 828 JEALOUSY Rain 99
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 19
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 28
+untiltile 76 6 text 24
+snap Face99
+pens inkFace99 47 47
+minddata mindLog Face99
+click 99 13
+until dwarfmode/ViewSheets/UNIT/Thoughts/Recent
+wait 32
+snap Now99
+pens inkNow99 20 20
+minddata mindLog Now99
+key LEAVESCREEN
+wait 18
+residentemotions 828 PANIC Rain 118
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 19
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 28
+untiltile 76 6 text 24
+snap Face118
+pens inkFace118 47 47
+minddata mindLog Face118
+click 99 13
+until dwarfmode/ViewSheets/UNIT/Thoughts/Recent
+wait 32
+snap Now118
+pens inkNow118 20 20
+minddata mindLog Now118
+key LEAVESCREEN
+wait 18
+residentemotions 828 RAGE Rain 125
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 19
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 28
+untiltile 76 6 text 24
+snap Face125
+pens inkFace125 47 47
+minddata mindLog Face125
+click 99 13
+until dwarfmode/ViewSheets/UNIT/Thoughts/Recent
+wait 32
+snap Now125
+pens inkNow125 20 20
+minddata mindLog Now125
+key LEAVESCREEN
+wait 18
+residentemotions 828 SENTIMENTAL Rain 139
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 19
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 28
+untiltile 76 6 text 24
+snap Face139
+pens inkFace139 47 47
+minddata mindLog Face139
+click 99 13
+until dwarfmode/ViewSheets/UNIT/Thoughts/Recent
+wait 32
+snap Now139
+pens inkNow139 20 20
+minddata mindLog Now139
+key LEAVESCREEN
+wait 18
+residentemotions 828 HYSTERIA Rain 92
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 19
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 28
+untiltile 76 6 text 24
+snap Face92
+pens inkFace92 47 47
+minddata mindLog Face92
+click 99 13
+until dwarfmode/ViewSheets/UNIT/Thoughts/Recent
+wait 32
+snap Now92
+pens inkNow92 20 20
+minddata mindLog Now92
+key LEAVESCREEN
+wait 18
+residentemotions 828 TRIUMPH Rain 155
+key D_UNITLIST
+until dwarfmode/Info/CREATURES
+wait 19
+untiltile 11 13 text 24
+click 46 13
+until dwarfmode/ViewSheets/UNIT/Overview
+wait 28
+untiltile 76 6 text 24
+snap Face155
+pens inkFace155 47 47
+minddata mindLog Face155
+click 99 13
+until dwarfmode/ViewSheets/UNIT/Thoughts/Recent
+wait 32
+snap Now155
+pens inkNow155 20 20
+minddata mindLog Now155
+key LEAVESCREEN
+wait 18
+residentemotions restore
+quit

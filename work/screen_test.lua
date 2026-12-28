@@ -35,6 +35,21 @@ local clearPlots={}
 local oldCaptions
 local originalCard
 local previousCarrier
+local lastPerformancePage
+local function performancePage()
+  -- The scroll position can advance one redraw before any event label
+  -- changes. Compare the rendered rows, without using translated strings
+  -- as a condition to take a screenshot.
+  local grid={}
+  for y=19,52,3 do
+    for x=42,119 do
+      local tile=dfhack.screen.readTile(x,y,false)
+      local c=tile and tile.ch or 0
+      grid[#grid+1]=string.char(c>=32 and c<256 and c or 32)
+    end
+  end
+  return table.concat(grid)
+end
 local function carrierRow()
   local w=dfhack.screen.getWindowSize()
   local row={}
@@ -317,6 +332,119 @@ local function run()
       if a.open then
         for i,b in ipairs(a.choice) do
           f:write(name,'\t',i,'\t',b.type,'\t',b.id,'\t',b.list_name,'\t',b.print_name,'\t',b.simple_filter_name,'\n')
+        end
+      end
+      f:close()
+    elseif op=='perftopics' then
+      -- A new adventurer in the same world may know a different set of
+      -- people and places. Follow the actual IDs, including the last page.
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and t[2]:match('^%a+$'))
+      local a=df.global.game.main_interface.adventure.perform
+      local w,h=dfhack.screen.getWindowSize()
+      local kind=tonumber(t[3])
+      local row=({[9]=19,[8]=22,[10]=25,[11]=28})[kind]
+      assert(row and w==160 and h==66 and a.open and #a.choice>0)
+      local nextstep=idx
+      local function add(s)
+        nextstep=nextstep+1
+        table.insert(seq,nextstep,s)
+      end
+      for i,item in ipairs(a.choice) do
+        assert(item.type==kind)
+        if i>0 then
+          for _,command in ipairs({'ifkey dungeonmode/Default A_PERFORM','wait 9','closehelp','wait 10',
+                                  'click 41 19','wait 10','click 42 '..row,'wait 10'}) do
+            add(command)
+          end
+        end
+        local name=t[2]..i
+        add('pickperf '..kind..' '..item.id)
+        add('wait 16')
+        add('perf performList '..name)
+        add('perfpages '..name)
+        add('key LEAVESCREEN')
+        add('wait 9')
+      end
+    elseif op=='perfprobe' then
+      -- A display-only control on a disposable copy. The actor may not
+      -- know the archived story. Supply its original wording to one menu
+      -- row, leaving all world data and all action IDs alone. Never play it.
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy')
+      assert(dfhack.gui.matchFocusString('dungeonmode/Perform',dfhack.gui.getCurViewscreen(true)))
+      local a=df.global.game.main_interface.adventure.perform
+      local pos,key=tonumber(t[2]),tonumber(t[3])
+      assert(a.open and pos>=0 and pos<12 and #a.choice>=12 and a.scroll_position_choice==0)
+      assert(key and #t[4]<=1024 and #t[4]%2==0 and t[4]:match('^%x+$'))
+      local source=t[4]:gsub('%x%x',function(hex) return string.char(tonumber(hex,16)) end)
+      assert(source:find('^The ') and not source:find('[%c]'))
+      local row=a.choice[pos]
+      assert(row.type==12)
+      local f=report_file('controlSources')
+      f:write(pos,'\t',key,'\t',row.id,'\t',source,'\n')
+      f:close()
+      row.list_name=source
+      row.print_name=source:sub(1,78)
+      row.simple_filter_name=source:lower()
+    elseif op=='perfpages' then
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and t[2]:match('^%w+$'))
+      local a=df.global.game.main_interface.adventure.perform
+      assert(a.open and select(2,dfhack.screen.getWindowSize())==66)
+      local n=#a.choice
+      for i=math.max(0,(n-1)//12),0,-1 do
+        local name=t[2]..'p'..i
+        local first=math.min(i*12,math.max(0,n-12))
+        table.insert(seq,idx+1,'snap '..name)
+        table.insert(seq,idx+1,'perfvisible '..name..' '..first)
+        if n>12 then
+          table.insert(seq,idx+1,'wait 12')
+          table.insert(seq,idx+1,'scrollperf '..first)
+        end
+      end
+    elseif op=='perfvisible' then
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and t[2]:match('^%w+$'))
+      local a=df.global.game.main_interface.adventure.perform
+      local first=math.min(a.scroll_position_choice,math.max(0,#a.choice-12))
+      assert(a.open and first==tonumber(t[3]))
+      local grid=performancePage()
+      if first>0 and grid==lastPerformancePage and retries<12 then
+        retries=retries+1
+        if retries==7 then
+          -- If waiting alone did not repaint the previous grid, visit the
+          -- preceding row, then return to the exact requested position.
+          -- Never change the event list or the text being checked.
+          a.scroll_position_choice=first-1
+          table.insert(seq,idx+1,seq[idx])
+          table.insert(seq,idx+1,'wait 16')
+          table.insert(seq,idx+1,'scrollperf '..first)
+          delay=10
+        else
+          idx=idx-1;delay=6
+        end
+        return
+      end
+      if first>0 and grid==lastPerformancePage then log('Unchanged performance grid '..t[2]) end
+      if retries>0 then log('Performance redraw '..t[2]..' after '..retries..' retries') end
+      retries=0
+      lastPerformancePage=grid
+      local f=report_file('eventPages')
+      for i=first,math.min(first+11,#a.choice-1) do
+        local b=a.choice[i]
+        assert(b.type==12)
+        f:write(t[2],'\t',i-first,'\t',b.type,'\t',b.id,'\t',b.list_name,'\t',b.print_name,'\t',b.simple_filter_name,'\n')
+        -- snap() replaces control bytes with spaces. In DF the same two
+        -- bytes also stand for the male and female glyphs. Record the
+        -- actual cells separately so a missing glyph stays detectable.
+        if b.print_name:find('[\11\12]') then
+          local x=dfhack.screen.getWindowSize()//2-45
+          local y=19+(i-first)*3
+          local raw=report_file('eventGlyphs')
+          raw:write(t[2],'\t',i-first,'\t',b.id,'\t',x,'\t',y,'\t')
+          for j=x,x+79 do
+            local tile=dfhack.screen.readTile(j,y,false)
+            raw:write(('%02x'):format(tile and tile.ch or 0))
+          end
+          raw:write('\n')
+          raw:close()
         end
       end
       f:close()
@@ -684,10 +812,13 @@ local function run()
       f:write(t[2],'\t',p.viewing_itid[0],'\t',p.description_width,'\t',p.raw_description,'\t',table.concat(lines,'|'),'\n')
       f:close()
       qaCoinView=nil
-    elseif op=='dyeprobe' or op=='mintprobe' then
+    elseif op=='dyeprobe' or op=='mintprobe' or op=='winterprobe' then
       -- Exercise the real wrapping and panel width with older descriptions.
       -- Change only the text of this open card, then restore it before leaving.
-      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and df.global.pause_state)
+      local winter=op=='winterprobe'
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and (df.global.pause_state or
+        (winter and dfhack.gui.matchFocusString('dungeonmode/ViewSheets/ITEM',dfhack.gui.getCurViewscreen(true)))))
+      if winter then op='mintprobe' end
       local p=df.global.game.main_interface.view_sheets
       assert(p.open and #p.viewing_itid==1)
       local index=t[2]=='original' and -1 or assert(tonumber(t[2]))
@@ -709,7 +840,7 @@ local function run()
       if index>0 and op=='mintprobe' then
         if not originalCard.samples then
           originalCard.samples={}
-          local file=assert(io.open('qa/mint-cards.tsv','rb'))
+          local file=assert(io.open(winter and 'qa/winter-cards.tsv' or 'qa/mint-cards.tsv','rb'))
           for line in file:lines() do
             originalCard.samples[#originalCard.samples+1]=line:gsub('\r$','')
           end
@@ -983,6 +1114,38 @@ local function run()
         end
       end
       f:close()
+    elseif op=='residentemotions' then
+      -- Substitute only the identifiers in the paused, temporary rain
+      -- record. Never append, delete or advance the clock during a test.
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and dfhack.world.isFortressMode())
+      assert(df.global.pause_state and not df.global.game.main_interface.view_sheets.open)
+      local saved=opened.resident_emotions
+      if saved then
+        local e=saved.item
+        e.type,e.thought=saved.kind,saved.reason
+        assert(e.type==saved.kind and e.thought==saved.reason and e.subthought==-1)
+        opened.resident_emotions=nil
+      end
+      if t[2]=='restore' then
+        assert(saved)
+        log('QA resident emotion restored')
+      else
+        local id=assert(tonumber(t[2]))
+        assert(id==828 or id==834)
+        local unit=assert(df.unit.find(id))
+        assert(dfhack.units.isCitizen(unit) and unit.status.current_soul)
+        local list=unit.status.current_soul.personality.emotions
+        assert(#list==1)
+        local e=list[0]
+        assert(e.type==df.emotion_type.ANNOYANCE and e.thought==df.unit_thought_type.Rain and e.subthought==-1)
+        local kind=assert(df.emotion_type[t[3]])
+        local reason=assert(df.unit_thought_type[t[4]])
+        opened.resident_emotions={item=e,kind=e.type,reason=e.thought}
+        e.type,e.thought=kind,reason
+        local f=report_file('residentEmotions')
+        f:write(t[5],'\t',id,'\t',unit.sex,'\t',t[3],'\t',df.emotion_type[e.type],'\t',t[4],'\t',df.unit_thought_type[e.thought],'\n')
+        f:close()
+      end
     elseif op=='needlevel' then
       -- Test all native need descriptions in the paused, throw-away QA fort.
       -- Restore the original temporary focus values before changing panels.
@@ -1909,6 +2072,37 @@ local function run()
         for _,a in ipairs(w[kind].all) do dump(kind,a) end
       end
       f:close()
+    elseif op=='briefworks' then
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and t[2]:match('^[%w_]+$'))
+      assert(dfhack.gui.matchFocusString('legends',dfhack.gui.getCurViewscreen(true)))
+      local world,first=df.global.world,assert(tonumber(t[3]))
+      local events,books,authors,places={},{},{},{}
+      for _,e in ipairs(world.history.events) do
+        if e.year>=first and df.history_event_type[e:getType()]=='WRITTEN_CONTENT_COMPOSED' then
+          events[#events+1]=e
+          books[e.content],authors[e.histfig],places[e.site]=true,true,true
+        end
+      end
+      for _,w in ipairs(world.written_contents.all) do
+        if books[w.id] then books[w.id]=w.title end
+      end
+      local function names(records,wanted)
+        for _,r in ipairs(records) do
+          if wanted[r.id] and r.name and r.name.has_name then
+            wanted[r.id]=dfhack.translation.translateName(r.name,false)..' / '..
+                         dfhack.translation.translateName(r.name,true)
+          end
+        end
+      end
+      names(world.history.figures,authors)
+      names(world.world_data.sites,places)
+      local f=report_file(t[2])
+      for _,e in ipairs(events) do
+        f:write(e.year,'\t',e.seconds,'\t',e.content,'\t',tostring(books[e.content]),'\t',
+                e.histfig,'\t',tostring(authors[e.histfig]),'\t',e.site,'\t',tostring(places[e.site]),'\n')
+      end
+      f:close()
+      log('written events recorded '..#events)
     elseif op=='books' then
       assert(t[2]:match('^[%w_]+$'))
       local f=assert(io.open('qa/'..t[2]..'.txt','wb'))
@@ -2121,6 +2315,26 @@ local function run()
       assert(v.open and #v.viewing_itid==1)
       local item=assert(df.item.find(v.viewing_itid[0]))
       snap(t[2])
+      -- Record all three representations at the same tick. The item sheet
+      -- can be rebuilt after a translation, leaving a suffix outside it.
+      if t[2]:match('^cardd%d+$') then
+        local w=dfhack.screen.getWindowSize()
+        local trace=report_file('itemTail')
+        trace:write(t[2],'\t',item.id,'\t',w,'\t',v.description_width,'\t',v.scroll_position_description,
+          '\t',#v.description.text,'\t',(v.raw_description:gsub('[\t\r\n]',' ')))
+        for i=0,math.min(3,#v.description.text-1) do
+          trace:write('\t',(v.description.text[i].value:gsub('[\t\r\n]',' ')))
+        end
+        for y=10,12 do
+          trace:write('\t')
+          for x=w-98,w-31 do
+            local tile=dfhack.screen.readTile(x,y,false)
+            trace:write(('%02x'):format(tile and tile.ch or 0))
+          end
+        end
+        trace:write('\n')
+        trace:close()
+      end
       local f=report_file('itemPeople')
       f:write(t[2],'\t',item.id)
       local function person(u)

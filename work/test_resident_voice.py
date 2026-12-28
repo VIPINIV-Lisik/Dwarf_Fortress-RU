@@ -58,7 +58,7 @@ def same_frame(lua, handlers):
                 ('She  [C:7:0:1]when starving.','She when caught in the rain.',None),
                 ('He  [C:7:0:1]when caught in the rain.','He when caught in the rain. More',None),
                 ('He  [C:7:0:1]when caught in the rain.','Он попал под дождь.',None),
-                ('He  [C:6:0:1]panics [C:7:0:1]when caught in the rain.','He panics when caught in the rain.',None),
+                ('He [C:6:0:1]panics [C:7:0:1]when caught in the rain.','She panics when caught in the rain.',None),
             ]:
                 raw=enc('[C:7:0:1]'+original)
                 v=lua.eval(b'function(s) return {open=true,viewing_unid={[0]=2,1},raw_thought_str={[0]={value=s},1}} end')(raw)
@@ -80,10 +80,48 @@ def same_frame(lua, handlers):
     print('Same-frame thought checks',checked)
 
 
+def colored_frames(lua,handlers):
+    """The new word's length may differ. Sample the old colour before overwriting it."""
+    refresh=handlers[b'sheet_thought_refresh']
+    n=0
+    for original,actor in [('He','Он'),('She','Она'),('It','Оно')]:
+        for feeling,want in [('panics','паникует,'),('rages','приходит в ярость,'),('grieves','горюет,')]:
+            for w,h in [(160,66),(192,67)]:
+                for overview in (True,False):
+                    x,y=(w-97,47) if overview else (w-96,20)
+                    raw=enc('[C:7:0:1]'+original+' [C:6:0:1]'+feeling+' [C:7:0:1]when caught in the rain.')
+                    v=lua.eval(b'function(s) return {open=true,viewing_unid={[0]=2,1},raw_thought_str={[0]={value=s},1}} end')(raw)
+                    line=original+' '+feeling+' when caught in the rain.'
+                    expected=actor+' '+want+' попав под дождь.'
+                    row=bytearray(enc(line).ljust(54))
+                    ink=bytearray(b'G'*54)
+                    first=len(original)+1
+                    ink[first:first+len(feeling)]=b'F'*len(feeling)
+                    def text(col,i,length):
+                        assert i==y and 0<=col-x<=col-x+length<=54
+                        return bytes(row[col-x:col-x+length])
+                    def paint(col,i,old,new,style=None,sy=None):
+                        assert text(col,i,len(old))==old
+                        assert sy is None or sy==y
+                        if old==new:return
+                        size=max(len(old),len(new))
+                        assert col-x+size<=54
+                        source=ink[(col if style is None else style)-x]
+                        row[col-x:col-x+size]=new.ljust(size)
+                        ink[col-x:col-x+size]=bytes([source])*size
+                    for _ in range(2):
+                        refresh(v,w,h,text,paint,overview)
+                        assert dec(bytes(row)).rstrip()==expected,(line,dec(bytes(row)))
+                        assert bytes(ink)==(b'G'*len(actor)+b'F'*(len(want)+1)).ljust(54,b'G'),(expected,ink)
+                    n+=1
+    print('Coloured frame checks',n)
+
+
 def offline():
     lua, _, _, handlers = lua_init()
     short_thoughts(lua,handlers)
     same_frame(lua,handlers)
+    colored_frames(lua,handlers)
     wrap = handlers[b'sheet_quote']
     assert wrap, 'whole-quote handler missing'
     for text, expected in (

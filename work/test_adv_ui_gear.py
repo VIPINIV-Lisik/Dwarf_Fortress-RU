@@ -13,7 +13,7 @@ def labels():
         return lua.execute(src.replace(b"'df-ru/",b"'"+prefix))
     g=module('grammar')
     g[b'load'](prefix+b'phrases.txt')
-    for name in ('bestiary','english','names','items','music'):
+    for name in ('bestiary','english','names','winter','items','music'):
         module(name)(g)
     supplies=module('supplies')(g)
     packed=module('pack')(g)[b'pack_label']

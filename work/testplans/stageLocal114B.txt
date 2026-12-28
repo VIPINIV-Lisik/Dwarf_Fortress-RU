@@ -1,0 +1,241 @@
+snap title
+click 89 36
+wait 22
+picklocal region20701
+until choose_game_type
+wait 110
+snap mode
+click 94 26
+until setupadventure
+wait 530
+savecheck region20701
+snap fate
+click 94 19
+wait 15
+click 94 64
+wait 20
+snap race0
+click 12 16
+snap race1
+click 6 64
+wait 14
+snap civ0
+click 6 64
+wait 20
+snap hero
+click 91 64
+wait 30
+snap step1
+click 91 64
+wait 30
+snap sampleApp
+click 91 64
+wait 22
+snap sampleChar
+click 60 14
+wait 9
+click 91 64
+wait 14
+click 91 64
+wait 15
+snap pets1
+click 91 64
+wait 13
+snap readyC
+click 87 64
+until dungeonmode
+wait 28
+snap advOk
+closehelp
+wait 18
+snap advFull
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+closehelp
+wait 14
+click 57 20
+wait 19
+click 57 20
+wait 22
+scrollperf 0
+wait 18
+snap People0
+perf themeRows People0
+click 57 20
+wait 50
+snap Tale0
+perf themeRows Tale0
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap Back0
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+closehelp
+wait 14
+click 57 20
+wait 19
+click 57 20
+wait 22
+scrollperf 0
+wait 18
+snap People10
+perf themeRows People10
+click 57 50
+wait 50
+snap Tale10
+perf themeRows Tale10
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap Back10
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+closehelp
+wait 14
+click 57 20
+wait 19
+click 57 20
+wait 22
+scrollperf 12
+wait 18
+snap People22
+perf themeRows People22
+click 57 50
+wait 50
+snap Tale22
+perf themeRows Tale22
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap Back22
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+closehelp
+wait 14
+click 57 20
+wait 19
+click 57 20
+wait 22
+scrollperf 0
+wait 18
+snap People9
+perf themeRows People9
+click 57 47
+wait 50
+snap Tale9
+perf themeRows Tale9
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap Back9
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+closehelp
+wait 14
+click 57 20
+wait 19
+click 57 20
+wait 22
+scrollperf 12
+wait 18
+snap People21
+perf themeRows People21
+click 57 47
+wait 50
+snap Tale21
+perf themeRows Tale21
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap Back21
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+closehelp
+wait 14
+click 57 20
+wait 19
+click 57 20
+wait 22
+scrollperf 0
+wait 18
+snap People11
+perf themeRows People11
+click 57 53
+wait 50
+snap Tale11
+perf themeRows Tale11
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap Back11
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+closehelp
+wait 14
+click 57 20
+wait 19
+click 57 20
+wait 22
+scrollperf 12
+wait 18
+snap People23
+perf themeRows People23
+click 57 53
+wait 50
+snap Tale23
+perf themeRows Tale23
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap Back23
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+closehelp
+wait 14
+click 57 20
+wait 19
+click 57 20
+wait 22
+scrollperf 0
+wait 18
+snap People8
+perf themeRows People8
+click 57 44
+wait 50
+snap Tale8
+perf themeRows Tale8
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap Back8
+ifkey dungeonmode/Default A_PERFORM
+wait 18
+closehelp
+wait 14
+click 57 20
+wait 19
+click 57 20
+wait 22
+scrollperf 12
+wait 18
+snap People20
+perf themeRows People20
+click 57 44
+wait 50
+snap Tale20
+perf themeRows Tale20
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 20
+ifkey dungeonmode/Perform LEAVESCREEN
+wait 18
+snap Back20
+quit

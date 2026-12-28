@@ -18,6 +18,31 @@ return function(...)
     return setmetatable(v,{__len=function(t) return t.n end})
 end
 """))
+    # This capture has three simultaneous parent messages. The game's
+    # preview is already Russian while the map still shows mixed text.
+    sample = W/'screens/combatUIBoltTravelS3'
+    head, *page = read(sample/'advanceShot3.txt').splitlines()
+    w, h = map(int, head.split()[:3:2])
+    shots = [r.split('\t')[4:] for r in read(sample/'stepShot3.txt').splitlines()]
+    assert len(shots)==3 and all(tr('announcement',src)==out for src,out in shots)
+    for shift in (0,1):
+        screen = [s.ljust(w) for s in page]
+        parents = vector(*(enc(src) for src,_ in shots[shift:]+shots[:shift]))
+        def text(col,y,n):
+            return enc(screen[y][col:col+n])
+        def paint(col,y,old,new,sx,sy):
+            assert 7<=y<=9 and sy==y and 0<=col<=sx and col+max(len(old),len(new))<=w
+            assert text(col,y,len(old))==old
+            val=dec(new).ljust(len(old))
+            screen[y]=screen[y][:col]+val+screen[y][col+len(val):]
+        for _ in range(2):
+            grammar[b'inventory_feedback'](parents,None,w,h,text,paint)
+            for i,(src,out) in enumerate(shots):
+                old=page[7+i].ljust(w)
+                start=(w-len(out)-1)//2
+                want=old if shift else (old[:w//2-49].ljust(start)+out).ljust(w)
+                assert screen[7+i]==want,(i,screen[7+i],want)
+                assert parents[i][b'str']==b''
     for trial in ('playBagTraceN3','playBagL1','playBagWideL1'):
         root = W/'screens'/trial
         events = [r.split('\t')[4] for r in read(root/'messages.txt').splitlines() if r]

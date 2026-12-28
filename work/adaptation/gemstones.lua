@@ -110,7 +110,15 @@ local function shape_of(s)
     local cut,base=s:match('^(огранки «.-») (.+)$')
     if not cut then cut,base=s:match('^(.- огранки) (.+)$') end
     if cut and cuts[cut] then return cut,base end
+    local english,stone=s:match('^(.- cut) (.+)$')
+    if english and G.d.gem_shape[english] then return G.d.gem_shape[english],stone end
     return nil,s
+end
+local gem_terms={gem='самоцвет',gems='самоцветы',['green glass']='зелёное стекло',
+    ['clear glass']='прозрачное стекло',['crystal glass']='хрусталь'}
+local function material(s)
+    if not s:find('[a-zA-Z]') then return s end
+    return gem_terms[s] or G.d.gear_solid[s] or G.terms.material[s] or (G.natural_item and G.natural_item(s)) or s
 end
 local function choose(cap,...)
     for i=1,select('#',...) do
@@ -123,9 +131,18 @@ end
 function G.gem_name(s,kind,cap)
     if kind and kind~='ROUGH' and kind~='SMALLGEM' and kind~='GEM' then return end
     local mode,rest=split(s)
+    if mode=='large' then rest=rest:gsub('^cut ','') end
     local cut,base=shape_of(rest)
     local large=mode=='large'
     local cab,source,noun=base:match('^([^ ]+) (.+) (кабошоны?)$')
+    if not cab then
+        cab,source,noun=base:match('^([^ ]+) (.+) (cabochons?)$')
+        if cab then
+            cab=G.d.gem_shape[cab]
+            source=material(source)
+            noun=noun=='cabochon' and 'кабошон' or 'кабошоны'
+        end
+    end
     if cab and cabs[cab] then
         local rock=stones[source]
         if not rock and not glass[source] then return end
@@ -144,6 +161,7 @@ function G.gem_name(s,kind,cap)
         if prefix=='cut' and glass[name] then base=name end
     end
     if not mode and not cut and not kind then return end
+    base=material(base)
     local plural=base:match('^(.+) gems$') or base:match('^(.+) самоцветы$')
     local material=plural or base:match('^(.+) gem$') or base:match('^(.+) самоцвет$')
     local stone=stones[base]

@@ -1,0 +1,47 @@
+snap main
+click 73 36
+wait 22
+click 59 36
+wait 28
+click 61 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+key OPTIONS
+wait 45
+snap options
+click 77 37
+wait 36
+snap leave
+click 104 36
+wait 26
+snap backleave
+ifkey dwarfmode/Default OPTIONS
+wait 24
+click 77 31
+wait 36
+snap retire
+click 104 36
+wait 26
+snap backretire
+ifkey dwarfmode/Default OPTIONS
+wait 24
+click 77 34
+wait 36
+snap abandon
+click 104 36
+wait 26
+snap backabandon
+ifkey dwarfmode/Default OPTIONS
+wait 24
+click 77 28
+wait 36
+snap saving
+click 104 35
+wait 26
+snap backsaving
+ifkey dwarfmode/Default OPTIONS
+wait 24
+quit

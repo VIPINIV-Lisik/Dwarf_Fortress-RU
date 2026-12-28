@@ -60,6 +60,11 @@ local function siege_opening(s)
     local city,army,commander=s:match('^(Мирный город .- в опасности! Войска )(.+) выступили в поход%. Под командованием: (.+), они$')
     if not city then return end
     local function person(raw,index)
+        local creature,proper=raw:match('^the ([^ ]+ое чудище) (.+)$')
+        if not creature then creature,proper=raw:match('^the ([^ ]+ое исчадие) (.+)$') end
+        if creature and not creature:find('[a-zA-Z]') then
+            return G.creature_form(creature,index)..' '..proper
+        end
         local noun,name=raw:match('^the ([^ ]+) (.+)$')
         if not noun then noun,name=raw:match('^([^ ]+) (.+)$') end
         if people[noun] then return G.inflect(noun,index)..' '..name end
@@ -74,10 +79,53 @@ local function siege_opening(s)
         return city..leader..' выступили в поход. '..lead..general..'. Они'
     end
 end
+-- DF inserts the same possessor twice. The Russian reflexive belongs to
+-- «имя», regardless of the creature's gender or the spelling of its name.
+local function vault(s)
+    local raw=s:gsub('^Legends speak of ','В легендах говорится о '):gsub(' vault, ',' сокровищницу, ')
+        :gsub(' wrested ',' смогли вырвать '):gsub(' power from the Underworld by invoking ',' силу у Подземного мира, призвав ')
+        :gsub(' true name%.$',' истинное имя.')
+    local site,who,one,two=raw:match('^В легендах говорится о an? сокровищницу, (.-), where (.-) смогли вырвать ([^ ]+) силу у Подземного мира, призвав ([^ ]+) истинное имя%.$')
+    if not site or one~=two or not ({his=true,her=true,its=true,their=true,['его']=true,['её']=true,['их']=true})[one] then return end
+    who=who:gsub('^[Tt]he ','')
+    local actor=G.encounters.actor(who,1)
+    if actor and who:find('[a-zA-Z]') then who=actor end
+    if site:sub(1,1)~='«' then site='«'..site..'»' end
+    return 'В легендах упоминается сокровищница '..site..'. Там '..who..' обретает силу Преисподней, произнеся своё истинное имя.'
+end
+function G.journey_intro(s)
+    if s:find('^В легендах говорится о ') or s:find('^Legends speak of ') then
+        local prefix,rest=s:match('^(.- истинное имя%.)(.*)$')
+        if not prefix then prefix,rest=s:match('^(.- true name%.)(.*)$') end
+        if not prefix then return end
+        local dest=vault(prefix)
+        if dest then
+            if G.clean(rest)=='The location of this place is well-known, but none have penetrated its secrets. If the true name of the monster can be uncovered, you might be able to end this terror forever.' then
+                rest=' Многие знают дорогу в это место, но ещё никому не удалось раскрыть его тайны. Узнайте истинное имя чудовища, и, быть может, вы навсегда избавите эти земли от ужаса.'
+            end
+            return dest..rest
+        end
+    elseif s:find('^Мирный город ') then
+        local start,rest=s:match('^(.-, они)( никого .+)$')
+        local label=start and siege_opening(G.clean(start))
+        if label then return label..rest end
+    elseif s:find("^You've finally got your equipment together",1) then
+        local result=G.clean(s):gsub("^You've finally got your equipment together, such as it is%. Now it's time for action and adventure!",
+            'Ну вот, вы собрали всё, что удалось раздобыть. Пора в путь!')
+        result=result:gsub("In the rush of excitement, you've forgotten where you were going to go%.",'От волнения вы забыли, куда собирались идти.')
+            :gsub('В порыве азарта вы забыли, куда вы хотели отправиться%.','От волнения вы забыли, куда собирались идти.')
+            :gsub('A foolhardy soul might try to rescue the ','Если хватит отваги, попробуйте спасти ')
+            :gsub('спасти kidnapped children%.','спасти похищенных детей.')
+            :gsub('Perhaps some of your friends here have ideas%.','Спросите у друзей. Вдруг они что-нибудь подскажут?')
+            :gsub('Perhaps some of your friends here can remind you%.','Может, кто-нибудь из местных друзей вам напомнит.')
+        if not result:find('[a-zA-Z]') then return result end
+    end
+end
 local function replace_prefix(box,ctx)
     if #box.word==0 then return end
     local first=box.word[0].str
-    if first~='Мирный' and first~='Мирный город' and first~='The' and first~='Game' and first~='game' and first~='Игра' and first~='Important' and first~='The game' then return end
+    local legend=first=='В' or first=='Legends' or first:find('^В легендах')
+    if not legend and first~='Мирный' and first~='Мирный город' and first~='The' and first~='Game' and first~='game' and first~='Игра' and first~='Important' and first~='The game' then return end
     local source={}
     for i=0,math.min(40,#box.word-1) do
         local word=box.word[i]
@@ -85,7 +133,9 @@ local function replace_prefix(box,ctx)
         source[#source+1]=word.str
         local s=table.concat(source,' ')
         local dest
-        if s:find('^Мирный город ') and s:find(', они$') then
+        if legend and (s:find(' истинное имя%.$') or s:find(' true name%.$')) then
+            dest=vault(s)
+        elseif s:find('^Мирный город ') and s:find(', они$') then
             dest=siege_opening(s)
         elseif s:find('open-ended',1,true) and s:find('Mountainhome.',1,true) then
             dest='Вы сами выбираете цель игры. Попробуйте превратить поселение в баронство, а затем основать Горную обитель.'

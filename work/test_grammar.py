@@ -33,11 +33,16 @@ def lua_init():
     module('long_history')(grammar)
     module('intrigue')(grammar)
     module('annals')(grammar)
+    module('fortress')(grammar)
+    module('winter')(grammar)
+    module('wayfarer')(grammar)
     module('prose')(grammar)
     tr=module('character')(grammar)
     for n in ('names','titles','narrative','chapters','background','ages','legends','log','beliefs','conversation','identity','help','gemstones','items','story','misc','encounters','aim','sheets','music','orders','tasks','harvest','combat','reports','stock','relics','worldmap','finder','expedition','animals','outfit','workshop','placement','options','arena_options','title_options','arena_gear','notification_settings','uniform','venues','roster','hauling','supplies','pack','inventory','coins','barter','field','skills','creation'):
         if (modules/(n+'.lua')).exists():
-            for k,v in module(n)(grammar).items():tr[k]=v
+            load = grammar[b'load_handlers']
+            handlers = load(enc(n),module(n)) if load else module(n)(grammar)
+            for k,v in handlers.items():tr[k]=v
     return L,module,grammar,tr
 def corpus():
     cor=collections.defaultdict(list)

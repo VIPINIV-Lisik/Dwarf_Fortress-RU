@@ -60,6 +60,7 @@ local function part(s,mat,token,sp)
     return material(mat,type.mp or type.n,4,token,sp)..' для '..G.quoted_instrument(instr)
 end
 local function offer(k,kind,mat,token,sp,sg,pl,ad,id)
+    if sp:find('[a-zA-Z]') then sp=G.gear_species(sp) or sp end
     if is_wapiti(token) then sp='вапити' end
     if kind=='EGG' then
         if sp~='' then return 'яйца '..G.item_genitive(sp) end
@@ -74,11 +75,15 @@ local function offer(k,kind,mat,token,sp,sg,pl,ad,id)
     -- For logs and plant dyes DF may have clipped the native text before
     -- the dictionary sees it. The material still holds the full name.
     mat=G.palm_wood[token] or mat
-    if kind=='WOOD' and token:match('^PLANT_MAT:.*:WOOD$') then return logs(mat,true) end
-    if kind=='POWDER_MISC' and token:match('^PLANT_MAT:.*_DYE$') then return mat end
+    if kind=='WOOD' and token:match('^PLANT_MAT:.*:WOOD$') then return logs(G.gear_material(mat),true) end
+    if kind=='POWDER_MISC' and token:match('^PLANT_MAT:.*_DYE$') then return G.d.item_dye[mat] or mat end
+    if kind=='LIQUID_MISC' and token:match('^CREATURE_MAT:.*:MILK$') and sp~='' and mat:find('milk$') then
+        return 'молоко '..G.item_genitive(sp)
+    end
     if kind=='LIQUID_MISC' and token:match('^CREATURE_MAT:.*:MILK$') and mat:find('^молоко ') then return mat end
     local name=simple[kind]
     local g=4
+    if kind=='SMALLGEM' or kind=='GEM' then mat=G.d.gear_solid[mat] or mat end
     if kind=='SMALLGEM' then return mat
     elseif kind=='GEM' then return G.agree('крупный',gem_gender(mat))..' '..mat
     elseif kind=='SKIN_TANNED' and sp~='' then return 'кожа '..G.item_genitive(sp)
@@ -97,9 +102,10 @@ local function offer(k,kind,mat,token,sp,sg,pl,ad,id)
         return material(mat,'инструмент '..G.quoted_instrument(sg),1,token,sp)
     elseif kind=='TOOL' and id:find('^ENT%d+ IN') then return part(sg,mat,token,sp)
     elseif clothing[kind] and pl~='' then
-        name=pl
+        name=pl:find('[a-zA-Z]') and G.item_name(pl) or pl
         if id=='ITEM_PANTS_LEGGINGS' and token:match('^INORGANIC:') then name='кольчужные гамаши' end
         if ad~='' then
+            ad=G.gear_style[ad] or ad
             local q=ad:gsub('[^ ]+',function(w) return G.agree(w,4) end)
             return q..' '..material(mat,name,g,token,sp)
         end

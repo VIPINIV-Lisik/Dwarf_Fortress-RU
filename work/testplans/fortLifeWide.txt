@@ -1,0 +1,53 @@
+snap init
+click 91 36
+wait 22
+click 90 36
+wait 28
+click 90 36
+until dwarfmode/Default
+wait 190
+closehelp
+wait 21
+snap fort
+samples life sent0 0 15
+wait 10
+key D_ANNOUNCE
+wait 17
+closehelp
+wait 14
+snap msg0
+key LEAVESCREEN
+wait 15
+samples life sent1 15 30
+wait 10
+key D_ANNOUNCE
+wait 17
+snap msg1
+key LEAVESCREEN
+wait 15
+samples life sent2 30 45
+wait 10
+key D_ANNOUNCE
+wait 17
+snap msg2
+key LEAVESCREEN
+wait 15
+samples life sent3 45 60
+wait 10
+key D_ANNOUNCE
+wait 17
+snap msg3
+key LEAVESCREEN
+wait 15
+samples life sent4 60 75
+wait 10
+key D_ANNOUNCE
+wait 17
+snap msg4
+key LEAVESCREEN
+wait 15
+click 1 10
+wait 24
+hdata groupAll
+snap groupScreen
+quit

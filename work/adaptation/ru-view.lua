@@ -288,6 +288,9 @@ local function announce_text(mi,w,h)
             local old=G.trim(text(x,y-1,width))
             if old~='' then
                 local val=G.translate_report(old)
+                if val and #val>width then
+                    val=val:gsub(' отменяет задание «',' отменяет «',1):gsub(' отменяете задание «',' отменяете «',1)
+                end
                 if val and #val<=width then paint(x,y-1,old,val) end
             end
         end

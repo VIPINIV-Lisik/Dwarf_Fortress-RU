@@ -209,6 +209,18 @@ def live(t,f):
 
 
 def bow(t,f,before=False):
+    if not before and t.trial.startswith('combatUIBoltTravel'):
+        # Check the progress label on the map independently of the journal.
+        digits=set()
+        for tag in ('releaseFirst','advanceShot1','advanceShot2','nock','advanceNock1','advanceNock2'):
+            _,_,screen=t.snap(tag)
+            label=screen[11][1:15].strip()
+            if not label:continue
+            match=re.fullmatch(r'Зарядка +(\d+)',label)
+            assert match,(tag,label)
+            digits.add(match[1])
+        assert {'22','2'}<=digits,digits
+        t.stats['reload values']=len(digits)
     rows=t.table('reportDataFinish')
     originals={}
     for _,kind,idx,msg,raw,shown in rows:

@@ -71,9 +71,26 @@ def live(pair,titles):
     ok(len({r[5] for r in before})==32,'old captions')
     ok(len({r[5] for r in entries})==37,'indistinguishable captions')
     ok(entries[8][3]=='14579','chosen story',entries[8][:4])
+    # Two archived frames ended at the word Жертва. Check both versions exactly,
+    # including the names now visible in the narrow menu. Keep the saved grid,
+    # action IDs, unabridged title and search key under their original checks.
+    victims={
+        '14577': ('67 г. Вукар Шестернетиров разбивает второй палец ноги, левая ступня. Жертва',
+                  '67 г. Вукар Шестернетиров разбивает второй палец левой ноги. Жертва — Ател'),
+        '15334': ('Осень 69 г. Дотан Скакунолодыжкова отрывает нижний передний зуб. Жертва',
+                  'Осень 69 г. Дотан Скакунолодыжкова отрывает нижний передний зуб. Жертва — Этур'),
+    }
+    recorded=trial in ('playRaids107A','playRaidsWide107A')
+    if recorded:
+        ok(set(victims)<={row[3] for row in entries},'recorded victims')
     for a,b,c in zip(raw,before,entries,strict=True):
         ok(a[1:4]==b[1:4]==c[1:4] and c[2]=='12','event identity',a[:4],b[:4],c[:4])
-        ok((c[4],c[5])==titles[a[4]],'title from event',c[3],c[5])
+        if recorded and c[3] in victims:
+            old,updated=victims[c[3]]
+            ok(c[5]==old,'archived caption',c[3],c[5])
+            ok((c[4],updated)==titles[a[4]],'victim name',c[3],titles[a[4]])
+        else:
+            ok((c[4],c[5])==titles[a[4]],'title from event',c[3],c[5])
         ok(b[4]==c[4] and b[6]==c[6]==c[4].lower().replace('ё','е'),'filter text',c[3])
         if ' and pillaging of ' in a[4]:
             who=a[4].split(' by ')[-1].split(' in the ')[0]

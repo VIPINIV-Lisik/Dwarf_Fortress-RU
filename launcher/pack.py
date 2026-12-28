@@ -111,7 +111,9 @@ def make(game):
         'df-ru/adaptation/harvest.lua','df-ru/adaptation/gemstones.lua','df-ru/adaptation/pack.lua',
         'df-ru/adaptation/arena_gear.lua','df-ru/adaptation/arena_options.lua','df-ru/adaptation/title_options.lua',
         'df-ru/adaptation/notification_settings.lua','df-ru/adaptation/placement.lua','df-ru/adaptation/uniform.lua',
-        'df-ru/adaptation/reports.tsv',
+        'df-ru/adaptation/reports.tsv','df-ru/adaptation/fortress.lua',
+        'df-ru/adaptation/winter.lua',
+        'df-ru/adaptation/wayfarer.lua',
         'df-ru/adaptation/legend_terms.tsv','df-ru/adaptation/name_roots.tsv',
         'hack/scripts/ru-local.lua','hack/scripts/ru-view.lua','dfhooks.dll'))
     blob = io.BytesIO()

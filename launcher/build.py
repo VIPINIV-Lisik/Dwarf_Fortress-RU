@@ -89,9 +89,11 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('--tests',action='store_true',help='Compile installation checks for disposable fixtures')
     ap.add_argument('--preview',action='store_true',help='Render the actual XAML to PNG without showing a window')
+    ap.add_argument('--output-dir',type=Path,default=RELEASE.parent,help='Directory for the launcher and its checksum')
     args=ap.parse_args()
+    RELEASE=args.output_dir.resolve()/RELEASE.name
     binary=compile_app()
-    RELEASE.parent.mkdir(exist_ok=True)
+    RELEASE.parent.mkdir(parents=True,exist_ok=True)
     if not RELEASE.exists() or RELEASE.read_bytes()!=binary.read_bytes():
         temp=RELEASE.with_suffix('.tmp')
         temp.write_bytes(binary.read_bytes())

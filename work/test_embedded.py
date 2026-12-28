@@ -13,6 +13,7 @@ def run():
     count=0
     missing=[]
     for en,ru in rows_:
+        assert label(en)==ru,(en,ru,label(en))
         for first,last in [('', ''),('Добрый день!  ',''),('Кто там?  ', '  До встречи.')]:
             text=first+en+last
             actual=say(text)

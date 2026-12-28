@@ -29,9 +29,12 @@ use('chronicle')(G)
 use('long_history')(G)
 use('intrigue')(G)
 use('annals')(G)
+use('fortress')(G)
+use('winter')(G)
+use('wayfarer')(G)
 local handlers={}
 for _,module in ipairs({'names','titles','narrative','chapters','prose','character','background','log','ages','legends','beliefs','conversation','identity','help','gemstones','items','encounters','aim','sheets','story','music','orders','tasks','harvest','combat','reports','stock','relics','worldmap','finder','expedition','animals','outfit','workshop','placement','options','arena_options','title_options','arena_gear','notification_settings','uniform','venues','roster','hauling','supplies','pack','inventory','coins','barter','field','skills','creation_help','creation'}) do
-    for k,f in pairs(use(module)(G)) do handlers[k]=f end
+    for k,f in pairs(G.load_handlers(module,use(module))) do handlers[k]=f end
 end
 local function lines(box)
     local text=box.text

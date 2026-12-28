@@ -185,7 +185,7 @@ local function brief_thought(text)
     return G.clean(actor..' '..feeling..' '..reason),actor,feeling,reason
 end
 -- The first thought can be rebuilt after the update tick. Only repaint a
--- complete, single-colour line matching the current unit's original text.
+-- complete line matching the current unit's original text.
 local function thought_refresh(v,w,h,text,paint,overview)
     if not v.open or w<114 or #v.viewing_unid~=1 then return end
     local x,y=w-(overview and 97 or 96),overview and 47 or 20
@@ -194,11 +194,23 @@ local function thought_refresh(v,w,h,text,paint,overview)
     if not original or not (original:find('when caught in the rain.',1,true) or
         original:find('when starving.',1,true)) then return end
     if not text(x,y,1):find('^[HSI]$') then return end
-    local s=G.clean(table.concat(source(original),' '))
-    local ru,_,feeling=brief_thought(s)
-    if not ru or feeling~='' then return end
+    local pieces=source(original)
+    local s=G.clean(table.concat(pieces,' '))
+    local ru,actor,feeling,reason=brief_thought(s)
+    if not ru or #ru>54 then return end
     local old=text(x,y,54):gsub(' +$','')
-    if G.clean(old)==s and #ru<=#old then paint(x,y,old,ru) end
+    if G.clean(old)~=s then return end
+    if feeling=='' then paint(x,y,old,ru) return end
+    -- For "He panics when caught in the rain." DF colours only the
+    -- emotion. Copy that colour first, while its original tile is intact.
+    if #pieces~=3 or reason=='' or pieces[3]~='when caught in the rain.' then return end
+    local pos=old:find(pieces[2],1,true)
+    if not pos or G.trim(old:sub(1,pos-1))~=pieces[1] then return end
+    local middle=' '..feeling
+    local finish=#actor+#middle
+    paint(x+#actor,y,old:sub(#actor+1,finish),middle,x+pos-1,y)
+    paint(x+finish,y,old:sub(finish+1),' '..reason,x,y)
+    paint(x,y,old:sub(1,#actor),actor)
 end
 local function process(group,raw,lines,width)
     local src=source(raw)

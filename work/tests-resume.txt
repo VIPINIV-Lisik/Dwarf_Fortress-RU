@@ -10,7 +10,8 @@ test_journal_refresh.py playJournalN4 playJournalWideN4
 test_item_refresh.py playClothN3 playClothWideN3 playBagTraceN4 playBagTraceWideN4
 test_pigments.py playDyeN3 playDyeWideN3
 test_hero_gloss.py playGloss107 playGlossWide107
-test_coin_cards.py playMintN3:playMintPre3 playMintWideN3:playMintPreWide3 playCoinN3 playCoinWideN3
+# The archived playCoinWideN3 gold card predates plural agreement. test_114_release checks its exact delta.
+test_coin_cards.py playMintN3:playMintPre3 playMintWideN3:playMintPreWide3 playCoinN3 playCoin114AS playCoin114AW
 test_adv_ui_pets.py playPetsN1 playPetsWideN1
 test_adv_ui_hints.py
 test_adv_ui_hints.py playHintsSmallN3 playHintsN3 playHintsLaptopN3 playHintsWideN3
@@ -30,8 +31,11 @@ test_fort_labor.py fortLaborP8 fortLaborWideP8
 test_fort_duty.py fortDutyP14 fortDutyWideP14 fortDutyLongP15 fortDutyLongWideP15 fortDutyRootsP15 fortDutyRootsWideP15
 test_fort_placement.py fortPlacement107A:fortUIBuild13 fortPlacementWide107A:fortUIBuild14
 test_fort_orders.py fortOrdersP4 fortOrdersWideP4 catalog:fortOrdersCatalogP4 search:fortOrdersFindP8 search:fortOrdersFindWideP8
+test_fort_orders.py fortOrders112SA fortOrders112WA catalog:fortOrdersCatalog112S:fortOrdersCatalogP4
+test_fort_life.py fortLife112SB fortLife112WB
+test_fort_production.py fortProd112S:fortProdN3 fortProd112W:fortProdWideN3
 test_play_goods.py playGoodsJ1 playGoodsWideJ1
-test_reports.py tryAlert3 tryReports7 floraUIReportTasks2
+test_reports.py tryAlert3 tryReports7 flora114ReportsA
 test_cases.py
 test_tasks.py
 test_wmap.py tryClans3
@@ -50,7 +54,7 @@ test_field.py tryField1 tryField3
 test_hero.py tryField3 tryField4 tryAbility3 tryAbility4
 test_ties.py tryField4 tryAbility3 tryAbility4 resCardFull1 resCardFull2
 test_combat.py init tryArena5 tryArena6 tryArena7 tryArena8 tryArena9 tryArena10 tryArena11 tryArena12 tryArena13 tryArena14 tryArena15 tryArena16 tryArena17 tryArena18
-test_reportview.py tryArena18
+test_reportview.py arena114LogB
 test_dialogue.py tryTalk7 tryTalk8 playTalkB1 playTalkWideB1
 test_identity.py tryMask5 tryMask4
 test_worldgen.py tryWhite8 tryWhite4 tryWhite5 tryWhite6
@@ -205,7 +209,7 @@ test_release_diff.py --from-102 legUIMerge110B3 legUIMerge110B6 legUIMerge110B8 
 test_action_history.py playBook103D3:legUIMerge110B3 playBook103D6:legUIMerge110B6 playBook103D8:legUIMerge110B8 playBook103D9:legUIMerge110B9 playBook103DWide:legUIMerge110B9w
 test_disguises_live.py 3:legUIMerge110B3 6:legUIMerge110B6 8:legUIMerge110B8 9:legUIMerge110B9 9:legUIMerge110B9w
 # Integrated 1.1.0, additional catalogs, events, characters and fixed saves
-test_projectiles.py before=combatUIRange02 before=combatUIRange04 bow-src=combatUIBolt01 combatUIRange06 combatUIRange07 combatUIBolt02 combatUIBolt03
+test_projectiles.py before=combatUIRange02 before=combatUIRange04 bow-src=combatUIBolt01 combatUIRange06 combatUIRange07 combatUIBoltTravelS4 combatUIBoltTravelW4
 test_fort_triggers.py fortUITrigger05:fortUITrigger03 fortUITrigger06:fortUITrigger04
 test_harvest.py floraUIHarvestMCardsS floraUIHarvestMCardsW floraUIHarvestMBagsS floraUIHarvestMBagsW floraUIHarvestMPagesS floraUIHarvestMPagesW floraUIHarvestMSinglesS floraUIHarvestMSinglesW floraUIHarvestMRefreshS floraUIHarvestMRefreshW floraUIHarvestMWrapS floraUIHarvestMWrapW
 test_adv_ui_materials.py advUIGearDeer80A advUIGearDeer80AW
@@ -229,6 +233,32 @@ test_adv_ui_gear.py playGearFull110W
 test_names.py playNames110
 test_allnames.py playTabs110
 test_coin_cards.py playCoinUnified110S playCoinUnified110W
-test_coin_archive.py playMintUnified110S playMintUnified110W
-test_resident_voice.py resCardRelease110rainS1 resCardRelease110rainS2 resCardRelease110rainS3 resCardRelease110rainW1 resCardRelease110rainW2 resCardRelease110rainW3 resCardRelease110emo1 resCardRelease110partnersA resCardRelease110partnersB
+# Same fixed 69 descriptions, including the corrected plural in card 55.
+test_coin_archive.py playMint114AS playMint114AW
+test_resident_voice.py resCardRelease110rainS1 resCardRelease110rainS2 resCardUnified110rainS3 resCardRelease110rainW1 resCardRelease110rainW2 resCardUnified110rainW3 resCardRelease110emo1 resCardRelease110partnersA resCardRelease110partnersB
 test_resident_partners.py resCardRelease110partnersA resCardRelease110partnersB
+# 1.1.1, Adventure Mode inventory, English saves and live supply options
+test_travel_gear.py playGearTravelS2 playGearTravelW2
+test_play_live.py playBagTravelS4 playBagTravelW4
+test_adv_ui_gear.py playGearTravelS2 playGearTravelW2
+test_resident_voice.py resCardRainTravelS3 resCardRainTravelW3
+# 1.1.3, Adventure Mode winter, item cards and coordinated actions
+test_winter.py playWinter113SRelease playWinter113WRelease
+# 1.1.4, combat, conversations, travel, grammar, fortress and shared UI
+test_114_combat.py
+test_114_dialogue.py --archive --recordings theatre114D theatre114Big1D theatre114Big2D theatre114F theatre114Big1F theatre114Big2F theatre114G theatre114Big2G
+test_114_world.py --archive --handoff --native --theatre --guidance --omens --fragments --chosen --outside --headings
+test_114_language.py --archive
+test_114_fortress.py --archives --workshop --careers --native
+test_114_release.py --freeze bind114S:fortUIKeys07 bind114W:fortUIKeys08 pause114CFS pause114CAS pause114CFW pause114CAW shared114DS shared114DW observe114AS observe114AW native114BS native114BW action114AS action114AW travel114AS travel114AW impact114AS impact114AW
+test_worldgen.py white114AS white114AW
+test_play_live.py playFight114BS playFight114BW
+test_options.py opt114BMenuS:optionsUIPrev3:opt114BActS opt114BMenuW:optionsUIPrev3W:opt114BActW
+test_fort_controls.py book114S:fortUIBar06 book114W:fortUIBar07
+test_fort_alerts.py alerts114S:fortUIKeys21 alerts114W:fortUIKeys22
+test_dialogue.py playTalk114BS playTalk114BW
+test_field_messages.py playField114BS playField114BW playDiary114BS playDiary114BW
+test_menu_world.py gameWorld50R114 gameWorld250R114
+test_coin_cards.py mintBase114BS:playMintPre3 mintBase114BW:playMintPreWide3
+test_fort_gallery.py room114BS:fortUIRoom71 room114BW:fortUIRoom72
+test_popup.py popup114BS popup114BW
