@@ -1,4 +1,4 @@
-"""Capture identity or artifact evidence using the project's private SDL harness."""
+"""Capture Legends evidence using the project's private SDL harness."""
 import argparse
 from pathlib import Path
 import re
@@ -15,10 +15,14 @@ WORLDS={
     'classic':(24002,'classicTown1'), 'legacy':(24002,'classicTown1'),
 }
 MENU={'small':'gameWorld50C','big':'gameWorld250A','gold':'gameWorld250B'}
+TOPICS=('aliases','inlays','ownership','movement','writings','schemes','trophies','civic')
 
 
 def focus(key,topic):
     original=WORLDS[key][1]
+    if topic=='civic':
+        from test_civic_live import focus_pages
+        return focus_pages(key)
     if topic=='inlays':return {3:set(range(screens.legend_counts(original)[3]))}
     if topic=='trophies':
         from test_trophies_live import focus_pages
@@ -62,12 +66,17 @@ def manifest(path):
     return {f.relative_to(path):digest(f) for f in path.rglob('*') if f.is_file() and f.suffix!='.log'}
 
 
-def capture(key,topic,trial,wide=False):
+def capture(key,topic,trial,wide=False,follow=None):
     assert re.fullmatch('[a-zA-Z0-9]+',trial) and not (W/'screens'/trial).exists()
-    assert topic in ('aliases','inlays','ownership','movement','writings','schemes','trophies')
+    assert topic in TOPICS
     world,original=WORLDS[key]
-    pages=focus(key,topic)
-    plan=screens.legend_plan(screens.legend_counts(original),pages=pages,wide=wide)
+    if follow:
+        assert topic=='civic' and key=='3'
+        from test_civic_links import plan_for
+        plan,pages=plan_for(follow,screens.legend_counts(original),wide)
+    else:
+        pages=focus(key,topic)
+        plan=screens.legend_plan(screens.legend_counts(original),pages=pages,wide=wide)
     assert plan.count('snap homeL')==1
     plan=plan.replace('snap homeL','snap homeL\nlegcheck '+topic)
     if topic!='inlays':plan=re.sub(r'^snap (?:L|opened).*\n','',plan,flags=re.M)
@@ -83,7 +92,7 @@ def capture(key,topic,trial,wide=False):
     marker="    elseif op=='legend' then"
     code=driver.read_text('utf8')
     assert code.count(marker)==1 and driver.resolve()==driver and driver.stat().st_nlink==1
-    probe=Path(__file__).with_name('legend_probe.lua')
+    probe=Path(__file__).with_name('civic_probe.lua' if topic=='civic' else 'legend_probe.lua')
     copied_probe=qa/'qa/legend_probe.lua'
     assert copied_probe.resolve()==copied_probe and (not copied_probe.exists() or copied_probe.stat().st_nlink==1)
     shutil.copyfile(probe,copied_probe)
@@ -111,12 +120,14 @@ def capture(key,topic,trial,wide=False):
 if __name__=='__main__':
     args=argparse.ArgumentParser(description=__doc__)
     args.add_argument('key',choices=WORLDS)
-    args.add_argument('topic',choices=('aliases','inlays','ownership','movement','writings','schemes','trophies'))
+    args.add_argument('topic',choices=TOPICS)
     args.add_argument('trial')
     args.add_argument('--wide',action='store_true')
+    args.add_argument('--follow',metavar='REFERENCE',help='Click links from a verified civic capture of world 3')
     a=args.parse_args()
+    if a.follow and (a.topic!='civic' or a.key!='3'):args.error('The civic link sample uses world 3')
     if a.topic=='aliases' and a.key in ('big','small','legacy'):args.error('No paired identity corpus for this world')
     if a.topic in ('ownership','movement') and a.key=='9':args.error('No matching artifact events in this world')
     if a.topic=='schemes' and a.key not in ('classic','legacy','gold','big'):args.error('No plotted thefts in this world')
     if a.topic=='inlays' and a.key=='legacy':args.error('Use classic for artifact cards')
-    capture(a.key,a.topic,a.trial,a.wide)
+    capture(a.key,a.topic,a.trial,a.wide,a.follow)

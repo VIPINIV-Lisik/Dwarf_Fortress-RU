@@ -1,0 +1,20 @@
+diff --git a/work/test_legend_events.py b/work/test_legend_events.py
+--- a/work/test_legend_events.py
++++ b/work/test_legend_events.py
+@@ -647,11 +647,14 @@
+     raid=[(-1,-1,'In the early summer of 22, a улитка панцирный кольцо was stolen from'),
+           (1,40,'Приманка'),(-1,-1,'by'),(0,412,'the рух Миструм Ученосиренова'),
+           (-1,-1,'during The Rampage of the рух Миструм Ученосиренова in Приманка.')]
+-    want=date+'во время набега на селение Киксиосплек кольцо из панциря улитки похитила Миструм Кандошал (рух).'
++    want=date+'во время набега на селение Киксиосплек кольцо из раковины улитки похитила Миструм Кандошал (рух).'
+     assert render(raid)==want,render(raid)
++    for species,material in [('прудовая черепаха','панциря прудовой черепахи'),('краб','панциря краба')]:
++        other=[(-1,-1,raid[0][2].replace('улитка',species))]+raid[1:]
++        assert render(other)==want.replace('раковины улитки',material),render(other)
+     for ore,object_name in [('полосчатый агат','большой полосчатый агат'),('бирюза','большую бирюзу')]:
+         gem=[(-1,-1,'In the early summer of 22, a large '+ore+' was stolen from')]+raid[1:]
+-        assert render(gem)==want.replace('кольцо из панциря улитки',object_name),render(gem)
++        assert render(gem)==want.replace('кольцо из раковины улитки',object_name),render(gem)
+     lua.execute(b'raid.ordinal=2')
+     assert not render(raid).startswith(date)
+     lua.execute(enc("""

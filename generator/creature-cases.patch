@@ -1,0 +1,51 @@
+diff --git a/work/adaptation/english.lua b/work/adaptation/english.lua
+--- a/work/adaptation/english.lua
++++ b/work/adaptation/english.lua
+@@ -263,8 +263,12 @@
+ local origins={He='Его родители неизвестны.',She='Её родители неизвестны.',It='Родители этого существа неизвестны.'}
+ -- The same generated form occurs in a biography and after "changed ...
+ -- into ...". Use one dictionary entry for the two grammatical cases.
+-function G.creature_form(kind)
++-- Indexed calls come from the Russian grammar module. Preserve them
++-- for Legends, descriptions and items when adding the English lookup.
++local inflect_creature=G.creature_form
++function G.creature_form(kind,index)
+     if not kind then return end
++    if index~=nil then return inflect_creature(kind,index) end
+     local role=terms.role[kind]
+     if role then return role[1],role[4] end
+     local owner,word=kind:match("^([A-Z][^ ,%.']+)'s ([a-z]+)$")
+diff --git a/work/test_creature_cases.py b/work/test_creature_cases.py
+new file mode 100644
+--- /dev/null
++++ b/work/test_creature_cases.py
+@@ -0,0 +1,29 @@
++"""Both public creature lookups must survive loading all the game scripts."""
++from common import enc, dec
++from test_grammar import lua_init
++
++
++def check():
++    _, _, grammar, _ = lua_init()
++    form = grammar[b'creature_form']
++    for english, subject, target in [
++        ('necromancer', 'некромант', 'некроманта'),
++        ('crypt stalker', 'охотник из склепа', 'охотника из склепа'),
++        ('undead', 'нежить', 'нежить'),
++    ]:
++        assert form(enc(english)) == (enc(subject), enc(target)), english
++    assert form(b'unknown creature type') is None
++    for word, index, expected in [
++        ('человек', 3, 'человеку'),
++        ('человек', 5, 'человеком'),
++        ('трёхглазое исчадие', 1, 'трёхглазое исчадие'),
++        ('трёхглазое исчадие', 2, 'трёхглазого исчадия'),
++        ('забытый зверь', 1, 'забытый зверь'),
++    ]:
++        actual = form(enc(word), index)
++        assert actual == enc(expected), (word, index, expected, dec(actual) if isinstance(actual, bytes) else actual)
++    print('Creature names and Russian cases OK')
++
++
++if __name__ == '__main__':
++    check()

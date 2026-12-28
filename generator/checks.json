@@ -1,0 +1,1744 @@
+{
+  "patch_sha256": "af38b384b98c98ad953ec76224fa41094c66c407da2de2330c0b4a3d50ae9a84",
+  "compat_sha256": {
+    "creature-cases.patch": "10b96770dbb8374bc6aef3e37a2d473f5d201167c0ff3fe05a21da00f1b5c241",
+    "shell-test.patch": "3f5561093fa32fbb19ab5bb782cc2887524c4d2cc690b4e2449f64b56f5b558b"
+  },
+  "game": "Dwarf Fortress 53.18",
+  "target": "Windows x64",
+  "lua_scripts": 81,
+  "game_script_changes": {
+    "df-ru/adaptation/chronicle.lua": {
+      "before": "d04549273740204fda3706555975fde6d11f50eabbdf52b3bc3c412658b70d56",
+      "after": "2affebfbef0da26fda7345e984ff2a04320a009f2814b62f83c3eb3374ab7457"
+    },
+    "df-ru/adaptation/festival_stories.lua": {
+      "before": null,
+      "after": "c672dc53ba8da4526bb862c4e03744f100907c8528a343cab1a959c40ecbd4a4"
+    },
+    "df-ru/adaptation/festivals.lua": {
+      "before": null,
+      "after": "fa3aa9572a35eb3732642b17d8f5e089b05da795b1e6724d6682d7f8ff3c5859"
+    },
+    "df-ru/adaptation/roads.lua": {
+      "before": null,
+      "after": "6b59c3ca677853ed235126ea046d1712cb8da7dc3c62a4d6d5571c50ab3ec3ea"
+    },
+    "hack/scripts/ru-local.lua": {
+      "before": "d7d84031f369d3b6deefff8d7d7cd1948903b543b0f55dd75773a0f7040b73bb",
+      "after": "770a6ab276a35cb3f4012dac1a15f64c3da0e5c85aea65f32c0e5c7def71ad6d"
+    }
+  },
+  "source_sha256": {
+    "launcher/pack.py": "46d0b20a286a1c9824a10aa502ec44ca4bb1c0514c903d9c9a4fa5ef433a8ec9",
+    "work/adaptation/chronicle.lua": "f794ba80bf41ed3fedc3c969afd4e66327028e2243d44feb2ef49ec417f60ff5",
+    "work/adaptation/entry.lua": "770a6ab276a35cb3f4012dac1a15f64c3da0e5c85aea65f32c0e5c7def71ad6d",
+    "work/adaptation/festival_stories.lua": "b1f797ee7887280d25dc0d7d16e6164038743b31bd41b9949415ce4e0af964ee",
+    "work/adaptation/festivals.lua": "fc7d475944841e73972962373200937f858e8d4f6d3bd8254afac277a1eb8740",
+    "work/adaptation/roads.lua": "f43e510fda2ad1ba6eecc11d7dd9b239f116c4bdfc4fb966aa878c215ed9b02f",
+    "work/civic_probe.lua": "d5f4bae48f6326c026d0ba742b0c2e938820fd810534d22bbce164353faab0ed",
+    "work/legend_capture.py": "3ff27abc6df6ee9fd98e496fb6edb763f2514715fd9294f563a48c1460ab98a9",
+    "work/legend_fixture.py": "9b9f27257e999c2c85c9ebfd66bb8c0555a91a06bde190005a10550f41df1fe2",
+    "work/test_civic_links.py": "06441f84cc0c0fdfddc49b984e0c9ff317c3328a0a950ad5377c31c03495cf03",
+    "work/test_civic_live.py": "1221e89ea24366b01bca95e308ca73f9cde020bc82fd533d49fa718538e77287",
+    "work/test_festivals.py": "c040c08f77ebf62d6ed03bcaac3967ac35da613e47811826be2b0d868b6c6aed",
+    "work/test_grammar.py": "0c757144ea150840416e47e2afe1fa2cfdf58e0eb2cfa7694974022143d08760",
+    "work/test_roads.py": "1d78ddc05399f15c826cc911c79d285ad2f955c7947aa92d291797a7e405df8a",
+    "work/tests-resume.txt": "7f25645c1d65adf81ea5fd9dd3ba666e64ef04111bdfc52366db5c8a0583211e"
+  },
+  "tests": [
+    "test_festivals",
+    "test_roads",
+    "test_legend_events",
+    "test_annals",
+    "test_legacy_events",
+    "test_legacy_art",
+    "test_legend_artifacts",
+    "test_legendgrammar"
+  ],
+  "location_checks": {
+    "types": 17,
+    "locations": 1216,
+    "forms": {
+      "пещера": 48,
+      "мистическое подземелье": 24,
+      "таинственное логово": 95,
+      "крепость": 60,
+      "тёмная крепость": 35,
+      "городок": 33,
+      "лесное убежище": 143,
+      "селение": 209,
+      "убежище": 25,
+      "тёмные ямы": 256,
+      "пригорки": 73,
+      "замок": 28,
+      "горный город": 12,
+      "монастырь": 145,
+      "башня": 8,
+      "гробница": 19,
+      "мистический дворец": 3
+    }
+  },
+  "navigation": {
+    "pages": 8,
+    "paragraphs": 9,
+    "total_clicks": 48,
+    "moved_words": 14,
+    "screens": {
+      "navA": {
+        "links": 24,
+        "destinations": 15,
+        "columns": 160,
+        "files": 225,
+        "world_sha256": "629806496e777dfa9f993ff5e6fb3b18f6396b911a8d0a2e201b71098d295664"
+      },
+      "navB": {
+        "links": 24,
+        "destinations": 15,
+        "columns": 192,
+        "files": 225,
+        "world_sha256": "629806496e777dfa9f993ff5e6fb3b18f6396b911a8d0a2e201b71098d295664"
+      }
+    }
+  },
+  "book": {
+    "pages": 426,
+    "words": 111274,
+    "paragraphs": 9563,
+    "links": 17342,
+    "latin": 0,
+    "linkdiffs": 0,
+    "tagleaks": 0,
+    "mismatchlen": 0,
+    "headlatin": 0,
+    "overflow": 0,
+    "types": 0,
+    "unique": 6085,
+    "unique_miss": 0,
+    "positions": 426,
+    "source numbers": 7023,
+    "sex marks": 100,
+    "keepers": 3,
+    "battles": 169,
+    "dreams": 4,
+    "romances": 132,
+    "competitions": 86,
+    "master of beasts": 23,
+    "battle friends": 14,
+    "short lists": 19,
+    "shared interests": 8,
+    "years of birth": 147,
+    "unknown parents": 12,
+    "parent pairs": 135,
+    "childhood": 128,
+    "breakups": 34,
+    "nightmares": 2,
+    "identities": 12,
+    "passive shot": 7,
+    "passive murder": 4,
+    "depictions": 16,
+    "recruits": 3,
+    "standalone master": 2,
+    "infatuation": 2,
+    "screens": 52,
+    "categories": 9,
+    "dated rows": 247,
+    "index items": 426,
+    "biographies": 346,
+    "reflowed": 146,
+    "text_and_flags_sha256": "c59990c833a38db3d26ae3b76f6eaa331792ca89a717cd8f1112cdde337331dd",
+    "world_sha256": "345abacbe280f325154e2f0e81d80b371c9c49bf1320f13caf50d94d985ac092",
+    "event_total_cases": 228
+  },
+  "negative_checks": {
+    "bridge_title": {
+      "set": "8",
+      "page": "lex2p27",
+      "paragraph": 35,
+      "event": "2679",
+      "type": "BRIDGE",
+      "detected": true
+    },
+    "parent_road_title": {
+      "set": "8",
+      "page": "lex2p27",
+      "paragraph": 34,
+      "event": "2678",
+      "type": "ROAD",
+      "detected": true
+    },
+    "object_type": {
+      "set": "3",
+      "page": "lex2p25",
+      "paragraph": 79,
+      "event": "2945",
+      "type": "TUNNEL",
+      "detected": true
+    },
+    "winner_gender": {
+      "set": "8",
+      "page": "lex1p193",
+      "paragraph": 2,
+      "event": "363",
+      "type": "FOOT_RACE",
+      "detected": true
+    },
+    "procession_endpoint": {
+      "set": "6",
+      "page": "lex2p33",
+      "paragraph": 8,
+      "event": "416",
+      "type": "PROCESSION",
+      "detected": true
+    },
+    "word_outside_grid": {
+      "set": "small",
+      "page": "lex2p34",
+      "paragraph": 7,
+      "event": "427",
+      "type": "MUSICAL_PERFORMANCE",
+      "detected": true
+    },
+    "destination_only": {
+      "set": "6",
+      "page": "lex1p119",
+      "paragraph": 15,
+      "event": "17056",
+      "type": "THROWING_COMPETITION",
+      "detected": true
+    }
+  },
+  "worlds": 8,
+  "captures_per_width": 9,
+  "resolutions": [
+    [
+      1280,
+      800
+    ],
+    [
+      1920,
+      1080
+    ]
+  ],
+  "unique_world_files_checked": 2688,
+  "per_resolution": {
+    "pages": 2070,
+    "paragraphs": 368850,
+    "slots": 6769209,
+    "mentions": 64950,
+    "changed": 64950,
+    "links": 210202,
+    "reflowed": 2069,
+    "construction_mentions": 936,
+    "construction_links": 3744,
+    "unrelated_unchanged": 303900,
+    "distinct": 23711,
+    "festivals": 64014,
+    "festival_links": 206458,
+    "festival_records": 23477,
+    "construction_records": 234
+  },
+  "by_event": {
+    "PROCESSION": 4056,
+    "COMPETITION": 5384,
+    "CEREMONY": 5883,
+    "PERFORMANCE": 8154,
+    "CREATED_WORLD_CONSTRUCTION": 234
+  },
+  "details": {
+    "closed_route": 2857,
+    "short_list": 3411,
+    "count_only": 1138,
+    "no_route": 638,
+    "one": 722,
+    "on_stage": 152,
+    "ADD_HF_ENTITY_LINK": 102,
+    "in_program": 158,
+    "two_endpoints": 561,
+    "anonymous": 113,
+    "deity_images": 1310,
+    "WAR_DESTROYED_SITE": 3,
+    "HIST_FIGURE_DIED": 205
+  },
+  "same_title_groups": 1,
+  "types": {
+    "BRIDGE": {
+      "distinct": 177,
+      "mentions": 708
+    },
+    "CEREMONY": {
+      "distinct": 5883,
+      "mentions": 11766
+    },
+    "DANCE_COMPETITION": {
+      "distinct": 2,
+      "mentions": 9
+    },
+    "DANCE_PERFORMANCE": {
+      "distinct": 2315,
+      "mentions": 4630
+    },
+    "FOOT_RACE": {
+      "distinct": 1744,
+      "mentions": 13037
+    },
+    "GLADIATORY_COMPETITION": {
+      "distinct": 113,
+      "mentions": 226
+    },
+    "MUSICAL_COMPETITION": {
+      "distinct": 2,
+      "mentions": 12
+    },
+    "MUSICAL_PERFORMANCE": {
+      "distinct": 2122,
+      "mentions": 4244
+    },
+    "POETRY_COMPETITION": {
+      "distinct": 2,
+      "mentions": 8
+    },
+    "POETRY_RECITAL": {
+      "distinct": 1774,
+      "mentions": 3548
+    },
+    "PROCESSION": {
+      "distinct": 4056,
+      "mentions": 8112
+    },
+    "ROAD": {
+      "distinct": 35,
+      "mentions": 140
+    },
+    "STORYTELLING": {
+      "distinct": 1943,
+      "mentions": 3886
+    },
+    "THROWING_COMPETITION": {
+      "distinct": 1565,
+      "mentions": 6574
+    },
+    "TUNNEL": {
+      "distinct": 22,
+      "mentions": 88
+    },
+    "WRESTLING_COMPETITION": {
+      "distinct": 1956,
+      "mentions": 7962
+    }
+  },
+  "corpus": [
+    {
+      "dataset": "9",
+      "world_sha256": "345abacbe280f325154e2f0e81d80b371c9c49bf1320f13caf50d94d985ac092",
+      "save_files": 27,
+      "additional_distinct": 301,
+      "rewrapped_pages": 50,
+      "text_and_flags_sha256": "e6e72da3fddf5ecdf8b91effdd99811afc24c81f199cda820be062ebe5e892b4",
+      "pages": 50,
+      "paragraphs": 2465,
+      "slots": 44636,
+      "mentions": 820,
+      "changed": 820,
+      "links": 2677,
+      "unique": 301,
+      "by_type": {
+        "FOOT_RACE": 172,
+        "THROWING_COMPETITION": 101,
+        "WRESTLING_COMPETITION": 85,
+        "STORYTELLING": 52,
+        "PROCESSION": 108,
+        "CEREMONY": 214,
+        "MUSICAL_PERFORMANCE": 46,
+        "POETRY_RECITAL": 42
+      },
+      "fallback": {},
+      "world_title": "Зачарованные Планеты"
+    },
+    {
+      "dataset": "8",
+      "world_sha256": "4f10bb919ce954e2e3ecd1b968f97a4f5d99ea89325b678e5f149d39792f0d1c",
+      "save_files": 99,
+      "additional_distinct": 111,
+      "rewrapped_pages": 70,
+      "text_and_flags_sha256": "ed742a6be9b5660bdb8b3ee9f3156e6254e99ba79723af81f127e87a4610f7a3",
+      "pages": 70,
+      "paragraphs": 2457,
+      "slots": 35400,
+      "mentions": 365,
+      "changed": 365,
+      "links": 1307,
+      "construction_mentions": 112,
+      "construction_links": 448,
+      "unique": 111,
+      "by_type": {
+        "FOOT_RACE": 61,
+        "THROWING_COMPETITION": 28,
+        "WRESTLING_COMPETITION": 37,
+        "MUSICAL_COMPETITION": 7,
+        "MUSICAL_PERFORMANCE": 20,
+        "DANCE_PERFORMANCE": 12,
+        "POETRY_RECITAL": 16,
+        "CEREMONY": 30,
+        "PROCESSION": 22,
+        "STORYTELLING": 18,
+        "ROAD": 12,
+        "BRIDGE": 100,
+        "GLADIATORY_COMPETITION": 2
+      },
+      "fallback": {},
+      "world_title": "Зачарованные Планеты"
+    },
+    {
+      "dataset": "3",
+      "world_sha256": "629806496e777dfa9f993ff5e6fb3b18f6396b911a8d0a2e201b71098d295664",
+      "save_files": 225,
+      "additional_distinct": 647,
+      "rewrapped_pages": 147,
+      "text_and_flags_sha256": "9cc5ef08b8480aa01e7eb11346f72412216a9ab88d87ae7e242a887aa6473c0f",
+      "pages": 147,
+      "paragraphs": 8646,
+      "slots": 135050,
+      "mentions": 1787,
+      "changed": 1787,
+      "links": 5466,
+      "construction_mentions": 136,
+      "construction_links": 544,
+      "unique": 647,
+      "by_type": {
+        "FOOT_RACE": 393,
+        "WRESTLING_COMPETITION": 179,
+        "THROWING_COMPETITION": 173,
+        "PROCESSION": 142,
+        "DANCE_PERFORMANCE": 118,
+        "TUNNEL": 20,
+        "CEREMONY": 286,
+        "POETRY_RECITAL": 110,
+        "MUSICAL_PERFORMANCE": 108,
+        "STORYTELLING": 142,
+        "ROAD": 24,
+        "BRIDGE": 92
+      },
+      "fallback": {},
+      "world_title": "План Чуда"
+    },
+    {
+      "dataset": "6",
+      "world_sha256": "20c5eceb71c21a7d176a4543705133f6cc60e713d875fd489a68ebdeefaa0dcf",
+      "save_files": 190,
+      "additional_distinct": 437,
+      "rewrapped_pages": 98,
+      "text_and_flags_sha256": "225a99ab885a1a772a7f31bb34f257069f752db0944c4f2f07c0d612c6d9f3cc",
+      "pages": 98,
+      "paragraphs": 7786,
+      "slots": 125011,
+      "mentions": 1047,
+      "changed": 1047,
+      "links": 2872,
+      "construction_mentions": 72,
+      "construction_links": 288,
+      "unique": 437,
+      "by_type": {
+        "THROWING_COMPETITION": 59,
+        "FOOT_RACE": 104,
+        "WRESTLING_COMPETITION": 60,
+        "MUSICAL_PERFORMANCE": 84,
+        "POETRY_RECITAL": 26,
+        "CEREMONY": 242,
+        "STORYTELLING": 84,
+        "TUNNEL": 4,
+        "ROAD": 12,
+        "BRIDGE": 56,
+        "PROCESSION": 232,
+        "DANCE_PERFORMANCE": 84
+      },
+      "fallback": {},
+      "world_title": "Вечные Планеты Рассвета"
+    },
+    {
+      "dataset": "small",
+      "world_sha256": "d266fc477faf016092b084aa9285c3139c6e1cfc7951522c0d66e54a096daa60",
+      "save_files": 160,
+      "additional_distinct": 612,
+      "rewrapped_pages": 164,
+      "text_and_flags_sha256": "b4c72866f60c66416e2cd234d406daaf58278083bdb66b935cc50cf52bd7d3e1",
+      "pages": 164,
+      "paragraphs": 7965,
+      "slots": 122243,
+      "mentions": 1861,
+      "changed": 1861,
+      "links": 6326,
+      "construction_mentions": 100,
+      "construction_links": 400,
+      "unique": 612,
+      "by_type": {
+        "FOOT_RACE": 441,
+        "WRESTLING_COMPETITION": 242,
+        "THROWING_COMPETITION": 241,
+        "MUSICAL_COMPETITION": 5,
+        "POETRY_COMPETITION": 4,
+        "ROAD": 16,
+        "BRIDGE": 80,
+        "TUNNEL": 4,
+        "PROCESSION": 124,
+        "CEREMONY": 250,
+        "STORYTELLING": 112,
+        "MUSICAL_PERFORMANCE": 114,
+        "POETRY_RECITAL": 112,
+        "DANCE_PERFORMANCE": 116
+      },
+      "fallback": {},
+      "world_title": "Планета Знамений"
+    },
+    {
+      "dataset": "big",
+      "world_sha256": "63047f341a2cca7591df591cefe0a98805c5f613fbd40b52fb383b322ea5c74e",
+      "save_files": 649,
+      "additional_distinct": 5471,
+      "rewrapped_pages": 531,
+      "text_and_flags_sha256": "5ed3942e3803a4b5fd86212a092c2feb4b47a033ed326894ded011236de441cf",
+      "pages": 531,
+      "paragraphs": 108199,
+      "slots": 1934368,
+      "mentions": 13740,
+      "changed": 13740,
+      "links": 41083,
+      "construction_mentions": 24,
+      "construction_links": 96,
+      "unique": 5471,
+      "by_type": {
+        "FOOT_RACE": 1880,
+        "THROWING_COMPETITION": 989,
+        "DANCE_COMPETITION": 9,
+        "WRESTLING_COMPETITION": 1814,
+        "POETRY_COMPETITION": 4,
+        "PROCESSION": 2462,
+        "DANCE_PERFORMANCE": 1218,
+        "CEREMONY": 2870,
+        "MUSICAL_PERFORMANCE": 854,
+        "STORYTELLING": 802,
+        "POETRY_RECITAL": 814,
+        "ROAD": 4,
+        "BRIDGE": 20
+      },
+      "fallback": {},
+      "world_title": "Суждённая Планета"
+    },
+    {
+      "dataset": "gold",
+      "world_sha256": "e0ebf2f97b60716462bb150e627c6275886aa44ca70ef4bf0e3d5a107b16714b",
+      "save_files": 848,
+      "additional_distinct": 5840,
+      "rewrapped_pages": 243,
+      "text_and_flags_sha256": "293fdd1e8ccc388dd492f21955a16133e440bdc6122ba71bc2f90b823a635af0",
+      "pages": 244,
+      "paragraphs": 100577,
+      "slots": 1866795,
+      "mentions": 14701,
+      "changed": 14701,
+      "links": 41427,
+      "construction_mentions": 156,
+      "construction_links": 624,
+      "unique": 5840,
+      "by_type": {
+        "FOOT_RACE": 3057,
+        "WRESTLING_COMPETITION": 782,
+        "THROWING_COMPETITION": 750,
+        "TUNNEL": 60,
+        "CEREMONY": 2940,
+        "PROCESSION": 2266,
+        "DANCE_PERFORMANCE": 1404,
+        "STORYTELLING": 940,
+        "MUSICAL_PERFORMANCE": 1206,
+        "ROAD": 12,
+        "BRIDGE": 84,
+        "POETRY_RECITAL": 1200
+      },
+      "fallback": {},
+      "world_title": "Легендарная Земля"
+    },
+    {
+      "dataset": "classic",
+      "world_sha256": "45f89b3fbd22181378d275bff3d8dec7f64bd59878464060f7e1cec998dd87c3",
+      "save_files": 490,
+      "additional_distinct": 10292,
+      "rewrapped_pages": 37,
+      "text_and_flags_sha256": "cf2593d5067e84bca580b28981324d0691610e6c802343361bb9edb596801a17",
+      "pages": 37,
+      "paragraphs": 79657,
+      "slots": 1696599,
+      "mentions": 20752,
+      "construction_mentions": 336,
+      "construction_links": 1344,
+      "changed": 20752,
+      "links": 60704,
+      "unique": 10292,
+      "by_type": {
+        "ROAD": 60,
+        "BRIDGE": 276,
+        "THROWING_COMPETITION": 1916,
+        "WRESTLING_COMPETITION": 2298,
+        "POETRY_RECITAL": 1228,
+        "CEREMONY": 4934,
+        "PROCESSION": 2756,
+        "FOOT_RACE": 1834,
+        "DANCE_PERFORMANCE": 1678,
+        "MUSICAL_PERFORMANCE": 1812,
+        "STORYTELLING": 1736,
+        "GLADIATORY_COMPETITION": 224
+      },
+      "fallback": {},
+      "world_title": "Вечные Планеты"
+    },
+    {
+      "dataset": "legacy",
+      "world_sha256": "45f89b3fbd22181378d275bff3d8dec7f64bd59878464060f7e1cec998dd87c3",
+      "save_files": 490,
+      "additional_distinct": 0,
+      "rewrapped_pages": 729,
+      "text_and_flags_sha256": "ddf03405aa73b41b00b09071390708a96fdd2b8201c550c828146f19360e37f9",
+      "pages": 729,
+      "paragraphs": 51098,
+      "slots": 809107,
+      "mentions": 9877,
+      "changed": 9877,
+      "links": 48340,
+      "unique": 3024,
+      "by_type": {
+        "FOOT_RACE": 5095,
+        "WRESTLING_COMPETITION": 2465,
+        "THROWING_COMPETITION": 2317
+      },
+      "fallback": {},
+      "world_title": "Вечные Планеты"
+    }
+  ],
+  "mentions_by_section": {
+    "7": 23945,
+    "2": 23945,
+    "1": 17060
+  },
+  "mentions_by_event": {
+    "PROCESSION": 8112,
+    "CEREMONY": 11766,
+    "PERFORMANCE": 16308,
+    "COMPETITION": 27828,
+    "CREATED_WORLD_CONSTRUCTION": 936
+  },
+  "ambiguous_titles": [
+    {
+      "world": "d266fc477faf016092b084aa9285c3139c6e1cfc7951522c0d66e54a096daa60",
+      "parent": "1",
+      "type": "BRIDGE",
+      "records": [
+        {
+          "event": "2641",
+          "construction": "4",
+          "title": "«Палящий Мост»",
+          "source": "The Scorching Bridge"
+        },
+        {
+          "event": "2643",
+          "construction": "6",
+          "title": "«Палящий Мост»",
+          "source": "The Torrid Bridge"
+        }
+      ]
+    }
+  ],
+  "agreement_across_pages": {
+    "records": 23711,
+    "mentions": 64950,
+    "awards": {
+      "1": 1835,
+      "0": 2709,
+      "-1": 727
+    },
+    "throwing": {
+      "короткого меча": 488,
+      "булавы": 8,
+      "боевого топора": 273,
+      "копья": 25,
+      "арбалета": 30,
+      "боевого молота": 202,
+      "двуручного меча": 2,
+      "кувалды": 219,
+      "цепа": 1,
+      "длинного меча": 143,
+      "корпуса инструмента «нэт»": 174
+    },
+    "consistency_errors": 0
+  },
+  "synthetic": {
+    "fit09": {
+      "date_cases": 72,
+      "rejected_wrong_phase": 72,
+      "out_of_range": 6,
+      "world_changes": 24,
+      "stress_events": 16385,
+      "repetitions": 5,
+      "memory_after_clear_KiB": [
+        37519.77,
+        37519.77,
+        37519.77,
+        37519.77,
+        37519.77
+      ]
+    },
+    "fit13": {
+      "date_cases": 72,
+      "rejected_wrong_phase": 72,
+      "out_of_range": 6,
+      "world_changes": 24,
+      "stress_events": 16385,
+      "repetitions": 5,
+      "memory_after_clear_KiB": [
+        38148.03,
+        38147.76,
+        38147.76,
+        38147.76,
+        38147.76
+      ]
+    }
+  },
+  "compatibility_run": {
+    "summary": {
+      "pages": 546,
+      "paragraphs": 91838,
+      "slots": 1789972,
+      "mentions": 18622,
+      "changed": 18622,
+      "links": 56660,
+      "construction_mentions": 470,
+      "construction_links": 1880,
+      "diff_from_main": 0,
+      "own_neuter_results": 727,
+      "distinct": 13722
+    },
+    "by_type": {
+      "FOOT_RACE": 1874,
+      "WRESTLING_COMPETITION": 2353,
+      "THROWING_COMPETITION": 2031,
+      "PROCESSION": 2426,
+      "DANCE_PERFORMANCE": 1649,
+      "TUNNEL": 28,
+      "CEREMONY": 3417,
+      "POETRY_RECITAL": 1277,
+      "MUSICAL_PERFORMANCE": 1584,
+      "STORYTELLING": 1518,
+      "ROAD": 73,
+      "BRIDGE": 369,
+      "MUSICAL_COMPETITION": 12,
+      "GLADIATORY_COMPETITION": 2,
+      "POETRY_COMPETITION": 6,
+      "DANCE_COMPETITION": 3
+    },
+    "corpus": [
+      {
+        "set": "3",
+        "pages": 147,
+        "paragraphs": 8646,
+        "slots": 135050,
+        "mentions": 1787,
+        "changed": 1787,
+        "links": 5466,
+        "construction_mentions": 136,
+        "construction_links": 544,
+        "unique": 647,
+        "by_type": {
+          "FOOT_RACE": 393,
+          "WRESTLING_COMPETITION": 179,
+          "THROWING_COMPETITION": 173,
+          "PROCESSION": 142,
+          "DANCE_PERFORMANCE": 118,
+          "TUNNEL": 20,
+          "CEREMONY": 286,
+          "POETRY_RECITAL": 110,
+          "MUSICAL_PERFORMANCE": 108,
+          "STORYTELLING": 142,
+          "ROAD": 24,
+          "BRIDGE": 92
+        },
+        "fallback": {},
+        "diff_from_main": 0,
+        "version": "af38b384b98c98ad953ec76224fa41094c66c407da2de2330c0b4a3d50ae9a84",
+        "own_neuter_results": 0,
+        "world": "629806496e777dfa9f993ff5e6fb3b18f6396b911a8d0a2e201b71098d295664"
+      },
+      {
+        "set": "6",
+        "pages": 98,
+        "paragraphs": 7786,
+        "slots": 125011,
+        "mentions": 1047,
+        "changed": 1047,
+        "links": 2872,
+        "construction_mentions": 72,
+        "construction_links": 288,
+        "unique": 437,
+        "by_type": {
+          "THROWING_COMPETITION": 59,
+          "FOOT_RACE": 104,
+          "WRESTLING_COMPETITION": 60,
+          "MUSICAL_PERFORMANCE": 84,
+          "POETRY_RECITAL": 26,
+          "CEREMONY": 242,
+          "STORYTELLING": 84,
+          "TUNNEL": 4,
+          "ROAD": 12,
+          "BRIDGE": 56,
+          "PROCESSION": 232,
+          "DANCE_PERFORMANCE": 84
+        },
+        "fallback": {},
+        "diff_from_main": 0,
+        "version": "af38b384b98c98ad953ec76224fa41094c66c407da2de2330c0b4a3d50ae9a84",
+        "own_neuter_results": 0,
+        "world": "20c5eceb71c21a7d176a4543705133f6cc60e713d875fd489a68ebdeefaa0dcf"
+      },
+      {
+        "set": "8",
+        "pages": 70,
+        "paragraphs": 2457,
+        "slots": 35400,
+        "mentions": 365,
+        "changed": 365,
+        "links": 1307,
+        "construction_mentions": 112,
+        "construction_links": 448,
+        "unique": 111,
+        "by_type": {
+          "FOOT_RACE": 61,
+          "THROWING_COMPETITION": 28,
+          "WRESTLING_COMPETITION": 37,
+          "MUSICAL_COMPETITION": 7,
+          "MUSICAL_PERFORMANCE": 20,
+          "DANCE_PERFORMANCE": 12,
+          "POETRY_RECITAL": 16,
+          "CEREMONY": 30,
+          "PROCESSION": 22,
+          "STORYTELLING": 18,
+          "ROAD": 12,
+          "BRIDGE": 100,
+          "GLADIATORY_COMPETITION": 2
+        },
+        "fallback": {},
+        "diff_from_main": 0,
+        "version": "af38b384b98c98ad953ec76224fa41094c66c407da2de2330c0b4a3d50ae9a84",
+        "own_neuter_results": 0,
+        "world": "4f10bb919ce954e2e3ecd1b968f97a4f5d99ea89325b678e5f149d39792f0d1c"
+      },
+      {
+        "set": "9",
+        "pages": 50,
+        "paragraphs": 2465,
+        "slots": 44636,
+        "mentions": 820,
+        "changed": 820,
+        "links": 2677,
+        "unique": 301,
+        "by_type": {
+          "FOOT_RACE": 172,
+          "THROWING_COMPETITION": 101,
+          "WRESTLING_COMPETITION": 85,
+          "STORYTELLING": 52,
+          "PROCESSION": 108,
+          "CEREMONY": 214,
+          "MUSICAL_PERFORMANCE": 46,
+          "POETRY_RECITAL": 42
+        },
+        "fallback": {},
+        "diff_from_main": 0,
+        "version": "af38b384b98c98ad953ec76224fa41094c66c407da2de2330c0b4a3d50ae9a84",
+        "own_neuter_results": 0,
+        "world": "345abacbe280f325154e2f0e81d80b371c9c49bf1320f13caf50d94d985ac092"
+      },
+      {
+        "set": "small",
+        "pages": 164,
+        "paragraphs": 7965,
+        "slots": 122243,
+        "mentions": 1861,
+        "changed": 1861,
+        "links": 6326,
+        "construction_mentions": 100,
+        "construction_links": 400,
+        "unique": 612,
+        "by_type": {
+          "FOOT_RACE": 441,
+          "WRESTLING_COMPETITION": 242,
+          "THROWING_COMPETITION": 241,
+          "MUSICAL_COMPETITION": 5,
+          "POETRY_COMPETITION": 4,
+          "ROAD": 16,
+          "BRIDGE": 80,
+          "TUNNEL": 4,
+          "PROCESSION": 124,
+          "CEREMONY": 250,
+          "STORYTELLING": 112,
+          "MUSICAL_PERFORMANCE": 114,
+          "POETRY_RECITAL": 112,
+          "DANCE_PERFORMANCE": 116
+        },
+        "fallback": {},
+        "diff_from_main": 0,
+        "version": "af38b384b98c98ad953ec76224fa41094c66c407da2de2330c0b4a3d50ae9a84",
+        "own_neuter_results": 0,
+        "world": "d266fc477faf016092b084aa9285c3139c6e1cfc7951522c0d66e54a096daa60"
+      },
+      {
+        "set": "big",
+        "pages": 7,
+        "paragraphs": 28389,
+        "slots": 601714,
+        "mentions": 4781,
+        "changed": 4781,
+        "links": 13951,
+        "construction_mentions": 12,
+        "construction_links": 48,
+        "unique": 4220,
+        "by_type": {
+          "DANCE_COMPETITION": 3,
+          "POETRY_COMPETITION": 2,
+          "THROWING_COMPETITION": 372,
+          "WRESTLING_COMPETITION": 805,
+          "FOOT_RACE": 217,
+          "PROCESSION": 758,
+          "DANCE_PERFORMANCE": 569,
+          "CEREMONY": 919,
+          "MUSICAL_PERFORMANCE": 391,
+          "POETRY_RECITAL": 370,
+          "STORYTELLING": 363,
+          "ROAD": 2,
+          "BRIDGE": 10
+        },
+        "fallback": {},
+        "observed_variation": {
+          "control_runs": [
+            "freshAbig",
+            "repeatAbig"
+          ],
+          "candidate": "freshBbig",
+          "comparison_control": "repeatAbig",
+          "page": "lex2p31",
+          "paragraph": 618,
+          "forms": [
+            "Бивнесоветов,",
+            "Бивнесоветова,"
+          ],
+          "unchanged_pages": 6,
+          "same_world": true,
+          "same_scripts": true,
+          "affected_words": 1,
+          "same_link_targets": true
+        },
+        "diff_from_main": 0,
+        "version": "af38b384b98c98ad953ec76224fa41094c66c407da2de2330c0b4a3d50ae9a84",
+        "own_neuter_results": 515,
+        "world": "63047f341a2cca7591df591cefe0a98805c5f613fbd40b52fb383b322ea5c74e"
+      },
+      {
+        "set": "gold",
+        "pages": 4,
+        "paragraphs": 21357,
+        "slots": 404684,
+        "mentions": 1927,
+        "changed": 1927,
+        "links": 3925,
+        "construction_mentions": 4,
+        "construction_links": 16,
+        "unique": 1927,
+        "by_type": {
+          "DANCE_PERFORMANCE": 268,
+          "STORYTELLING": 268,
+          "MUSICAL_PERFORMANCE": 307,
+          "CEREMONY": 409,
+          "PROCESSION": 459,
+          "ROAD": 1,
+          "BRIDGE": 3,
+          "POETRY_RECITAL": 212
+        },
+        "fallback": {},
+        "diff_from_main": 0,
+        "version": "af38b384b98c98ad953ec76224fa41094c66c407da2de2330c0b4a3d50ae9a84",
+        "own_neuter_results": 0,
+        "world": "e0ebf2f97b60716462bb150e627c6275886aa44ca70ef4bf0e3d5a107b16714b"
+      },
+      {
+        "set": "classic",
+        "pages": 3,
+        "paragraphs": 11485,
+        "slots": 283424,
+        "mentions": 4996,
+        "changed": 4996,
+        "links": 14383,
+        "construction_mentions": 34,
+        "construction_links": 136,
+        "unique": 4996,
+        "by_type": {
+          "THROWING_COMPETITION": 520,
+          "WRESTLING_COMPETITION": 486,
+          "POETRY_RECITAL": 389,
+          "CEREMONY": 1067,
+          "FOOT_RACE": 444,
+          "DANCE_PERFORMANCE": 482,
+          "PROCESSION": 581,
+          "MUSICAL_PERFORMANCE": 514,
+          "STORYTELLING": 479,
+          "ROAD": 6,
+          "BRIDGE": 28
+        },
+        "fallback": {},
+        "diff_from_main": 0,
+        "version": "af38b384b98c98ad953ec76224fa41094c66c407da2de2330c0b4a3d50ae9a84",
+        "own_neuter_results": 0,
+        "world": "45f89b3fbd22181378d275bff3d8dec7f64bd59878464060f7e1cec998dd87c3"
+      },
+      {
+        "set": "legacy",
+        "pages": 3,
+        "paragraphs": 1288,
+        "slots": 37810,
+        "mentions": 1038,
+        "changed": 1038,
+        "links": 5753,
+        "unique": 1005,
+        "by_type": {
+          "THROWING_COMPETITION": 537,
+          "WRESTLING_COMPETITION": 459,
+          "FOOT_RACE": 42
+        },
+        "fallback": {},
+        "diff_from_main": 0,
+        "version": "af38b384b98c98ad953ec76224fa41094c66c407da2de2330c0b4a3d50ae9a84",
+        "own_neuter_results": 212,
+        "world": "45f89b3fbd22181378d275bff3d8dec7f64bd59878464060f7e1cec998dd87c3"
+      }
+    ],
+    "earlier_formats": {
+      "groups": {
+        "partial_festivals": 4,
+        "partial_deaths": 4,
+        "changes_of_form": 9,
+        "creature_biographies": 5,
+        "combined_creatures": 10
+      },
+      "files": 30,
+      "test_file": "3e78be1792270e4e2e908a25852f69a974d0979c5ace1496fa3cb2b0427b786b"
+    },
+    "tests": [
+      "test_festivals",
+      "test_roads",
+      "test_legend_events",
+      "test_annals",
+      "test_legacy_events",
+      "test_legacy_art",
+      "test_legend_artifacts",
+      "test_legendgrammar",
+      "test_creature_cases"
+    ],
+    "compatibility_files": {
+      "work/adaptation/english.lua": "af3dd18569d4620b20113116112f623c066cd034c7cda62f3a0a57865ae040ca",
+      "work/test_legend_events.py": "a1c9151ab7a9d8e913072d6117a63a4410944a61cafcb1ebde3a22bddff0342b",
+      "work/test_creature_cases.py": "11c7364fe9788b30f89677da86882e7a536ea0b8d7c4cb8ef2ab0186eb33184f"
+    }
+  },
+  "aliases": {
+    "patch_sha256": "cbe39223663a56b4d5ee9dd88aada3079155c50ad503b374077b4202c1340bb6",
+    "source_sha256": {
+      "work/adaptation/intrigue.lua": "50e13b24c4ba51895ee405040c713a738997c9d2a731b94a846f692a93b632bb",
+      "work/test_cover_names.py": "26cbcd0f931957703abed367f0f8719b65987386bfe13d288f1967370fae2470"
+    },
+    "script": "df-ru/adaptation/intrigue.lua",
+    "before_sha256": "6b70279b191c74ddeb753e5b9870172ce234259a9e499b2ac4f09f1dad1ef9da",
+    "after_sha256": "5947e5115ec44420ec60f3196b3e136e1dd520305d95a0aa0bcc4b7abe416f38",
+    "tests": [
+      "test_cover_names",
+      "test_legend_events",
+      "test_festivals",
+      "test_roads"
+    ],
+    "per_resolution": {
+      "pages": 13,
+      "paragraphs": 39094,
+      "slots": 878453,
+      "changed": 30,
+      "links": 177,
+      "reflowed": 13,
+      "distinct": 24,
+      "identities": 21,
+      "unrelated_unchanged": 39064
+    },
+    "by_event": {
+      "recruited": 17,
+      "friend": 2,
+      "attempt": 11
+    },
+    "corpus": [
+      {
+        "dataset": "big",
+        "world_title": "Суждённая Планета",
+        "world_sha256": "63047f341a2cca7591df591cefe0a98805c5f613fbd40b52fb383b322ea5c74e",
+        "controls": "roleAbig",
+        "narrow": "roleDbig",
+        "wide": "roleDWbig",
+        "text_and_flags_sha256": "ba4a57681ee6eef51ec9ab93ee25a6e029ec79cc6729dcd3e1734b27653615d5",
+        "reflowed": 11,
+        "pages": 11,
+        "paragraphs": 24090,
+        "slots": 505572,
+        "changed": 26,
+        "links": 154,
+        "paragraphs_checked": [
+          {
+            "page": "lex1p12085",
+            "event": "265998",
+            "mask": "712",
+            "label": "Тел Кобиистра",
+            "owner": "12356",
+            "type": "recruited",
+            "sex": "0",
+            "job": "SCHOLAR",
+            "date": "В конце зимы 243-го года",
+            "links": 7,
+            "paragraph": 32
+          },
+          {
+            "page": "lex1p12362",
+            "event": "265998",
+            "mask": "712",
+            "label": "Тел Кобиистра",
+            "owner": "12356",
+            "type": "recruited",
+            "sex": "0",
+            "job": "SCHOLAR",
+            "date": "В конце зимы 243-го года",
+            "links": 7,
+            "paragraph": 36
+          },
+          {
+            "page": "lex1p165",
+            "event": "81225",
+            "mask": "28",
+            "label": "Зулбан Бертангак",
+            "owner": "165",
+            "type": "recruited",
+            "sex": "0",
+            "job": "SCHOLAR",
+            "date": "В конце лета 136-го года",
+            "links": 6,
+            "paragraph": 66
+          },
+          {
+            "page": "lex1p267",
+            "event": "10086",
+            "mask": "18",
+            "label": "Охе Атирэслик",
+            "owner": "267",
+            "type": "recruited",
+            "sex": "0",
+            "job": "MERCENARY",
+            "date": "В середине лета 43-го года",
+            "links": 7,
+            "paragraph": 25
+          },
+          {
+            "page": "lex1p436",
+            "event": "14726",
+            "mask": "41",
+            "label": "Болли Икарнилун",
+            "owner": "436",
+            "type": "recruited",
+            "sex": "0",
+            "job": "MONSTER_SLAYER",
+            "date": "В начале зимы 56-го года",
+            "links": 6,
+            "paragraph": 21
+          },
+          {
+            "page": "lex1p597",
+            "event": "10086",
+            "mask": "18",
+            "label": "Охе Атирэслик",
+            "owner": "267",
+            "type": "recruited",
+            "sex": "0",
+            "job": "MERCENARY",
+            "date": "В середине лета 43-го года",
+            "links": 7,
+            "paragraph": 52
+          },
+          {
+            "page": "lex1p978",
+            "event": "57408",
+            "mask": "63",
+            "label": "Лут Ориутра",
+            "owner": "978",
+            "type": "friend",
+            "sex": "1",
+            "job": "PROPHET",
+            "date": "В середине лета 116-го года",
+            "links": 3,
+            "paragraph": 27
+          },
+          {
+            "page": "lex2p31",
+            "event": "10086",
+            "mask": "18",
+            "label": "Охе Атирэслик",
+            "owner": "267",
+            "type": "recruited",
+            "sex": "0",
+            "job": "MERCENARY",
+            "date": "В середине лета 43-го года",
+            "links": 7,
+            "paragraph": 406
+          },
+          {
+            "page": "lex2p31",
+            "event": "14726",
+            "mask": "41",
+            "label": "Болли Икарнилун",
+            "owner": "436",
+            "type": "recruited",
+            "sex": "0",
+            "job": "MONSTER_SLAYER",
+            "date": "В начале зимы 56-го года",
+            "links": 6,
+            "paragraph": 618
+          },
+          {
+            "page": "lex2p31",
+            "event": "27896",
+            "mask": "63",
+            "label": "Лут Ориутра",
+            "owner": "978",
+            "type": "attempt",
+            "sex": "1",
+            "job": "PROPHET",
+            "date": "В конце зимы 82-го года",
+            "links": 6,
+            "paragraph": 1100
+          },
+          {
+            "page": "lex2p31",
+            "event": "57408",
+            "mask": "63",
+            "label": "Лут Ориутра",
+            "owner": "978",
+            "type": "friend",
+            "sex": "1",
+            "job": "PROPHET",
+            "date": "В середине лета 116-го года",
+            "links": 3,
+            "paragraph": 1947
+          },
+          {
+            "page": "lex2p31",
+            "event": "114759",
+            "mask": "230",
+            "label": "Кобар Вумуомли",
+            "owner": "3604",
+            "type": "recruited",
+            "sex": "0",
+            "job": "SCHOLAR",
+            "date": "В середине лета 159-го года",
+            "links": 6,
+            "paragraph": 3586
+          },
+          {
+            "page": "lex2p31",
+            "event": "142167",
+            "mask": "347",
+            "label": "Укуур Линмонес",
+            "owner": "4541",
+            "type": "attempt",
+            "sex": "1",
+            "job": "BARD",
+            "date": "В конце весны 175-го года",
+            "links": 6,
+            "paragraph": 4510
+          },
+          {
+            "page": "lex2p31",
+            "event": "170726",
+            "mask": "878",
+            "label": "Нитим Тунемтедле",
+            "owner": "10902",
+            "type": "recruited",
+            "sex": "0",
+            "job": "SCHOLAR",
+            "date": "В середине лета 191-го года",
+            "links": 7,
+            "paragraph": 5444
+          },
+          {
+            "page": "lex2p31",
+            "event": "174091",
+            "mask": "393",
+            "label": "Ленге Дапенапе",
+            "owner": "6070",
+            "type": "attempt",
+            "sex": "1",
+            "job": "PROPHET",
+            "date": "В начале лета 193-го года",
+            "links": 6,
+            "paragraph": 5567
+          },
+          {
+            "page": "lex2p31",
+            "event": "216970",
+            "mask": "593",
+            "label": "Шуд Синурартук",
+            "owner": "9758",
+            "type": "attempt",
+            "sex": "1",
+            "job": "MERCENARY",
+            "date": "В середине лета 216-го года",
+            "links": 6,
+            "paragraph": 7443
+          },
+          {
+            "page": "lex2p31",
+            "event": "265998",
+            "mask": "712",
+            "label": "Тел Кобиистра",
+            "owner": "12356",
+            "type": "recruited",
+            "sex": "0",
+            "job": "SCHOLAR",
+            "date": "В конце зимы 243-го года",
+            "links": 7,
+            "paragraph": 9530
+          },
+          {
+            "page": "lex2p31",
+            "event": "275275",
+            "mask": "1351",
+            "label": "Роша Вумуулко",
+            "owner": "20609",
+            "type": "attempt",
+            "sex": "0",
+            "job": "BARD",
+            "date": "В конце лета 248-го года",
+            "links": 6,
+            "paragraph": 9903
+          },
+          {
+            "page": "lex2p32",
+            "event": "273744",
+            "mask": "376",
+            "label": "Озуд Осмумамксу",
+            "owner": "5016",
+            "type": "recruited",
+            "sex": "1",
+            "job": "POET",
+            "date": "В 248-м году",
+            "links": 4,
+            "paragraph": 6866
+          },
+          {
+            "page": "lex2p39",
+            "event": "8150",
+            "mask": "51",
+            "label": "Стрен Гелусона",
+            "owner": "647",
+            "type": "attempt",
+            "sex": "1",
+            "job": "BEAST_HUNTER",
+            "date": "В конце осени 37-го года",
+            "links": 6,
+            "paragraph": 62
+          },
+          {
+            "page": "lex2p39",
+            "event": "12447",
+            "mask": "55",
+            "label": "Канар Ремеденкот",
+            "owner": "444",
+            "type": "recruited",
+            "sex": "1",
+            "job": "POET",
+            "date": "В начале зимы 50-го года",
+            "links": 5,
+            "paragraph": 81
+          },
+          {
+            "page": "lex2p39",
+            "event": "81318",
+            "mask": "240",
+            "label": "Кетас Ритэмим",
+            "owner": "3999",
+            "type": "attempt",
+            "sex": "1",
+            "job": "BARD",
+            "date": "В начале зимы 136-го года",
+            "links": 6,
+            "paragraph": 1075
+          },
+          {
+            "page": "lex2p39",
+            "event": "110369",
+            "mask": "490",
+            "label": "Мапо Икмонэпкса",
+            "owner": "6713",
+            "type": "recruited",
+            "sex": "1",
+            "job": "BEAST_HUNTER",
+            "date": "В конце зимы 156-го года",
+            "links": 5,
+            "paragraph": 1537
+          },
+          {
+            "page": "lex2p39",
+            "event": "167331",
+            "mask": "555",
+            "label": "Палат Шебиона",
+            "owner": "4755",
+            "type": "attempt",
+            "sex": "0",
+            "job": "PILGRIM",
+            "date": "В начале осени 189-го года",
+            "links": 6,
+            "paragraph": 2430
+          },
+          {
+            "page": "lex2p39",
+            "event": "174407",
+            "mask": "555",
+            "label": "Палат Шебиона",
+            "owner": "4755",
+            "type": "attempt",
+            "sex": "0",
+            "job": "PILGRIM",
+            "date": "В конце зимы 193-го года",
+            "links": 6,
+            "paragraph": 2566
+          },
+          {
+            "page": "lex7p20",
+            "event": "24456",
+            "mask": "72",
+            "label": "Стосбуб Бемспуног",
+            "owner": "676",
+            "type": "recruited",
+            "sex": "0",
+            "job": "DANCER",
+            "date": "В конце осени 76-го года",
+            "links": 7,
+            "paragraph": 72
+          }
+        ]
+      },
+      {
+        "dataset": "classic",
+        "world_title": "Вечные Планеты",
+        "world_sha256": "45f89b3fbd22181378d275bff3d8dec7f64bd59878464060f7e1cec998dd87c3",
+        "controls": "roleAtown",
+        "narrow": "roleDtown",
+        "wide": "roleDWtown",
+        "text_and_flags_sha256": "efa8744edb10ff8c1cb4baee81822b8720059f839db7d76a15d7a64f764b920d",
+        "reflowed": 2,
+        "pages": 2,
+        "paragraphs": 15004,
+        "slots": 372881,
+        "changed": 4,
+        "links": 23,
+        "paragraphs_checked": [
+          {
+            "page": "lex2p34",
+            "event": "173974",
+            "mask": "1168",
+            "label": "Сибрек Итонкешшак",
+            "owner": "15422",
+            "type": "recruited",
+            "sex": "0",
+            "job": "PROPHET",
+            "date": "В конце весны 209-го года",
+            "links": 6,
+            "paragraph": 4467
+          },
+          {
+            "page": "lex2p49",
+            "event": "47377",
+            "mask": "217",
+            "label": "Дубмит Оксадап",
+            "owner": "1619",
+            "type": "recruited",
+            "sex": "0",
+            "job": "PROPHET",
+            "date": "В середине лета 117-го года",
+            "links": 6,
+            "paragraph": 1475
+          },
+          {
+            "page": "lex2p49",
+            "event": "56768",
+            "mask": "252",
+            "label": "Несик Донасреме",
+            "owner": "2937",
+            "type": "attempt",
+            "sex": "1",
+            "job": "MERCENARY",
+            "date": "В середине осени 127-го года",
+            "links": 6,
+            "paragraph": 1700
+          },
+          {
+            "page": "lex2p49",
+            "event": "96798",
+            "mask": "252",
+            "label": "Несик Донасреме",
+            "owner": "2937",
+            "type": "attempt",
+            "sex": "1",
+            "job": "MERCENARY",
+            "date": "В середине зимы 160-го года",
+            "links": 5,
+            "paragraph": 2925
+          }
+        ]
+      }
+    ]
+  },
+  "captures": {
+    "work/screens/prior9": {
+      "files": 71,
+      "sha256": "24a9dfe9a7afe24b25056fe85fb80701be974a36fa976e98f8ff2e61a0b9dc2c"
+    },
+    "work/screens/main9": {
+      "files": 71,
+      "sha256": "84f98ef9bf2d251b47fb87aecfb758a6d1fabd65534fa1ec7e6aea6ca828e467"
+    },
+    "work/screens/broad9": {
+      "files": 71,
+      "sha256": "fc57efeafeb956f7236897d6b17776e3139850e4eef9546ced1cdab011bc83f1"
+    },
+    "work/screens/prior8": {
+      "files": 91,
+      "sha256": "e05c1d33b6ea30c1d26a8b1cf510f748ab32f9760d4dc12c164f993f7e242208"
+    },
+    "work/screens/main8": {
+      "files": 91,
+      "sha256": "fc70430fd953d3d6cc3f326acbe3eb273da95feb3411551b5a99f7e6743a3950"
+    },
+    "work/screens/broad8": {
+      "files": 91,
+      "sha256": "ce38b7dc3bef222b10ad7fcc7905b0a0ca802bdd2d38920a009b6f02c6e13b5b"
+    },
+    "work/screens/prior3": {
+      "files": 168,
+      "sha256": "931e197a3d8bd2bb17c3d7cc2e4ba9708970456f3ff8f5b69cefbed7781e97dd"
+    },
+    "work/screens/main3": {
+      "files": 168,
+      "sha256": "c71f9687378b5785e5a48cf9fd7c4968bcd40dd39538054d55882c95eeea819d"
+    },
+    "work/screens/broad3": {
+      "files": 168,
+      "sha256": "f2584268392fa82f500c1074ace546f0f2e0dac206a9be6f61e2b955a3f3badc"
+    },
+    "work/screens/prior6": {
+      "files": 119,
+      "sha256": "be90414aa475b7d58dc735061f722fd123e64f2d24f26f82746ae5c4a09c4233"
+    },
+    "work/screens/main6": {
+      "files": 119,
+      "sha256": "da462c5472d83d6c276430eea1ec59d147f5c38976ffafb44341c7dc90254245"
+    },
+    "work/screens/broad6": {
+      "files": 119,
+      "sha256": "57a8c49a61b36e4e3450adb5f341dba38908348d6b0b95d4311baba4914ab45f"
+    },
+    "work/screens/priorsmall": {
+      "files": 185,
+      "sha256": "d7ee6c73f7d4260d884cc3bf2d97e58d3e844b564195d898ae496c2a5280dba7"
+    },
+    "work/screens/mainsmall": {
+      "files": 185,
+      "sha256": "77d59751b18522e64f067a6890b62e05c23b9eb87a93895a98e8d2c8e6ca797b"
+    },
+    "work/screens/broadsmall": {
+      "files": 185,
+      "sha256": "219353bc7ef503b20b9880ce3586e4bda2f8ca9730177cbc0545a36397e5eb67"
+    },
+    "work/screens/priorbig": {
+      "files": 552,
+      "sha256": "fdf8f23a04472418a876ca3700cf9feeb3c02894155fe202443e194580b05deb"
+    },
+    "work/screens/mainbig": {
+      "files": 552,
+      "sha256": "992febe0fbf3cac36e3b3bf76b2748ca976980ae88a18443588ffd36b44f1347"
+    },
+    "work/screens/broadbig": {
+      "files": 552,
+      "sha256": "e897b04df70bd9baf9fec6dc82c1dc7d9154ccea9a5c3c28380aabebaf0c1b26"
+    },
+    "work/screens/priorgold": {
+      "files": 265,
+      "sha256": "99dc9f01987762323eb63e23d1600d3a29d35b7dd04637cd30eb4e78e274faec"
+    },
+    "work/screens/maingold": {
+      "files": 265,
+      "sha256": "af4d32d7dbf6ceea6efd3255da559d5b61251f056dda37ebc05845b356eb844b"
+    },
+    "work/screens/broadgold": {
+      "files": 265,
+      "sha256": "ecbd6b08a7c239e274b730cfc50cdfe5d60b13bec77ec27c59f910e573c1c77c"
+    },
+    "work/screens/priortown": {
+      "files": 56,
+      "sha256": "58a86b9eb8e44a22b86d70f27a35b968fbc296c27db2c71d377cb885f43ef256"
+    },
+    "work/screens/maintown": {
+      "files": 56,
+      "sha256": "259fdb8262bdc6fd3be071691119ca043334477e3f6c6133e6eee1d20f417327"
+    },
+    "work/screens/broadtown": {
+      "files": 56,
+      "sha256": "637d099500d40be90468134f205d47f8e8a19aa8e60df00336736500d50ecf8f"
+    },
+    "work/screens/priorclassic": {
+      "files": 746,
+      "sha256": "3cac745075b38914a2850cbfa71ccd0ea1e76461e11f1688d20c8ac980135313"
+    },
+    "work/screens/mainclassic": {
+      "files": 746,
+      "sha256": "94f0aac83aca8311bf2df374ede2d73746efeb33c9d5d762943741d08acd075b"
+    },
+    "work/screens/broadclassic": {
+      "files": 746,
+      "sha256": "4b92251e7d92dcfdf3d56011fa5dee9b3a4a1518dad83361f1471b2e70a55871"
+    },
+    "work/screens/wholeN9": {
+      "files": 515,
+      "sha256": "69ef1468b4cf2d68aed603f66575b21edd8bb560ed0fbfd2de0af615bde970cb"
+    },
+    "work/screens/wholeW9": {
+      "files": 515,
+      "sha256": "e808d2a59ec5ce03ed7b13d476ff9c34ffeef6db1835838617452c489506dc55"
+    },
+    "work/screens/tryBook5": {
+      "files": 430,
+      "sha256": "60d8f3f0db3b78b50a22021d81b9c461c7f2a2b4787e50d4a800008b23009308"
+    },
+    "work/screens/tryGenAccess9": {
+      "files": 1,
+      "sha256": "f7caf015066b5d0f1171f0c74d79ae89998022e70b9fc7a279d9243c81ac56a7"
+    },
+    "fit09/work/screens/navA": {
+      "files": 122,
+      "sha256": "8f823f0c0b458301e94697be4cc4b0314ca863102ee73f13f4072afc0b7ab489"
+    },
+    "fit09/work/screens/navB": {
+      "files": 122,
+      "sha256": "ef86b9e2ddb3998f0f23f68fb9b9e8c56d7b7c8b51b959c7ee8c3ec009e3296a"
+    },
+    "work/screens/freshA9": {
+      "files": 71,
+      "sha256": "56c5f076f8bfdf29c0cda5d90a86aef647056bb5693c1ac6c924d36358471406"
+    },
+    "work/screens/freshB9": {
+      "files": 71,
+      "sha256": "33b0501a567402644b4c12e0bd9309321087b3dacc8e8a6a5059146f6d2df025"
+    },
+    "work/screens/freshA8": {
+      "files": 91,
+      "sha256": "2726077d399e1c6cb3847f98a6c7dacaa1d5294c2846ade015bea3353d5b8b7c"
+    },
+    "work/screens/freshB8": {
+      "files": 91,
+      "sha256": "e82868d44807738276c4666fb8421f4878ddbc0a70a0bf34ddaeeb55cd2a3b34"
+    },
+    "work/screens/freshA3": {
+      "files": 168,
+      "sha256": "d095141cb1d42145096de6d838b22a683ec407e4fcbd28359173d1e876079490"
+    },
+    "work/screens/freshB3": {
+      "files": 168,
+      "sha256": "2812e578592598e57d5dfc744d6b37e8b0e10cdbf81430695cce1e93855fd487"
+    },
+    "work/screens/freshA6": {
+      "files": 119,
+      "sha256": "3d1b7b86e7c91e1f542fe7de21b4171afcb5e6267dee09d1c1e05ee337497ae4"
+    },
+    "work/screens/freshB6": {
+      "files": 119,
+      "sha256": "7197067e2e3571abd73a49a93a28b5cb22c2a61ebbaebb5717b4a13e04b6a44c"
+    },
+    "work/screens/freshAsmall": {
+      "files": 185,
+      "sha256": "d24f5237f6d66d03ab2308a9ef44bc1d43c07b42c036877711dde0c254b68f81"
+    },
+    "work/screens/freshBsmall": {
+      "files": 185,
+      "sha256": "b801a634bccfd814745957626ec852abc83a4d8fe2437d8959862e44e1246fe1"
+    },
+    "work/screens/freshAbig": {
+      "files": 26,
+      "sha256": "95b96e0cdfa47a73d6e55823053d11ec90011c7fb8a4d1ea060c9284095fe00b"
+    },
+    "work/screens/freshBbig": {
+      "files": 26,
+      "sha256": "04f3cb54711f5a879a2dee12166ec02b710896ccee5227ac6bf81ea1e56e60c0"
+    },
+    "work/screens/freshAgold": {
+      "files": 21,
+      "sha256": "ae003704518aeb2e668ab4d05c5d6b1299d13fd845ddf67268e67b103442a85a"
+    },
+    "work/screens/freshBgold": {
+      "files": 21,
+      "sha256": "3cd59801b297a5830dbd20f13ee54d2749da78d551c3639e0ecba3d767c95d1b"
+    },
+    "work/screens/freshAtown": {
+      "files": 20,
+      "sha256": "29bfc3c416a85007786a14f4943e64ede577ec2404b57eb68dab0338d9735c3c"
+    },
+    "work/screens/freshBtown": {
+      "files": 20,
+      "sha256": "f2bc8a3e2c2de18009382acd8f7b12d7e9643307da38e2decc724557c83f1149"
+    },
+    "work/screens/freshAclassic": {
+      "files": 20,
+      "sha256": "706dab7cf3890db3503890e5b4df0edd4dd5e60409ec7f7f811e15d1c1e42415"
+    },
+    "work/screens/freshBclassic": {
+      "files": 20,
+      "sha256": "1dd4c8a6f9fc911bfbcba397cd0818d3c4a185281c17a72e6ea15cd65e6a27af"
+    },
+    "work/screens/repeatAbig": {
+      "files": 26,
+      "sha256": "c2976a574f123cbabfb0dc98643723e1211ed4f009a89fa8435b1fae15300021"
+    },
+    "work/screens/roleAbig": {
+      "files": 33,
+      "sha256": "784974ec6e7f206dcacdf1677aea059d33124d5e743140fc763c5b0b8ae3a289"
+    },
+    "work/screens/roleDbig": {
+      "files": 33,
+      "sha256": "5673fe0044bf44b1af83233ee20010f0a3626eeecd40962b270cc62445152e12"
+    },
+    "work/screens/roleDWbig": {
+      "files": 33,
+      "sha256": "dbd01fe38ef487829e80f7eaa92a0b3769a8a3c1634acf60168263f45fd964ba"
+    },
+    "work/screens/roleAtown": {
+      "files": 20,
+      "sha256": "cd74f810f3a3d2fea0e325f48ebb4bf6b1cfdb1f8f00096829fcb94cb20ca77d"
+    },
+    "work/screens/roleDtown": {
+      "files": 20,
+      "sha256": "8204b10bc1fe5b16359f2061b5bbf8e1a72d0fa8fee2a93bcc10fbc5ef6cb99c"
+    },
+    "work/screens/roleDWtown": {
+      "files": 20,
+      "sha256": "e0461711293e2c562fd630e8bc163ebaa614bf32ca6c83709d63651288f1b8a7"
+    }
+  },
+  "capture_files": 10091,
+  "archive": {
+    "file": "work/staging/ru_festivals/captures.zip",
+    "size_bytes": 162544012,
+    "sha256": "c35b9a92e987f260c9ac9517c960ba8b9f42b24a15d246e4f4377416987d71f1"
+  }
+}

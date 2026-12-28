@@ -1,0 +1,501 @@
+diff --git a/work/adaptation/intrigue.lua b/work/adaptation/intrigue.lua
+--- a/work/adaptation/intrigue.lua
++++ b/work/adaptation/intrigue.lua
+@@ -135,7 +135,7 @@
+     local label=special and special[case==2 and 1 or 2] or G.inflect(noun,case)
+     if label~=noun then return label,feminine~=nil and feminine~=false end
+ end
+-local function persona(w,find,proper,id,owner,shown,case,home)
++local function identity_data(w,find,proper,id,owner)
+     if not (w.identities and w.identities.all and w.entities and w.entities.all) then return end
+     local a=find(w.identities.all,id)
+     if not a or a.histfig_id~=owner or a.impersonated_hf~=-1 or a.type~=3 or a.entity_id<0 then return end
+@@ -146,7 +146,10 @@
+     local sex=race.caste[a.caste].sex
+     if sex~=0 and sex~=1 and not (sex==-1 and race.creature_id=='SLUG_MAN'
+         and race.name[0]=='человек-слизень') then return end
+-    local name=proper(a)
++    return a,race,sex,proper(a)
++end
++local function persona(w,find,proper,id,owner,shown,case,home)
++    local a,race,sex,name=identity_data(w,find,proper,id,owner)
+     if not name or not shown:find(' '..name:match('^[^ ]+')..' ',1,true) then return end
+     local job,feminine=occupation(a,sex==0,case)
+     local group,title=G.communities.caption(w,find,a.entity_id,2)
+@@ -430,12 +433,280 @@
+     for i,line in pairs(lines) do p[i].new=line end
+     return true
+ end
++-- Match a quoted identity against the profession, given name and home
++-- of this event's persona. Its translated surname can change between
++-- launches. Use the actual name only after the whole report matches.
++local printed={MONSTER_SLAYER='охотник на монстров',BEAST_HUNTER='охотник на чудовищ',
++    BARD='бард',PROPHET='пророк',PILGRIM='паломник',DANCER='танцор',MERCENARY='наёмник',
++    POET='поэт',SCHOLAR='учёный'}
++local function known_label(w,find,proper,id,owner,text)
++    local a,race,sex,native=identity_data(w,find,proper,id,owner)
++    if not native or sex==-1 then return end
++    local role=df.profession[a.profession]
++    local job=printed[role]
++    if not job then return end
++    local home=find(w.entities.all,a.entity_id)
++    local place=home and G.entity_name(home.name)
++    local given=native:match('^([^ ]+) ')
++    if not place or not given then return end
++    local caption=text:match('^под личиной «([^«»]+)»[,.] .+$')
++    local label,origin
++    if caption then label,origin=caption:match('^(.+) из (.+)$') end
++    if not label or origin~=G.gen(place) then return end
++    local name,species=label:match('^([^,]+)(, .+)$')
++    if species and species~=', '..race.name[0] then return end
++    local start=job..' '..given..' '
++    name=name or label
++    if name:sub(1,#start)~=start or not name:sub(#start+1):match('^[А-ЯЁ][абвгдеёжзийклмнопрстуфхцчшщъыьэюя%-]+$') then return end
++    return true
++end
++-- Histories of people and sites sometimes put the two speakers in
++-- opposite orders. Keep the link slots and inflect the speaker in each.
++local relations={
++    ['своего друга детства']={'своего друга детства','свою подругу детства'},
++    ['подругу детства']={'своего друга детства','свою подругу детства'},
++    ['дружественный спортсмен']={'товарища по спорту','подругу по спорту'},
++    ['подругу по спорту']={'товарища по спорту','подругу по спорту'},
++    ['своего единоверца']=partners['своего единоверца'],
++    ['свою единоверку']=partners['своего единоверца'],
++    ['отца']={'своего отца',false},['свою мать']={false,'свою мать'},
++    ['бывшую жену']={false,'свою бывшую жену'},
++}
++local function repeat_name(w,find,figure,word,case)
++    if not word or word.kind~=0 or not word.id then return end
++    local name,female=participant(w,find,figure,word,case)
++    if name then return name:gsub(' %([^()]+%)$',''),female end
++end
++local function appeal(p,w,find,proper,lines,who,female,reversed)
++    local belief='взывает к сочувствию, напоминая об общей вере в'
++    local words=reversed and belief or 'Инициатор встречи '..belief..' божество по имени'
++    if #p~=12 or p[10].new~=words or p[11].kind~=0 or p[12].link>=0 or p[12].new~='План сработал.' then return end
++    if p[11].id==p[2].id or p[11].id==p[4].id then return end
++    local deity=find(w.history.figures,p[11].id)
++    local god=proper(deity)
++    if not god then return end
++    local old=G.generated_person_case(god,deity.sex==0,4)
++    if p[11].new~=god..'.' and (not old or p[11].new~=old..'.') then return end
++    local said=female and 'напомнила' or 'напомнил'
++    local begin=reversed and (female and 'попыталась' or 'попытался')..' вызвать сочувствие, напомнив'
++        or 'В надежде на сочувствие '..who:match('^[^ ]+')..' '..said
++    lines[10]=begin..' об их общей вере в божество по имени'
++    lines[11],lines[12]=god..'.',p[12].new
++    return lines
++end
++local function outcome(p,w,find,figure,lines,failed)
++    if p[11].id~=p[4].id or p[12].link>=0 then return end
++    local name,female=repeat_name(w,find,figure,p[11],1)
++    if not name then return end
++    lines[11]=name
++    local answer=p[12].new
++    if #p==14 and not failed and p[13].id==p[2].id and p[14].link<0 then
++        local person=repeat_name(w,find,figure,p[13],3)
++        if not person then return end
++        local agreed=female and 'согласилась' or 'согласился'
++        if answer=='соглашается из любви к' and p[14].new=='несмотря на уважение к закону.' then
++            lines[12],lines[13],lines[14]=agreed..' из любви к',person..',',p[14].new
++        elseif (answer=='доверяет' or answer=='доверяется') and p[14].new=='и соглашается, несмотря на уважение к закону.' then
++            lines[12],lines[13]=female and 'доверилась' or 'доверился',person
++            lines[14]='и '..agreed..', несмотря на уважение к закону.'
++        else return end
++    elseif #p~=12 then return
++    elseif failed and (answer=='уважает закон и отказывается.' or answer=='уважает закон и отказывается, несмотря на страх.') then
++        lines[12]='из уважения к закону '..(female and 'отказалась' or 'отказался')..
++            (answer:find('страх%.$') and ', несмотря на страх.' or '.')
++    elseif failed and answer=='не поддаётся на уговоры и отказывается.' then
++        lines[12]=female and 'не поддалась на уговоры и отказалась.' or 'не поддался на уговоры и отказался.'
++    elseif not failed and answer=='из страха подчиняется, несмотря на уважение к закону.' then
++        lines[12]=female and 'из страха подчинилась, хотя и уважала закон.' or 'из страха подчинился, хотя и уважал закон.'
++    elseif not failed then
++        local reason=answer:match('^пренебрегает законом и охотно соглашается, несмотря на (.+)%.$')
++        if reason~='попытки союзников помешать заговору' and reason~='безразличие к этим словам' then return end
++        local yes=female and 'пренебрегла законом и охотно согласилась' or 'пренебрёг законом и охотно согласился'
++        lines[12]=yes..', несмотря на '..reason..'.'
++    else return end
++    return lines
++end
++local function proposal(p,w,find,proper,figure,lines,speaker,female,reversed,failed)
++    local action=p[10].new
++    if not failed then
++        local belief=appeal(p,w,find,proper,lines,speaker,female,reversed)
++        if belief then return belief end
++    end
++    if reversed and not failed then
++        if action=='пускает в ход лесть.' then lines[10]=female and 'пустила в ход лесть.' or 'пустил в ход лесть.'
++        elseif action=='прибегает к угрозам.' then lines[10]=female and 'прибегла к угрозам.' or 'прибег к угрозам.'
++        else return end
++    elseif failed then
++        local method=action:match('^Инициатор встречи неверно оценивает обстановку и (.-)%.')
++        local finish=#p==10 and ' План провалился.' or ''
++        if not method or action~='Инициатор встречи неверно оценивает обстановку и '..method..'.'..finish then return end
++        local verb
++        if method=='прибегает к угрозам' then verb=female and 'прибегла к угрозам' or 'прибег к угрозам'
++        elseif method=='пускает в ход лесть' then verb=female and 'пустила в ход лесть' or 'пустил в ход лесть'
++        else return end
++        lines[10]=speaker:match('^[^ ]+')..(female and ' неверно оценила' or ' неверно оценил')..' обстановку и '..verb..'.'..finish
++    elseif action=='В ход идёт лесть.' then lines[10]='В ход пошла лесть.'
++    elseif action=='В ход идут угрозы.' then lines[10]='В ход пошли угрозы.'
++    elseif #p==10 and action=='В ход идут угрозы. План сработал.' then lines[10]='В ход пошли угрозы. План сработал.'
++    else return end
++    if #p==10 then return lines end
++    return outcome(p,w,find,figure,lines,failed)
++end
++local function details(p,w,find,proper,figure,failed)
++    local first,other=p[2].id,p[4].id
++    local lines={}
++    -- In this report "pulled rank as keeper of the seal" means the
++    -- speaker invoked an existing office. No appointment took place.
++    if #p==15 and not failed and p[7].link<0 and p[7].new=='исполнителей своих замыслов.'
++       and p[8].id==first and p[9].link<0 and p[9].new=='встречается с' and p[10].id==other
++       and p[11].link<0 and p[11].new=='и получает звание «хранитель печати» в сообществе'
++       and p[12].kind==6 and p[13].link<0 and p[14].id==other and p[15].link<0
++       and p[15].new=='под впечатлением от чужого могущества даёт согласие.' then
++        local speaker,female=repeat_name(w,find,figure,p[8],1)
++        local listener=repeat_name(w,find,figure,p[10],5)
++        local person,woman=repeat_name(w,find,figure,p[14],1)
++        local org=find(w.entities.all,p[12].id)
++        local label=org and G.entity_name(org.name)
++        if not speaker or not listener or not person or not label or p[12].new..p[13].new~='«'..label..'».' then return end
++        lines[7],lines[8],lines[9],lines[10]='Затем',speaker,female and 'встретилась с' or 'встретился с',listener
++        lines[11]=(female and 'и воспользовалась' or 'и воспользовался')..' полномочиями хранителя печати в сообществе'
++        lines[12],lines[13],lines[14]='«'..label..'».','',person
++        lines[15]=(woman and 'согласилась' or 'согласился')..' под впечатлением от чужой власти.'
++        return lines
++    end
++    if (#p==12 or #p==14) and p[7].link<0 and p[7].new=='исполнителей своих замыслов. При встрече с'
++        and p[8].id==other and p[9].id==first and p[10].link<0 then
++        local speaker,female=repeat_name(w,find,figure,p[9],1)
++        local listener=repeat_name(w,find,figure,p[8],5)
++        if not speaker or not listener then return end
++        lines[7],lines[8],lines[9]='При встрече с',listener,speaker
++        return proposal(p,w,find,proper,figure,lines,speaker,female,true,failed)
++    end
++    if (#p==10 or #p==12 or #p==14) and p[7].kind==0 and p[8].link<0 and p[8].new=='встречается с'
++        and p[9].kind==0 and p[9].id==other and p[10].link<0 then
++        local speaker,female=participant(w,find,figure,p[7],1)
++        local listener=repeat_name(w,find,figure,p[9],5)
++        if not speaker or not listener or p[7].id==other then return end
++        if p[7].id==first then speaker=speaker:gsub(' %([^()]+%)$','') end
++        lines[7],lines[8],lines[9]=speaker,female and 'встретилась с' or 'встретился с',listener..'.'
++        return proposal(p,w,find,proper,figure,lines,speaker,female,false,failed)
++    end
++end
++local function report_plot(p,w,find,proper,figure,e,verb,failed)
++    local title=verb:match(failed and '^пытается вовлечь в заговор *(.*)$' or '^вовлекает в заговор *(.*)$')
++    if not title or (title~='' and not relations[title]) then return end
++    local who,female=participant(w,find,figure,p[2],1)
++    local target,woman=participant(w,find,figure,p[4],4)
++    local town=find(w.world_data.sites,p[6].id)
++    local where,name=G.location(town,false),proper(town)
++    if not who or not target or not where or not name then return end
++    local _,goal=disguise(p[5].new)
++    local aim
++    for _,purpose_text in pairs(purpose) do
++        local known=purpose_text:match('^(.+) в $')
++        if known and (goal==known..' '..where or goal==known..' в поселении') then
++            aim=known
++            break
++        end
++    end
++    if goal=='чтобы найти в' and p[7].new:find('^исполнителей своих замыслов%.') then
++        aim='чтобы найти исполнителей своих замыслов'
++    end
++    if not aim then return end
++    local action=failed and (female and 'попыталась вовлечь' or 'попытался вовлечь') or (female and 'вовлекла' or 'вовлёк')
++    local label=title=='' and '' or relations[title][woman and 2 or 1]
++    if not label then return end
++    if e.first>=0 then
++        local alias=persona(w,find,proper,e.first,p[2].id,p[3].new,2)
++        if not alias then return end
++        action='под видом '..alias..' '..action
++    end
++    if e.second>=0 then
++        local alias=persona(w,find,proper,e.second,p[4].id,p[5].new,4)
++        if not alias then return end
++        aim=(woman and 'выдававшую себя за ' or 'выдававшего себя за ')..alias..', '..aim
++    end
++    local lines=details(p,w,find,proper,figure,failed)
++    if not lines then return end
++    lines[1],lines[2]=e.date,who
++    lines[3]=action..' в заговор'..(label~='' and ' '..label or '')
++    lines[4],lines[5],lines[6]=target..',',aim..' '..where,name..'.'
++    for i=1,#p do if not lines[i] then return end end
++    for i=1,#p do p[i].new=lines[i] end
++    return true
++end
++local function named_cover(index,p,page,w,find,proper,figure)
++    if #p~=6 and #p~=8 and #p~=10 and #p~=12 and #p~=14 and #p~=15 then return end
++    local place=#p==8 and p[8] or p[6]
++    if p[5].link>=0 or place.kind~=1 or not place.id then return end
++    if not place.new:match('^[А-ЯЁ][А-ЯЁабвгдеёжзийклмнопрстуфхцчшщъыьэюя —%-]*%.?$') then return end
++    local actor,other,site=p[2].id,p[4].id,place.id
++    if page.site~=site and page.id~=actor and page.id~=other and
++        not (#p==15 and page.entity and p[12].kind==6 and page.entity==p[12].id) then return end
++    local left,verb=disguise(p[3].new)
++    local has_left,has_right=left~='',p[5].new:find('^под личиной «')~=nil
++    if has_left==has_right then return end
++    local kind
++    if #p==6 then
++        if has_left or not has_right then return end
++        if not ((verb=='заводит мнимую дружбу с' and p[5].new:find('», ради сведений в$'))
++             or (verb=='изображает дружбу с' and p[5].new:find('»%. Цель — выведать сведения в '))) then return end
++        kind='friend'
++    elseif #p==8 then
++        if not has_left or has_right or verb~='подчинялся' or p[5].new~='в качестве члена'
++           or p[6].kind~=6 or p[7].link>=0 or p[7].new~='к выполнению замышляемых планов в' then return end
++        kind='recruited'
++    elseif verb:find('^вовлекает в заговор') then kind='recruited'
++    elseif verb:find('^пытается вовлечь в заговор') then kind='attempt'
++    else return end
++    local list=index[key(kind,p[1].new,actor,other,site)]
++    if not list or #list~=1 then return end
++    local e=list[1]
++    if (e.first>=0)~=has_left or (e.second>=0)~=has_right then return end
++    if has_left and not known_label(w,find,proper,e.first,actor,p[3].new) then return end
++    if has_right and not known_label(w,find,proper,e.second,other,p[5].new) then return end
++    if #p==8 then
++        local who,female=participant(w,find,figure,p[2],1)
++        local target=participant(w,find,figure,p[4],4)
++        local alias=persona(w,find,proper,e.first,actor,p[3].new,4)
++        local group,title=G.communities.caption(w,find,p[6].id,2)
++        local town=find(w.world_data.sites,site)
++        local where,name=G.location(town,false),proper(town)
++        if not who or not target or not alias or not title or not where or not name then return end
++        if title~='«'..p[6].new..'»' then return end
++        p[1].new,p[2].new=e.date,who..','
++        p[3].new='выдав себя за '..alias..(female and ', подчинила себе' or ', подчинил себе')
++        p[4].new,p[5].new,p[6].new=target..',','члена '..group,title..','
++        p[7].new,p[8].new='чтобы осуществить свои замыслы '..where,name..'.'
++        return true
++    end
++    if kind=='friend' then
++        local who,female=participant(w,find,figure,p[2],1)
++        local target,woman=participant(w,find,figure,p[4],5)
++        local alias=persona(w,find,proper,e.second,other,p[5].new,4)
++        local town=find(w.world_data.sites,site)
++        local where,name=G.location(town,false),proper(town)
++        if not who or not target or not alias or not where or not name then return end
++        p[1].new,p[2].new=e.date,who
++        p[3].new=female and 'притворилась, что дружит с' or 'притворился, что дружит с'
++        p[4].new=target..','
++        p[5].new=(woman and 'которая выдавала себя за ' or 'который выдавал себя за ')..alias..
++            '. '..who:match('^[^ ]+')..(female and ' хотела ' or ' хотел ')..'выведать сведения '..where
++        p[6].new=name..'.'
++        return true
++    end
++    return report_plot(p,w,find,proper,figure,e,verb,kind=='attempt')
++end
+ function D.apply(index,p,page,w,find,proper,figure)
+     if p[1].link>=0 or p[3].link>=0 or not p[2].id or not p[4].id then return end
+     if p[4].kind==6 then return assume(index,p,page,w,find,proper,figure) end
+     if p[4].kind==0 then
+-        if #p>=10 then return plot(index,p,page,w,find,proper,figure) end
+-        return friendship(index,p,page,w,find,proper,figure)
++        if #p>=10 then
++            if plot(index,p,page,w,find,proper,figure) then return true end
++        elseif friendship(index,p,page,w,find,proper,figure) then
++            return true
++        end
++        return named_cover(index,p,page,w,find,proper,figure)
+     end
+ end
+ local function recruit(p,j,actor,site,bare)
+diff --git a/work/test_cover_names.py b/work/test_cover_names.py
+new file mode 100644
+--- /dev/null
++++ b/work/test_cover_names.py
+@@ -0,0 +1,189 @@
++"""A translated surname may change between loads. The identity's own name must not."""
++from legend_fixture import fixture, plain
++
++
++def setup():
++    return fixture("""
++        function person(id,text)
++            return {id=id,sex=0,race=0,name={has_name=true,nickname='',value=text}}
++        end
++        town=person(32,'адисэн')
++        town.type=5
++        town.flag={HAS_MARKET=false}
++        host={id=9,type=0,name={has_name=true,nickname='',first_name='',language=2,
++            words=vector(-1,-1,1264,-1,-1,341,-1),parts_of_speech=vector(0,0,2,0,0,0,0)}}
++        cover=person(19,'болли икарнилун')
++        cover.histfig_id=436
++        cover.name.first_name='болли'
++        cover.caste=0
++        cover.profession=113
++        cover.entity_id=9
++        cover.impersonated_hf=-1
++        cover.type=3
++        plot={id=77,year=56,seconds=311000,corruptor_hf=1608,target_hf=436,corruptor_identity=-1,
++            target_identity=19,site=32,kind=929,getType=function(s)return s.kind end}
++        people=vector(person(254,'сеток'),person(436,'атлел шасттолпуджа'),person(1608,'тума теталтиксил'))
++        people[0].sex=1
++        race={creature_id='HUMAN',name={[0]='человек'},caste=vector({sex=0,caste_name={[0]='человек'}})}
++        world={entities={all=vector(host)},world_data={sites=vector(town)},identities={all=vector(cover)},
++            history={figures=people,events=vector(plot)},raws={creatures={all=vector(race)}}}
++        df={global={world=world},history_event_type={[929]='HFS_FORMED_INTRIGUE_RELATIONSHIP'},
++            profession={[113]='MONSTER_SLAYER'}}
++        scr={histfigs=vector(436,1608),sites=vector(32)}
++        page={mode=2,index=0}
++    """)
++
++
++def words(surname):
++    return [plain('In the early winter of 56,'), (0, 1608, 'the человек Тума Палохлопокова'),
++            plain('коррумпирован дружественный верующий'), (0, 436, 'the человек Атлел Чернегибова,'),
++            plain('as "the человек the охотник на монстров Болли ' + surname + ' of Праведное Золото", '
++                  'для того, чтобы найти исполнителей своих коварных планов в'),
++            (1, 32, 'Затворённые Легенды.'), (0, 1608, 'The человек Тума Палохлопокова'),
++            plain('встретился'), (0, 436, 'the человек Атлел Чернегибова'),
++            plain('and сыграв на симпатии апеллируя к общим верованиям'),
++            (0, 254, 'Сеток.'), plain('План сработал.')]
++
++
++def guards():
++    run, render = setup()
++    normal = words('Бивнесоветов')
++    expected = render(normal)
++    for bad, reset in [
++        ('cover.impersonated_hf=241', 'cover.impersonated_hf=-1'),
++        ('cover.histfig_id=1608', 'cover.histfig_id=436'),
++        ('cover.caste=2', 'cover.caste=0'), ('cover.race=-1', 'cover.race=0'),
++        ('cover.profession=114', 'cover.profession=113'), ('cover.type=1', 'cover.type=3'),
++        ('cover.name.nickname="player"', 'cover.name.nickname=""'),
++        ('host.name.nickname="player"', 'host.name.nickname=""'),
++        ('cover.entity_id=-1', 'cover.entity_id=9'),
++        ('race.caste[0].sex=-1', 'race.caste[0].sex=0'),
++        ('plot.year=55', 'plot.year=56'), ('plot.target_identity=18', 'plot.target_identity=19'),
++        ('plot.corruptor_identity=21', 'plot.corruptor_identity=-1'),
++        ('plot.site=31', 'plot.site=32'), ('plot.target_hf=254', 'plot.target_hf=436'),
++        ('world.history.events=vector(plot,plot)', 'world.history.events=vector(plot)'),
++        ('scr.sites=vector(33)', 'scr.sites=vector(32)'),
++    ]:
++        run(bad)
++        value = render(normal)
++        assert 'Болли Икарнилун' not in value and 'Бивнесоветов' in value, (bad, value)
++        run(reset)
++        assert render(normal) == expected
++    for a, b in [('Болли', 'Зулбан'), ('охотник на монстров', 'поэт'), ('Праведное Золото', 'Старые Царства'),
++                 ('человек the', 'дварф the'), ('Бивнесоветов', 'Бивнесоветов. Другой')]:
++        altered = normal.copy()
++        altered[4] = plain(altered[4][2].replace(a, b))
++        value = render(altered)
++        assert 'Болли Икарнилун' not in value, (a, value)
++    for at, new in [(9, plain('Произошло что-то ещё.')), (8, (0, 254, 'Сеток.')),
++                    (11, plain('Исход встречи неизвестен.')), (10, (0, 436, 'Атлел.')),
++                    (5, (1, 32, 'Затворённые Легенды. Неизвестное событие.'))]:
++        altered = normal.copy()
++        altered[at] = new
++        value = render(altered)
++        assert 'Болли Икарнилун' not in value and 'Бивнесоветов' in value, (at, value)
++
++
++def check():
++    guards()
++    run, render = setup()
++    first = render(words('Бивнесоветов'))
++    other = render(words('Бивнесоветова'))
++    assert first == other, (first, other)
++    assert 'Болли Икарнилун' in first, first
++    expected = ('В начале зимы 56-го года Тума Теталтиксил (человек) вовлекла в заговор свою единоверку '
++                'Атлел Шасттолпуджу (человек), выдававшую себя за истребительницу чудовищ по имени '
++                'Болли Икарнилун из цивилизации «Праведное Золото», чтобы найти исполнителей своих замыслов '
++                'в селении Адисэн. Тума Теталтиксил встретилась с Атлел Шасттолпуджей. '
++                'В надежде на сочувствие Тума напомнила об их общей вере в божество по имени Сеток. План сработал.')
++    assert first == expected, first
++    assert 'Бивнесоветов' not in first
++    assert 'Сеток.' in first and first.endswith('План сработал.'), first
++    for mode in ('page.mode=1', 'page.mode=2'):
++        run(mode)
++        assert render(words('Бивнесоветов')) == first
++    run('page.mode=1')
++    bio = [plain('Ранней зимой 56 года'), (0, 1608, 'Тума Палохлопокова'),
++           plain('вовлекает в заговор своего единоверца'), (0, 436, 'Атлела Чернегибова,'),
++           plain('под личиной «охотник на монстров Болли Бивнесоветова из Праведного Золота», чтобы найти в'),
++           (1, 32, 'Затворённых Легендах'), plain('исполнителей своих замыслов. При встрече с'),
++           (0, 436, 'Атлел Чернегибовой'), (0, 1608, 'Тума Палохлопокова'),
++           plain('взывает к сочувствию, напоминая об общей вере в'), (0, 254, 'Сетока.'), plain('План сработал.')]
++    expected_intro = expected.split(' Адисэн.')[0].replace(' (человек)', '') + ' Адисэн. '
++    expected_bio = (expected_intro + 'При встрече с Атлел Шасттолпуджей Тума Теталтиксил попыталась вызвать '
++                    'сочувствие, напомнив об их общей вере в божество по имени Сеток. План сработал.')
++    assert render(bio) == expected_bio, render(bio)
++    flattery = bio[:9] + [plain('пускает в ход лесть.'), (0, 436, 'Атлел Чернегибова'),
++                          plain('соглашается из любви к'), (0, 1608, 'Тума Палохлопоковой,'),
++                          plain('несмотря на уважение к закону.')]
++    result = render(flattery)
++    assert result.startswith(expected_intro), result
++    assert result.endswith('При встрече с Атлел Шасттолпуджей Тума Теталтиксил пустила в ход лесть. '
++                           'Атлел Шасттолпуджа согласилась из любви к Туме Теталтиксил, несмотря на уважение к закону.'), result
++    trust = flattery[:11] + [plain('доверяет'), (0, 1608, 'Тума Палохлопоковой'),
++                             plain('и соглашается, несмотря на уважение к закону.')]
++    trust[2] = plain('вовлекает в заговор дружественный спортсмен')
++    result = render(trust)
++    assert 'Атлел Шасттолпуджа доверилась Туме Теталтиксил и согласилась' in result, result
++    assert 'вовлекла в заговор подругу по спорту' in result, result
++    run('page.mode=2')
++    run('cover.histfig_id=1608;plot.corruptor_identity=19;plot.target_identity=-1')
++    run('df.history_event_type[929]="FAILED_INTRIGUE_CORRUPTION"')
++    attempted = words('Бивнесоветова')[:10]
++    attempted[2] = plain('под личиной «охотник на монстров Болли Бивнесоветова из Праведного Золота», '
++                         'пытается вовлечь в заговор своего друга детства')
++    attempted[4] = plain('чтобы спрятать присвоенные средства в селении')
++    attempted[-1] = plain('Инициатор встречи неверно оценивает обстановку и пускает в ход лесть. План провалился.')
++    # This short form doesn't establish who met whom. Keep its description.
++    assert 'Болли Икарнилун' not in render(attempted), render(attempted)
++    failed = attempted[:7] + [plain('встречается с'), attempted[8], attempted[9]]
++    result = render(failed)
++    assert 'попыталась вовлечь в заговор свою подругу детства' in result, result
++    assert result.endswith('Тума неверно оценила обстановку и пустила в ход лесть. План провалился.'), result
++    mediator = failed[:6] + [(0, 254, 'Сеток Иден'), plain('встречается с'), failed[8],
++                              plain('Инициатор встречи неверно оценивает обстановку и прибегает к угрозам.'),
++                              (0, 436, 'Атлел Чернегибова'), plain('уважает закон и отказывается, несмотря на страх.')]
++    run('people[0].name.value="сеток иден"')
++    result = render(mediator)
++    assert 'Сеток Иден встретился с Атлел Шасттолпуджей. Сеток неверно оценил обстановку и прибег к угрозам.' in result, result
++    assert result.endswith('Атлел Шасттолпуджа из уважения к закону отказалась, несмотря на страх.'), result
++    run('cover.histfig_id=436;plot.identity1=-1;plot.identity2=19;plot.rep1=27;plot.rep2=5')
++    run('plot.histfig1=1608;plot.histfig2=436;df.history_event_type[929]="HFS_FORMED_REPUTATION_RELATIONSHIP"')
++    for action, continuation in [('изображает дружбу с', '. Цель — выведать сведения в селении'),
++                                 ('заводит мнимую дружбу с', ', ради сведений в')]:
++        story = words('Бивнесоветов')[:6]
++        story[2] = plain(action)
++        story[4] = plain('под личиной «охотник на монстров Болли Бивнесоветов из Праведного Золота»' + continuation)
++        assert 'Болли Икарнилун' in render(story), render(story)
++    run('df.history_event_type[929]="HFS_FORMED_INTRIGUE_RELATIONSHIP"')
++    appointment = attempted[:6]
++    appointment[2] = plain('под личиной «охотник на монстров Болли Бивнесоветов из Праведного Золота», подчинялся')
++    appointment[4] = plain('в качестве члена')
++    appointment[5:] = [(6, 9, 'Праведное Золото'), plain('к выполнению замышляемых планов в'), appointment[5]]
++    run('cover.histfig_id=1608')
++    assert 'Болли Икарнилун' in render(appointment), render(appointment)
++    original = appointment.copy()
++    original[5] = (6, 9, 'Другое сообщество')
++    assert 'Болли Икарнилун' not in render(original)
++    promoted = attempted[:6] + [plain('исполнителей своих замыслов.'), (0, 1608, 'Тума Теталтиксил'),
++        plain('встречается с'), (0, 436, 'Атлел Шасттолпуджей'),
++        plain('и получает звание «хранитель печати» в сообществе'), (6, 9, '«Праведное Золото'),
++        plain('».'), (0, 436, 'Атлел Шасттолпуджа'), plain('под впечатлением от чужого могущества даёт согласие.')]
++    promoted[2] = plain('под личиной «охотник на монстров Болли Бивнесоветов из Праведного Золота», вовлекает в заговор свою мать')
++    promoted[4] = plain('чтобы найти в')
++    run('page.mode=6;scr.entities=vector(9)')
++    result = render(promoted)
++    assert 'Болли Икарнилун' in result, result
++    assert 'получает звание' not in result, result
++    assert 'воспользовалась полномочиями хранителя печати' in result, result
++    assert 'Атлел Шасттолпуджа согласилась под впечатлением от чужой власти.' in result, result
++    change = promoted.copy()
++    change[10] = plain('и получает звание «правитель» в сообществе')
++    assert 'полномочиями' not in render(change), render(change)
++    run('scr.entities=vector(22)')
++    assert 'Болли Икарнилун' not in render(promoted)
++    print('Stable identity names OK')
++
++
++if __name__ == '__main__':
++    check()

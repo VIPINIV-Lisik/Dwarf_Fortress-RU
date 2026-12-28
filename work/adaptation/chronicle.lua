@@ -53,6 +53,8 @@ function C.clear()
     G.battles.clear()
     G.incidents.clear()
     G.manuscripts.clear()
+    G.festivals.clear()
+    G.roads.clear()
 end
 C.clear()
 
@@ -214,6 +216,10 @@ local function record(e,events,i)
         G.communities.record(e,add,kind=='REMOVE_HF_ENTITY_LINK',find)
     elseif kind=='CREATED_SITE' or kind=='CREATED_BUILDING' then
         G.construction.record(e,kind,add,find)
+    elseif G.festivals.kinds[kind] then
+        G.festivals.record(e,kind,i,dates)
+    elseif kind=='CREATED_WORLD_CONSTRUCTION' then
+        G.roads.record(e,i,dates)
     elseif kind=='ADD_HF_SITE_LINK' or kind=='REMOVE_HF_SITE_LINK' then
         G.construction.assignment(e,kind,add)
     elseif kind=='HIST_FIGURE_TRAVEL' then
@@ -417,6 +423,7 @@ end
 local function compose(e,at_site,parts)
     local w=df.global.world
     local figures=w.history.figures
+    if e.kind=='festival' or e.kind=='road' then return parts.civic end
     if e.loss then return G.deaths.compose(e,parts,w,find,proper,figure,report) end
     if e.office then return G.offices.compose(e,parts,w,find,figure,report) end
     if G.bonds.known(e.kind) then return G.bonds.compose(e,parts,figures,participant,report) end
@@ -708,6 +715,19 @@ local function remember(self,fact,parts)
     end
     if self.seen[fact]~=nil then self.seen[fact]=false else self.seen[fact]=parts end
 end
+-- The link identifies the site. Its translated case can differ from
+-- the heading, but must not contain a number or a second sentence.
+local function site_caption(link,last)
+    local shown=last and link.new:match('^(.-)%.$') or link.new
+    return shown:match('^[А-ЯЁ][А-ЯЁабвгдеёжзийклмнопрстуфхцчшщъыьэюя —%-]*$')
+end
+local civic_tools={find=find,proper=proper,actor=named_actor,dates=dates,report=report,site_caption=site_caption}
+local function civic(parts)
+    if not parts[5] then return end
+    local left,right=parts[2].kind,parts[4].kind
+    if left==6 and right==6 and #parts==8 then return G.roads end
+    if left==6 and right==1 or left==1 and right==6 then return G.festivals end
+end
 function methods:observe(parts)
     self.offset=(self.offset or 0)+1
     if parts[4] and (parts[2].kind==2 or parts[2].kind==3 or parts[4].kind==2 or parts[4].kind==3
@@ -721,6 +741,14 @@ function methods:observe(parts)
         or (self.site and (parts[3].raw=='was stolen from' or parts[1].stolen)))
         and G.incidents.theft(parts,self,df.global.world,find,proper,named_actor,report) then return end
     if self.artifact then return end
+    local handler=civic(parts)
+    if handler then
+        local fact,text=handler.match(parts,self,df.global.world,civic_tools)
+        if fact then
+            parts.civic=text
+            remember(self,fact,parts)
+        end
+    end
     if parts[4] and parts[2].kind==0 and G.disguises
         and G.disguises.apply(disguises,parts,self,df.global.world,find,proper,named_actor) then return end
     unscathed(parts)

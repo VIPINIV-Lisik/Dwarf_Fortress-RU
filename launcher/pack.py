@@ -106,6 +106,8 @@ def make(game):
         'df-ru/adaptation/encounters.lua','df-ru/adaptation/aim.lua','df-ru/adaptation/sheets.lua',
         'df-ru/adaptation/inventory.lua','df-ru/adaptation/conversation.lua','df-ru/adaptation/tasks.lua',
         'df-ru/adaptation/battles.lua','df-ru/adaptation/incidents.lua','df-ru/adaptation/manuscripts.lua',
+        'df-ru/adaptation/festivals.lua','df-ru/adaptation/festival_stories.lua',
+        'df-ru/adaptation/roads.lua',
         'df-ru/adaptation/log.lua','df-ru/adaptation/help.lua','df-ru/adaptation/field.lua',
         'df-ru/adaptation/orders.lua','df-ru/adaptation/roster.lua','df-ru/adaptation/venues.lua',
         'df-ru/adaptation/harvest.lua','df-ru/adaptation/gemstones.lua','df-ru/adaptation/pack.lua',

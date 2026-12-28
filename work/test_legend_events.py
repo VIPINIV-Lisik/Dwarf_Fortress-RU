@@ -649,6 +649,9 @@ def incidents(lua,render,date):
           (-1,-1,'during The Rampage of the рух Миструм Ученосиренова in Приманка.')]
     want=date+'во время набега на селение Киксиосплек кольцо из раковины улитки похитила Миструм Кандошал (рух).'
     assert render(raid)==want,render(raid)
+    for species,material in [('прудовая черепаха','панциря прудовой черепахи'),('краб','панциря краба')]:
+        other=[(-1,-1,raid[0][2].replace('улитка',species))]+raid[1:]
+        assert render(other)==want.replace('раковины улитки',material),render(other)
     for ore,object_name in [('полосчатый агат','большой полосчатый агат'),('бирюза','большую бирюзу')]:
         gem=[(-1,-1,'In the early summer of 22, a large '+ore+' was stolen from')]+raid[1:]
         assert render(gem)==want.replace('кольцо из раковины улитки',object_name),render(gem)

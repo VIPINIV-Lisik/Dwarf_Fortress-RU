@@ -1,0 +1,2472 @@
+diff --git a/work/adaptation/entry.lua b/work/adaptation/entry.lua
+--- a/work/adaptation/entry.lua
++++ b/work/adaptation/entry.lua
+@@ -25,6 +25,9 @@
+ use('construction')(G)
+ use('journeys')(G)
+ use('deaths')(G)
++use('festivals')(G)
++use('festival_stories')(G)
++use('roads')(G)
+ use('chronicle')(G)
+ use('long_history')(G)
+ use('intrigue')(G)
+diff --git a/work/adaptation/chronicle.lua b/work/adaptation/chronicle.lua
+--- a/work/adaptation/chronicle.lua
++++ b/work/adaptation/chronicle.lua
+@@ -53,6 +53,8 @@
+     G.battles.clear()
+     G.incidents.clear()
+     G.manuscripts.clear()
++    G.festivals.clear()
++    G.roads.clear()
+ end
+ C.clear()
+ 
+@@ -214,6 +216,10 @@
+         G.communities.record(e,add,kind=='REMOVE_HF_ENTITY_LINK',find)
+     elseif kind=='CREATED_SITE' or kind=='CREATED_BUILDING' then
+         G.construction.record(e,kind,add,find)
++    elseif G.festivals.kinds[kind] then
++        G.festivals.record(e,kind,i,dates)
++    elseif kind=='CREATED_WORLD_CONSTRUCTION' then
++        G.roads.record(e,i,dates)
+     elseif kind=='ADD_HF_SITE_LINK' or kind=='REMOVE_HF_SITE_LINK' then
+         G.construction.assignment(e,kind,add)
+     elseif kind=='HIST_FIGURE_TRAVEL' then
+@@ -417,6 +423,7 @@
+ local function compose(e,at_site,parts)
+     local w=df.global.world
+     local figures=w.history.figures
++    if e.kind=='festival' or e.kind=='road' then return parts.civic end
+     if e.loss then return G.deaths.compose(e,parts,w,find,proper,figure,report) end
+     if e.office then return G.offices.compose(e,parts,w,find,figure,report) end
+     if G.bonds.known(e.kind) then return G.bonds.compose(e,parts,figures,participant,report) end
+@@ -708,6 +715,19 @@
+     end
+     if self.seen[fact]~=nil then self.seen[fact]=false else self.seen[fact]=parts end
+ end
++-- The link identifies the site. Its translated case can differ from
++-- the heading, but must not contain a number or a second sentence.
++local function site_caption(link,last)
++    local shown=last and link.new:match('^(.-)%.$') or link.new
++    return shown:match('^[А-ЯЁ][А-ЯЁабвгдеёжзийклмнопрстуфхцчшщъыьэюя —%-]*$')
++end
++local civic_tools={find=find,proper=proper,actor=named_actor,dates=dates,report=report,site_caption=site_caption}
++local function civic(parts)
++    if not parts[5] then return end
++    local left,right=parts[2].kind,parts[4].kind
++    if left==6 and right==6 and #parts==8 then return G.roads end
++    if left==6 and right==1 or left==1 and right==6 then return G.festivals end
++end
+ function methods:observe(parts)
+     self.offset=(self.offset or 0)+1
+     if parts[4] and (parts[2].kind==2 or parts[2].kind==3 or parts[4].kind==2 or parts[4].kind==3
+@@ -721,6 +741,14 @@
+         or (self.site and (parts[3].raw=='was stolen from' or parts[1].stolen)))
+         and G.incidents.theft(parts,self,df.global.world,find,proper,named_actor,report) then return end
+     if self.artifact then return end
++    local handler=civic(parts)
++    if handler then
++        local fact,text=handler.match(parts,self,df.global.world,civic_tools)
++        if fact then
++            parts.civic=text
++            remember(self,fact,parts)
++        end
++    end
+     if parts[4] and parts[2].kind==0 and G.disguises
+         and G.disguises.apply(disguises,parts,self,df.global.world,find,proper,named_actor) then return end
+     unscathed(parts)
+diff --git a/work/test_grammar.py b/work/test_grammar.py
+--- a/work/test_grammar.py
++++ b/work/test_grammar.py
+@@ -29,6 +29,9 @@
+     module('construction')(grammar)
+     module('journeys')(grammar)
+     module('deaths')(grammar)
++    module('festivals')(grammar)
++    module('festival_stories')(grammar)
++    module('roads')(grammar)
+     module('chronicle')(grammar)
+     module('long_history')(grammar)
+     module('intrigue')(grammar)
+diff --git a/work/legend_capture.py b/work/legend_capture.py
+--- a/work/legend_capture.py
++++ b/work/legend_capture.py
+@@ -1,4 +1,4 @@
+-"""Capture identity or artifact evidence using the project's private SDL harness."""
++"""Capture Legends evidence using the project's private SDL harness."""
+ import argparse
+ from pathlib import Path
+ import re
+@@ -15,10 +15,14 @@
+     'classic':(24002,'classicTown1'), 'legacy':(24002,'classicTown1'),
+ }
+ MENU={'small':'gameWorld50C','big':'gameWorld250A','gold':'gameWorld250B'}
++TOPICS=('aliases','inlays','ownership','movement','writings','schemes','trophies','civic')
+ 
+ 
+ def focus(key,topic):
+     original=WORLDS[key][1]
++    if topic=='civic':
++        from test_civic_live import focus_pages
++        return focus_pages(key)
+     if topic=='inlays':return {3:set(range(screens.legend_counts(original)[3]))}
+     if topic=='trophies':
+         from test_trophies_live import focus_pages
+@@ -62,12 +66,17 @@
+     return {f.relative_to(path):digest(f) for f in path.rglob('*') if f.is_file() and f.suffix!='.log'}
+ 
+ 
+-def capture(key,topic,trial,wide=False):
++def capture(key,topic,trial,wide=False,follow=None):
+     assert re.fullmatch('[a-zA-Z0-9]+',trial) and not (W/'screens'/trial).exists()
+-    assert topic in ('aliases','inlays','ownership','movement','writings','schemes','trophies')
++    assert topic in TOPICS
+     world,original=WORLDS[key]
+-    pages=focus(key,topic)
+-    plan=screens.legend_plan(screens.legend_counts(original),pages=pages,wide=wide)
++    if follow:
++        assert topic=='civic' and key=='3'
++        from test_civic_links import plan_for
++        plan,pages=plan_for(follow,screens.legend_counts(original),wide)
++    else:
++        pages=focus(key,topic)
++        plan=screens.legend_plan(screens.legend_counts(original),pages=pages,wide=wide)
+     assert plan.count('snap homeL')==1
+     plan=plan.replace('snap homeL','snap homeL\nlegcheck '+topic)
+     if topic!='inlays':plan=re.sub(r'^snap (?:L|opened).*\n','',plan,flags=re.M)
+@@ -83,7 +92,7 @@
+     marker="    elseif op=='legend' then"
+     code=driver.read_text('utf8')
+     assert code.count(marker)==1 and driver.resolve()==driver and driver.stat().st_nlink==1
+-    probe=Path(__file__).with_name('legend_probe.lua')
++    probe=Path(__file__).with_name('civic_probe.lua' if topic=='civic' else 'legend_probe.lua')
+     copied_probe=qa/'qa/legend_probe.lua'
+     assert copied_probe.resolve()==copied_probe and (not copied_probe.exists() or copied_probe.stat().st_nlink==1)
+     shutil.copyfile(probe,copied_probe)
+@@ -111,12 +120,14 @@
+ if __name__=='__main__':
+     args=argparse.ArgumentParser(description=__doc__)
+     args.add_argument('key',choices=WORLDS)
+-    args.add_argument('topic',choices=('aliases','inlays','ownership','movement','writings','schemes','trophies'))
++    args.add_argument('topic',choices=TOPICS)
+     args.add_argument('trial')
+     args.add_argument('--wide',action='store_true')
++    args.add_argument('--follow',metavar='REFERENCE',help='Click links from a verified civic capture of world 3')
+     a=args.parse_args()
++    if a.follow and (a.topic!='civic' or a.key!='3'):args.error('The civic link sample uses world 3')
+     if a.topic=='aliases' and a.key in ('big','small','legacy'):args.error('No paired identity corpus for this world')
+     if a.topic in ('ownership','movement') and a.key=='9':args.error('No matching artifact events in this world')
+     if a.topic=='schemes' and a.key not in ('classic','legacy','gold','big'):args.error('No plotted thefts in this world')
+     if a.topic=='inlays' and a.key=='legacy':args.error('Use classic for artifact cards')
+-    capture(a.key,a.topic,a.trial,a.wide)
++    capture(a.key,a.topic,a.trial,a.wide,a.follow)
+diff --git a/work/tests-resume.txt b/work/tests-resume.txt
+--- a/work/tests-resume.txt
++++ b/work/tests-resume.txt
+@@ -160,6 +160,8 @@
+ # Runtime, dictionary and CAT checks
+ test_annals.py
+ test_legend_events.py
++test_festivals.py
++test_roads.py
+ test_legacy_events.py
+ test_legacy_art.py
+ test_raised_live.py classicPeopleDetail6 classicPeopleDetail7
+diff --git a/launcher/pack.py b/launcher/pack.py
+--- a/launcher/pack.py
++++ b/launcher/pack.py
+@@ -106,6 +106,8 @@
+         'df-ru/adaptation/encounters.lua','df-ru/adaptation/aim.lua','df-ru/adaptation/sheets.lua',
+         'df-ru/adaptation/inventory.lua','df-ru/adaptation/conversation.lua','df-ru/adaptation/tasks.lua',
+         'df-ru/adaptation/battles.lua','df-ru/adaptation/incidents.lua','df-ru/adaptation/manuscripts.lua',
++        'df-ru/adaptation/festivals.lua','df-ru/adaptation/festival_stories.lua',
++        'df-ru/adaptation/roads.lua',
+         'df-ru/adaptation/log.lua','df-ru/adaptation/help.lua','df-ru/adaptation/field.lua',
+         'df-ru/adaptation/orders.lua','df-ru/adaptation/roster.lua','df-ru/adaptation/venues.lua',
+         'df-ru/adaptation/harvest.lua','df-ru/adaptation/gemstones.lua','df-ru/adaptation/pack.lua',
+diff --git a/work/adaptation/festivals.lua b/work/adaptation/festivals.lua
+new file mode 100644
+--- /dev/null
++++ b/work/adaptation/festivals.lua
+@@ -0,0 +1,489 @@
++-- Legends can put several performances in the same month. Use the actual
++-- schedule of the organising entity, never the order of the paragraphs.
++return function(G)
++local F={kinds={PERFORMANCE=true,COMPETITION=true,CEREMONY=true,PROCESSION=true}}
++G.festivals=F
++local index
++function F.clear()
++    index={}
++end
++local function key(stamp,group,site)
++    return stamp..'/'..group..'/'..site
++end
++function F.record(e,kind,i,dates)
++    if not e.entity or e.entity<0 or not e.site or e.site<0 or not e.occasion or e.occasion<0
++        or not e.schedule or e.schedule<0 or not e.id or e.id<0 then return end
++    local stamp,date=dates(e)
++    if not stamp then return end
++    local k=key(stamp,e.entity,e.site)
++    local bucket=index[k] or {}
++    index[k]=bucket
++    -- Store no DF object or UI pointer between frames.
++    bucket[#bucket+1]={kind='festival',id=e.id,slot=i,date=date,category=kind,
++        year=e.year,seconds=e.seconds,occasion=e.occasion,schedule=e.schedule}
++end
++
++local shows={
++    MUSICAL_PERFORMANCE={'musical_forms','исполнение','выступление музыкантов в стиле'},
++    DANCE_PERFORMANCE={'dance_forms','исполнение','выступление танцоров в стиле'},
++    POETRY_RECITAL={'poetic_forms','декламацию','чтение стихов в форме'},
++}
++-- Older labels sometimes displayed an adjective in slot 4 as a noun
++-- before a hyphen. Check the entire alternate label against those same
++-- word IDs, without changing the saved name or accepting a loose prefix.
++local function verified(n,name,shown)
++    if not name or not shown then return end
++    if name==shown or G.lower(name)==G.lower(shown) then return name end
++    if n.words[4]<0 or n.parts_of_speech[4]~=2 then return end
++    local pos={}
++    for i=0,6 do pos[i]=n.parts_of_speech[i] end
++    pos[4]=0
++    local old=G.generated_name({has_name=true,words=n.words,parts_of_speech=pos},true)
++    if old==shown then return name end
++end
++-- DF can skip its native sentence template deep into a long history.
++-- On these rows the last two fields are the winner and then the verb.
++local function description(p)
++    if p[2].kind==1 then
++        local title=p[3].new:match('^на празднике «([^«»]+)» сообщество$')
++        local stamp=p[1].new:match('^(.+) в$')
++        local group=p[4].new:match('^«([^«»]+)»$')
++        if stamp and title and group then
++            return {site_first=true,title=title,stamp=stamp,group=group,tail=p[5].new}
++        end
++        return
++    end
++    local raw=p[3].raw:match('^held (.+) in$')
++    local title,tail,action,art
++    if raw then
++        title,tail=p[5].raw:match('^as part of ([^%.]+)%.(.*)$')
++        action=raw
++        art=raw:match('^a competition involving (.+)$')
++    elseif p[3].new:match('^устраива[ею]т в$') then
++        art,title,tail=p[5].new:match('^состязание «([^«»]+)» на празднике «([^«»]+)»%.(.*)$')
++        action=art and 'состязание'
++    else
++        title,tail=p[5].new:match('^в рамках события «([^«»]+)»%.(.*)$')
++        action=p[3].new:match('^устраива[ею]т (.+) в$')
++        if p[3].new:match('^рассказыва[ею]т историю ') then action='история' end
++        if action=='гладиаторские бои' then
++            title,tail=p[5].new:match('^на празднике «([^«»]+)»%.(.*)$')
++        end
++    end
++    if title and action then
++        local stamp,group=p[1].new,p[2].new
++        if raw and stamp:find(' сообщество$') then
++            stamp=stamp:match('^(.+) сообщество$')
++            group=group:match('^«([^«»]+)»$')
++        end
++        return {long=raw~=nil,title=title,tail=tail,action=action,art=art,source=p[3].raw,
++            stamp=stamp,group=group,translated=p[3].new}
++    end
++end
++local function performance(row,s,kind)
++    if row.tail~='' then return end
++    local action=row.action
++    if kind=='STORYTELLING' and s.reference==-1 and action==(row.long and 'a story recital' or 'чтение историй') then
++        return 'чтение рассказов'
++    end
++    local cfg=shows[kind]
++    if not cfg or s.reference<0 then return end
++    local form=row.tools.find(row.world[cfg[1]].all,s.reference)
++    local shown
++    if row.long then
++        local lead=kind=='POETRY_RECITAL' and 'a recital of ' or 'a performance of '
++        shown=action:match('^'..lead..'(.+)$')
++    else
++        shown=action:match('^'..cfg[2]..' «([^«»]+)»$')
++    end
++    local name=form and verified(form.name,G.generated_name(form.name,true),shown)
++    if not name then return end
++    return cfg[3]..' «'..name..'»'
++end
++
++local sports={FOOT_RACE={'забег','a foot race'},WRESTLING_COMPETITION={'состязание по борьбе','a wrestling competition'}}
++local competitions={
++    POETRY_COMPETITION={'poetic_forms','конкурс стихов в форме'},
++    MUSICAL_COMPETITION={'musical_forms','состязание музыкантов в стиле'},
++    DANCE_COMPETITION={'dance_forms','состязание танцоров в стиле'},
++}
++local function discipline(row,kind,s)
++    local w,find=row.world,row.tools.find
++    local pair=sports[kind]
++    if pair and row.action==pair[row.long and 2 or 1] then return pair[1] end
++    local art=competitions[kind]
++    if art and row.art then
++        local form=find(w[art[1]].all,s.reference)
++        local name=form and verified(form.name,G.generated_name(form.name,true),row.art)
++        if name then return art[2]..' «'..name..'»' end
++        return
++    end
++    if kind~='THROWING_COMPETITION' then return end
++    local category=df.item_type[s.reference]
++    if category~='WEAPON' and category~='TOOL' then return end
++    local defs=category=='TOOL' and w.raws.itemdefs.tools or w.raws.itemdefs.weapons
++    local item=s.reference2>=0 and s.reference2<#defs and defs[s.reference2]
++    local word=item and item.name
++    if not word or word=='' then return end
++    local label=row.long and row.action:match('^an? (.+) throwing competition$')
++        or row.source:match('^устраива[ею]т состязание по метанию %((.+)%) в$')
++    if label~=word then return end
++    if category=='TOOL' then
++        -- DF sometimes picks a locally made instrument part. The
++        -- existing Legends adapter already knows its Russian name.
++        if not item.id:match('^ENT%d+ INK%d+_') then return end
++        return row.translated:match('^устраива[ею]т (состязание по метанию [^«»]+ инструмента «[^«»]+») в')
++    end
++    if word:find('[a-zA-Z]') then return end
++    local gen=G.inflect(word,2)
++    if gen and gen~=word then return 'состязание по метанию '..gen end
++end
++local function entrant(row,slot)
++    local shown=slot.new:gsub('[,.]$','')
++    if shown=='' or shown:find('[,.;!?]') then return end
++    if shown:find('^[А-ЯЁ][^ ]+ [абвгдеёжзийклмнопрстуфхцчшщъыьэюя]+ [А-ЯЁ]') then
++        shown=G.uncap(shown)
++    end
++    local name,female=row.tools.actor(row.world.history.figures,slot.id,1,shown)
++    if not name then return end
++    -- On long pages the earlier pass has sometimes already moved
++    -- the species or occupation after the native personal name.
++    if shown:find('[()]') then
++        local native,role=shown:match('^(.-) %(([А-ЯЁабвгдеёжзийклмнопрстуфхцчшщъыьэюя %-]+)%)$')
++        if not role then return end
++        if native==name then
++            name=native..' ('..role..')'
++        else
++            -- A transformed creature can have both a leading role
++            -- and a second designation in brackets.
++            local label=native:match('^([абвгдеёжзийклмнопрстуфхцчшщъыьэюя %-]+) [А-ЯЁ]')
++            if not label or name:sub(-#label-3)~=' ('..label..')' then return end
++            name=name:sub(1,-2)..', '..role..')'
++        end
++    end
++    return name,female
++end
++local function contest(row,e,s,kind)
++    local p,page,title=row.parts,row.page,row.festival
++    local entrants,winners=e.competitor_hf,e.winner_hf
++    local count,n=#entrants,#p
++    if kind=='GLADIATORY_COMPETITION' then
++        if n==5 and not page.id and count==0 and #winners==0 and row.tail==''
++          and row.action==(row.long and 'a gladiatory competition' or 'гладиаторские бои') then
++            return {[5]='гладиаторские бои на празднике «'..title..'».'}
++        end
++        return
++    end
++    local sport=discipline(row,kind,s)
++    if not sport then return end
++    local last=row.long and n-1 or n
++    if #winners~=1 or count<1 or p[last].kind~=0 or p[last].id~=winners[0] then return end
++    local ids={}
++    for i=0,count-1 do
++        local id=entrants[i]
++        if id<0 or ids[id] then return end
++        ids[id]=true
++    end
++    if not ids[winners[0]] or (page.id and not ids[page.id]) then return end
++    local who,female=entrant(row,p[last])
++    if not who then return end
++    local ending=female=='neuter' and 'о' or female and 'а' or ''
++    local win='Победил'..ending
++    local start=sport..' на празднике «'..title..'».'
++    local text={}
++    if row.long then
++        if p[n].link>=0 or p[n].raw~='was the victor.' then return end
++        text[n-1],text[n]=G.cap(who),'одержал'..ending..' победу.'
++    else
++        text[n]=who..'.'
++    end
++    if count>4 then
++        start=start..' Число участников — '..count..'.'
++    end
++    if count==1 or (count>4 and not page.id) then
++        if row.long then
++            if n~=7 or row.tail~=(count==1 and '' or ' There were '..count..' competitors.') then return end
++            text[5]=start
++        else
++            local prefix=count==1 and '' or ' Число участников — '..count..'.'
++            if n~=6 or row.tail~=prefix..' Победу одерживает' then return end
++            text[5]=start..' '..win
++        end
++        return text
++    end
++    if not row.long then
++        if p[n-1].link>=0 or p[n-1].new~='Победу одерживает' then return end
++        text[n-1]=win
++    end
++    if count>4 then
++        -- On a biography only the subject of this page is singled out.
++        local lead=row.long and ' There were '..count..' competitors including' or ' Число участников — '..count..'. Среди них —'
++        if n~=8 or row.tail~=lead or p[6].kind~=0 or p[6].id~=page.id then return end
++        local name=entrant(row,p[6])
++        if not name then return end
++        text[5],text[6]=start..' Среди них —',name..'.'
++    else
++        if n~=count+8 or row.tail~=(row.long and ' Competing were' or ' Участники:')
++           or p[n-3].link>=0 or p[n-3].new~='и' then return end
++        text[5],text[n-3]=start..' Участники —','и'
++        for i=0,count-1 do
++            local slot=i==count-1 and n-2 or 6+i
++            if p[slot].kind~=0 or p[slot].id~=entrants[i] then return end
++            local name=entrant(row,p[slot])
++            if not name then return end
++            text[slot]=name..(i==count-1 and '.' or i==count-2 and '' or ',')
++        end
++    end
++    return text
++end
++
++-- The feature list belongs to a schedule slot, not to the whole occasion.
++local features={
++    [2]='storytelling',[7]='criers in front',[8]='an order of precedence',[9]='banners',
++    [10]='images',[13]='acrobats',[14]='incense burning',[15]='costumes',[16]='candles',
++    [17]='the giving of items',[18]='the sacrifice of items',
++}
++-- Building IDs are local to the host site. Match both endpoints in
++-- their displayed cases before replacing either of the captions.
++local function route(line,s,town,find,long)
++    local a,b=s.reference,s.reference2
++    if a==-1 and b==-1 then return '',line end
++    if a<0 or b<0 then return end
++    local name,forms=G.construction.description(town,a,find)
++    if not name or not forms[4] then return end
++    local start=forms[4]..' «'..name..'»'
++    local expected,text
++    if a==b then
++        expected=long and 'Шествие начинается у здания «'..name..'» и, пройдя весь путь, возвращается туда же. '
++            or 'Пройдя по всему маршруту, участники шествия возвращаются к месту сбора в '..G.inflect(G.lower(name),6)..'. '
++        text='Маршрут начинался и заканчивался у '..start..'. '
++    else
++        local dest,other=G.construction.description(town,b,find)
++        if not dest or not other[4] then return end
++        expected=long and 'Шествие начинается у здания «'..name..'» и заканчивается у здания «'..dest..'». '
++            or 'Путь шествия пролегает от '..G.inflect(G.lower(name),2)..' до '..G.inflect(G.lower(dest),2)..'. '
++        text='Путь пролегал от '..start..' до '..other[4]..' «'..dest..'». '
++    end
++    if G.lower(line:sub(1,#expected))==G.lower(expected) then return text,line:sub(#expected+1) end
++end
++local arts={
++    [3]={'poetic_forms','декламация','читали стихи в форме'},
++    [4]={'musical_forms','исполнение','исполняли музыку в стиле'},
++    [5]={'dance_forms','исполнение','танцевали в стиле'},
++}
++local actions={
++    [2]='рассказывали истории',[14]='воскуряли благовония',
++    [17]='раздавали подарки',[18]='приносили жертвенные дары',
++}
++-- The schedule lists simultaneous features, without an implied
++-- chronology. Distinguish things carried in a procession from actions.
++local function describe(s,items,first,parade,last_image)
++    local props,acts,seen={},{},{}
++    for i=first,#items do
++        local k=s.features[i-1].feature
++        seen[k]=true
++        if k==9 or k==10 or k==16 or (k==15 and not parade) then
++            props[#props+1]=k==15 and 'праздничные костюмы' or items[i]
++        elseif actions[k] or arts[k] then
++            acts[#acts+1]=actions[k] or items[i]
++        elseif not (k==13 or parade and (k==7 or k==8 or k==15)) then return end
++    end
++    local lines={}
++    if seen[7] then lines[#lines+1]='Впереди шли глашатаи.' end
++    local details
++    if parade then
++        local who=seen[15] and 'Участники в праздничных костюмах' or 'Участники'
++        if seen[8] then
++            details=who..' шли по старшинству'..(#props>0 and ', неся '..G.list(props) or '')..'.'
++        elseif #props>0 then details=who..' несли '..G.list(props)..'.'
++        elseif seen[15] then details='Участники были в праздничных костюмах.' end
++    elseif #props>0 then details='В обряде использовали '..G.list(props)..'.' end
++    if not last_image and details then lines[#lines+1]=details end
++    if #acts==1 and seen[4] then
++        lines[#lines+1]=acts[1]:gsub('^исполняли музыку','Звучала музыка')..'.'
++    elseif #acts>0 then
++        local lead=parade and 'По пути ' or 'Участники '
++        lines[#lines+1]=lead..G.list(acts)..'.'
++    end
++    if seen[13] then lines[#lines+1]='Выступали акробаты.' end
++    if last_image and details then lines[#lines+1]=details end
++    if #lines>0 then return table.concat(lines,' ') end
++end
++-- The link for a named image can split the list before the last
++-- conjunction. Join only for comparison, then put the name and its
++-- punctuation back into the very same link.
++local image='изображения божества по имени'
++local function featured(p,caption)
++    local source=p[5].raw:match('%. The event featured (.+)$')
++    if not source or not source:find('images of$') then return end
++    local rest=p[7] and p[7].raw or ''
++    local stop=p[6].raw:match('([,.]?)$')
++    source=source..stop..(rest~='' and ' '..rest or '')
++    if source:sub(-1)~='.' then return end
++    local text=G.festival_program(source:sub(1,-2))
++    if text then return 'В программе — '..text:gsub(image,caption)..'.' end
++end
++local function program(line,s,row,parade)
++    local p,w,find,long=row.parts,row.world,row.tools.find,row.long
++    local old,items={},{}
++    local who,story,at
++    local caption=image..' @'
++    for i=0,#s.features-1 do
++        local x=s.features[i]
++        if (x.reference2 or -1)~=-1 or (x.reference3 or -1)~=-1 or (x.reference4 or -1)~=-1 then return end
++        local art=arts[x.feature]
++        local word=features[x.feature] and G.d.feat[features[x.feature]]
++        if word and x.reference==-1 then
++            old[#old+1],items[#items+1]=word,word
++        elseif x.feature==2 and x.reference>=0 then
++            if story or who then return end
++            line,story=F.telling(row,x.reference,line)
++            if not story then return end
++            at=#items+1
++            old[at],items[at]='@','рассказ о том, как'
++        elseif x.feature==10 and x.reference>=0 then
++            if who or story or (#p~=6 and #p~=7) or p[6].kind~=0 or p[6].id~=x.reference
++                or (p[7] and p[7].link>=0) then return end
++            local hf=find(w.history.figures,x.reference)
++            if not hf or not hf.name.has_name or (hf.name.nickname or '')~='' then return end
++            local stop
++            -- Lowercase о and п occupy separate slots in the game font.
++            who,stop=p[6].new:match('^([А-ЯЁ][А-ЯЁабвгдеёжзийклмнопрстуфхцчшщъыьэюя —%-]*)([,.]?)$')
++            if not who then return end
++            local tail=p[7] and p[7].new or ''
++            line=featured(p,caption) or (line..' @'..stop..(tail~='' and ' '..tail or ''))
++            old[#old+1],items[#items+1]=caption,caption
++        elseif art and x.reference>=0 then
++            local form=find(w[art[1]].all,x.reference)
++            local name=form and G.generated_name(form.name,true)
++            if not name then return end
++            local label=' «'..name..'»'
++            local recital=long or p[5].raw:find('%. The event featured ')
++            old[#old+1]=(recital and x.feature==3 and 'чтение произведения' or art[2])..label
++            items[#items+1]=art[3]..label
++        else return end
++    end
++    if #items==0 or (not who and not story and #p~=5) then return end
++    if G.lower(line)~=G.lower('В программе — '..G.list(old)..'.') then return end
++    if story then
++        local lead=at==1 and 'Участникам рассказали, как' or 'В программе — '..G.list({table.unpack(items,1,at)})
++        local rest=describe(s,items,at+1,parade)
++        if not rest or #story+5~=#p then return end
++        local slots={[5]=lead..' '..story[1],[#p]=rest}
++        for i=2,#story do slots[4+i]=story[i] end
++        return slots
++    end
++    local rendered=describe(s,items,1,parade,who and items[#items]==caption)
++    if not rendered then return end
++    if not who then return {[5]=rendered} end
++    local lead,stop,tail=rendered:match('^(.-) @([,.]?) ?(.*)$')
++    if not lead or (#p==6 and tail~='') then return end
++    return {[5]=lead,[6]=who..stop,[7]=p[7] and tail}
++end
++local function ritual(row,s,kind)
++    local p=row.parts
++    local parade=kind=='PROCESSION'
++    local event=parade and 'шествие' or 'обряд'
++    local line
++    if row.site_first then
++        local lead=parade and 'устраивает шествие. ' or 'проводит обряд. '
++        if row.tail:sub(1,#lead)~=lead then return end
++        line=row.tail:sub(#lead+1)
++    elseif row.long and row.action==(parade and 'a procession' or 'a ceremony') then
++        local lead='на празднике «'..row.title..'». '
++        if p[5].new:sub(1,#lead)~=lead then return end
++        line=p[5].new:sub(#lead+1)
++    else return end
++    local path=''
++    if parade then path,line=route(line,s,row.town,row.tools.find,row.long) end
++    if not line then return end
++    local text=program(line,s,row,parade)
++    if not text then return end
++    local verb=parade and 'устроила' or 'провела'
++    local festival='на празднике «'..row.festival..'»'
++    if row.site_first then
++        text[1],text[2]=row.date..' '..row.where,row.place
++        text[3],text[4]='цивилизация','«'..row.name..'»'
++        text[5]=verb..' '..event..' '..festival..'. '..path..text[5]
++        return text
++    end
++    text[5]=event..' '..festival..'. '..path..text[5]
++    return text,verb
++end
++local function generate(row,candidate,e,s)
++    local kind=df.occasion_schedule_type[s.type]
++    -- If a slot contains more subjects than its known template can
++    -- express, leave all of DF's original details in place.
++    if (s.reference3 or -1)~=-1 or (s.reference4 or -1)~=-1 then return end
++    if kind~='THROWING_COMPETITION' and kind~='PROCESSION' and (s.reference2 or -1)~=-1 then return end
++    if (sports[kind] or kind=='GLADIATORY_COMPETITION' or kind=='CEREMONY') and s.reference~=-1 then return end
++    if kind~='PROCESSION' and kind~='CEREMONY' and s.features and #s.features>0 then return end
++    if candidate.category=='PERFORMANCE' and not row.page.id and #row.parts==5 and not row.site_first then
++        if kind=='STORYTELLING' and s.reference>=0 and row.tail=='' then
++            local story=F.recital(row,s.reference)
++            if story then
++                return {row.date..' на празднике «'..row.festival..'» цивилизация','«'..row.name..'»',
++                    'представила '..row.where,row.place,story}
++            end
++            return
++        end
++        local action=performance(row,s,kind)
++        if action then return {[5]=action..' на празднике «'..row.festival..'».'},'устроила' end
++    elseif candidate.category=='COMPETITION' and not row.site_first then
++        return contest(row,e,s,kind),'провела'
++    elseif candidate.category==kind and not row.page.id then
++        return ritual(row,s,kind)
++    end
++end
++local function resolve(p,page,w,tools)
++    if p[1].link>=0 or p[3].link>=0 or p[5].link>=0 then return end
++    local row=description(p)
++    if not row then return end
++    if not tools.site_caption(p[row.site_first and 2 or 4]) then return end
++    local group,site=p[2].id,p[4].id
++    if row.site_first then group,site=site,group end
++    if not group or not site or (not page.id and page.entity~=group and page.site~=site) then return end
++    local list=index[key(row.stamp,group,site)]
++    if not list then return end
++    local find=tools.find
++    local host=find(w.entities.all,group)
++    local info=host and host.occasion_info
++    if not info or host.type~=0 then return end
++    local name=verified(host.name,G.entity_name(host.name),row.group)
++    if not name then return end
++    local town=find(w.world_data.sites,site)
++    local place,where=tools.proper(town),G.location(town,false)
++    if not place or not where then return end
++    row.parts,row.page,row.world,row.tools=p,page,w,tools
++    row.host,row.name,row.town,row.place,row.where=host,name,town,place,where
++    local fact,text
++    for _,candidate in ipairs(list) do
++        local e=w.history.events[candidate.slot]
++        if e and e.id==candidate.id and df.history_event_type[e:getType()]==candidate.category
++           and e.entity==group and e.site==site and e.year==candidate.year and e.seconds==candidate.seconds
++           and e.occasion==candidate.occasion and e.schedule==candidate.schedule then
++            local o=find(info.occasions,e.occasion)
++            local s=o and o.site==site and e.schedule>=0 and e.schedule<#o.schedule and o.schedule[e.schedule]
++            if s and s.start_year_tick==e.seconds then
++                row.date,row.event=candidate.date,e
++                row.festival=verified(o.name,G.generated_name(o.name,true),row.title)
++                local lines,verb
++                if row.festival then lines,verb=generate(row,candidate,e,s) end
++                if lines then
++                    if fact then return end
++                    fact=candidate
++                    text=lines
++                    if verb then
++                        text[1],text[2],text[3],text[4]=fact.date..' цивилизация','«'..name..'»',verb..' '..where,place
++                    end
++                end
++            end
++        end
++    end
++    return fact,text
++end
++function F.match(...)
++    local ok,fact,text=pcall(resolve,...)
++    if ok then return fact,text end
++end
++end
+diff --git a/work/adaptation/festival_stories.lua b/work/adaptation/festival_stories.lua
+new file mode 100644
+--- /dev/null
++++ b/work/adaptation/festival_stories.lua
+@@ -0,0 +1,186 @@
++-- A recital can name a different event, sometimes many years earlier.
++-- Resolve it in the history vector. The year, people and place of the
++-- subject must never be taken from the festival itself.
++return function(G)
++local F=G.festivals
++local function subject(row,id)
++    local e=row.tools.find(row.world.history.events,id)
++    local now=row.event
++    if not e or e.id>=now.id or e.year>now.year or (e.year==now.year and e.seconds>now.seconds) then return end
++    local stamp,date=row.tools.dates(e)
++    if not stamp then return end
++    return {event=e,kind=df.history_event_type[e:getType()],stamp=G.uncap(stamp),date=G.uncap(date)}
++end
++local function english(stamp)
++    local year=stamp:match('^in (%d+)$')
++    if year then return 'в '..year..' году' end
++    local month,y=stamp:match('^in (the .+) of (%d+)$')
++    local label=month and G.d.when[month]
++    if label then return G.uncap(label)..' '..y..' года' end
++end
++
++local function person(row,id)
++    local w=row.world
++    local hf=row.tools.find(w.history.figures,id)
++    if not hf or (hf.sex~=0 and hf.sex~=1) or hf.race<0 or hf.race>=#w.raws.creatures.all then return end
++    local race=w.raws.creatures.all[hf.race].name[0]
++    local name=row.tools.proper(hf)
++    if not name or not race or race=='' or race:find('[a-zA-Z]') then return end
++    return {name=name,first=name:match('^[^ ]+'),race=race,female=hf.sex==0}
++end
++local function named(text,who,long)
++    if not text or not who or text:find('[a-zA-Z.,«»()]') then return end
++    local race=long and who.race or G.inflect(who.race,2)
++    local role,first=text:match('^(.-) ([А-ЯЁ][^ ]*)')
++    if not first or first~=who.first and (long or first~=G.generated_person_case(who.first,who.female,2)) then return end
++    if role==race then return who.race end
++    if role==race..' некромант' or role==race..'-некроманта' then return who.race..'-некромант' end
++    if role==race..' мумия' then return 'мумия '..G.inflect(who.race,2) end
++end
++-- Use the same position lookup and instrumental as an actual appointment.
++local function appointment(row,t,actor,role)
++    local e=t.event
++    if e.civ~=row.host.id or df.histfig_entity_link_type[e.link_type]~='POSITION' then return end
++    local who=person(row,e.histfig)
++    local label=named(actor,who,row.long)
++    if not label then return end
++    local fact
++    G.offices.record(e,function(_,kind,actor,target)
++        if kind=='promoted' then
++            fact={kind=kind,actor=actor,target=target,date=t.date}
++            return fact
++        end
++    end,false,row.tools.find)
++    if not fact or not role or G.legend_office(role)~=fact.role then return end
++    local function name() return who.name..' ('..label..')',who.female end
++    return G.offices.compose(fact,row.parts,row.world,row.tools.find,name,row.tools.report)
++end
++
++local function promotion(row,t)
++    local actor,role,group,stamp
++    if row.long then
++        actor,role,group,stamp=row.action:match('^the story of the ascension of the (.+) to the position of (.-) of (.-) (in .+)$')
++        stamp=stamp and english(stamp)
++    else
++        actor,role,group,stamp=row.translated:match('^рассказыва[ею]т историю о восшествии (.+) на должность «([^«»]+)» %((.-)%) (.+) в$')
++    end
++    if stamp~=t.stamp or group~=row.group then return end
++    local result=appointment(row,t,actor,role)
++    if result then return 'рассказ о том, как '..table.concat(result,' ') end
++end
++
++local function site_label(n,shown)
++    local name=G.generated_name(n)
++    if not name or not shown then return end
++    local base=G.lower(name)
++    if G.inflect(base,6)==G.lower(shown) then return true end
++    -- A participle in a compound name can be absent from the general
++    -- adjective dictionary. Check its regular ending and the head.
++    local stem,head=base:match('^([^ ]+)ый ([^ ]+)$')
++    return head and stem..'ом '..G.inflect(head,6)==G.lower(shown)
++end
++local function death(row,t,line)
++    local w,p,e=row.world,row.parts,t.event
++    if row.long or e.victim_hf==e.slayer_hf or e.subregion<0 or e.subregion>=#w.world_data.regions then return end
++    local region=w.world_data.regions[e.subregion]
++    if not region or region.index~=e.subregion then return end
++    local land=G.region_name(region.name)
++    local site=row.tools.find(w.world_data.sites,e.site)
++    local where,place=G.location(site,false),row.tools.proper(site)
++    if not land or not where or not place then return end
++    local victim=person(row,e.victim_hf)
++    local slayer=person(row,e.slayer_hf)
++    local a,b,displayed,program
++    if line then
++        if #p~=12 or line~='В программе — рассказ об убийстве' or p[6].kind~=0 or p[6].id~=e.victim_hf
++            or p[7].link>=0 or p[7].new~='рукой' or p[8].kind~=0 or p[8].id~=e.slayer_hf
++            or p[9].link>=0 or p[9].new~='в' or p[10].kind~=1 or p[10].id~=e.site
++            or p[11].kind~=4 or p[11].id~=e.subregion or p[11].new~='('..land..')' or p[12].link>=0 then return end
++        local stamp,after=p[12].new:match('^(.-), (.+)%.$')
++        if stamp~=t.stamp then return end
++        program='В программе — @, '..after..'.'
++        a,b,displayed=p[6].new,p[8].new,p[10].new
++    else
++        local area,date
++        a,b,displayed,area,date=row.translated:match('^рассказыва[ею]т историю об убийстве (.-) рукой (.-) в (.-) в краю «([^«»]+)» (.-)%. Рассказ звучит в поселении$')
++        if area~=land or date~=t.date then return end
++    end
++    if not site_label(site.name,displayed) or not victim or not slayer
++        or named(a,victim)~=victim.race or named(b,slayer)~=slayer.race then return end
++    local killer=G.inflect(slayer.race,2)
++    if killer==slayer.race then return end
++    local result={t.date,victim.name..' ('..victim.race..')',victim.female and 'погибла от руки' or 'погиб от руки',
++                  killer..' по имени '..slayer.name,where,place,'(край «'..land..'»).'}
++    if line then return program,result end
++    return 'рассказ о том, как '..table.concat(result,' ')
++end
++
++local function defeat(row,t,line)
++    local e=row.parts
++    local event=t.event
++    if event.attacker_civ~=row.host.id or event.defender_civ~=event.site_civ
++        or event.defender_civ==event.attacker_civ then return end
++    local group=row.tools.find(row.world.entities.all,event.defender_civ)
++    local site=row.tools.find(row.world.world_data.sites,event.site)
++    local place=row.tools.proper(site)
++    local name=group and group.type==1 and G.entity_name(group.name)
++    local label=site and G.generated_name(site.name)
++    if not name or not place or not label then return end
++    local army='войска цивилизации «'..row.name..'»'
++    if not line then
++        local loser,where,winner,stamp=row.action:match('^the story of the defeat of (.-) and destruction of (.-) by (.-) (in .+)$')
++        if loser~=name or where~=label or winner~=row.group or english(stamp)~=t.stamp then return end
++        return 'рассказ о том, как '..t.date..' '..army..' разгромили сообщество «'..name..'» и разрушили поселение '..place..'.'
++    end
++    if #e~=11 or not e[5].raw:find('%. The event featured a telling of the story of the defeat of$')
++        or e[6].kind~=6 or e[6].id~=event.defender_civ or e[6].raw~=name
++        or e[7].link>=0 or e[7].raw~='and destruction of'
++        or e[8].kind~=1 or e[8].id~=event.site or e[8].raw~=label
++        or e[9].link>=0 or e[9].raw~='by'
++        or e[10].kind~=6 or e[10].id~=event.attacker_civ or e[10].raw~=row.group or e[11].link>=0 then return end
++    local stamp,tail=e[11].raw:match('^(in .-), (.+)%.$')
++    local items=tail and G.festival_program(tail)
++    if not items or english(stamp)~=t.stamp then return end
++    return 'В программе — @, '..items..'.',{t.date..' сообщество','«'..name..'»',
++        'потерпело поражение, а поселение',place,'разрушили войска цивилизации','«'..row.name..'».'}
++end
++
++function F.recital(row,ref)
++    local t=subject(row,ref)
++    if t and t.kind=='ADD_HF_ENTITY_LINK' then return promotion(row,t) end
++    if t and t.kind=='HIST_FIGURE_DIED' then return death(row,t) end
++    if t and t.kind=='WAR_DESTROYED_SITE' then return defeat(row,t) end
++end
++
++local function enthronement(row,t,line)
++    local p,e=row.parts,t.event
++    if #p~=9 or p[6].kind~=0 or p[6].id~=e.histfig or p[7].link>=0 or
++        p[8].kind~=6 or p[8].id~=e.civ or p[9].link>=0 then return end
++    local actor,role,group,stamp,before,after
++    if row.long then
++        if not p[5].raw:find('%. The event featured a telling of the story of the ascension of$') then return end
++        actor=p[6].raw:match('^the (.+)$')
++        role=p[7].raw:match('^to the position of (.-) of$')
++        group=p[8].raw
++        stamp,after=p[9].raw:match('^(in .-), (.+)%.$')
++        stamp=stamp and english(stamp)
++        before='В программе — '
++        after=after and G.festival_program(after)
++    else
++        before=line:match('^(В программе — .-)рассказ о восшествии$')
++        actor=p[6].new
++        role=p[7].new:match('^на должность «([^«»]+)»$')
++        group=p[8].new:match('^%((.-)%)$')
++        stamp,after=p[9].new:match('^(.-), (.+)%.$')
++    end
++    if not before or not after or stamp~=t.stamp or group~=row.group then return end
++    local parts=appointment(row,t,actor,role)
++    if parts then return before..'@, '..after..'.',parts end
++end
++function F.telling(row,ref,line)
++    local t=subject(row,ref)
++    if t and t.kind=='ADD_HF_ENTITY_LINK' then return enthronement(row,t,line) end
++    if t and t.kind=='HIST_FIGURE_DIED' then return death(row,t,line) end
++    if t and t.kind=='WAR_DESTROYED_SITE' then return defeat(row,t,line) end
++end
++end
+diff --git a/work/test_festivals.py b/work/test_festivals.py
+new file mode 100644
+--- /dev/null
++++ b/work/test_festivals.py
+@@ -0,0 +1,611 @@
++"""Storytelling, contests and processions, including ambiguous and stale records."""
++from legend_fixture import fixture as scenario, grammar, plain
++
++
++def fixture():
++    return scenario("""
++        function name(adj,noun,plural)
++            return {has_name=true,nickname='',first_name='',language=2,
++                words=vector(-1,-1,adj,-1,-1,noun,-1),
++                parts_of_speech=vector(0,0,2,0,0,plural and 1 or 0,0)}
++        end
++        local function named(id,s,sex)
++            return {id=id,sex=sex,race=0,name={has_name=true,nickname='',value=s}}
++        end
++        town=named(40,'киксиосплек')
++        town.type=5
++        town.flag={HAS_MARKET=false}
++        first=named(307,'тикес зекдуэдин',1)
++        second=named(412,'миструм кандошал',0)
++        show={type=1,reference=12,reference2=-1,reference3=-1,reference4=-1,start_year_tick=138400}
++        occasion={id=4,site=40,name=name(2029,1831),schedule=vector(show)}
++        host={id=9,type=0,name=name(1264,341),occasion_info={occasions=vector(occasion)}}
++        form={id=12,name=name(2194,2040,true)}
++        event={id=498,kind=81,entity=9,site=40,occasion=4,schedule=0,region=-1,layer=-1,
++               year=5,seconds=138400,getType=function(s) return s.kind end}
++        world={entities={all=vector(host)},world_data={sites=vector(town)},
++            history={figures=vector(first,second),events=vector(event)},
++            musical_forms={all=vector(form)},raws={creatures={all=vector({name={[0]='человек'}})}}}
++        df={global={world=world},history_event_type={[81]='PERFORMANCE',[82]='COMPETITION',
++                [83]='PROCESSION',[84]='CEREMONY'},
++            occasion_schedule_type={[0]='DANCE_PERFORMANCE',[1]='MUSICAL_PERFORMANCE',[2]='POETRY_RECITAL',
++                [3]='STORYTELLING',[7]='FOOT_RACE',[10]='WRESTLING_COMPETITION',[11]='THROWING_COMPETITION',
++                [4]='DANCE_COMPETITION',[5]='MUSICAL_COMPETITION',[6]='POETRY_COMPETITION',[12]='GLADIATORY_COMPETITION',
++                [13]='PROCESSION',[14]='CEREMONY'}}
++        scr={histfigs=vector(412,307),sites=vector(40),entities=vector(9)}
++        page={mode=6,index=0}
++    """)
++
++
++date = plain('В середине лета 5 года')
++group = (6, 9, 'Праведное Золото')
++site = (1, 40, 'Потрясённой Приманке')
++heading = 'В середине лета 5-го года цивилизация «Праведное Золото» '
++occasion = 'в рамках события «Творческое Празднество».'
++performance = [date, group, plain('устраивает исполнение «Праздничные Рифмы» в'), site, plain(occasion)]
++
++
++def music():
++    run, render = fixture()
++    expected = heading + 'устроила в селении Киксиосплек выступление музыкантов в стиле «Праздничные Рифмы» на празднике «Творческое Празднество».'
++    assert render(performance) == expected, render(performance)
++    run('page.mode=2')
++    assert render(performance) == expected
++    run('world.dance_forms={all=vector(form)};show.type=0')
++    dance = expected.replace('музыкантов', 'танцоров')
++    assert render(performance) == dance, render(performance)
++    run('world.poetic_forms={all=vector(form)};show.type=2')
++    verse = [date, group, plain('устраивает декламацию «Праздничные Рифмы» в'), site, plain(occasion)]
++    assert render(verse) == expected.replace('выступление музыкантов в стиле', 'чтение стихов в форме')
++    run('show.type=3;show.reference=-1')
++    stories = [date, group, plain('устраивает чтение историй в'), site, plain(occasion)]
++    assert render(stories) == expected.replace('выступление музыкантов в стиле «Праздничные Рифмы»', 'чтение рассказов')
++    run('show.reference=37')
++    assert heading not in render(stories)
++
++
++def guards():
++    run, render = fixture()
++    before = 'В середине лета 5 года Праведное Золото устраивает исполнение «Праздничные Рифмы» в Потрясённой Приманке ' + occasion
++    assert render(performance, repeat=2) == before + ' ' + before
++    for bad, restore in [
++        ('event.entity=11', 'event.entity=9'), ('event.site=41', 'event.site=40'),
++        ('event.occasion=0', 'event.occasion=4'), ('event.schedule=1', 'event.schedule=0'),
++        ('event.year=6', 'event.year=5'), ('event.seconds=138401', 'event.seconds=138400'),
++        ('event.id=-1', 'event.id=498'), ('occasion.site=41', 'occasion.site=40'),
++        ('form.name.nickname="player"', 'form.name.nickname=""'),
++        ('occasion.name.nickname="player"', 'occasion.name.nickname=""'),
++        ('host.name.nickname="player"', 'host.name.nickname=""'),
++        ('town.name.nickname="player"', 'town.name.nickname=""'),
++        ('scr.entities[0]=10', 'scr.entities[0]=9'), ('page.mode=1', 'page.mode=6'),
++        ('show.type=99', 'show.type=1'), ('show.reference=0', 'show.reference=12'),
++        ('show.reference2=11', 'show.reference2=-1'), ('show.reference4=11', 'show.reference4=-1'),
++        ('show.features=vector({feature=16,reference=-1})', 'show.features=nil'),
++        ('world.history.events=vector(event,event)', 'world.history.events=vector(event)'),
++        ('world.history.events=vector()', 'world.history.events=vector(event)'),
++    ]:
++        run(bad)
++        assert render(performance) == before, bad
++        run(restore)
++    for slot, replacement in [
++        (0, plain('В середине лета 6 года')), (1, (6, 9, 'Другое имя')),
++        (2, plain('устраивает исполнение «Летние Рифмы» в')), (3, (4, 40, 'Равнине')),
++        (3, (1, 40, 'Потрясённой Приманке. Затем гости ушли.')),
++        (3, (1, 40, 'Потрясённой Приманке 123')), (3, (1, 40, 'Settlement Name')),
++        (4, plain(occasion + ' Позже ведущий ушёл.')), (4, plain('в рамках события «Другой Праздник».')),
++    ]:
++        row = performance.copy()
++        row[slot] = replacement
++        assert heading not in render(row), row
++    assert render(performance).startswith(heading)
++    run('event.kind=82')
++    assert render(performance, reset=False) == before
++    run('event.kind=81')
++    assert render(performance).startswith(heading)
++    run("""occasion.schedule=vector(show,show);event.schedule=1""")
++    assert render(performance, reset=False) == before
++
++
++def partial_index():
++    run, render = fixture()
++    run("""local records={event}
++        local ignored={kind=999,getType=event.getType}
++        for i=2,2049 do records[i]=ignored end
++        world.history.events=vector(table.unpack(records))""")
++    assert heading not in render(performance)
++    grammar[b'chronicle'][b'step']()
++    assert render(performance, reset=False).startswith(heading)
++    run('world.history.events[2048]=event')
++    assert heading not in render(performance)
++    grammar[b'chronicle'][b'step']()
++    assert heading not in render(performance, reset=False)
++
++
++race = [date, group, plain('устраивает забег в'), site, plain(occasion + ' Участники:'),
++        (0, 307, 'Тикес Зекдуэдин'), plain('и'), (0, 412, 'Миструм Кандошал.'),
++        plain('Победу одерживает'), (0, 412, 'Миструм Кандошал.')]
++
++
++def contests():
++    run, render = fixture()
++    run('event.kind=82;show.type=7;show.reference=-1;event.competitor_hf=vector(307,412);event.winner_hf=vector(412)')
++    expected = heading + ('провела в селении Киксиосплек забег на празднике «Творческое Празднество». '
++                          'Участники — Тикес Зекдуэдин и Миструм Кандошал. Победила Миструм Кандошал.')
++    for mode, index in [(6,0), (2,0), (1,0), (1,1)]:
++        run(f'page.mode={mode};page.index={index}')
++        assert render(race) == expected, render(race)
++    run('event.winner_hf=vector(307)')
++    assert heading not in render(race)
++    male = race[:-1] + [(0, 307, 'Тикес Зекдуэдин.')]
++    assert render(male) == expected.replace('Победила Миструм Кандошал.', 'Победил Тикес Зекдуэдин.')
++    run('show.type=10')
++    assert heading not in render(male)
++    wrestle = male.copy()
++    wrestle[2] = plain('устраивает состязание по борьбе в')
++    assert 'состязание по борьбе на празднике' in render(wrestle)
++    run('event.winner_hf=vector(307,412)')
++    assert heading not in render(wrestle)
++    run('event.winner_hf=vector(307);event.competitor_hf=vector(412,307)')
++    assert heading not in render(wrestle)
++
++
++def short_lists():
++    run, render = fixture()
++    run('event.kind=82;show.type=7;show.reference=-1;event.competitor_hf=vector(412);event.winner_hf=vector(412)')
++    lead = heading + 'провела в селении Киксиосплек забег на празднике «Творческое Празднество». '
++    single = race[:4] + [plain(occasion + ' Победу одерживает'), race[-1]]
++    assert render(single) == lead + 'Победила Миструм Кандошал.', render(single)
++    run('event.competitor_hf=vector(77,131,238,307,412)')
++    count = occasion + ' Число участников — 5.'
++    listing = race[:4] + [plain(count + ' Победу одерживает'), race[-1]]
++    assert render(listing) == lead + 'Число участников — 5. Победила Миструм Кандошал.'
++    assert heading not in render(single)
++    run('page.mode=1;page.index=1')
++    bio = race[:4] + [plain(count + ' Среди них —'), (0, 307, 'Тикес Зекдуэдин.'), *race[-2:]]
++    assert render(bio) == lead + 'Число участников — 5. Среди них — Тикес Зекдуэдин. Победила Миструм Кандошал.'
++    assert heading not in render(listing)
++    run('page.index=0')
++    assert heading not in render(bio)
++    run('page.index=1;event.competitor_hf[0]=307')
++    assert heading not in render(bio)
++    run('event.competitor_hf[0]=77;event.competitor_hf[4]=413')
++    assert heading not in render(bio)
++    run('event.competitor_hf[4]=412;second.name.nickname="player"')
++    assert heading not in render(bio)
++    run('second.name.nickname=""')
++    bio[4] = plain(occasion + ' Число участников — 6. Среди них —')
++    assert heading not in render(bio)
++
++
++def throwing():
++    run, render = fixture()
++    run("""event.kind=82;show.type=11;show.reference=24;show.reference2=0
++        event.competitor_hf=vector(307,412);event.winner_hf=vector(412)
++        df.item_type={[24]='WEAPON'}
++        weapon={id='ITEM_WEAPON_SWORD_SHORT',name='короткий меч'}
++        world.raws.itemdefs={weapons=vector(weapon)}""")
++    row = race.copy()
++    for label, genitive in [('короткий меч', 'короткого меча'), ('боевой топор', 'боевого топора'),
++                            ('кувалда', 'кувалды'), ('копьё', 'копья'), ('цеп', 'цепа')]:
++        run(f'weapon.name="{label}"')
++        row[2] = plain(f'устраивает состязание по метанию ({label}) в')
++        assert f'состязание по метанию {genitive} на празднике' in render(row), render(row)
++    run('weapon.name="копьё"')
++    assert heading not in render(row)
++    run('weapon.name="цеп";show.reference2=1')
++    assert heading not in render(row)
++    run('show.reference2=0;show.reference=-1')
++    assert heading not in render(row)
++    run("""show.reference=86;df.item_type[86]='TOOL'
++           tool={id='ENT96 INK1_BODY',name='neth case'}
++           world.raws.itemdefs.tools=vector(tool)""")
++    row[2] = plain('устраивает состязание по метанию (neth case) в')
++    assert 'состязание по метанию корпуса инструмента «нэт» на празднике' in render(row), render(row)
++    long = [plain('In the midsummer of 5,'), group, plain('held a neth case throwing competition in'), site,
++            plain('as part of Творческое Празднество. Competing were'), race[5], plain('and'), race[7],
++            (0, 412, 'Миструм Кандошал'), plain('was the victor.')]
++    assert 'состязание по метанию корпуса инструмента «нэт» на празднике' in render(long), render(long)
++    run('tool.name="old case"')
++    assert heading not in render(row)
++    run('tool.name="neth case";df.item_type[86]="OTHER"')
++    assert heading not in render(row)
++
++
++def long_pages():
++    run, render = fixture()
++    run('page.mode=2')
++    suffix = 'as part of Творческое Празднество.'
++    start = [plain('In the midsummer of 5,'), group, plain('held a performance of Праздничные Рифмы in'), site]
++    assert render(start + [plain(suffix)]) == render(performance), render(start + [plain(suffix)])
++    run('event.kind=82;show.type=7;show.reference=-1;event.competitor_hf=vector(307,412);event.winner_hf=vector(412)')
++    start[2] = plain('held a foot race in')
++    raw = start + [plain(suffix + ' Competing were'), race[5], plain('and'), *race[7:8],
++                   (0, 412, 'Миструм Кандошал'), plain('was the victor.')]
++    result = render(raw)
++    assert result.startswith(heading) and result.endswith('Миструм Кандошал одержала победу.'), result
++    run('event.competitor_hf=vector(307,412,551,555,600)')
++    raw = start + [plain(suffix + ' There were 5 competitors.'), *raw[-2:]]
++    result = render(raw)
++    assert result.endswith('Число участников — 5. Миструм Кандошал одержала победу.'), result
++    assert heading not in render(raw[:-1] + [plain('was the victor. Additional text.')])
++    for role in ['человек', 'человек-некромант', 'человек тёмный зомби']:
++        caption = f'Миструм Кандошал ({role})'
++        raw[-2] = (0, 412, caption)
++        assert render(raw).endswith(caption + ' одержала победу.'), render(raw)
++    raw[-2] = (0, 412, 'Миструм Кандошал. Затем она ушла.')
++    assert heading not in render(raw)
++    raw[-2] = (0, 412, 'Лена Кандошал (человек)')
++    assert heading not in render(raw)
++    raw[-2] = (0, 412, 'могильный вурдалак Миструм Кандошал (око Сенама)')
++    assert render(raw).endswith('Миструм Кандошал (могильный вурдалак, око Сенама) одержала победу.'), render(raw)
++
++
++def old_names():
++    run, render = fixture()
++    run("""host.name.words[2]=2139;host.name.words[4]=1028;host.name.parts_of_speech[4]=2;host.name.words[5]=1280
++        occasion.name.words[2]=-1;occasion.name.words[4]=1017;occasion.name.parts_of_speech[4]=2
++        occasion.name.words[5]=2194;occasion.name.words[6]=65;occasion.name.parts_of_speech[6]=1""")
++    row = [date, (6, 9, 'Красновато-Бурый Слоновая Кость-Народ'), performance[2], site,
++           plain('в рамках события «Гранит-Празднество Болтов».')]
++    result = render(row)
++    assert 'цивилизация «Красновато-Бурый Костяной Народ»' in result, result
++    assert 'на празднике «Гранитное Празднество Болтов».' in result
++    run('assert(host.name.parts_of_speech[4]==2 and occasion.name.parts_of_speech[4]==2)')
++    row[1] = (6, 9, 'Красновато-Бурый Слоновая Кость-Город')
++    assert 'цивилизация' not in render(row)
++    run, render = fixture()
++    run('form.name.words[2]=-1;form.name.words[4]=1017;form.name.parts_of_speech[4]=2')
++    old = performance.copy()
++    old[2] = plain('устраивает исполнение «Гранит-Рифмы» в')
++    assert 'выступление музыкантов в стиле «Гранитные Рифмы»' in render(old), render(old)
++    assert heading not in render(performance)
++    run('assert(form.name.parts_of_speech[4]==2)')
++
++
++def ceremony():
++    run, render = fixture()
++    run("""event.kind=84;show.type=14;show.reference=-1
++           function feature(k,id) return {feature=k,reference=id or -1} end
++           show.features=vector(feature(10),feature(9),feature(14))""")
++    row = [plain('В середине лета 5 года в'), site, plain('на празднике «Творческое Празднество» сообщество'),
++           (6, 9, '«Праведное Золото»'), plain('проводит обряд. В программе — изображения, знамёна и воскурение благовоний.')]
++    expected = ('В середине лета 5-го года в селении Киксиосплек цивилизация «Праведное Золото» '
++                'провела обряд на празднике «Творческое Празднество». '
++                'В обряде использовали изображения и знамёна. Участники воскуряли благовония.')
++    assert render(row) == expected, render(row)
++    run('page.mode=2')
++    assert render(row) == expected
++    run('show.features[0].reference3=11')
++    assert '5-го года' not in render(row)
++    run('show.features[0].reference3=-1')
++    run('show.features[0].feature=16')
++    assert '5-го года' not in render(row)
++    run('show.features[0].feature=10;show.type=13')
++    assert '5-го года' not in render(row)
++    run('show.type=14;event.kind=83')
++    assert '5-го года' not in render(row)
++
++
++def parade():
++    run, render = fixture()
++    run("""event.kind=83;show.type=13;show.reference=-1
++           function feature(k,id) return {feature=k,reference=id or -1} end
++           show.features=vector(feature(16),feature(9))
++           df.abstract_building_type={[2]='KEEP',[9]='MARKET'}
++           palace={id=11,name=name(607,1599),getType=function() return 2 end}
++           market={id=23,name=name(-1,797),getType=function() return 9 end}
++           market.name.words[6]=2112
++           town.buildings=vector(palace,market)""")
++    base = [plain('В середине лета 5 года в'), site, plain('на празднике «Творческое Празднество» сообщество'),
++            (6, 9, '«Праведное Золото»')]
++    lead = ('В середине лета 5-го года в селении Киксиосплек цивилизация «Праведное Золото» '
++            'устроила шествие на празднике «Творческое Празднество». ')
++    details = 'Участники несли свечи и знамёна.'
++    def show(route=''):
++        return render(base + [plain('устраивает шествие. ' + route + 'В программе — свечи и знамёна.')])
++    assert show() == lead + details, show()
++    run('show.features=vector(feature(7),feature(16),feature(8),feature(15),feature(10))')
++    parade_row = base + [plain('устраивает шествие. В программе — глашатаи во главе шествия, свечи, '
++                               'шествие по старшинству, костюмы и изображения.')]
++    assert render(parade_row).endswith('Впереди шли глашатаи. Участники в праздничных костюмах '
++        'шли по старшинству, неся свечи и изображения.'), render(parade_row)
++    run('show.features=vector(feature(16),feature(9))')
++    run('show.reference=11;show.reference2=11')
++    assert '5-го года' not in show()
++    loop = 'Пройдя по всему маршруту, участники шествия возвращаются к месту сбора в Мирном Дворце. '
++    assert show(loop) == lead + 'Маршрут начинался и заканчивался у крепости «Мирный Дворец». ' + details, show(loop)
++    run('show.reference2=23')
++    assert '5-го года' not in show(loop)
++    way = 'Путь шествия пролегает от Мирного Дворца до Пряности Кобальта. '
++    path = 'Путь пролегал от крепости «Мирный Дворец» до рынка «Пряность Кобальта». '
++    assert show(way) == lead + path + details, show(way)
++    assert '5-го года' not in show(way.replace('Дворца', 'Храма'))
++    assert '5-го года' not in show(way + 'Позже прибыли гости. ')
++    run('market.name.nickname="player"')
++    assert '5-го года' not in show(way)
++    run('market.name.nickname="";show.reference2=24')
++    assert '5-го года' not in show(way)
++    run('show.reference2=23;page.mode=2')
++    long = [plain('In the midsummer of 5,'), group, plain('held a procession in'), site,
++            plain('as part of Творческое Празднество. It started at Мирный Дворец and ended at Пряность Кобальта. '
++                  'The event featured candles and banners.')]
++    assert render(long) == heading + 'устроила в селении Киксиосплек шествие на празднике «Творческое Празднество». ' + path + details, render(long)
++    run('show.reference2=11')
++    assert heading not in render(long)
++
++
++def arts():
++    run, render = fixture()
++    run("""event.kind=84;show.type=14;show.reference=-1
++           function feature(k,id) return {feature=k,reference=id or -1} end
++           world.poetic_forms={all=vector({id=25,name=name(607,1599)})}
++           world.dance_forms={all=vector({id=12,name=name(398,1593)})}
++           show.features=vector(feature(4,12),feature(9),feature(3,25),feature(5,12))""")
++    row = [plain('В середине лета 5 года в'), site, plain('на празднике «Творческое Празднество» сообщество'),
++           (6, 9, '«Праведное Золото»'),
++           plain('проводит обряд. В программе — исполнение «Праздничные Рифмы», знамёна, '
++                 'декламация «Мирный Дворец» и исполнение «Отвратительная Цитадель».')]
++    details = ('В обряде использовали знамёна. Участники исполняли музыку в стиле «Праздничные Рифмы», '
++               'читали стихи в форме «Мирный Дворец» и танцевали в стиле «Отвратительная Цитадель».')
++    assert render(row).endswith(details), render(row)
++    run('show.features[0].feature=5')
++    assert '5-го года' not in render(row)
++    run('show.features[0].feature=4;show.features[2].reference=12')
++    assert '5-го года' not in render(row)
++    run('show.features[2].reference=25;page.mode=2')
++    long = [plain('In the midsummer of 5,'), group, plain('held a ceremony in'), site,
++            plain('as part of Творческое Празднество. The event featured a performance of Праздничные Рифмы, '
++                  'banners, a recital of Мирный Дворец and a performance of Отвратительная Цитадель.')]
++    assert render(long) == heading + 'провела в селении Киксиосплек обряд на празднике «Творческое Празднество». ' + details, render(long)
++    run('form.name.nickname="player"')
++    assert heading not in render(long)
++
++
++def art_contests():
++    run, render = fixture()
++    run("""event.kind=82;show.type=5
++           event.competitor_hf=vector(307,412);event.winner_hf=vector(412)
++           world.poetic_forms={all=vector({id=12,name=name(607,1599)})}
++           world.dance_forms={all=vector({id=12,name=name(398,1593)})}""")
++    for kind, title, action in [
++            (5, 'Праздничные Рифмы', 'состязание музыкантов в стиле'),
++            (6, 'Мирный Дворец', 'конкурс стихов в форме'),
++            (4, 'Отвратительная Цитадель', 'состязание танцоров в стиле')]:
++        run(f'show.type={kind}')
++        target = f'{action} «{title}» на празднике «Творческое Празднество».'
++        row = [date, group, plain('устраивает в'), site,
++               plain(f'состязание «{title}» на празднике «Творческое Празднество». Участники:'), *race[5:]]
++        assert target in render(row) and render(row).endswith('Победила Миструм Кандошал.'), render(row)
++        long = [plain('In the midsummer of 5,'), group, plain(f'held a competition involving {title} in'), site,
++                plain('as part of Творческое Празднество. Competing were'), race[5], plain('and'), race[7],
++                (0, 412, 'Миструм Кандошал'), plain('was the victor.')]
++        assert target in render(long), render(long)
++    run('show.type=5')
++    assert heading not in render(row)
++    run('show.type=12;show.reference=-1;event.competitor_hf=vector();event.winner_hf=vector()')
++    row = [date, group, plain('устраивает гладиаторские бои в'), site,
++           plain('на празднике «Творческое Празднество».')]
++    assert render(row) == heading + 'провела в селении Киксиосплек гладиаторские бои на празднике «Творческое Празднество».', render(row)
++    run('event.winner_hf=vector(307)')
++    assert heading not in render(row)
++
++
++def linked_images():
++    run, render = fixture()
++    run("""event.kind=84;show.type=14;show.reference=-1
++           function feature(k,id) return {feature=k,reference=id or -1} end
++           show.features=vector(feature(4,12),feature(10,307),feature(14))""")
++    base = [plain('В середине лета 5 года в'), site, plain('на празднике «Творческое Празднество» сообщество'),
++            (6, 9, '«Праведное Золото»')]
++    row = base + [plain('проводит обряд. В программе — исполнение «Праздничные Рифмы, images of'),
++                  (0, 307, 'Тикес Зекдуэдин'), plain('» и воскурение благовоний.')]
++    wanted = ('В обряде использовали изображения божества по имени Тикес Зекдуэдин. '
++              'Участники исполняли музыку в стиле «Праздничные Рифмы» и воскуряли благовония.')
++    assert render(row).endswith(wanted), render(row)
++    run('show.features[1].reference=412')
++    assert '5-го года' not in render(row)
++    run('show.features[1].reference=307')
++    assert '5-го года' not in render(row[:-1] + [plain('» и воскурение благовоний. Затем гости ушли.')])
++    run('show.features=vector(feature(18),feature(2),feature(9),feature(16),feature(10,307))')
++    row = base + [plain('проводит обряд. The event featured the sacrifice of предметs, storytelling, '
++                        'banners, candles and images of'), (0, 307, 'Тикес Зекдуэдин.')]
++    assert '5-го года' in render(row) and render(row).endswith('божества по имени Тикес Зекдуэдин.'), render(row)
++    run('page.mode=2;show.features=vector(feature(16),feature(10,307),feature(4,12),feature(9),feature(14))')
++    long = [plain('In the midsummer of 5,'), group, plain('held a ceremony in'), site,
++            plain('as part of Творческое Празднество. The event featured candles, images of'),
++            (0, 307, 'Памнот Клубок Укрытия,'), plain('a performance of Праздничные Рифмы, banners and incense burning.')]
++    assert render(long).endswith('Памнот Клубок Укрытия и знамёна. Участники исполняли музыку в стиле «Праздничные Рифмы» и воскуряли благовония.'), render(long)
++    run('first.name.nickname="player"')
++    assert heading not in render(long)
++
++
++def throne():
++    run, render = fixture()
++    run("""show.type=3;show.reference=137
++           df.history_event_type[92]='ADD_HF_ENTITY_LINK'
++           df.histfig_entity_link_type={[10]='POSITION'}
++           earlier={id=137,kind=92,histfig=412,civ=9,position_id=25,link_type=10,year=3,seconds=-1,
++                    getType=event.getType}
++           throne={id=25,code='MONARCH',name=vector('монарх'),name_male=vector('король'),name_female=vector('королева')}
++           host.positions={own=vector(throne)}
++           world.history.events=vector(earlier,event)""")
++    row = [date, group, plain('рассказывает историю о восшествии человека Миструм Кандошал '
++                              'на должность «королева» (Праведное Золото) в 3 году в'), site, plain(occasion)]
++    story = 'рассказ о том, как в 3-м году Миструм Кандошал (человек) стала королевой цивилизации «Праведное Золото».'
++    assert render(row).endswith(story), render(row)
++    for bad, restore in [
++            ('earlier.histfig=307', 'earlier.histfig=412'), ('earlier.civ=10', 'earlier.civ=9'),
++            ('earlier.year=4', 'earlier.year=3'), ('earlier.position_id=26', 'earlier.position_id=25'),
++            ('earlier.link_type=20', 'earlier.link_type=10'), ('earlier.id=138', 'earlier.id=137'),
++            ('second.name.nickname="player"', 'second.name.nickname=""'),
++            ('host.positions.own=vector(throne,throne)', 'host.positions.own=vector(throne)')]:
++        run(bad)
++        assert '5-го года' not in render(row), bad
++        run(restore)
++    run('page.mode=2')
++    long = [plain('In the midsummer of 5,'), group, plain('held the story of the ascension of the человек '
++            'Миструм Кандошал to the position of королева of Праведное Золото in 3 in'), site,
++            plain('as part of Творческое Празднество.')]
++    assert render(long).endswith(story), render(long)
++    run('earlier.year=6')
++    assert '5-го года' not in render(long)
++    run('earlier.year=3')
++    unusual = row.copy()
++    unusual[2] = plain(row[2][2].replace('человека Миструм', 'человека некромант Миструм'))
++    assert '(человек-некромант) стала королевой' in render(unusual), render(unusual)
++    run("""event.kind=84;show.type=14;show.reference=-1
++           function feature(k,id) return {feature=k,reference=id or -1} end
++           show.features=vector(feature(2,137),feature(9),feature(4,12))""")
++    nested = [plain('В середине лета 5 года в'), site, plain('на празднике «Творческое Празднество» сообщество'),
++              (6, 9, '«Праведное Золото»'), plain('проводит обряд. В программе — рассказ о восшествии'),
++              (0, 412, 'человека Миструм Кандошал'), plain('на должность «королева»'),
++              (6, 9, '(Праведное Золото)'), plain('в 3 году, знамёна и исполнение «Праздничные Рифмы».')]
++    result = ('Участникам рассказали, как в 3-м году Миструм Кандошал (человек) стала королевой цивилизации '
++              '«Праведное Золото». В обряде использовали знамёна. Звучала музыка в стиле «Праздничные Рифмы».')
++    assert render(nested).endswith(result), render(nested)
++    long = [plain('In the midsummer of 5,'), group, plain('held a ceremony in'), site,
++            plain('as part of Творческое Празднество. The event featured a telling of the story of the ascension of'),
++            (0, 412, 'the человек Миструм Кандошал'), plain('to the position of королева of'), group,
++            plain('in 3, banners and a performance of Праздничные Рифмы.')]
++    assert render(long).endswith(result), render(long)
++    run('show.features[0].reference=138')
++    assert '5-го года' not in render(nested)
++    run('show.features[0].reference=137;show.features[2].feature=16')
++    assert '5-го года' not in render(nested)
++    run('show.features[2].feature=4')
++    nested[5] = (0, 307, 'человека Миструм Кандошал')
++    assert '5-го года' not in render(nested)
++    run('earlier.histfig=307')
++    nested[5:7] = [(0, 307, 'человека Тикеса Зекдуэдина'), plain('на должность «король»')]
++    assert 'Тикес Зекдуэдин (человек) стал королём цивилизации' in render(nested), render(nested)
++
++
++def fallen():
++    run, render = fixture()
++    run("""show.type=3;show.reference=137
++           df.history_event_type[95]='HIST_FIGURE_DIED';df.death_type={}
++           earlier={id=137,kind=95,victim_hf=307,slayer_hf=412,site=72,subregion=0,year=3,seconds=0,
++                    death_cause=1,getType=event.getType}
++           far={id=72,type=1,name=name(607,1599),flag={HAS_MARKET=false}}
++           far.name.value='снангсер'
++           land={index=0,name=name(1766,1050,true)}
++           world.history.events=vector(earlier,event);world.world_data.sites=vector(town,far)
++           world.world_data.regions=vector(land)""")
++    row = [date, group, plain('рассказывает историю об убийстве человека Тикес Зекдуэдин рукой человека '
++            'Миструм Кандошал в Мирном Дворце в краю «Плещущиеся Степи» в начале весны 3-го года. '
++            'Рассказ звучит в поселении'), site, plain(occasion)]
++    story = ('как в начале весны 3-го года Тикес Зекдуэдин (человек) погиб от руки человека по имени '
++             'Миструм Кандошал в тёмных ямах Снангсер (край «Плещущиеся Степи»).')
++    assert render(row).endswith(story), render(row)
++    run('earlier.victim_hf=412;earlier.slayer_hf=307')
++    assert '5-го года' not in render(row)
++    run("""earlier.victim_hf=307;earlier.slayer_hf=412;event.kind=84;show.type=14;show.reference=-1
++           function feature(k,id) return {feature=k,reference=id or -1} end
++           show.features=vector(feature(2,137),feature(9),feature(16))""")
++    nested = [plain('В середине лета 5 года в'), site, plain('на празднике «Творческое Празднество» сообщество'),
++              (6, 9, '«Праведное Золото»'), plain('проводит обряд. В программе — рассказ об убийстве'),
++              (0, 307, 'человека Тикеса Зекдуэдина'), plain('рукой'), (0, 412, 'человека Миструм Кандошал'),
++              plain('в'), (1, 72, 'Мирном Дворце'), (4, 0, '(Плещущиеся Степи)'),
++              plain('ранней весной 3 года, знамёна и свечи.')]
++    assert render(nested).endswith(story + ' В обряде использовали знамёна и свечи.'), render(nested)
++    for bad, restore in [
++            ('earlier.site=40', 'earlier.site=72'), ('earlier.subregion=1', 'earlier.subregion=0'),
++            ('earlier.seconds=138400', 'earlier.seconds=0'), ('land.index=1', 'land.index=0'),
++            ('earlier.slayer_hf=307', 'earlier.slayer_hf=412'), ('far.name.nickname="player"', 'far.name.nickname=""')]:
++        run(bad)
++        assert '5-го года' not in render(nested), bad
++        run(restore)
++
++
++def lost_site():
++    run, render = fixture()
++    run("""show.type=3;show.reference=137
++           df.history_event_type[96]='WAR_DESTROYED_SITE'
++           earlier={id=137,kind=96,defender_civ=56,site_civ=56,attacker_civ=9,site=72,year=3,seconds=58800,
++                    getType=event.getType}
++           far={id=72,type=10,name=name(-1,2099)}
++           far.name.words[0]=1331;far.name.words[1]=2099;far.name.words[5]=-1
++           far.name.parts_of_speech[0]=2;far.name.value='аталатод'
++           defenders={id=56,type=1,name=name(1535,506,true)}
++           world.history.events=vector(earlier,event);world.world_data.sites=vector(town,far)
++           world.entities.all=vector(host,defenders)""")
++    row = [plain('In the midsummer of 5,'), group, plain('held the story of the defeat of Гармоничные Мужи '
++           'and destruction of Облачная Латунь by Праведное Золото in the midspring of 3 in'), site,
++           plain('as part of Творческое Празднество.')]
++    expected = ('рассказ о том, как в середине весны 3-го года войска цивилизации «Праведное Золото» '
++                'разгромили сообщество «Гармоничные Мужи» и разрушили поселение Аталатод.')
++    assert render(row).endswith(expected), render(row)
++    run('earlier.defender_civ=9')
++    assert '5-го года' not in render(row)
++    run("""earlier.defender_civ=56;event.kind=84;show.type=14;show.reference=-1
++           function feature(k,id) return {feature=k,reference=id or -1} end
++           show.features=vector(feature(2,137),feature(18),feature(9),feature(4,12))""")
++    nested = [plain('В середине лета 5 года в'), site, plain('на празднике «Творческое Празднество» сообщество'),
++              (6, 9, '«Праведное Золото»'),
++              plain('проводит обряд. The event featured a telling of the story of the defeat of'),
++              (6, 56, 'Гармоничные Мужи'), plain('and destruction of'), (1, 72, 'Облачная Латунь'),
++              plain('by'), group, plain('in the midspring of 3, the sacrifice of предметs, banners and a performance of Праздничные Рифмы.')]
++    assert render(nested).endswith('сообщество «Гармоничные Мужи» потерпело поражение, а поселение Аталатод '
++        'разрушили войска цивилизации «Праведное Золото». В обряде использовали знамёна. '
++        'Участники приносили жертвенные дары и исполняли музыку в стиле «Праздничные Рифмы».'), render(nested)
++    for bad, restore in [
++            ('earlier.site=40', 'earlier.site=72'), ('earlier.attacker_civ=56', 'earlier.attacker_civ=9'),
++            ('earlier.site_civ=57', 'earlier.site_civ=56'), ('earlier.year=2', 'earlier.year=3'),
++            ('defenders.name.nickname="player"', 'defenders.name.nickname=""')]:
++        run(bad)
++        assert '5-го года' not in render(nested), bad
++        run(restore)
++
++
++def simultaneous():
++    run, render = fixture()
++    run("""dance={type=0,reference=12,start_year_tick=138401}
++           twin={id=12,name=name(2194,2040,true)}
++           world.dance_forms={all=vector(twin)}
++           occasion.schedule=vector(show,dance)
++           later={id=601,kind=81,entity=9,site=40,occasion=4,schedule=1,year=5,seconds=138401,getType=event.getType}
++           world.history.events=vector(event,later)""")
++    # Two indistinguishable paragraphs in the same part of the season.
++    assert heading not in render(performance)
++    run('twin.name=name(607,1599)')
++    assert 'выступление музыкантов' in render(performance)
++    other = performance.copy()
++    other[2] = plain('устраивает исполнение «Мирный Дворец» в')
++    assert 'выступление танцоров в стиле «Мирный Дворец»' in render(other)
++    run('dance.start_year_tick=138400')
++    assert heading not in render(other)
++    assert 'выступление музыкантов' in render(performance)
++
++
++def neuter():
++    run, render = fixture()
++    run("""event.kind=82;show.type=7;show.reference=-1
++           event.competitor_hf=vector(307,412);event.winner_hf=vector(412)
++           second.sex=-1;second.race=1
++           world.raws.creatures.all=vector({name=vector('человек')},
++               {creature_id='DEMON_2',name=vector('трёхглазое исчадие')})""")
++    assert 'Победило трёхглазое исчадие по имени Миструм Кандошал.' in render(race), render(race)
++    run('world.raws.creatures.all[1].creature_id="UNKNOWN"')
++    assert heading not in render(race)
++
++
++if __name__ == '__main__':
++    music()
++    guards()
++    partial_index()
++    contests()
++    short_lists()
++    throwing()
++    long_pages()
++    old_names()
++    ceremony()
++    parade()
++    arts()
++    art_contests()
++    linked_images()
++    throne()
++    fallen()
++    lost_site()
++    simultaneous()
++    neuter()
++    print('Legends festivals OK')
+diff --git a/work/test_civic_live.py b/work/test_civic_live.py
+new file mode 100644
+--- /dev/null
++++ b/work/test_civic_live.py
+@@ -0,0 +1,347 @@
++"""Verify actual Legends word slots against a second capture and DF's event vectors."""
++from argparse import ArgumentParser
++from collections import Counter, defaultdict
++from itertools import groupby
++import re
++
++from common import W, REP, read, enc, dec
++from leg_corpus import Page
++from screens import verify_finished, verify_overlay
++from test_site_forms import FORMS, ORIGINS, title
++
++
++# The two archives of the pre-localisation world cover different sections.
++REPORTS = {
++    '3': 'legUIMerge110B3', '6': 'legUIMerge110B6', '8': 'legUIMerge110B8',
++    '9': 'legUIMerge110B9', 'small': 'menuSmall6', 'big': 'menuBig5',
++    'gold': 'menuGold4', 'classic': 'classicTown5', 'legacy': 'classicPeople4',
++}
++
++
++def focus_pages(key):
++    pages = defaultdict(set)
++    with (REP / REPORTS[key] / 'all.tsv').open(encoding='utf8') as src:
++        for record in src:
++            page, _, _, _, raw = record.rstrip('\n').split('\t', 4)
++            if raw.startswith('In ') and ((' held ' in raw and ' as part of ' in raw)
++                                           or ' finished the construction of ' in raw):
++                section, pos = page[3:].split('p')
++                pages[int(section)].add(int(pos))
++    assert pages
++    return pages
++
++
++def stamp(year, ticks):
++    if int(ticks) < 0:
++        return f'В {year}-м году'
++    season, day = divmod(int(ticks), 100800)
++    part = ('начале', 'середине', 'конце')[max(0, day-1) // 33600]
++    month = ('весны', 'лета', 'осени', 'зимы')[season]
++    return f'В {part} {month} {year}-го года'
++
++
++def slots(path):
++    for line in path.read_bytes().split(b'\n')[1:]:
++        if line.count(b'\t') >= 8:
++            yield line.split(b'\t', 8)[2:8]
++
++
++def links(p):
++    for (ref, kind, ident), words in groupby(p.bag, lambda w: w[5:8]):
++        if ref != '-1':
++            yield kind, ident, ' '.join(x[8] for x in words)
++
++
++def spellings(records):
++    """Rebuild the captions from the probe's raw word IDs, outside the page renderer."""
++    from test_grammar import lua_init
++    lua, _, grammar, _ = lua_init()
++    generate = lua.eval(b"""function(g, roots)
++        local n={words={},parts_of_speech={},has_name=true}
++        local i=0
++        for id,pos in roots:gmatch('(%-?%d+):(%-?%d+)') do
++            n.words[i],n.parts_of_speech[i]=tonumber(id),tonumber(pos)
++            i=i+1
++        end
++        assert(i==7)
++        return g.generated_name(n,true)
++    end""")
++    native = lua.eval(b"""function(g,s,first,lang)
++        return g.native_person({nickname='',first_name=first,language=lang},s)
++    end""")
++    labels = {}
++    for r in records:
++        if r[0] in ('B', 'C', 'F', 'G', 'O'):
++            key = tuple(r[:2] if r[0] in ('G', 'C') else r[:3])
++            value = generate(grammar, enc(r[-1]))
++            if value:
++                labels[key] = '«' + dec(value) + '»'
++        if r[0] in ('P', 'L'):
++            label = r[3]
++            if r[0] == 'P' and re.search('[a-zA-Z]', label):
++                phonetic = native(grammar, enc(label), enc(r[8]), int(r[7]))
++                if not phonetic:
++                    continue
++                label = dec(phonetic)
++            if label:
++                labels[r[0], r[1]] = ' '.join(w[:1].upper() + w[1:] for w in label.split())
++    return labels
++
++
++def verify_names(e, s, para, names, stories, sites, tag):
++    group, site, occasion = e[5:8]
++    text = para.text
++    targets = list(links(para))
++    expected = {('6', group): names['G', group], ('1', site): names['L', site]}
++    for kind, ident, label in targets[:2]:
++        assert expected[kind, ident] == label, (tag, label, expected)
++    if site in sites:
++        assert FORMS[sites[site]][1] + ' ' + names['L', site] in text, (tag, site, text)
++    assert 'на празднике ' + names['O', group, occasion] in text, (tag, text)
++    if e[1] == 'COMPETITION':
++        for kind, ident, label in targets[2:]:
++            assert kind == '0' and names['P', ident] in label, (tag, ident, label)
++    if s[4] == 'PROCESSION':
++        for ident in set(s[7:9]) - {'-1'}:
++            assert names['B', site, ident] in text, (tag, ident, text)
++        if s[7] != s[8]:
++            route = re.search(r'Путь пролегал от [^«]+(«[^»]+») до [^«]+(«[^»]+»)\.', text)
++            assert route and route.groups() == (names['B', site, s[7]], names['B', site, s[8]]), (tag, text)
++    art = {'DANCE': 'dance_forms', 'MUSICAL': 'musical_forms', 'POETRY': 'poetic_forms'}
++    form = art.get(s[4].split('_')[0])
++    if form:
++        assert names['F', form, s[7]] in text, (tag, text)
++    subjects = [s[7]] if s[4] == 'STORYTELLING' and s[7] != '-1' else []
++    for item in filter(None, s[11].split(',')):
++        code, ref, *_ = item.split(':')
++        feature = {'3': 'poetic_forms', '4': 'musical_forms', '5': 'dance_forms'}.get(code)
++        if feature:
++            assert names['F', feature, ref] in text, (tag, item, text)
++        if code == '2' and ref != '-1':
++            subjects.append(ref)
++        if code == '10' and ref != '-1':
++            # DF translates a deity's epithet. The given name stays phonetic.
++            assert targets[2][2].split()[0].rstrip('.,') == names['P', ref].split()[0], (tag, text)
++    for ref in subjects:
++        story = stories[ref]
++        kinds = {'ADD_HF_ENTITY_LINK': 'PG', 'HIST_FIGURE_DIED': 'PPL', 'WAR_DESTROYED_SITE': 'GLG'}
++        for category, ident in zip(kinds[story[1]], story[5:]):
++            assert names[category, ident] in text, (tag, category, ident, text)
++
++
++def layout(p, flow, grid, tag):
++    y0 = int(p.bag[0][1])
++    indent = p.bag[0][0] == '4'
++    last_y = right = -1
++    for word in p.bag:
++        x, y = map(int, word[:2])
++        width = min(grid - 2, flow + (4 if y == y0 and indent else 0))
++        assert x >= 0 and y >= last_y and (y != last_y or x >= right), (tag, word)
++        last_y, right = y, x + len(word[-1])
++        assert right <= width, (tag, width, word)
++
++
++def validate_contest(e, kind, page, words, people, text, tag):
++    ids = e[9].split(',') if e[9] else []
++    winners = e[10].split(',') if e[10] else []
++    participants = [i for k, i, name in words if k == '0']
++    if kind == 'GLADIATORY_COMPETITION':
++        assert not participants and not ids and not winners and 'гладиаторские бои' in text, tag
++        assert 'Победил' not in text and ' победу' not in text, tag
++        return
++    assert len(winners) == 1 and winners[0] in ids and len(ids) == len(set(ids)), tag
++    short = len(ids) > 4
++    displayed = [] if short or len(ids) == 1 else ids
++    if short:
++        assert f'Число участников — {len(ids)}.' in text, tag
++        if page[0] == '1':
++            displayed = [page[1]]
++            assert ' Среди них — ' in text, tag
++    assert participants == displayed + winners, (tag, participants, displayed, winners)
++    winner = people[winners[0]]
++    if winner[2] in ('0', '1'):
++        suffix = 'а' if winner[2] == '0' else ''
++        assert f'Победил{suffix} ' in text or text.endswith(f'одержал{suffix} победу.'), (tag, text)
++    label = {
++        'FOOT_RACE': 'забег', 'WRESTLING_COMPETITION': 'состязание по борьбе',
++        'THROWING_COMPETITION': 'состязание по метанию ', 'POETRY_COMPETITION': 'конкурс стихов',
++        'DANCE_COMPETITION': 'состязание танцоров', 'MUSICAL_COMPETITION': 'состязание музыкантов',
++    }
++    assert label[kind] in text and 'метанию (' not in text, (tag, text)
++
++
++def validate(e, schedule, page, para, people, stories, tag):
++    kind = schedule[4]
++    text, words = para.text, list(links(para))
++    assert text.startswith(stamp(e[3], e[4]) + ' '), (tag, text)
++    assert e[4] == schedule[5], tag
++    assert {('6', e[5]), ('1', e[6])} == {(k, i) for k, i, _ in words[:2]}, (tag, words)
++    assert 'на празднике «' in text and 'цивилизация «' in text, (tag, text)
++    assert text.endswith('.') and text.count('«') == text.count('»'), (tag, text)
++    assert text.count('(') == text.count(')') and not re.search(r'« | »|\s\.', text), (tag, text)
++    assert not re.search(r'[a-zA-Z@{}]|  | [,.]|[.,]{2}|«»|в рамках события|устраива[ею]т', text), (tag, text)
++    if e[1] == 'COMPETITION':
++        validate_contest(e, kind, page, words, people, text, tag)
++    elif e[1] == 'PERFORMANCE':
++        label = {'MUSICAL_PERFORMANCE': 'музыкантов', 'DANCE_PERFORMANCE': 'танцоров',
++                 'POETRY_RECITAL': 'стихов', 'STORYTELLING': 'рассказ'}
++        assert label[kind] in text.lower(), (tag, text)
++        if kind == 'STORYTELLING' and schedule[7] != '-1':
++            story = stories[schedule[7]]
++            assert stamp(story[3], story[4]).lower() in text.lower(), (tag, text)
++    else:
++        assert kind == e[1] and ('шествие' if kind == 'PROCESSION' else 'обряд') in text, tag
++        if kind == 'PROCESSION':
++            start, end = schedule[7:9]
++            assert ('начинался и заканчивался у' in text) == (start == end != '-1'), (tag, text)
++            assert ('Путь пролегал от' in text) == (start != end), (tag, text)
++        for feature in schedule[11].split(','):
++            code, ref, *_ = feature.split(':')
++            words_for = {
++                '2': 'рассказывали истории' if ref == '-1' else 'рассказали, как|рассказ о том, как',
++                '3': 'читали стихи в форме', '4': 'музык[ау] в стиле', '5': 'танцевали в стиле',
++                '7': 'впереди шли глашатаи', '8': 'шли по старшинству', '9': 'знамёна',
++                '10': 'изображения', '13': 'выступали акробаты', '14': 'воскуряли благовония',
++                '15': 'костюмы|костюмах', '16': 'свечи', '17': 'раздавали подарки|раздача подарков',
++                '18': 'приносили жертвенные дары|жертвенное подношение',
++            }
++            assert re.search(words_for[code], text.lower()), (tag, code, text)
++            if code == '10' and ref != '-1':
++                assert words[2][:2] == ('0', ref) and 'изображения божества по имени' in text, (tag, text)
++            if code == '2' and ref != '-1':
++                story = stories[ref]
++                assert stamp(story[3], story[4]).lower() in text.lower(), (tag, text)
++                end = {'ADD_HF_ENTITY_LINK': 7, 'WAR_DESTROYED_SITE': 8, 'HIST_FIGURE_DIED': 9}[story[1]]
++                assert [i for _, i, _ in words[2:]] == story[5:end], (tag, text)
++
++
++def check_construction(e, para, names, buildings, parents, sites, partial, tag):
++    team, civ, start, end, obj, parent = e[5:11]
++    text = para.text
++    expected_links = [('6', team, names['G', team]), ('6', civ, names['G', civ]),
++                      ('1', start, names['L', start]), ('1', end, names['L', end] + '.')]
++    assert list(links(para)) == expected_links, (tag, text, expected_links)
++    prefix = f"{stamp(e[3], e[4])} община {names['G', team]} из цивилизации {names['G', civ]} "
++    assert text.startswith(prefix), (tag, prefix, text)
++    category = buildings[obj]
++    if category == 'BRIDGE':
++        root = parents[parent]
++        assert root[3:9] == e[3:9] and buildings[parent] == 'ROAD', (tag, root, e)
++        assert f"построила мост {names['C', obj]}. Он стал частью дороги {names['C', parent]}" in text, tag
++    else:
++        assert parent == '-1', (tag, e)
++        kind = {'TUNNEL': 'туннель', 'ROAD': 'дорогу'}[category]
++        assert f"проложила {kind} {names['C', obj]}" in text, tag
++    if start in sites and end in sites:
++        # The noun and its case come from the separate settlement headings.
++        a = ORIGINS[sites[start]].split(' ', 1)[1]
++        b = ORIGINS[sites[end]].split(' ', 1)[1]
++        assert text.endswith(f" от {a} {names['L', start]} до {b} {names['L', end]}."), (tag, text)
++    else:
++        assert partial, (tag, 'settlement page missing')
++    assert not re.search(r'[a-zA-Z@{}]|  | [,.]|[.,]{2}|«»', text), (tag, text)
++
++
++def check(trial, previous, partial=False, inspect=False):
++    folder, original = [W / 'screens' / x for x in (trial, previous)]
++    for directory in (folder, original):
++        verify_finished(directory)
++        verify_overlay(directory)
++        assert 'stack traceback' not in read(directory / 'stderr.log')
++    if (original / 'civic.txt').exists():
++        assert (folder / 'civic.txt').read_bytes() == (original / 'civic.txt').read_bytes(), 'different event vectors'
++    widths = dict(re.findall(r'leg (lex\d+p\d+) \d+ width (\d+)', read(folder / 'status.txt')))
++    grid = int(read(folder / 'homeL.txt').split()[0])
++    records = [s.split('\t') for s in read(folder / 'civic.txt').split('\n') if s]
++    names = spellings(records)
++    people = {s[1]: s for s in records if s[0] == 'P'}
++    buildings = {s[1]: s[2] for s in records if s[0] == 'C'}
++    parents = {s[9]: s for s in records if s[0] == 'D' and s[10] == '-1'}
++    stories = {s[2]: s for s in records if s[0] == 'T'}
++    schedules = {(s[1], s[2], s[3]): s for s in records if s[0] == 'S'}
++    owners = {f'lex{s[1]}p{s[2]}': (s[1], s[3]) for s in records if s[0] == 'I'}
++    # Independent reference, in history order. A competition is visible
++    # once for its site, once for its host and once for each participant.
++    by_page = defaultdict(list)
++    for e in records:
++        if e[0] == 'D':
++            for kind, ident in zip('7722', e[5:9]):
++                by_page[kind, ident].append(e)
++            continue
++        if e[0] != 'E':
++            continue
++        by_page['7', e[5]].append(e)
++        by_page['2', e[6]].append(e)
++        if e[9]:
++            for ident in e[9].split(','):
++                by_page['1', ident].append(e)
++    stats, counts, missed, unique = Counter(), Counter(), Counter(), set()
++    pages = {f.stem: f for f in folder.glob('lex*p*.txt')}
++    sites = {ident: title(pages[name]) for name, (section, ident) in owners.items()
++             if section == '2' and name in pages}
++    assert pages
++    if not partial:
++        assert pages.keys() == {f.stem for f in original.glob('lex*p*.txt')}
++        sections = {name[3:name.index('p')] for name in pages}
++        assert {k for k in by_page if k[0] in sections} <= {owners.get(name) for name in pages}
++    for name, f in sorted(pages.items()):
++        src = original / f.name
++        a, b = Page(src), Page(f)
++        assert a.title == b.title and len(a.paras) == len(b.paras), (trial, name)
++        assert list(slots(src)) == list(slots(f)), (trial, name, 'word flags or link target changed')
++        stats.update(pages=1, paragraphs=len(b.paras), slots=b.slots)
++        owner = owners.get(name)
++        expected = by_page.get(owner, [])
++        observed = 0
++        for j, (old, new) in enumerate(zip(a.paras, b.paras)):
++            tag = (trial, name, j)
++            layout(new, int(widths[name]), grid, tag)
++            is_road = bool(re.search(r'заверша[ею]т строительство (?:объекта )?«', old.text))
++            if not is_road and 'в рамках события «' not in old.text and 'на празднике «' not in old.text:
++                assert old.text == new.text, (tag, old.text, new.text)
++                continue
++            assert observed < len(expected), (tag, old.text)
++            e = expected[observed]
++            observed += 1
++            assert (e[0] == 'D') == is_road, (tag, e, old.text)
++            if is_road:
++                kind = buildings[e[9]]
++            else:
++                schedule = schedules[e[5], e[7], e[8]]
++                kind = schedule[4]
++            stats['mentions'] += 1
++            if old.text == new.text:
++                missed[kind] += 1
++                assert inspect, (tag, 'fallback', e[2], kind, old.text)
++                continue
++            if is_road:
++                check_construction(e, new, names, buildings, parents, sites, partial, tag + (e[2],))
++                stats['construction_mentions'] += 1
++                stats['construction_links'] += sum(new.links.values())
++            else:
++                validate(e, schedule, owner, new, people, stories, tag + (e[2],))
++                verify_names(e, schedule, new, names, stories, sites, tag + (e[2],))
++            assert Counter(re.findall(r'\d+', old.text)) == Counter(re.findall(r'\d+', new.text)), tag
++            if e[1] == 'COMPETITION':
++                for (_, _, before), (k, _, after) in zip(links(old), links(new), strict=True):
++                    if k == '0' and before.rstrip('.,').endswith(')'):
++                        role = before.rstrip('.,').rsplit('(', 1)[1]
++                        assert after.rstrip('.,').endswith(role), (tag, before, after)
++            counts[kind] += 1
++            stats['changed'] += 1
++            stats['links'] += sum(new.links.values())
++            unique.add(e[2])
++        assert observed == len(expected), (name, observed, len(expected))
++    assert stats['changed']
++    result = dict(stats, unique=len(unique), by_type=dict(counts), fallback=dict(missed))
++    print(trial, result, flush=True)
++    return result, unique
++
++
++if __name__ == '__main__':
++    args = ArgumentParser(description=__doc__)
++    args.add_argument('trial')
++    args.add_argument('previous')
++    args.add_argument('--partial', action='store_true', help='check a subset of the reference pages')
++    args.add_argument('--inspect', action='store_true', help='count unconverted paragraphs during development')
++    check(**vars(args.parse_args()))
+diff --git a/work/civic_probe.lua b/work/civic_probe.lua
+new file mode 100644
+--- /dev/null
++++ b/work/civic_probe.lua
+@@ -0,0 +1,134 @@
++-- Executed only by the private SDL dummy capture. No localisation code is used.
++return function(report_file)
++    assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and os.getenv('SDL_AUDIODRIVER')=='dummy')
++    local scr=dfhack.gui.getCurViewscreen(true)
++    assert(dfhack.gui.matchFocusString('legends',scr))
++    local world=df.global.world
++    local f=report_file('civic')
++    local function row(...)
++        local fields={}
++        for i=1,select('#',...) do fields[i]=tostring((select(i,...))):gsub('[\r\n\t]',' ') end
++        f:write(table.concat(fields,'\t'),'\n')
++    end
++    local function title(n,en)
++        return n.has_name and dfhack.translation.translateName(n,en) or ''
++    end
++    local function roots(n)
++        local words={}
++        for i=0,6 do words[#words+1]=n.words[i]..':'..n.parts_of_speech[i] end
++        return table.concat(words,',')
++    end
++    local actors,sites,groups,stories,regions,works={},{},{},{},{},{}
++    local function members(vec)
++        local ids={}
++        for _,id in ipairs(vec) do
++            ids[#ids+1]=id
++            actors[id]=true
++        end
++        return table.concat(ids,',')
++    end
++    for _,e in ipairs(world.history.events) do
++        local k=df.history_event_type[e:getType()]
++        if k=='COMPETITION' or k=='PERFORMANCE' or k=='CEREMONY' or k=='PROCESSION' then
++            local players,victors='',''
++            if k=='COMPETITION' then players,victors=members(e.competitor_hf),members(e.winner_hf) end
++            row('E',k,e.id,e.year,e.seconds,e.entity,e.site,e.occasion,e.schedule,players,victors)
++            sites[e.site],groups[e.entity]=true,true
++        elseif k=='CREATED_WORLD_CONSTRUCTION' then
++            row('D',k,e.id,e.year,e.seconds,e.site_civ,e.civ,e.site1,e.site2,e.construction,e.master_construction)
++            sites[e.site1],sites[e.site2]=true,true
++            groups[e.civ],groups[e.site_civ]=true,true
++            works[e.construction]=true
++            if e.master_construction>=0 then works[e.master_construction]=true end
++        end
++    end
++    for _,obj in ipairs(world.world_data.constructions.list) do
++        if works[obj.id] then
++            row('C',obj.id,df.world_construction_type[obj:getType()],title(obj.name,false),title(obj.name,true),roots(obj.name))
++        end
++    end
++    for _,g in ipairs(world.entities.all) do
++        if groups[g.id] then
++            row('G',g.id,g.type,title(g.name,false),title(g.name,true),roots(g.name))
++            local info=g.occasion_info
++            if info then
++                for _,o in ipairs(info.occasions) do
++                    row('O',g.id,o.id,o.site,title(o.name,false),title(o.name,true),roots(o.name))
++                    for idx,s in ipairs(o.schedule) do
++                        local features={}
++                        for _,x in ipairs(s.features) do
++                            features[#features+1]=table.concat({x.feature,x.reference,x.reference2,x.reference3,x.reference4},':')
++                            if x.feature==2 and x.reference>=0 then stories[x.reference]=true end
++                            if x.feature==10 and x.reference>=0 then actors[x.reference]=true end
++                        end
++                        if df.occasion_schedule_type[s.type]=='STORYTELLING' and s.reference>=0 then stories[s.reference]=true end
++                        row('S',g.id,o.id,idx,df.occasion_schedule_type[s.type],s.start_year_tick,s.end_year_tick,
++                            s.reference,s.reference2,s.reference3,s.reference4,table.concat(features,','))
++                    end
++                end
++            end
++        end
++    end
++    for _,e in ipairs(world.history.events) do
++        if stories[e.id] then
++            local kind=df.history_event_type[e:getType()]
++            if kind=='ADD_HF_ENTITY_LINK' then
++                actors[e.histfig]=true
++                row('T',kind,e.id,e.year,e.seconds,e.histfig,e.civ,e.position_id,e.link_type)
++            elseif kind=='HIST_FIGURE_DIED' then
++                actors[e.victim_hf],actors[e.slayer_hf]=true,true
++                sites[e.site],regions[e.subregion]=true,true
++                row('T',kind,e.id,e.year,e.seconds,e.victim_hf,e.slayer_hf,e.site,e.subregion)
++            elseif kind=='WAR_DESTROYED_SITE' then
++                sites[e.site]=true
++                if not groups[e.defender_civ] then groups[e.defender_civ]='subject' end
++                row('T',kind,e.id,e.year,e.seconds,e.defender_civ,e.site,e.attacker_civ,e.site_civ)
++            else
++                row('T',kind,e.id,e.year,e.seconds)
++            end
++        end
++    end
++    for _,g in ipairs(world.entities.all) do
++        if groups[g.id] then
++            if groups[g.id]=='subject' then row('G',g.id,g.type,title(g.name,false),title(g.name,true),roots(g.name)) end
++            for _,p in ipairs(g.positions.own) do
++                row('A',g.id,p.id,p.code,p.name[0],p.name_male[0],p.name_female[0])
++            end
++        end
++    end
++    for i,r in ipairs(world.world_data.regions) do
++        if regions[i] then row('R',i,title(r.name,true),roots(r.name)) end
++    end
++    for _,s in ipairs(world.world_data.sites) do
++        if sites[s.id] then
++            row('L',s.id,s.type,title(s.name,false),title(s.name,true),roots(s.name),s.flag.HAS_MARKET,s.min_depth,s.max_depth)
++            for _,b in ipairs(s.buildings) do
++                if b.name and b.name.has_name then
++                    row('B',s.id,b.id,df.abstract_building_type[b:getType()],title(b.name,true),roots(b.name))
++                end
++            end
++        end
++    end
++    for _,hf in ipairs(world.history.figures) do
++        if actors[hf.id] then
++            local raw=world.raws.creatures.all[hf.race]
++            row('P',hf.id,hf.sex,title(hf.name,false),title(hf.name,true),hf.name.nickname,hf.race,
++                hf.name.language,hf.name.first_name,raw.creature_id,raw.name[0],roots(hf.name))
++        end
++    end
++    for _,key in ipairs({'poetic_forms','musical_forms','dance_forms'}) do
++        for _,form in ipairs(world[key].all) do
++            row('F',key,form.id,title(form.name,true),roots(form.name))
++        end
++    end
++    for i,def in ipairs(world.raws.itemdefs.weapons) do
++        row('W',df.item_type.WEAPON,i,def.id,def.name)
++    end
++    for i,def in ipairs(world.raws.itemdefs.tools) do
++        row('W',df.item_type.TOOL,i,def.id,def.name)
++    end
++    for i,id in ipairs(scr.histfigs) do if actors[id] then row('I',1,i,id) end end
++    for i,id in ipairs(scr.sites) do if sites[id] then row('I',2,i,id) end end
++    for i,id in ipairs(scr.entities) do if groups[id] then row('I',7,i,id) end end
++    f:close()
++end
+diff --git a/work/test_roads.py b/work/test_roads.py
+new file mode 100644
+--- /dev/null
++++ b/work/test_roads.py
+@@ -0,0 +1,178 @@
++"""World constructions can have the same endpoints and several named parts."""
++from legend_fixture import fixture, plain
++
++
++def scenario():
++    return fixture("""
++        function generated(i, k, j, tail)
++            return {has_name=true,nickname='',first_name='',language=2,
++                words=vector(-1,-1,-1,-1,-1,i,j or -1),parts_of_speech=vector(0,0,0,0,0,k,tail or 0)}
++        end
++        local function town(id,value)
++            return {id=id,type=5,flag={HAS_MARKET=true},name={has_name=true,nickname='',value=value}}
++        end
++        start=town(28,'осушлапип')
++        finish=town(77,'дуртетал')
++        civ={id=90,type=0,name=generated(1080,1)}
++        civ.name.words[2]=2180;civ.name.parts_of_speech[2]=2
++        guild={id=168,type=1,name=generated(1904,0,1665,8)}
++        local function category(s) return s.kind end
++        road={id=1,name=generated(2147,0,1189,1),kind=0,getType=category}
++        bridge={id=2,name=generated(1607,0,1178,1),kind=2,getType=category}
++        function built(id,subject,whole)
++            return {id=id,kind=901,year=20,seconds=-1,civ=90,site_civ=168,
++                site1=28,site2=77,construction=subject,master_construction=whole,
++                getType=function(s) return s.kind end}
++        end
++        root=built(2678,1,-1)
++        part=built(2679,2,1)
++        world={entities={all=vector(civ,guild)},world_data={sites=vector(start,finish)},
++               history={figures=vector(),events=vector(root,part)}}
++        world.world_data.constructions={list=vector(road,bridge)}
++        df={global={world=world},history_event_type={[901]='CREATED_WORLD_CONSTRUCTION'},
++            world_construction_type={[0]='ROAD',[1]='TUNNEL',[2]='BRIDGE',[3]='WALL'}}
++        scr={histfigs=vector(),sites=vector(28,77),entities=vector(90,168)}
++        page={mode=6,index=0}
++    """)
++
++
++route = [plain('В 20 году'), (6, 168, 'Братство Расцвета'), plain('из'), (6, 90, 'Знающих Империй'),
++         plain('завершает строительство «Стезя Животиков», связав'), (1, 28, 'Схваткодав'),
++         plain('и'), (1, 77, 'Империи Опаляет.')]
++intro = 'В 20-м году община «Братство Расцвета» из цивилизации «Знающие Империи» '
++ends = ' от городка Осушлапип до городка Дуртетал.'
++crossing = route.copy()
++crossing[4] = plain('завершает строительство «Мост Эха» (Стезя Животиков), связав')
++
++
++def road():
++    run, render = scenario()
++    expected = intro + 'проложила дорогу «Стезя Животиков»' + ends
++    for mode in (6, 2):
++        for index in (0, 1):
++            run(f'page.mode={mode};page.index={index}')
++            assert render(route) == expected, render(route)
++
++
++def underground():
++    run, render = scenario()
++    # A name alone cannot tell a tunnel and a surface route apart.
++    run('road.kind=1;start.type=3;start.min_depth=2;start.max_depth=8;finish.type=1')
++    expected = (intro + 'проложила туннель «Стезя Животиков» от горного города Осушлапип '
++                'до тёмной крепости Дуртетал.')
++    assert render(route) == expected, render(route)
++    run('road.kind=3')
++    assert intro not in render(route)
++    run('road.kind=1;finish.type=99')
++    assert intro not in render(route)
++
++
++def linked_bridge():
++    run, render = scenario()
++    expected = intro + 'построила мост «Мост Эха». Он стал частью дороги «Стезя Животиков»' + ends
++    for mode in (2, 6):
++        for index in (0, 1):
++            run(f'page.mode={mode};page.index={index}')
++            assert render(crossing) == expected, render(crossing)
++    run('part.master_construction=9')
++    assert intro not in render(crossing)
++    run('part.master_construction=1;root.site2=88')
++    assert intro not in render(crossing)
++    run('root.site2=77;world.history.events=vector(part)')
++    assert intro not in render(crossing)
++
++
++def capitalization():
++    run, render = scenario()
++    run("""bridge.name=generated(1607,0)
++           bridge.name.words[2]=2143;bridge.name.parts_of_speech[2]=2""")
++    mixed = crossing.copy()
++    mixed[4] = plain('завершает строительство «Сепиевый мост» (Стезя Животиков), связав')
++    expected = intro + 'построила мост «Сепиевый Мост». Он стал частью дороги «Стезя Животиков»' + ends
++    assert render(mixed) == expected, render(mixed)
++    mixed[4] = plain('завершает строительство «Сепиевый мост» (Стезя Телят), связав')
++    assert intro not in render(mixed)
++
++
++def long_history():
++    run, render = scenario()
++    foreign = [plain('In 20,'), route[1], plain('of'), (6, 90, 'Знающие Империи'),
++               plain('finished the construction of Стезя Животиков connecting'),
++               route[5], plain('and'), route[7]]
++    for mode in (2, 6):
++        run(f'page.mode={mode}')
++        assert render(foreign) == render(route), render(foreign)
++        segment = foreign.copy()
++        segment[4] = plain('finished the construction of Мост Эха as a part of Стезя Животиков connecting')
++        assert render(segment) == render(crossing), render(segment)
++        segment[4] = plain('finished the construction of Мост Эха as a part of Чужая Дорога connecting')
++        assert intro not in render(segment)
++
++
++def guards():
++    run, render = scenario()
++    before = ' '.join(text for _, _, text in route)
++    assert render(route, repeat=2) == before + ' ' + before
++    for bad, restore in [
++        ('root.civ=91', 'root.civ=90'), ('root.site_civ=167', 'root.site_civ=168'),
++        ('root.site1=77;root.site2=28', 'root.site1=28;root.site2=77'),
++        ('root.year=21', 'root.year=20'), ('root.seconds=122', 'root.seconds=-1'),
++        ('root.construction=999', 'root.construction=1'), ('root.master_construction=1', 'root.master_construction=-1'),
++        ('road.name.nickname="player"', 'road.name.nickname=""'),
++        ('guild.name.nickname="player"', 'guild.name.nickname=""'),
++        ('finish.name.nickname="player"', 'finish.name.nickname=""'),
++        ('civ.type=1', 'civ.type=0'), ('guild.type=0', 'guild.type=1'),
++        ('scr.entities[0]=91', 'scr.entities[0]=90'), ('page.mode=5', 'page.mode=6'),
++        ('world.history.events=vector(root,root)', 'world.history.events=vector(root,part)'),
++    ]:
++        run(bad)
++        assert render(route) == before, bad
++        run(restore)
++    for i, bad in [
++        (0, plain('В 23 году')), (1, (6, 168, 'Братство Богатства')), (3, (6, 90, 'Иной Империи')),
++        (4, plain('завершает строительство «Иная Дорога», связав')), (5, (4, 28, 'Схваткодав')),
++        (5, (1, 28, 'Схваткодав. В тот же год')), (6, plain('а также')),
++        (7, (1, 77, 'Империи Опаляет. Затем началось наводнение.')),
++    ]:
++        changed = route.copy()
++        changed[i] = bad
++        assert intro not in render(changed), (i, bad)
++    assert render(route).startswith(intro)
++    run('root.site2=11')
++    assert render(route, reset=False) == before
++    run('root.site2=77')
++    assert render(crossing).startswith(intro)
++    run('root.year=11')
++    assert intro not in render(crossing, reset=False)
++
++
++def identical_bridges():
++    run, render = scenario()
++    run("""twin={id=51,name=bridge.name,kind=2,getType=bridge.getType}
++           twin_event=built(2965,51,1)
++           world.history.events=vector(root,part,twin_event)
++           world.world_data.constructions.list=vector(road,bridge,twin)""")
++    # Two distinct structures on the same road, with exactly the same title.
++    # Both records must be visible and yield identical statements.
++    expected = intro + 'построила мост «Мост Эха». Он стал частью дороги «Стезя Животиков»' + ends
++    assert intro not in render(crossing)
++    assert render(crossing, repeat=2) == expected + ' ' + expected
++    assert intro not in render(crossing, repeat=3)
++    run('twin_event.construction=2')
++    assert intro not in render(crossing, repeat=2)
++    run('twin_event.construction=51;twin_event.id=2679')
++    assert intro not in render(crossing, repeat=2)
++    run('twin_event.id=2965;twin.kind=3')
++    assert intro not in render(crossing)
++    assert intro not in render(crossing, repeat=2)
++
++
++if __name__ == '__main__':
++    road()
++    underground()
++    linked_bridge()
++    capitalization()
++    long_history()
++    guards()
++    identical_bridges()
++    print('Legends roads OK')
+diff --git a/work/legend_fixture.py b/work/legend_fixture.py
+new file mode 100644
+--- /dev/null
++++ b/work/legend_fixture.py
+@@ -0,0 +1,43 @@
++"""Replay Legends word slots. Only DF's vectors and translation API are simulated."""
++from common import enc, dec
++from test_grammar import lua_init
++from test_legoffline import page_renderer
++
++
++lua, _, grammar, handlers = lua_init()
++process = page_renderer(lua)
++
++
++def fixture(setup):
++    lua.execute(enc("""
++        function vector(...)
++            local data={...}
++            local v={}
++            for i,k in ipairs(data) do v[i-1]=k end
++            return setmetatable(v,{__len=function() return #data end})
++        end
++        dfhack={translation={translateName=function(n,en) assert(not en) return n.value end}}
++    """))
++    lua.execute(enc(setup))
++    prepare = lua.eval(b"""function(c,fn,reset)
++        if reset then c.clear() c.step() end
++        return function(box) fn(box,c.page(scr,page)) end
++    end""")
++
++    def render(parts, repeat=1, reset=True):
++        lines = []
++        for i, (kind, ident, text) in enumerate(parts):
++            for token in text.split():
++                link = i if kind >= 0 else -1
++                lines.append(enc(f'0\t0\t{int(not lines)}\t0\t0\t{link}\t{kind}\t{ident}\t{token}'))
++        words = b'\n'.join([b'page'] + lines * repeat)
++        translated = process(words, prepare(grammar[b'chronicle'], handlers[b'translate'], reset))
++        output = translated.split(b'\n')[1:]
++        assert [x.split(b'\t', 8)[:8] for x in output] == [x.split(b'\t', 8)[:8] for x in lines * repeat]
++        return ' '.join(dec(x.split(b'\t', 8)[8]) for x in output if x.split(b'\t', 8)[8])
++
++    return lambda code: lua.execute(enc(code)), render
++
++
++def plain(text):
++    return -1, -1, text
+diff --git a/work/adaptation/roads.lua b/work/adaptation/roads.lua
+new file mode 100644
+--- /dev/null
++++ b/work/adaptation/roads.lua
+@@ -0,0 +1,134 @@
++-- A site and a civilisation each get a copy of the same construction
++-- record. Names are ordinary text. The four entity/site links stay put.
++return function(G)
++local R={}
++G.roads=R
++local index
++function R.clear()
++    index={}
++end
++local function key(stamp,builders,civ,a,b)
++    return table.concat({stamp,builders,civ,a,b},'/')
++end
++function R.record(e,i,dates)
++    if e.id<0 or e.site_civ<0 or e.civ<0 or e.civ==e.site_civ or e.construction<0
++       or e.site1<0 or e.site2<0 or e.site1==e.site2 or e.master_construction< -1
++       or e.master_construction==e.construction then return end
++    local stamp,date=dates(e)
++    if not stamp then return end
++    local k=key(stamp,e.site_civ,e.civ,e.site1,e.site2)
++    local bucket=index[k] or {roots={}}
++    index[k]=bucket
++    local fact={kind='road',event=e.id,slot=i,object=e.construction,master=e.master_construction,
++        year=e.year,seconds=e.seconds,date=date}
++    bucket[#bucket+1]=fact
++    if fact.master==-1 then
++        if bucket.roots[fact.object]==nil then bucket.roots[fact.object]=fact
++        else bucket.roots[fact.object]=false end
++    end
++end
++
++local function endpoint(w,link,tools,last)
++    if not tools.site_caption(link,last) then return end
++    local id=link.id
++    local site=tools.find(w.world_data.sites,id)
++    local name=tools.proper(site)
++    local origin=G.origin(site)
++    if name and origin then return name,origin:match('^[^ ]+ (.+)$') end
++end
++
++-- Do not infer the category from the first noun in a translated title.
++-- Recheck the event and both endpoints for the bridge and its parent.
++local function lookup(w,find,f,builders,civ,a,b)
++    local e=w.history.events[f.slot]
++    if not e or e.id~=f.event or df.history_event_type[e:getType()]~='CREATED_WORLD_CONSTRUCTION'
++        or e.year~=f.year or e.seconds~=f.seconds or e.construction~=f.object
++        or e.master_construction~=f.master or e.site_civ~=builders or e.civ~=civ or e.site1~=a or e.site2~=b then return end
++    local obj=find(w.world_data.constructions.list,f.object)
++    if obj then return G.entity_name(obj.name),df.world_construction_type[obj:getType()] end
++end
++local function phrase(f,bucket,name,parent,w,find,builders,civ,a,b)
++    if (f.master==-1)~=(parent==nil) then return end
++    local caption,kind=lookup(w,find,f,builders,civ,a,b)
++    if not caption or G.lower(caption)~=G.lower(name) then return end
++    if not parent then
++        if kind=='ROAD' then return 'проложила дорогу «'..caption..'»' end
++        if kind=='TUNNEL' then return 'проложила туннель «'..caption..'»' end
++        return false
++    end
++    local master=bucket.roots[f.master]
++    if not master or master.year~=f.year or master.seconds~=f.seconds then return false end
++    local title,category=lookup(w,find,master,builders,civ,a,b)
++    if not title then return false end
++    if G.lower(title)~=G.lower(parent) then return end
++    if kind=='BRIDGE' and category=='ROAD' then
++        return 'построила мост «'..caption..'». Он стал частью дороги «'..title..'»'
++    end
++    return false
++end
++local function description(p)
++    if p[3].raw=='of' then
++        local title=p[5].raw:match('^finished the construction of ([^%.]+) connecting$')
++        local stamp=p[1].new:match('^(.+) община$')
++        if not title or not stamp then return end
++        local part,parent=title:match('^(.-) as a part of (.+)$')
++        return stamp,part or title,parent,true
++    end
++    if p[3].new~='из' then return end
++    local name,parent=p[5].new:match('^заверша[ею]т строительство «([^«»]+)» %(([^()]+)%), связав$')
++    if not name then name=p[5].new:match('^заверша[ею]т строительство «([^«»]+)», связав$') end
++    if name then return p[1].new,name,parent,false end
++end
++local function resolve(p,page,w,tools)
++    if p[1].link>=0 or p[3].link>=0 or p[5].link>=0 or p[7].link>=0
++        or p[6].kind~=1 or p[8].kind~=1 or p[7].new~='и' then return end
++    local builders,civ,a,b=p[2].id,p[4].id,p[6].id,p[8].id
++    if not ((page.entity and (page.entity==builders or page.entity==civ))
++        or (page.site and (page.site==a or page.site==b))) then return end
++    local stamp,displayed,parent,long=description(p)
++    local bucket=stamp and index[key(stamp,builders,civ,a,b)]
++    if not bucket then return end
++    local find=tools.find
++    local team=find(w.entities.all,builders)
++    local host=find(w.entities.all,civ)
++    local who=team and team.type==1 and G.entity_name(team.name)
++    local sponsor=host and host.type==0 and G.entity_name(host.name)
++    if not who or not sponsor then return end
++    if long then
++        if who~=p[2].raw or sponsor~=p[4].raw then return end
++    elseif who~=p[2].new or G.inflect(G.lower(sponsor),2)~=G.lower(p[4].new) then return end
++    local first,from=endpoint(w,p[6],tools)
++    local last,to=endpoint(w,p[8],tools,true)
++    if not first or not last or not from or not to then return end
++    local fact,action
++    local events,objects={},{}
++    for _,candidate in ipairs(bucket) do
++        local verb=phrase(candidate,bucket,displayed,parent,w,find,builders,civ,a,b)
++        if verb==false then return end
++        if verb then
++            if fact and (fact.master~=candidate.master or action~=verb or fact.seconds~=candidate.seconds
++                or events[#events]>=candidate.event or objects[candidate.object]) then return end
++            events[#events+1]=candidate.event
++            objects[candidate.object]=true
++            fact,action=candidate,verb
++        end
++    end
++    if not fact then return end
++    local text={fact.date..' община','«'..who..'»','из цивилизации','«'..sponsor..'»',
++        action..' от '..from,first,'до '..to,last..'.'}
++    -- Some roads contain two distinct bridges with identical labels.
++    -- Chronicle will commit these together only if the page includes
++    -- exactly as many copies as the matching set in the history vector.
++    if #events>1 then
++        local ids=table.concat(events,'/')
++        page.road_sets=page.road_sets or {}
++        page.road_sets[ids]=page.road_sets[ids] or {kind='road',copies=#events}
++        fact=page.road_sets[ids]
++    end
++    return fact,text
++end
++function R.match(...)
++    local ok,fact,text=pcall(resolve,...)
++    if ok then return fact,text end
++end
++end
+diff --git a/work/test_civic_links.py b/work/test_civic_links.py
+new file mode 100644
+--- /dev/null
++++ b/work/test_civic_links.py
+@@ -0,0 +1,117 @@
++"""Follow actual words with DF's simulated mouse in the private Legends harness."""
++from argparse import ArgumentParser
++from collections import defaultdict
++from itertools import groupby
++import re
++
++from common import W, read
++from evidence import Evidence
++from leg_corpus import Page
++import screens
++
++
++# Pages from region20832 where the full event is visible without scrolling.
++SAMPLE = (
++    ('lex1p116', 4, 'по метанию'), ('lex1p1004', 10, 'забег'),
++    ('lex2p25', 5, 'обряд'), ('lex2p29', 2, 'рассказ о том, как'),
++    ('lex2p30', 20, 'проложила дорогу'), ('lex2p68', 17, 'построила мост'),
++    ('lex2p118', 18, 'шествие'), ('lex2p118', 19, 'выступление'),
++    ('lex2p127', 13, 'проложила туннель'),
++)
++SECTIONS = {0: 1, 1: 2, 6: 7}
++
++
++def position(name):
++    section, row = map(int, name[3:].split('p'))
++    return section, 6 if section == 7 else section, row
++
++
++def selected(reference):
++    assert re.fullmatch('[a-zA-Z0-9]+', reference)
++    folder = W / 'screens' / reference
++    indices = {}
++    for line in read(folder / 'civic.txt').split('\n'):
++        if line.startswith('I\t'):
++            _, section, pos, ident = line.split('\t')
++            indices[int(section), int(ident)] = f'lex{section}p{pos}'
++    for name, paragraph, marker in SAMPLE:
++        event = Page(folder / (name + '.txt')).paras[paragraph]
++        assert marker in event.text, (name, paragraph, marker)
++        for key, words in groupby(event.bag, key=lambda x: x[5:8]):
++            link, kind, ident = map(int, key)
++            if link < 0:
++                continue
++            target = indices[SECTIONS[kind], ident]
++            if target == name:
++                continue
++            assert any(len(w[8]) > 1 and int(w[1]) < 50 for w in words)
++            assert (folder / (target + '.txt')).is_file()
++            yield name, paragraph, event.text, link, kind, ident, target
++
++
++def plan_for(reference, counts, wide):
++    intro = screens.legend_plan(counts, pages={1: {0}}, wide=wide).split('tab 0')[0]
++    plan = intro.splitlines()
++    pages = defaultdict(set)
++    choices = list(selected(reference))
++    assert len(choices) == 24
++    # Open both lists while the home tab is still on the first strip of
++    # tabs. Following a link adds another tab and can move that strip.
++    for section in sorted({position(x[0])[0] for x in choices}, reverse=True):
++        plan += ['tab 0', 'wait 24', f'snap homeAt{section}',
++                 f'click {71 if wide else 55} {15 + 3*section}', 'wait 36', f'snap listL{section}']
++    for j, (name, _, _, link, _, _, target) in enumerate(choices, 1):
++        section, mode, row = position(name)
++        pos = max(0, min(row // 17 * 17, counts[section] - 17))
++        plan += [f'legpos {mode} {pos}', f'click 9 {13 + 3*(row-pos)}', 'wait 10']
++        if row not in pages[section]:
++            plan.append(f'legend {name} {mode} {row}')
++            pages[section].add(row)
++        _, dest_mode, dest_row = position(target)
++        plan += [f'legend source{j}', f'snap before{j}', f'legfollow {link}', 'wait 10',
++                 f'legend dest{j} {dest_mode} {dest_row}', f'snap after{j}']
++    return '\n'.join(plan + ['quit']), pages
++
++
++def check(reference, trial):
++    assert re.fullmatch('[a-zA-Z0-9]+', trial)
++    evidence = Evidence(trial)
++    screens.verify_overlay(evidence.path)
++    folder = W / 'screens' / reference
++    choices = list(selected(reference))
++    assert len(choices) == 24 and not evidence.errors
++    assert (folder / 'civic.txt').read_bytes() == (evidence.path / 'civic.txt').read_bytes()
++    visited = {row[0]: row[1:] for row in evidence.table('pages')}
++    widths, destinations = set(), set()
++    for j, (expected, actual) in enumerate(zip(choices, evidence.table('followed'), strict=True), 1):
++        name, paragraph, text, link, kind, ident, target = expected
++        idx, category, number, x, y = map(int, actual[:5])
++        word = actual[5]
++        assert (idx, category, number) == (link, kind, ident), (trial, j, expected, actual)
++        src = Page(evidence.path / f'source{j}.txt')
++        dst = Page(evidence.path / f'dest{j}.txt')
++        event = src.paras[paragraph]
++        assert event.text == text, (trial, name, j, event.text)
++        hits = [v for v in event.bag if int(v[5]) == idx and v[8] == word
++                and int(v[0]) + 3 == x and int(v[1]) + 9 == y]
++        assert len(hits) == 1, (trial, j, x, y, word)
++        width, _, before = evidence.snap('before' + str(j))
++        _, _, after = evidence.snap('after' + str(j))
++        widths.add(width)
++        assert before[y][x-1:x-1+len(word)] == word, (trial, j, word)
++        assert src.title == before[7].strip() == Page(folder / (name + '.txt')).title
++        assert dst.n and dst.title == after[7].strip() == Page(folder / (target + '.txt')).title
++        _, mode, row = position(target)
++        assert tuple(map(int, visited[f'dest{j}'][:4])) == (mode, row, mode, row), (trial, j, target)
++        destinations.add(target)
++    assert not evidence.errors and len(widths) == 1
++    print(trial, len(choices), 'clicks,', len(destinations), 'targets,', widths.pop(), 'columns')
++
++
++if __name__ == '__main__':
++    args = ArgumentParser(description=__doc__)
++    args.add_argument('reference')
++    args.add_argument('trials', nargs='+')
++    opts = args.parse_args()
++    for trial in opts.trials:
++        check(opts.reference, trial)
