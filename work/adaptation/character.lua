@@ -7,12 +7,86 @@ local keyP={'he','she','it'}
 local keyObj={'him','her','it'}
 local keyPos={'his','her','its'}
 local dict={}
+-- Old text boxes may already contain the native translation of one
+-- complete predicate. Resolve it through the same gendered rule as DF's
+-- original, including when a conflict follows it after a comma.
+local native_facets={
+    ['is немного сварливый']='is somewhat quarrelsome',
+    ['порой ворчит']='is somewhat quarrelsome',
+    ['часто действует с состраданием']='often acts with compassion',
+    ['из тех, кому заметно не хватает упорства']='has a noticeable lack of perseverance',
+    ['имеет чувство долга']='has a sense of duty',
+    ['не ищет острых ощущений']="doesn't seek out excitement",
+}
+-- Match complete value clauses, never isolated words like "семья" or
+-- "генерал". Several native translations contain commas of their own.
+local native_values={
+    ['высоко ценит преданность']='greatly prizes loyalty',
+    ['высоко ценит семью']='values family greatly',
+    ['считает дружбу одним из лучших аспектов жизни']='sees friendship as one of the finer things in life',
+    ['глубоко уважает артистов и их работу']='greatly respects artists and their works',
+    ['уважает честные поступки и игру по правилам']='respects fair-dealing and fair-play',
+    ['ценит сотрудничество']='values cooperation',
+    ['ценит военное мастерство']='values martial prowess',
+    ['values martial умения']='values martial prowess',
+    ['values независимость']='values independence',
+    ['ценит романтику']='values romance',
+    ['верит в высокий идеал правдивости']='believes that honesty is a high ideal',
+    ['глубоко уважает тех, кто упорно трудится на своей работе']='deeply respects those that work hard at their labors',
+    ['уважает торговлю']='respects commerce',
+    ['считает веселье и вечеринки достойным времяпрепровождением']='finds merrymaking and partying worthwhile activities',
+    ['считает, что обычно война лучше мира']='believes war is preferable to peace in general',
+    ['не любит природу']='has a deep dislike of the natural world',
+    ['презирает преданность']='disdains loyalty',
+    ['считает романтику неприятной']='finds romance distasteful',
+    ['считает тех, кто подавляет свои порывы, немного надменными']='finds those that deny their impulses somewhat stiff',
+    ['не любит сотрудничать']='dislikes cooperation',
+    ['ценит гармоничное существование']='values a harmonious existence',
+    ['считает стремление к знаниям очень важным']='views the pursuit of knowledge as deeply important',
+    ['очень не любит соперничество']='deeply dislikes competition',
+    ['считает дружбу обременительной']='finds friendship burdensome',
+    ['считает омерзительным само понятие жертвования собой ради других']='thinks that the entire concept of sacrifice for others is truly disgusting',
+    ['видит в тяжёлой работе пустую трату времени']='sees working hard as a foolish waste of time',
+    ['sees working hard as a foolish waste of время']='sees working hard as a foolish waste of time',
+    ['рассматривает стойкость перед лицом невзгод как тупое упрямство и ограниченность']='sees perseverance in the face of adversity as bull-headed and foolish',
+    ['не особенно беспокоится о войне или мире']="doesn't particularly care between war and peace",
+    ['считает самоанализ важным']='sees introspection as important',
+    ['ценит правдивость']='values honesty',
+    ['считает коварство и хитрость нечестными и довольно жалкими']='sees guile and cunning as indirect and somewhat worthless',
+    ['really respects those that take the time to освоить умение']='really respects those that take the time to master a skill',
+    ['values leisure время']='values leisure time',
+    ['values сотрудничество']='values cooperation',
+    ['values боевая доблесть']='values martial prowess',
+    ['values a harmonious существование']='values a harmonious existence',
+    ['respects коммерция']='respects commerce',
+    ['believes war is preferable to peace in генерал']='believes war is preferable to peace in general',
+    ['disdains верность']='disdains loyalty',
+    ['dislikes сотрудничество']='dislikes cooperation',
+    ['values семья']='values family',
+    ['finds maintaining decorum a silly, fumbling waste of время']='finds maintaining decorum a silly, fumbling waste of time',
+    ['prefers a шумный, bustling life to boring days without activity']='prefers a noisy, bustling life to boring days without activity',
+}
 local function add_rule(group,g,src,rus)
     local keys={p=keyP[g],pos=keyPos[g],obj=keyObj[g],refl='себя',X='craft'}
     local en=src:gsub('{([A-Za-z]+)}',keys)
     local ru=G.render(rus,g)
     local dst=dict[g][group]
     dst[en]=ru
+    if group=='value' then
+        if src:find('{X}ship',1,true) then
+            for _,word in ipairs({'craftsmanship','craftsdwarfship','ремесленникship','ремеслодварфship'}) do
+                dst[(en:gsub('craftship',word))]=ru
+            end
+        end
+    end
+    -- Mixed boxes can contain an already translated predicate beside an
+    -- English conjunction. Do not look up individual words inside it.
+    if group~='body' then dst[ru]=ru end
+    -- At the start of a wrapped line the game can omit the article.
+    -- Index only variants of complete, known statements.
+    if group=='value' or group=='facet' or group=='conflict' then
+        for i in en:gmatch('() the ') do dst[en:sub(1,i)..en:sub(i+5)]=ru end
+    end
     if src:find('{obj}',1,true) then dst[(src:gsub('{obj}','себя'):gsub('{([A-Za-z]+)}',keys))]=ru end
     if src:find('{refl}',1,true) then dst[(en:gsub('себя',keyObj[g]..'self'))]=ru end
 end
@@ -22,6 +96,8 @@ for g=1,3 do
         dict[g][k]={}
         for src,rus in pairs(D[k]) do add_rule(k,g,src,rus) end
     end
+    for mixed,source in pairs(native_facets) do dict[g].facet[mixed]=dict[g].facet[source] end
+    for mixed,source in pairs(native_values) do dict[g].value[mixed]=dict[g].value[source] end
 end
 local vindex={}
 for g=1,3 do
@@ -35,14 +111,18 @@ for g=1,3 do
     vindex[g]=ix
 end
 local function values(line,g)
-    local s=line:gsub('^[A-Za-z]+ personally ',''):gsub('^Like others in [a-z]+ culture, [a-z]+ ','')
-    if s==line then return end
-    local shared=line:match('^Like ')
+    local shared=line:match('^Like others in [a-z]+ culture, (.+)$')
+        or line:match('^Как и большинство соотечественников, (.+)$')
+    local s
+    if shared then
+        s=shared:match('^'..keyP[g]..' (.+)$') or shared:match('^'..me[g]..' (.+)$')
+    else
+        s=line:match('^'..G.cap(keyP[g])..' personally (.+)$')
+            or line:match('^'..G.cap(me[g])..' personally (.+)$')
+            or line:match('^Лично '..me[g]..' (.+)$')
+    end
+    if not s then return end
     local prefix=shared and ('Как и большинство соотечественников, '..me[g]) or ('Лично '..me[g])
-    s=s:gsub('[^ ,]+ship',function(w)
-        if w=='friendship' or w=='kinship' or w=='worship' or w=='leadership' then return w end
-        return 'craftship'
-    end)
     local out={}
     while #s>0 do
         local candidates=vindex[g][s:match('^([^ \t\r\n]+)')]
@@ -50,38 +130,37 @@ local function values(line,g)
         for _,k in ipairs(candidates or {}) do
             if s:sub(1,#k)==k then
                 local tail=s:sub(#k+1)
-                if tail=='' or tail:match('^, ') or tail:match('^ and ') then
+                if tail=='' or tail:match('^, ') or tail:match('^ and ') or tail:match('^ и ') then
                     out[#out+1]=dict[g].value[k]
-                    s=tail:gsub('^, ',''):gsub('^ ?and ','')
+                    s=tail:gsub('^, ',''):gsub('^ ?and ',''):gsub('^ ?и ','')
                     found=true
                     break
                 end
             end
         end
-        if not found then
-            local item,tail=s:match('^(.-), (.+)$')
-            if not item then item,tail=s:match('^(.-) and (.+)$') end
-            item=item or s
-            out[#out+1]=dict[g].value[item] or item
-            s=tail or ''
-        end
+        if not found then return line end
     end
     return G.values_prose(prefix,out)
 end
+local links={ [', and ']=', и ', [', though ']=', хотя ', [', although ']=', хотя ',
+    [', even though ']=', хотя ', [', хотя ']=', хотя ', [', и ']=', и ' }
+for sep,join in pairs(D.conj or {}) do links[sep]=join end
 local function personality(s,g)
+    if not s:find('[A-Za-z]') then return end
     local vals=values(s,g)
     if vals then return vals end
-    local en=s:gsub('^[A-Za-z]+ ','')
-    if en==s then return end
+    local en=s:match('^'..G.cap(keyP[g])..' (.+)$') or s:match('^'..G.cap(me[g])..' (.+)$')
+    if not en then return end
     local a=dict[g]
     local dream=en:match('^(.-), and this dream was realized$')
+        or en:match('^(.-), и '..P['p:gen'][g]..' мечта сбылась$')
     if dream and a.dream[dream] then
         local goal=a.dream[dream]:gsub('^мечтает ',G.render('{мечтал|мечтала|мечтало} ',g))
         return G.cap(me[g])..' '..goal..G.render(', и {его|её|его} мечта сбылась',g)
     end
     local ru=a.facet[en] or a.dream[en] or a.value[en]
     if not ru then
-        for sep,rs in pairs(D.conj or { [', and ']=', и ', [', though ']=', хотя ', [', although ']=', хотя ', [', even though ']=', хотя ' }) do
+        for sep,rs in pairs(links) do
             -- A facet can contain its own ", and ". Accept a boundary
             -- only when both the facet and its conflict are known.
             local i,j=en:find(sep,1,true)
@@ -101,12 +180,21 @@ local forms={
     ['среднего размера']='среднего роста',['тонкий']='худощавого телосложения', ['коренастый']='коренастого телосложения',
     ['крупный']='крупного телосложения', ['крошечный']='совсем крошечного роста',
 }
+local subject_gender={he=1,she=2,it=3}
 local function physical(s,g)
-    local a,b=s:match('^(.-), and [A-Za-z]+ (has .+)$')
-    if a and b then
+    local a,who,b=s:match('^(.-), and ([A-Za-z]+) (has .+)$')
+    if a then
+        local other=subject_gender[who]
+        if not other then return end
         local left=physical(a,g)
-        local right=physical(b,g)
-        if left and right then return left..' и '..right:gsub('^У [^ ]+ ','') end
+        local right=physical(b,other)
+        if not left or not right then return end
+        if g==other then return left..' и '..right:gsub('^У [^ ]+ ','') end
+        local owner,detail,noun=right:match('^(У [^ ]+) (.+) ([^ ]+)$')
+        if noun and left:match(' ([^ ]+)$')==noun and left:match('^У ') then
+            right=owner..' — '..detail
+        end
+        return left..', а '..G.uncap(right)
     end
     local k=s:match('^(.-) chin$')
     local chin=k and (D.chin[k] or D.chin[(k:gsub("a jutting","a prominent"))])
@@ -137,6 +225,48 @@ local colour_name={
     ['барвинковый']='цвета барвинка',['индиговый']='цвета индиго',['фуксиевый']='цвета фуксии',
 }
 local hair={['волосы']=true,['борода']=true,['усы']=true,['бакенбарды']=true,['шерсть']=true}
+-- The native dictionary can translate just the adjective in "somewhat
+-- narrow" or inflect a colour before we see it. Keep the whole modifier
+-- together so the part, not its owner, determines agreement.
+local shapes,adverbs={},{}
+for key,template in pairs(D.app) do
+    local degree=key:match('^([a-z]+) narrow$')
+    if degree then
+        local word=G.render(template,1,1):match('^([^ ]+) узкий$')
+        if word then adverbs[word]=degree end
+        adverbs[degree]=degree
+    end
+    -- «Высокий» and «выпуклый» each have two English descriptors.
+    -- Pick the contextual one in feature(), independent of table order.
+    if D.app['very '..key] and key~='high' and key~='protruding' then
+        for gender=1,4 do
+            local word=G.render(template,gender,gender)
+            if word then shapes[word]=key end
+        end
+    end
+end
+local function feature(phrase,b)
+    -- Some saved boxes contain the original descriptor. Match the entire
+    -- colour, including spaces, before looking for a degree or modifier.
+    phrase=(D.item_tint and D.item_tint[phrase]) or phrase
+    local iris=b=='глаза' and phrase:match('^(.-) irises$')
+    local detail=iris or phrase
+    local first,rest=detail:match('^([^ ]+) (.+)$')
+    local degree=adverbs[first]
+    local word=degree and rest or detail
+    local shape=shapes[word] or (D.app[word] and word)
+    if shape then
+        if shape=='tall' and b=='брови' then shape='high' end
+        if shape=='convex' and b=='глаза' then shape='protruding' end
+        local original=degree and degree..' '..shape or shape
+        if iris then
+            if D.app_have['have '..original..' irises'] then return original..' irises' end
+        elseif D.app[original] then return original end
+    end
+    local shade=G.adj[phrase]
+    if shade and (colour_name[shade[1]] or shade[1]=='коричневый') then return shade[1] end
+    return phrase
+end
 -- The same adjective can modify a noun or describe it after the verb.
 -- Keep other uses of flattened, crinkly, and splayed out unchanged.
 local ear_degree={
@@ -204,15 +334,31 @@ local function attr(phrase,b,g,pred)
     if phrase:match('thick lips$') then return (G.render(D.app[(phrase:gsub('thick lips','thick'))],g,g) or phrase):gsub('толстые','пухлые') end
     return phrase
 end
+-- DF's equipment slots already cover most body parts. The remaining
+-- features below are used in descriptions but have no equipment slot.
+local portrait_parts={
+    hair='волосы',['head hair']='волосы',beard='борода',sideburns='бакенбарды',
+    mustache='усы',moustache='усы',eyebrows='брови',eyebrow='бровь',
+    eyelashes='ресницы',eyelash='ресница',ears='уши',ear='ухо',lips='губы',
+    ['nose bridge']='переносица',['bridge of the nose']='переносица',
+    skin='кожа',fur='шерсть',scales='чешуя',cheeks='щёки',cheekbones='скулы',
+    chin='подбородок',face='лицо',forehead='лоб',
+}
+local portrait_gender={['ухо']=3,['щёки']=4,['скулы']=4,['подбородок']=1,['лицо']=3,['лоб']=1}
+local function part_name(text)
+    local name=portrait_parts[text] or (D.gear_limb and D.gear_limb[text]) or text
+    if D.bp[name] or G.gender[name] or portrait_gender[name] then return name end
+end
 local function findpart(lead)
-    if D.bp[lead] or G.gender[lead] then return '',lead end
+    local name=part_name(lead)
+    if name then return '',name end
     for i=1,#lead do
         if lead:sub(i,i)==' ' then
-            local k=lead:sub(i+1)
-            if D.bp[k] or G.gender[k] then return lead:sub(1,i-1),k end
+            local k=part_name(lead:sub(i+1))
+            if k then return lead:sub(1,i-1),k end
         end
     end
-    return '',lead
+    if not lead:find('[A-Za-z]') then return '',lead end
 end
 local function qualify(pre,b,g)
     local a,post={},{}
@@ -223,7 +369,7 @@ local function qualify(pre,b,g)
         local chosen,after
         for i=#text,1,-1 do
             if i==#text or text:sub(i+1,i+1)==' ' then
-                local p=text:sub(1,i)
+                local p=feature(text:sub(1,i),b)
                 -- A translated shade such as "цвета морской волны" is
                 -- one phrase. Its genitive never agrees with the eyes.
                 if D.app[p] or D.app_post[p] or G.adj[p] or colour_name[p] or p:match('^цвета [^A-Za-z]+$') then
@@ -285,7 +431,9 @@ local function appearance(s,g)
     end
     if not after then return end
     local pre,b=findpart(before)
-    local bg=G.gender[b] or (verb=='are' and 4 or 1)
+    if not b then return end
+    local bg=G.gender[b] or portrait_gender[b] or (verb=='are' and 4 or 1)
+    after=feature(after,b)
     if b=='зубы' and pre=='' and teeth[after] then return teeth[after] end
     local head,parts,position=qualify(pre,b,bg)
     local z=D.app_have[verb..' '..after]
@@ -298,28 +446,46 @@ local function appearance(s,g)
     if desc:find('thin irises',1,true) then desc='с узкой радужкой' end
     return describe_parts(parts,b,g,bg,after,desc) or G.cap(head)..' '..desc
 end
-local function sentences(text,g,fn)
+local native_owner={['Его']=1,['Её']=2,['Он']=1,['Она']=2,['Оно']=3,['он']=1,['она']=2,['оно']=3}
+local function sentences(text,sex,fn)
     local parts={}
+    local owners=fn==appearance and {}
+    local first,changed
     local a=text:gsub('\r',''):gsub('\n',' ')
     for raw,delim in (a..'~'):gmatch('(.-)([%.%!%?~]+)') do
         local s=G.clean(raw)
         if s~='' then
+            local word=s:match('^Лично ([^ ]+) ') or s:match('^Как и большинство соотечественников, ([^ ]+) ')
+                or s:match('^Like others in [a-z]+ culture, ([^ ]+) ') or s:match('^([^ ]+) ')
+            local g=native_owner[word] or G.detect(s,sex)
+            first=first or g
+            if first~=g then changed=true end
             local res=G.person_intro(s,g) or fn(s,g) or s
+            if owners and word==G.cap(keyPos[g]) and not res:find('[A-Za-z]') and not res:match('^У ') then
+                owners[#parts+1]=P['p:gen'][g]
+            end
             if res:find('[A-Za-z]') and G.onmiss then G.onmiss(s,res) end
             parts[#parts+1]=res..delim:gsub('~','')
         end
     end
-    return table.concat(parts,' ')
+    -- Combining hair, eyes or ears across people would give a single
+    -- character two descriptions. Keep explicit owners in this case.
+    if owners and changed then
+        for i,owner in pairs(owners) do
+            parts[i]=G.cap(owner)..' '..G.uncap(G.looks_prose(parts[i]))
+        end
+    end
+    return table.concat(parts,' '),changed
 end
 local function describe(text,sex)
-    local g=G.detect(text,sex)
-    local a=G.looks_prose(sentences(text,g,appearance))
+    if not text:find('[A-Za-z]') then return text end
+    local a,changed=sentences(text,sex,appearance)
+    if not changed then a=G.looks_prose(a) end
     return (a:gsub('%. Невысокое крепкое существо','.\n\nНевысокое крепкое существо'))
 end
 local function traits(text,sex)
-    local g=G.detect(text,sex)
-    local a=sentences(text,g,personality)
-    if a:find('Лично ',1,true) or a:find('Как и большинство ',1,true) then return a end
+    local a,changed=sentences(text,sex,personality)
+    if changed or a:find('Лично ',1,true) or a:find('Как и большинство ',1,true) then return a end
     return G.traits_prose(a)
 end
 G.sheet_traits=traits

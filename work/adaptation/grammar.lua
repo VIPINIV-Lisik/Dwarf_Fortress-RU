@@ -52,15 +52,69 @@ function G.spheres(s,inst)
     return out
 end
 function G.detect(s,sex)
-    if s:match('^She ') or s:match('^Her ') then return 2 end
-    if s:match('^He ') or s:match('^His ') then return 1 end
-    if s:match('^It ') or s:match('^Its ') then return 3 end
+    local subject=s:match('^Like others in [a-z]+ culture, ([a-z]+) ')
+    if subject=='she' or s:match('^She ') or s:match('^Her ') then return 2 end
+    if subject=='he' or s:match('^He ') or s:match('^His ') then return 1 end
+    if subject=='it' or s:match('^It ') or s:match('^Its ') then return 3 end
     return sex==0 and 2 or sex==1 and 1 or 3
+end
+-- Parse only complete actor, recipient and owner slots. The same English
+-- word may be an object ("help her") or a determiner ("her shield").
+local persons={
+    i={'я','меня','мне','меня','мной','мне'},we={'мы','нас','нам','нас','нами','нас'},
+    you={'вы','вас','вам','вас','вами','вас'},thou={'ты','тебя','тебе','тебя','тобой','тебе'},
+    he={'он','его','ему','его','им','нём'},she={'она','её','ей','её','ей','ней'},
+    it={'оно','его','ему','его','им','нём'},they={'они','их','им','их','ими','них'},
+    self={false,'себя','себе','себя','собой','себе'},
+    someone={'кто-то','кого-то','кому-то','кого-то','кем-то','ком-то'},
+    something={'что-то','чего-то','чему-то','что-то','чем-то','чём-то'},
+    everyone={'все','всех','всем','всех','всеми','всех'},
+}
+local aliases={me='i',us='we',him='he',her='she',them='they',thee='thou',ye='you',
+    somebody='someone',everybody='everyone',['вы']='you',['вас']='you',['вам']='you',
+    ['он']='he',['она']='she',['оно']='it',['они']='they',['мы']='we',['я']='i'}
+for _,word in ipairs({'myself','yourself','yourselves','himself','herself','itself','themselves','ourselves'}) do
+    aliases[word]='self'
+end
+function G.personal(raw,c,prep)
+    if not raw or #raw>12 then return end
+    local key=G.lower(raw)
+    key=aliases[key] or key
+    local forms=persons[key]
+    c=c or 1
+    if not forms or not forms[c] then return end
+    if prep and c>1 and c<6 and (key=='he' or key=='she' or key=='it' or key=='they') then
+        return 'н'..forms[c]
+    end
+    return forms[c]
+end
+local own={my='мо',your='ваш',our='наш',thy='тво',self='сво',his='его',her='её',its='его',their='их'}
+local own_end={
+    {{'й','его','ему','й','им','ём'},{'я','ей','ей','ю','ей','ей'},
+     {'ё','его','ему','ё','им','ём'},{'и','их','им','и','ими','их'}},
+    {{'','его','ему','','им','ем'},{'а','ей','ей','у','ей','ей'},
+     {'е','его','ему','е','им','ем'},{'и','их','им','и','ими','их'}},
+}
+-- Possessives here modify inanimate objects and anatomical parts.
+function G.possessive(owner,g,c)
+    local stem=own[owner]
+    if not stem or not g then return end
+    if owner=='his' or owner=='her' or owner=='its' or owner=='their' then return stem end
+    local series=(owner=='your' or owner=='our') and 2 or 1
+    return stem..own_end[series][g][c or 1]
 end
 local keys={m=1,f=2,n=3,p=4}
 local want={coin_action=true,coin_pose=true,coin_shape=true,item_tint=true,item_dye=true,stain_species=true,
     species_intro=true,species_brief=true,app=true,bp=true,facet=true,skill=true,value=true,mact=true,job=true,reason=true,shift=true,mind=true,pref=true,coll=true,chin=true,death=true,wound=true,body=true,conflict=true,has=true,cverb=true,cverb2=true,app_post=true,injury=true,when=true,whenl=true,feat=true,dream=true,app_have=true,mod=true,dispute=true,story=true,sph=true}
 want.num=true
+want.gear_wood=true
+want.fort_m,want.fort_f,want.fort_n,want.fort_p=true,true,true,true
+want.fort_activity=true
+want.snow_tile=true
+want.gear_solid=true
+want.gear_limb=true
+want.gear_fish=true
+want.gear_fish_many=true
 want.former_action=true
 want.buildru=true
 want.ordf=true
@@ -114,12 +168,77 @@ function G.load(path)
         if #inf==6 and not G.cases[inf[1]] then G.cases[inf[1]]=inf end
     end
     nouns:close()
+    -- Both the role in the unit record and the shorter caption from
+    -- reports can appear as a recipient. Add only known missing heads.
+    for _,role in ipairs({
+        'артист','бумажник','восковщик','глазуровщик','гончар','давильщик',
+        'диагност','добытчик','зашивальщик','инкрустатор','каменотёс','камнетёс',
+        'камнедел','коробейник','костоправ','красильщик','металлург','насосчик',
+        'переплётчик','плавильщик','поташник','холостильщик','щелочник',
+        'аббат','архидруид','архитектор','художник','супруг','посредник','командир',
+        'вожак','гражданин','декан','губернатор','переводчик','законник','музыкант',
+        'священник','архивариус','сержант','оратор','ученик',
+        'сын','племянник','кузен','внук',
+    }) do
+        G.cases[role]=G.cases[role] or {role,role..'а',role..'у',role..'а',role..'ом',role..'е'}
+    end
+    for _,role in ipairs({
+        'делопроизводитель','исполнитель','зашиватель','гость','предводитель',
+        'распорядитель','повелитель','обвинитель','представитель','житель',
+        'сенешаль','посетитель','писатель','носитель','родитель',
+    }) do
+        local stem=role:sub(1,-2)
+        G.cases[role]=G.cases[role] or {role,stem..'я',stem..'ю',stem..'я',stem..'ем',stem..'е'}
+    end
+    for _,role in ipairs({'аббатиса','супруга','предводительница','графиня','герцогиня',
+                           'глава','священнослужительница','жена','дедушка','бабушка','внучка','племянница'}) do
+        local stem=role:sub(1,-2)
+        local soft=role:sub(-1)=='я'
+        G.cases[role]=G.cases[role] or {role,stem..((soft or stem:find('[гкхжчшщ]$')) and 'и' or 'ы'),
+            stem..'е',stem..(soft and 'ю' or 'у'),stem..((soft or stem:sub(-1)=='ц') and 'ей' or 'ой'),stem..'е'}
+    end
+    for _,forms in ipairs({
+        {'мастер-вор','мастера-вора','мастеру-вору','мастера-вора','мастером-вором','мастере-воре'},
+        {'стригаль','стригаля','стригалю','стригаля','стригалём','стригале'},
+        {'управленец','управленца','управленцу','управленца','управленцем','управленце'},
+        {'осадный расчётчик','осадного расчётчика','осадному расчётчику','осадного расчётчика',
+         'осадным расчётчиком','осадном расчётчике'},
+        {'главарь','главаря','главарю','главаря','главарём','главаре'},
+        {'подмастерье','подмастерья','подмастерью','подмастерья','подмастерьем','подмастерье'},
+        {'связной','связного','связному','связного','связным','связном'},
+        {'ополчение','ополчения','ополчению','ополчение','ополчением','ополчении'},
+        {'жвалы','жвал','жвалам','жвалы','жвалами','жвалах'},
+        {'лоб','лба','лбу','лоб','лбом','лбе'},
+        {'дочь','дочери','дочери','дочь','дочерью','дочери'},
+    }) do
+        G.cases[forms[1]]=G.cases[forms[1]] or forms
+    end
     local mods=assert(io.open('df-ru/adaptation/modifiers.tsv','rb'))
     for l in mods:lines() do
         local inf=G.words(l:gsub('\r$',''),'\t')
         if #inf==7 then G.modifier[inf[2]]=inf end
     end
     mods:close()
+    -- Some full body labels in the game table only decline the first
+    -- adjective. Compose both sides from the same inanimate plural.
+    for noun,positions in pairs({
+        ['ступни']={'','передние','задние','первые','вторые','третьи','четвёртые','пятые'},
+        ['копыта']={'','передние','задние'},['клыки']={''},
+    }) do
+        for _,side in ipairs({'левые','правые'}) do
+            for _,position in ipairs(positions) do
+                local label=side..' '..(position~='' and position..' ' or '')..noun
+                local head,adj,part=G.cases[noun],G.modifier[side],G.modifier[position]
+                if G.cases[label] and head and adj and (part or position=='') then
+                    local forms={}
+                    for c=1,6 do
+                        forms[c]=adj[c+1]..' '..(part and part[c+1]..' ' or '')..head[c]
+                    end
+                    G.cases[label]=forms
+                end
+            end
+        end
+    end
     return G
 end
 function G.render(s,g,b)
@@ -200,15 +319,87 @@ local function same_case(word,z)
     return down[word:sub(1,1)] and G.cap(z) or z
 end
 G.source_caps=same_case
+-- DF puts wear on the outside of the quality marks. The two highest
+-- grades are bytes in the game font; neither is punctuation or a space.
+local marks='^([xX«{%+%*%-=\15\240]+)'
+-- In «во +флягу+» the marks do not affect pronunciation. A preceding
+-- possessive or material does: «в её флягу», «в железную флягу».
+function G.gear_preposition(p,name)
+    if p~='с' and p~='к' and p~='в' and p~='из' then return p end
+    local first=G.uncap((name:gsub(marks,'')):match('^[^ ]+') or '')
+    if p=='с' and (first=='мной' or first=='всеми' or first:find('^[сзшж][бвгджзклмнпрстфхцчшщ]')
+        or first:find('^щ') or first:find('^ль[вдн]')) then return 'со' end
+    if p=='к' and (first=='мне' or first=='всем' or first:find('^льв')) then return 'ко' end
+    if p=='в' and (first:find('^[вф][бвгджзклмнпрстфхцчшщ]') or first=='рту') then return 'во' end
+    if p=='из' and (first=='рта' or first=='ртов' or first=='льда' or first=='льна') then return 'изо' end
+    return p
+end
+function G.gear_marks(s)
+    local stack=s:match(' %[%d+%]$') or ''
+    local base=s:sub(1,#s-#stack)
+    local left=base:match(marks)
+    if left and #base>2*#left then
+        local right=left:reverse():gsub('«','»'):gsub('{','}')
+        if base:sub(-#right)==right then
+            -- In "+flask+ filled with +water+" the first pair closes
+            -- before the next opens. A single outer pair is also legal.
+            local stop=base:find(right..' ',#left+1,true)
+            local inner=stop and base:find(' '..left,#left+1,true)
+            if inner and stop<inner then return base,'','',stack end
+            return base:sub(#left+1,-#right-1),left,right,stack
+        end
+    end
+    return base,'','',stack
+end
+-- DF uses Latin x / X as *paired* wear marks. Only ignore matched
+-- wrappers around translated labels, never an English word or a name.
+function G.gear_latin(label)
+    if not label:find('[a-zA-Z]') then return false end
+    if label:find('[a-wyzA-WYZ]') then return true end
+    local rest=label:gsub('([xX]+)([^xX]+)([xX]+)',function(left,body,right)
+        if right==left:reverse() and body:find('[А-Яа-яЁё]') then return body end
+    end)
+    return rest:find('[xX]')~=nil
+end
+-- After a numeral, the direct cases use 1 пара / 2 пары / 5 пар.
+-- In the oblique cases the numeral and the noun share the same case.
+function G.pair_unit(n,c)
+    local last,teen=n%10,n%100>=11 and n%100<=14
+    if not teen and last==1 then return G.inflect('пара',c),2 end
+    if not c or c==1 or c==4 then
+        return not teen and last>=2 and last<=4 and 'пары' or 'пар',4
+    end
+    return G.inflect('пары',c),4
+end
 -- Leave material qualifiers ("из древесины дуба") as written. Decline the
 -- head and preceding attributive adjectives, including animate accusatives.
-function G.inflect(word,index)
+local function inflect(word,index,cases)
     if not word or index==1 or not index or index<1 or index>6 then return word end
-    local a=G.cases[word] or G.cases[G.uncap(word)]
+    local a=cases[word] or cases[G.uncap(word)]
     if a then return same_case(word,a[index] or word) end
+    if word:find(marks) then
+        local base,left,right,stack=G.gear_marks(word)
+        if left~='' and left~='«' and (left~='{' or cases~=G.cases) then
+            return left..inflect(base,index,cases)..right..stack
+        end
+        if cases~=G.cases then
+            -- A decorated container can be followed by unmarked contents.
+            left=word:match(marks)
+            right=left:reverse():gsub('«','»'):gsub('{','}')
+            local stop=word:find(right..' ',#left+1,true)
+            if stop and left~='«' then
+                return left..inflect(word:sub(#left+1,stop-1),index,cases)..word:sub(stop)
+            end
+        end
+    end
+    local count,unit,tail=word:match('^(%d+) (пар[аы]?)( .+)$')
+    if count and unit==G.pair_unit(tonumber(count),1) then
+        return count..' '..G.pair_unit(tonumber(count),index)..tail
+    end
     local special=G.modifier[G.lower(word)]
     if special then return same_case(word,special[index+1]) end
-    if not word:find(' ',1,true) or word:find('[a-zA-Z]') then return word end
+    if not word:find(' ',1,true) then return word end
+    if word:find('[a-zA-Z]') and (cases==G.cases or G.gear_latin(word)) then return word end
     local v=G.name_words(word)
     local mods={}
     for i=1,math.min(#v,6) do
@@ -216,7 +407,7 @@ function G.inflect(word,index)
         local modifier=G.modifier[G.lower(v[i])]
         for last=math.min(i+3,#v),i,-1 do
             local raw=table.concat(v,' ',i,last)
-            local noun=G.cases[G.uncap(raw)]
+            local noun=cases[G.uncap(raw)]
             if noun and not (modifier and i==last and last<#v and not v[last+1]:match('^[всуки]$') and v[last+1]~='из') then
                 local anim=noun[4]==noun[2] and noun[2]~=noun[1]
                 local out={}
@@ -234,6 +425,125 @@ function G.inflect(word,index)
         mods[j]=modifier
     end
     return word
+end
+function G.inflect(word,index)
+    return inflect(word,index,G.cases)
+end
+-- Object slots have extra nouns and inanimate readings of ambiguous
+-- terms. The ordinary creature and person dictionaries stay unchanged.
+local gear_cases=setmetatable({},{__index=G.cases})
+for _,row in ipairs({
+    'вилка вилки вилке вилку вилкой вилке',
+    'вилки вилок вилкам вилки вилками вилках',
+    'лестницы лестниц лестницам лестницы лестницами лестницах',
+    'скалка скалки скалке скалку скалкой скалке',
+    'скалки скалок скалкам скалки скалками скалках',
+    'страница страницы странице страницу страницей странице',
+    'страницы страниц страницам страницы страницами страницах',
+    'тарелка тарелки тарелке тарелку тарелкой тарелке',
+    'тарелки тарелок тарелкам тарелки тарелками тарелках',
+    'шарф шарфа шарфу шарф шарфом шарфе',
+    'шарфы шарфов шарфам шарфы шарфами шарфах',
+    'носки носков носкам носки носками носках',
+    'половник половника половнику половник половником половнике',
+    'половники половников половникам половники половниками половниках',
+    'моргенштерн моргенштерна моргенштерну моргенштерн моргенштерном моргенштерне',
+    'моргенштерны моргенштернов моргенштернам моргенштерны моргенштернами моргенштернах',
+    'гриф грифа грифу гриф грифом грифе',
+    'грифы грифов грифам грифы грифами грифах',
+    'вязанки вязанок вязанкам вязанки вязанками вязанках',
+    'моток мотка мотку моток мотком мотке',
+    'мотки мотков моткам мотки мотками мотках',
+    'отрез отреза отрезу отрез отрезом отрезе',
+    'отрезы отрезов отрезам отрезы отрезами отрезах',
+    'комплект комплекта комплекту комплект комплектом комплекте',
+    'комплекты комплектов комплектам комплекты комплектами комплектах',
+    'боб боба бобу боб бобом бобе',
+    'бобы бобов бобам бобы бобами бобах',
+    'кочан кочана кочану кочан кочаном кочане',
+    'кочаны кочанов кочанам кочаны кочанами кочанах',
+    'горошина горошины горошине горошину горошиной горошине',
+    'горошины горошин горошинам горошины горошинами горошинах',
+    'фасолина фасолины фасолине фасолину фасолиной фасолине',
+    'фасолины фасолин фасолинам фасолины фасолинами фасолинах',
+    'виноградина виноградины виноградине виноградину виноградиной виноградине',
+    'виноградины виноградин виноградинам виноградины виноградинами виноградинах',
+    'образец образца образцу образец образцом образце',
+    'образцы образцов образцам образцы образцами образцах',
+    'поташ поташа поташу поташ поташом поташе',
+    'щёлок щёлока щёлоку щёлок щёлоком щёлоке',
+    'стекло стекла стеклу стекло стеклом стекле',
+    'хрусталь хрусталя хрусталю хрусталь хрусталём хрустале',
+    'опал опала опалу опал опалом опале',
+    'талькохлорит талькохлорита талькохлориту талькохлорит талькохлоритом талькохлорите',
+    'нейзильбер нейзильбера нейзильберу нейзильбер нейзильбером нейзильбере',
+    'перламутр перламутра перламутру перламутр перламутром перламутре',
+    'зола золы золе золу золой золе',
+    'масса массы массе массу массой массе',
+    'бумажник бумажника бумажнику бумажник бумажником бумажнике',
+}) do
+    local forms=G.words(row,' ')
+    gear_cases[forms[1]]=forms
+end
+gear_cases['вдувные трубки']={'вдувные трубки','вдувных трубок','вдувным трубкам',
+    'вдувные трубки','вдувными трубками','вдувных трубках'}
+gear_cases['обручальное кольцо']={'обручальное кольцо','обручального кольца','обручальному кольцу',
+    'обручальное кольцо','обручальным кольцом','обручальном кольце'}
+gear_cases['обручальные кольца']={'обручальные кольца','обручальных колец','обручальным кольцам',
+    'обручальные кольца','обручальными кольцами','обручальных кольцах'}
+G.modifier['спальный']={'m','спальный','спального','спальному','спальный','спальным','спальном'}
+G.modifier['спальные']={'p','спальные','спальных','спальным','спальные','спальными','спальных'}
+G.modifier['стоячая']={'f','стоячая','стоячей','стоячей','стоячую','стоячей','стоячей'}
+G.modifier['священный']={'m','священный','священного','священному','священный','священным','священном'}
+G.modifier['святейший']={'m','святейший','святейшего','святейшему','святейший','святейшим','святейшем'}
+G.modifier['сводный']={'m','сводный','сводного','сводному','сводный','сводным','сводном'}
+G.modifier['сводная']={'f','сводная','сводной','сводной','сводную','сводной','сводной'}
+G.modifier['сводные']={'p','сводные','сводных','сводным','сводные','сводными','сводных'}
+G.modifier['собственный']={'m','собственный','собственного','собственному','собственный','собственным','собственном'}
+G.modifier['собственная']={'f','собственная','собственной','собственной','собственную','собственной','собственной'}
+G.modifier['собственное']={'n','собственное','собственного','собственному','собственное','собственным','собственном'}
+G.modifier['собственные']={'p','собственные','собственных','собственным','собственные','собственными','собственных'}
+G.modifier['рвотная']={'f','рвотная','рвотной','рвотной','рвотную','рвотной','рвотной'}
+G.modifier['древесная']={'f','древесная','древесной','древесной','древесную','древесной','древесной'}
+for _,stem in ipairs({'прессованн','очищенн'}) do
+    G.modifier[stem..'ый']={'m',stem..'ый',stem..'ого',stem..'ому',stem..'ый',stem..'ым',stem..'ом'}
+end
+for _,stem in ipairs({'горящ','кричащ','пульсирующ'}) do
+    G.modifier[stem..'ий']={'m',stem..'ий',stem..'его',stem..'ему',stem..'ий',stem..'им',stem..'ем'}
+end
+-- parts.tsv supplies singular forms and two plural cases. Supplement only
+-- missing forms, inside a component name, after music.lua has loaded.
+local component_cases
+local function music_cases()
+    local forms=setmetatable({},{__index=gear_cases})
+    for key,extra in pairs({
+        case={'кожуху','кожухам','кожухами','кожухах'},
+        bellows={'мехам','мехам','мехами','мехах'},
+        plectrum={'медиатору','медиаторам','медиаторами','медиаторах'},
+        blowpipe={'вдувной трубке','вдувным трубкам','вдувными трубками','вдувных трубках'},
+        bag={'воздушному мешку','воздушным мешкам','воздушными мешками','воздушных мешках'},
+        ['melody pipe']={'мелодической трубке','мелодическим трубкам','мелодическими трубками','мелодических трубках'},
+        head={'мембране','мембранам','мембранами','мембранах'},
+        bow={'смычку','смычкам','смычками','смычках'},
+        mallet={'колотушке','колотушкам','колотушками','колотушках'},
+        ['wind chest']={'воздушной камере','воздушным камерам','воздушными камерами','воздушных камерах'},
+        console={'пульту','пультам','пультами','пультах'},
+        pump={'насосу','насосам','насосами','насосах'},
+    }) do
+        local p=G.music_part(key)
+        if p then
+            forms[p.n]={p.n,p.gen,extra[1],p.acc,p.ins,p.pre}
+            forms[p.mp]={p.mp,p.mg,extra[2],p.mp,extra[3],extra[4]}
+        end
+    end
+    return forms
+end
+function G.gear_case(word,index)
+    if word and G.music_part and word:find(' для «',1,true) then
+        component_cases=component_cases or music_cases()
+        return inflect(word,index,component_cases)
+    end
+    return inflect(word,index,gear_cases)
 end
 function G.creature_form(name,index)
     if index==2 then

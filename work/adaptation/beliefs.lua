@@ -49,6 +49,12 @@ local function statement(s,id,level)
     elseif s:find('значение of ',1,true) or s:find('value of ',1,true) then i=1 end
     local contrary=s:find('(не ваши ценности)',1,true) or s:find('(not your values)',1,true)
         or s:find(warning,1,true)
+    -- The filtered menu can hand the already translated statement back
+    -- with the same numeric hint. Its explicit stance still takes priority.
+    local label=G.trim(contrary and s:sub(1,contrary-1) or s)
+    for stance=1,3 do
+        if label==rec[1+stance] then i=stance break end
+    end
     return rec[1+i]..(contrary and warning or ''),rec[1]..', '..action[i],rec[5]
 end
 G.belief=statement
