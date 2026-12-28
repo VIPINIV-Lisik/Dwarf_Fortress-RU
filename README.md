@@ -2,17 +2,17 @@
 
 Неофициальная локализация **Dwarf Fortress 53.18** для Windows x64, Steam, сборка **27449225**.
 
-**[Скачать DF-RU 1.1.0 для Windows](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.0/DF-RU-Steam.exe)** · [SHA-256](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.0/DF-RU-Steam.exe.sha256) · [Что изменилось](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.1.0) · [Все выпуски](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases)
+**[Скачать DF-RU 1.1.5 для Windows](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.5/DF-RU-Steam.exe)** · [SHA-256](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.5/DF-RU-Steam.exe.sha256) · [Что изменилось](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.1.5) · [Все выпуски](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases)
 
-В 1.1.0 генератор «Легенд» составляет русские фразы по событиям мира. В крепости уточнены условия заказов и причины отмены заданий. В приключениях переработаны создание героя и прицельный бой, а бестиарий переводит описания из старых сохранений при открытии записи.
+В **1.1.5** переработаны боевой журнал, диалоги, поручения и описание местности в приключениях. В крепости уточнены требования мастерских и причины отмены работ. В «Легендах» появились русские описания праздников, шествий, состязаний и строительства дорог. В меню и карточках жителей укорочены подписи, которые выходили за границы кнопок.
 
-[Крепость](docs/fortress-ui.md) · [Создание героя](docs/adventure-ui.md) · [Бой](docs/adventure-combat.md) · [Генератор «Легенд»](docs/legends-custody.md) · [Результаты испытаний](docs/verification.md)
+[Крепость](docs/fortress-ui.md) · [Создание героя](docs/adventure-ui.md) · [Бой](docs/adventure-combat.md) · [Генератор «Легенд»](generator/README.md) · [Результаты испытаний](docs/verification.md)
 
 ![Окно установки русского перевода](docs/launcher.png)
 
 ## Установка
 
-1. Закройте Dwarf Fortress. Войдите в GitHub под учётной записью с доступом к репозиторию и скачайте **DF-RU-Steam.exe** со [страницы выпуска](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.1.0).
+1. Закройте Dwarf Fortress. Войдите в GitHub под учётной записью с доступом к репозиторию и скачайте **DF-RU-Steam.exe** со [страницы выпуска](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.1.5).
 2. Запустите лаунчер. Он найдёт установку по библиотекам Steam. Если нужен другой путь, нажмите **Выбрать…** и укажите `Dwarf Fortress.exe`.
 3. Нажмите **Установить перевод** или **Обновить перевод**, проверьте путь и подтвердите действие. Всё необходимое входит в EXE. Снимать предыдущую версию вручную не нужно.
 4. Нажмите **Играть через Steam** или запустите Dwarf Fortress из библиотеки. Используйте графический режим.
@@ -29,6 +29,8 @@
 - Если вы пользовались прежней переносной сборкой, её миры лежат в её собственной папке `Game/save`. Этот установщик не переносит и не удаляет такие миры.
 
 ## Для разработчиков
+
+В выпуск также вошли изменения промежуточных сборок. В [1.1.1](docs/adventure-items.md) обновили описания вещей, в [1.1.2](docs/fortress-life.md) доработали перевод крепости, в [1.1.3](docs/adventure-winter.md) уточнили названия предметов и описание снега. Материалы 1.1.4 и дополнения к ним перечислены в [отчёте о проверке](docs/verification.md).
 
 Сборка из клона репозитория выполняется без скачивания зависимостей. Нужны Windows x64 с .NET Framework 4.8 и Python 3.10 или новее.
 
@@ -47,6 +49,7 @@ python launcher/build.py --preview
 | [work/adaptation](work/adaptation) | Грамматика, адаптация описаний, «Легенд», диалогов и интерфейса |
 | [work/testplans](work/testplans) | Сценарии проверок отдельных игровых экранов |
 | [work/adaptation/chronicle.lua](work/adaptation/chronicle.lua) | Генератор русских фраз по записям мира, включённый в языковой пакет |
+| [generator](generator) | Примеры, проверки и исходные патчи для праздников, строительства и вымышленных имён |
 | [work/staging/generator](work/staging/generator) | Архив раннего эксперимента с текстами событий |
 
 Выпуск лаунчера уже содержит готовый языковой пакет. Инструкция по обновлению его содержимого приведена в [документации сборки](docs/build.md). Личные данные, дистрибутив игры, контрольные миры, игровые сохранения и журналы в репозиторий не входят.
