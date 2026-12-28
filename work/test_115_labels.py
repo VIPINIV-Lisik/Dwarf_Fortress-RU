@@ -42,25 +42,38 @@ def check():
         if n in (4, 5, 16, 17, 18, 19, 22, 25, 27):
             if n != 25:
                 assert caption == old, (n, 'shared key', caption)
-            line = enc(caption).ljust(w - x).rjust(w)
+            original = enc(caption).ljust(w - x).rjust(w)
+            lines = {y: original}
+            tab = n in (16, 17, 18, 19)
+            if tab:
+                lines[y + 1] = original
 
             def text(col, at, length):
-                return line[col:col + length] if at == y else b' ' * length
+                return lines[at][col:col + length] if at in lines else b' ' * length
 
             def paint(col, at, before, value, *style):
-                nonlocal line
-                assert at == y and text(col, at, len(before)) == before
+                assert at in lines and text(col, at, len(before)) == before
+                if tab:
+                    assert style == (None, None, b'top' if at == y else b'bottom')
+                line = lines[at]
                 value = value.ljust(len(before))
-                line = line[:col] + value + line[col + len(value):]
+                lines[at] = line[:col] + value + line[col + len(value):]
 
             tr[b'compact_labels'](b'dwarfmode/Default', w, h, text, paint)
-            assert line.strip() == enc(caption)
+            assert all(line == original for line in lines.values())
             if n == 27:
                 tr[b'plate_labels'](plate, None, w, h, text, paint)
             elif n == 25:
                 tr[b'haul_draw'](stop, enc(focus), w, h, text, paint)
             else:
                 tr[b'compact_labels'](enc(focus), w, h, text, paint)
+            line = lines[y]
+            if tab:
+                assert line == lines[y + 1], (n, size, 'tab halves differ')
+            if n == 22:
+                lines[y] = original
+                tr[b'compact_labels'](b'dwarfmode/ViewSheets/UNIT/Labor', w, h, text, paint)
+                assert lines[y] == line, (n, size, 'idle header differs')
             caption = dec(line).strip()
             pos = len(line) - len(line.lstrip())
             assert pos == int(trial), (n, size, pos, trial)

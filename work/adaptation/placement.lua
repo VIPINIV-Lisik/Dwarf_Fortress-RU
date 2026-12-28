@@ -390,21 +390,30 @@ local function compact_labels(scr,w,h,text,paint)
         replace(38,11,'Готово',' ОК')
         replace(38,13,'Готово',' ОК')
     elseif focus('dwarfmode/ViewSheets/UNIT',scr) then
-        replace(w-76,15,'Здоровье','Здор.')
-        if focus('dwarfmode/ViewSheets/UNIT/Personality',scr) then
-            replace(w-61,17,'Потребности','Нужды')
-        elseif focus('dwarfmode/ViewSheets/UNIT/Thoughts',scr) then
-            replace(w-77,17,'Воспоминания','Память')
-        elseif focus('dwarfmode/ViewSheets/UNIT/Labor',scr) then
-            replace(w-56,17,'Рабочие животные','Животные')
-        elseif focus('dwarfmode/ViewSheets/UNIT/Overview',scr) then
-            -- The portrait can hide the first two letters of the idle status.
-            local start=text(w-87,9,14):find('Без задания',1,true)
-            if start then
-                local x=w-88+start
-                local left=math.max(w-84,x+2)
-                paint(x,9,'Без задания',string.rep(' ',left-x)..'Нет дел')
+        -- Graphic tabs draw the same caption twice, one half per row.
+        local function tab(x,y,old,new)
+            if text(x,y,#old)~=old then return end
+            if text(x,y+1,#old)==old then
+                paint(x,y,old,new,nil,nil,'top')
+                paint(x,y+1,old,new,nil,nil,'bottom')
+            else
+                paint(x,y,old,new)
             end
+        end
+        tab(w-76,15,'Здоровье','Здор.')
+        if focus('dwarfmode/ViewSheets/UNIT/Personality',scr) then
+            tab(w-61,17,'Потребности','Нужды')
+        elseif focus('dwarfmode/ViewSheets/UNIT/Thoughts',scr) then
+            tab(w-77,17,'Воспоминания','Память')
+        elseif focus('dwarfmode/ViewSheets/UNIT/Labor',scr) then
+            tab(w-56,17,'Рабочие животные','Животные')
+        end
+        -- All unit sheets share this header. The portrait covers its left edge.
+        local start=text(w-87,9,14):find('Без задания',1,true)
+        if start then
+            local x=w-88+start
+            local left=math.max(w-84,x+2)
+            paint(x,9,'Без задания',string.rep(' ',left-x)..'Нет дел')
         end
     end
 end

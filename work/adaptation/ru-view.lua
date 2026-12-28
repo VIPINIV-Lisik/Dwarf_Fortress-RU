@@ -14,12 +14,18 @@ local function text(x,y,n)
     end
     return table.concat(data)
 end
-local function paint(x,y,old,val,style_x,style_y)
+local function paint(x,y,old,val,style_x,style_y,half)
     if not val or val==old or val=='' then return end
     local p=screen.readTile(style_y and style_x or x,style_y or y,false)
     if not p then return end
     if #val<#old then val=val..string.rep(' ',#old-#val) end
-    screen.paintString({fg=p.fg,bg=p.bg,bold=p.bold},x,y,val,false)
+    local pen={fg=p.fg,bg=p.bg,bold=p.bold}
+    if half then
+        pen.keep_lower=true
+        pen.top_of_text=half=='top'
+        pen.bottom_of_text=half=='bottom'
+    end
+    screen.paintString(pen,x,y,val,false)
 end
 local tags={[0]='Сущ. в ед. числе',[1]='Сущ. во мн. числе',[2]='Прилагательное',[3]='Префикс',
             [4]='Глагол',[5]='Глагол, 3-е лицо',[6]='Прошедшее время',[7]='Причастие прош. вр.',[8]='Название действия'}
