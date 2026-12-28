@@ -8,8 +8,32 @@ def records(name):
     return [line.split('\t') for line in path.read_text('utf8').splitlines()[1:]]
 
 
+def check_tab_paint(lua):
+    source = (BUILD / 'hack/scripts/ru-view.lua').read_bytes()
+    start = source.index(b'local function paint(')
+    end = source.index(b'\nend', start) + len(b'\nend')
+    # DFHack paintString loses the graphic tab and both half-height flags.
+    # Exercise the actual renderer with a different tile in each column.
+    lua.execute(b"""
+        local cells = {}
+        local screen = {
+            readTile=function(x,y) return {fg=7, bg=0, tile=y*100+x} end,
+            paintTile=function(p,x,y,ch)
+                assert(p.tile==y*100+x and p.write_to_lower)
+                assert(p.top_of_text==(y==15) and p.bottom_of_text==(y==16))
+                cells[y]=(cells[y] or '')..string.char(ch)
+            end,
+        }
+    """ + source[start:end] + b"""
+        paint(20,15,'abcdefgh','short',nil,nil,'top')
+        paint(20,16,'abcdefgh','short',nil,nil,'bottom')
+        assert(cells[15]=='short   ' and cells[16]==cells[15])
+    """)
+
+
 def check():
     lua, _, _, tr = lua_init()
+    check_tab_paint(lua)
     lua.execute(b"""
         dfhack={gui={matchFocusString=function(key,scr)
             for part in scr:gmatch('[^|]+') do

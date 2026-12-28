@@ -19,13 +19,20 @@ local function paint(x,y,old,val,style_x,style_y,half)
     local p=screen.readTile(style_y and style_x or x,style_y or y,false)
     if not p then return end
     if #val<#old then val=val..string.rep(' ',#old-#val) end
-    local pen={fg=p.fg,bg=p.bg,bold=p.bold}
     if half then
-        pen.keep_lower=true
-        pen.top_of_text=half=='top'
-        pen.bottom_of_text=half=='bottom'
+        -- paintString discards the tab sprite and its half-height text flags.
+        -- Preserve the native tile at each position, including the end caps.
+        for i=1,#val do
+            local cell=screen.readTile(x+i-1,y,false)
+            if cell then
+                screen.paintTile({fg=cell.fg,bg=cell.bg,bold=cell.bold,tile=cell.tile,
+                    write_to_lower=true,top_of_text=half=='top',bottom_of_text=half=='bottom'},
+                    x+i-1,y,val:byte(i))
+            end
+        end
+        return
     end
-    screen.paintString(pen,x,y,val,false)
+    screen.paintString({fg=p.fg,bg=p.bg,bold=p.bold},x,y,val,false)
 end
 local tags={[0]='Сущ. в ед. числе',[1]='Сущ. во мн. числе',[2]='Прилагательное',[3]='Префикс',
             [4]='Глагол',[5]='Глагол, 3-е лицо',[6]='Прошедшее время',[7]='Причастие прош. вр.',[8]='Название действия'}
