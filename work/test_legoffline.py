@@ -1,3 +1,4 @@
+from history_rows import glob_pages, page_file
 from leg_corpus import *
 from test_grammar import lua_init
 def page_renderer(L):
@@ -30,10 +31,10 @@ def page_renderer(L):
 def check(trial,plain=None):
     L,m,g,t=lua_init()
     process=page_renderer(L)
-    for f in (W/'screens'/trial).glob('lex*p*.txt'):
+    for f in glob_pages(W/'screens'/trial):
         z=W/'screens'/('offline_'+trial)/f.name
         z.parent.mkdir(exist_ok=True,parents=True)
-        z.write_bytes(process(f.read_bytes().replace(b'\r',b''),t[b'translate']))
+        z.write_bytes(process(page_file(f).read_bytes().replace(b'\r',b''),t[b'translate']))
     verify('offline_'+trial,plain or trial)
 if __name__=='__main__':check(*sys.argv[1:])
 

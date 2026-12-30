@@ -2,6 +2,23 @@
 -- Source reports stay intact for links, event logic and saved history.
 return function(G)
 local full,rules={},{}
+-- X can be the name of a stolen object, a pet or a group. Apart from
+-- leading subjects, accept only the complete families in which X names
+-- a person in the nominative (including after a dash).
+local individual={
+    ['is to blame!']=true, ['has arrived.']=true, ['is visiting.']=true,
+    ['has been spotted sneaking around!']=true, ['has been missing for a week.']=true,
+    ['has been elected {A}.']=true, ['has been murdered by {A}!']=true,
+    ['has been drained of blood by {A}!']=true,
+}
+local function person_slot(src,dst)
+    if not dst:find('{X}',1,true) then return false end
+    if dst:sub(1,4)=='{X} ' or src=='The army is commanded by {X}.' then return true end
+    if src:find('^After a polite discussion with .-, {X} has ') then return true end
+    local tail=src:match('^{X} (.+)$') or src:match('^The {X} (.+)$')
+    return tail and (individual[tail] or tail:find('^has been found dead[,.]')
+        or tail:find('^has been found, starved to death[.!]$'))
+end
 local f=assert(io.open('df-ru/adaptation/reports.tsv','rb'))
 for line in f:lines() do
     local source,translation=line:gsub('\r$',''):match('^([^\t]+)\t(.+)$')
@@ -19,7 +36,8 @@ for line in f:lines() do
             for literal in source:gmatch('[A-Za-z][A-Za-z ]+[A-Za-z]') do
                 if #literal>#anchor then anchor=literal end
             end
-            family[#family+1]={pat='^'..pattern..'$',word=anchor,dst=translation,keys=slots,len=#source}
+            family[#family+1]={pat='^'..pattern..'$',word=anchor,dst=translation,keys=slots,len=#source,
+                person=person_slot(source,translation)}
             rules[final]=family
         else
             full[source]=translation
@@ -118,6 +136,10 @@ end
 
 local function translate(input)
     if not input then return end
+    if G.journey_intro and (input:find('^Жители поселения ') or input:find('^The citizens of ')) then
+        local intro=G.journey_intro(input)
+        if intro then return intro end
+    end
     if not input:find('[A-Za-z]') then
         if input:find(') было завершено',1,true) then return G.fortress_report(G.clean(input)) end
         if G.combat and G.combat_preview(input) then
@@ -192,7 +214,10 @@ local function translate(input)
                 if #vals==#rule.keys then
                     local map={}
                     for i,k in ipairs(rule.keys) do map[k]=vals[i] end
+                    local subject=rule.person and map.X and G.conversation_descriptor
+                        and G.conversation_descriptor(map.X,1)
                     local ru=rule.dst:gsub('{([A-Z]):?([a-z]*)}',function(k,form)
+                        if subject and k=='X' and form=='' then return subject end
                         return map[k] and convert(map[k],form,k) or nil
                     end)
                     return G.cap(ru)

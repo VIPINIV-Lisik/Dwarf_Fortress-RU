@@ -1,5 +1,9 @@
 # Проверка лаунчера DF-RU
 
+## Выпуск 1.2.0
+
+[Изменения, целевые разрешения и результаты проверок](release-1.2.0.md) · [Установщик](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.2.0/DF-RU-Steam.exe)
+
 ## Выпуск 1.1.5
 
 28 декабря 2026 года. Dwarf Fortress 53.18 для Windows x64, Steam 27449225. [Описание выпуска](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.1.5) · [Установщик](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.5/DF-RU-Steam.exe) · [Контрольная сумма](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.5/DF-RU-Steam.exe.sha256)

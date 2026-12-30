@@ -1,5 +1,6 @@
 """Tools for a reversible localization edit. English lookup keys retain original bytes."""
 from pathlib import Path
+from history_rows import page_file
 import collections, sys, re, json, os, hashlib, csv, io, shutil, itertools, zipfile
 W = Path(__file__).resolve().parent
 sys.path.insert(0,str(W/'deps'))
@@ -30,13 +31,13 @@ def enc(s):
     if dec(b)!=s:raise ValueError('bad encoding')
     return b
 def read(p):
-    return dec(p.read_bytes()).replace('\r\n','\n')
+    return dec(page_file(p).read_bytes()).replace('\r\n','\n')
 def rows(name,root=BASE):
     return [l.split('\t') for l in read(root/'df-ru'/(name+'.txt')).splitlines()]
 def plain(s):
     return re.sub(r'\[/?[A-Z]+[:\w#+*-]*\]|\{[^{}]*\}', '', s)
 def digest(p):
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    return hashlib.sha256(page_file(p).read_bytes()).hexdigest()
 def write(p,s):
     p.parent.mkdir(parents=True,exist_ok=True)
     p.write_bytes(s.encode('utf8'))

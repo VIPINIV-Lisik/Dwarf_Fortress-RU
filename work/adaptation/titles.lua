@@ -175,7 +175,7 @@ end
 local literary,topics=G.literature(nouns,names,stems,adjs,unit)
 -- Titles can arrive whole from written_content or in pieces after the game
 -- has translated individual words. Resolve both to one reviewed title.
-local reviewed,topic_forms,instrumentals={},{},{}
+local reviewed,topic_forms,instrumentals,accusatives={},{},{},{}
 for k,v in pairs(topics) do
     local label=G.cap(v[1])
     names[k]=label
@@ -184,6 +184,7 @@ for k,v in pairs(topics) do
     nouns[no_article(k)]=n
     nouns[label]=n
     topic_forms[v[1]]=v
+    accusatives[v[4]]=true
     instrumentals[v[5]]=true
     reviewed[label]=label
 end
@@ -232,6 +233,13 @@ local function title(s)
     local original=s
     s=no_article(s)
     if reviewed[s] then return reviewed[s] end
+    if s=='Целый мир: Мензурка' then return 'Целый мир '..topics.Beaker[2] end
+    local give=original:match('^Дайте мне (.+)$')
+    if give then
+        if accusatives[give] then return s end
+        local forms=topics[give:gsub('^[Tt]he ','')] or topic_forms[give] or topic_forms[G.uncap(give)]
+        if forms then return 'Дайте мне '..forms[4] end
+    end
     if s:find('Oil of Vitriol',1,true) then
         local n,_,gen=unit('Oil of Vitriol')
         if s=='Книга. Oil of Vitriol' then return 'Книга о купоросном масле' end

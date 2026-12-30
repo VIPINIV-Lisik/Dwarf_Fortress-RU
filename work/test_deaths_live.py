@@ -4,6 +4,7 @@ English UI verbs identify the event independently of the Russian predicate.
 The preserved older capture supplies only the original role, animal case
 and weapon inscription. Names, places and dates come from separate records.
 """
+from history_rows import glob_pages
 from test_places_live import captions,TRIALS,load,source_date,dates,pieces,name_case,FORMS,title
 from test_duels_live import species
 from leg_corpus import *
@@ -103,7 +104,7 @@ def check(n,trial):
         prefix=(role[1].replace('спутницой ','спутницей ')+' ') if role else ''
         if case==2 and prefix=='вывернутой женщина ':prefix='вывернутой женщины '
         return prefix+name_case(name,sex=='0',{1:8,2:7,4:1}[case]),int(sex=='0')
-    for f in src.glob('lex[12579]p*.txt'):
+    for f in glob_pages(src, 'lex[12579]p*.txt'):
         if f.stem not in headers:continue
         targets=[(i,k) for i,p in enumerate(Page(f).paras) if (k:=identify(p))]
         if not targets:continue

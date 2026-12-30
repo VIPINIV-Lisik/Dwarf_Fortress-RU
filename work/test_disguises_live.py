@@ -1,4 +1,5 @@
 """Verify every alias in a Legends capture against event IDs and the old displayed first names."""
+from history_rows import open_rows, page_file
 from collections import Counter, defaultdict
 import itertools
 import re
@@ -73,12 +74,12 @@ def check(world,trial,partial=False):
     by_id=defaultdict(set)
     problems=[]
     page=None
-    with (REP/reference/'all.tsv').open(encoding='utf8') as f:
+    with open_rows(REP/reference) as f:
         for line in f:
             pg,pos,old,en,_=line.rstrip('\n').split('\t',4)
             names=SPOKEN.findall(en)
             if not names:continue
-            if partial and not (folder/(pg+'.txt')).is_file():continue
+            if partial and not page_file(folder/(pg+'.txt')).is_file():continue
             if pg!=page:
                 prev,after=Page(base/reference/(pg+'.txt')),Page(folder/(pg+'.txt'))
                 assert len(prev.paras)==len(after.paras) and prev.slots==after.slots

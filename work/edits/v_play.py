@@ -13,6 +13,10 @@ def apply(t):
         ('Tired', 'Усталость'), ('Over-exerted', 'Перенапряжение'),
         ('Exhausted', 'Изнеможение'), ('Stunned', 'Оглушение'),
         ('Sluggish', 'Вялость'), ('Drowsy', 'Сонливость'),
+        # Match the coloured status labels for every sex. The lower-case
+        # adjectives used in fragments of sentences have separate keys.
+        ('Hungry', 'Голод'), ('Dehydrated', 'Обезвоживание'),
+        ('Very drowsy', 'Сильная сонливость'),
         ('Partially paralyzed', 'Частичный паралич'),
         ('Unconscious', 'Без сознания'), ('Webbed', 'В паутине'),
         # A unit with a local bruise can still have this overall status.

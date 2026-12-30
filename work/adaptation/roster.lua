@@ -191,9 +191,8 @@ local function ties(v,w,h,text,paint)
             if old~='' and name and (old==raw or G.lower(raw):find(G.lower(old:gsub('%.%.%.$','')),1,true)==1) then
                 if not more then paint(x,y,old,name)
                 elseif y+2<h-4 and G.trim(text(x,y+2,38))=='' then
-                    local pen=dfhack.screen.readTile(x,y,false)
                     paint(x,y,old,name)
-                    dfhack.screen.paintString({fg=pen.fg,bg=pen.bg,bold=pen.bold},x,y+2,more,false)
+                    paint(x,y+2,'',more,x,y)
                 end
             end
         end
@@ -422,7 +421,8 @@ local function draw(mi,scr,w,h,text,paint)
         if not name or not G.lower(tail):find('^%(руч') then return false end
         local kind,adj,dom=animal(name)
         if not kind then return false end
-        local a=dfhack.screen.readTile(x+#name+2,y,false)
+        local marker=x+#name+2
+        local a=dfhack.screen.readTile(marker,y,false)
         if not a or (a.ch~=11 and a.ch~=12) then return false end
         local val=G.cap(kind)..' '..string.char(a.ch)..' ('..adj..')'
         if #val>limit then return false end
@@ -432,10 +432,10 @@ local function draw(mi,scr,w,h,text,paint)
         if status=='Требуется пастбище' then s2=s2..'. Нужно пастбище'
         elseif status~='' then return false end
         if #s2>limit-1 then return false end
+        -- An empty second line takes its colour from the original sex marker.
+        if status=='' then paint(x+1,y+1,'',s2,marker,y)
+        else paint(x+1,y+1,status,s2) end
         paint(x,y,old,val)
-        -- The empty second line has no text colour, so use the name's pen.
-        local b=status=='' and a or dfhack.screen.readTile(x+1,y+1,false)
-        dfhack.screen.paintString({fg=b.fg,bg=b.bg,bold=b.bold},x+1,y+1,s2,false)
         if livestock and text(50,y,12)=='Одомашненные' then
             paint(50,y,'Одомашненные',G.cap(dom))
         end
@@ -466,9 +466,8 @@ local function draw(mi,scr,w,h,text,paint)
                 end
                 if #full<=limit then paint(x,y,original,full) return end
                 if y+1<h and G.trim(text(x,y+1,limit))=='' then
-                    local pen=dfhack.screen.readTile(x,y,false)
                     paint(x,y,original,prefix:sub(1,-3))
-                    dfhack.screen.paintString({fg=pen.fg,bg=pen.bg,bold=pen.bold},x,y+1,G.cap(role),false)
+                    paint(x,y+1,'',G.cap(role),x,y)
                     return
                 end
             end

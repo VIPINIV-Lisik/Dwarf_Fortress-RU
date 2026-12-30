@@ -1,4 +1,5 @@
 """Compare captions against full site lists by ID, even when native names repeat."""
+from history_rows import glob_pages, page_file
 from test_subjects import *
 
 # Each probe ran on the same saved world as the reference, not its new generation.
@@ -19,11 +20,11 @@ def check(cases):
         ui={x[1]:x[2] for x in data if x[0]=='ui'}
         source=W/'screens'/trial
         assert 'test finished' in read(source/'status.txt')
-        assert len(ui)==len(list(source.glob('lex2p*.txt')))>0,trial
+        assert len(ui)==len(list(glob_pages(source, 'lex2p*.txt')))>0,trial
         counts=collections.Counter(x[2] for x in sites.values())
         for index,id in ui.items():
             raw=sites[id]
-            with (source/f'lex2p{index}.txt').open('rb') as f:header=dec(f.readline().strip())
+            with page_file(source/f'lex2p{index}.txt').open('rb') as f:header=dec(f.readline().strip())
             match=re.fullmatch(r'(.+?), ["«](.+)["»], (.+)',header)
             if not match:
                 unknown.append((trial,index,header,raw[:4]))
@@ -37,10 +38,10 @@ def check(cases):
                 mismatches.append((trial,index,id,raw[3],raw[9],match[2],translated))
         area={r[1]:r for r in data if r[0]=='region'}
         positions={r[1]:r[2] for r in data if r[0]=='map'}
-        assert len(positions)==len(list(source.glob('lex5p*.txt')))>0,trial
+        assert len(positions)==len(list(glob_pages(source, 'lex5p*.txt')))>0,trial
         for index,id in positions.items():
             raw=area[id]
-            with (source/f'lex5p{index}.txt').open('rb') as f:header=dec(f.readline().strip())
+            with page_file(source/f'lex5p{index}.txt').open('rb') as f:header=dec(f.readline().strip())
             match=re.fullmatch(r'(.+?), ["«](.+)["»]',header)
             assert match and raw[2].lower()==match[1].lower(),(trial,id,raw,header)
             regions+=1

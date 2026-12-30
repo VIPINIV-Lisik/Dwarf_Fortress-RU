@@ -1,6 +1,6 @@
 """Inflect English-world terms only at build time. No Python in the game."""
 import re
-from common import enc, dec, to_tsv
+from common import W, enc, dec, to_tsv
 from beast_forms import cases, morph
 from omegat_project import pairs
 
@@ -84,8 +84,19 @@ def site_forms(text):
     return result
 
 
+# Ambiguous noun heads, e.g. яма/ям, or fixed multiword terms the automatic
+# analyser cannot resolve. Use the complete title, never individual words.
+TOPIC_FORMS = {}
+for line in (W/'edits/topic_forms.tsv').read_text('utf8').splitlines():
+    *forms, gender = line.split('\t')
+    assert len(forms) == 6 and gender in ('m','f','n','p') and forms[0] not in TOPIC_FORMS
+    TOPIC_FORMS[forms[0]] = forms, gender
+
+
 def topic_entry(text):
     """Inflect each head in a title, leaving dependent genitives in place."""
+    if text.lower() in TOPIC_FORMS:
+        return TOPIC_FORMS[text.lower()]
     if ' и ' in text:
         groups=[topic_forms(x) for x in text.split(' и ')]
         return [' и '.join(row) for row in zip(*groups,strict=True)],'p'

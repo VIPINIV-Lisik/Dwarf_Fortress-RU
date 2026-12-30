@@ -1,9 +1,10 @@
 from survey import *
+from history_rows import glob_pages
 from leg_corpus import Page
 def index(n,world,base):
  props,obs,ev,get=load(n)
  table={l[2]:l[3] for l in get('properties') if l[:2]==['ui','hf']}
- keys=sorted((W/'screens'/base).glob('lex1p*.txt'))
+ keys=sorted(glob_pages(W/'screens'/base, 'lex1p*.txt'))
  assert len(keys)==len(table)
  count=0
  with (HERE/f'rows{n}.tsv').open('w',encoding='utf8') as out:

@@ -1,5 +1,64 @@
 from test_venues import fixture
 from test_grammar import *
+def wrapped_rows():
+    lua,_,_,tr=lua_init()
+    probe=lua.eval(enc("""function(draw,w,h)
+        local lines,calls={},{}
+        local function seed(x,y,s) lines[y]=string.rep(' ',x)..s end
+        local function text(x,y,n) return ((lines[y] or '')..string.rep(' ',w)):sub(x+1,x+n) end
+        local function paint(x,y,old,val,sx,sy)
+            if y==14 and sy==13 then assert(not calls[13],'sex marker already replaced') end
+            calls[y]={x,val,sx or x,sy or y}
+        end
+        local function expect(x,y,val,sx,sy)
+            local c=assert(calls[y],'missing row '..y)
+            assert(c[1]==x and c[2]==val and c[3]==(sx or x) and c[4]==(sy or y),'bad row '..y)
+        end
+        local mi={help={},location_details={},info={open=true},view_sheets={}}
+        local marker=11+#'Ничья собака'+2
+        local sex=11
+        df={unit={find=function() end},profession={[1]='WOODWORKER'}}
+        dfhack={gui={matchFocusString=function(key,s) return s==key or s:sub(1,#key+1)==key..'/' end},
+            job={getWorker=function() return {custom_profession='',profession=1} end},
+            screen={readTile=function(x,y) return {ch=x==marker and y==13 and sex or 32} end,
+                    paintString=function() error('unsafe roster paintString') end}}
+        for _,status in ipairs({'','Требуется пастбище','Занято'}) do
+            calls={}
+            seed(11,13,'Ничья собака,   (ручная)')
+            seed(12,14,status)
+            draw(mi,'dwarfmode/Info/CREATURES',w,h,text,paint)
+            if status=='Занято' then assert(not calls[14])
+            else
+                expect(11,13,'Собака '..string.char(sex)..' (ручная)')
+                if status=='' then expect(12,14,'Без хозяина',marker,13)
+                else expect(12,14,'Без хозяина. Нужно пастбище') end
+                sex=12
+            end
+        end
+        mi.info.jobs={scroll_position_cri_job=0,cri_job={[0]={jb=1},true}}
+        seed(57,9,'Ниш Асдугузол, Мастер по д...')
+        draw(mi,'dwarfmode/Info/JOBS',w,h,text,paint)
+        expect(57,9,'Ниш Асдугузол')
+        expect(57,10,'Мастер по дереву',57,9)
+        calls={}
+        seed(57,10,'Занято')
+        draw(mi,'dwarfmode/Info/JOBS',w,h,text,paint)
+        assert(not calls[10])
+        local x,name=w-89,'Урист Серебряноостровский'
+        local raw=name..', Мастер по дереву'
+        mi.view_sheets={open=true,active_id=-1,scroll_position_relations=0,
+            rel_name={[0]={value=raw},true},rel_unid={},rel_hf={}}
+        seed(x,18,raw:sub(1,36)..'...')
+        draw(mi,'dwarfmode/ViewSheets/UNIT/Relations',w,h,text,paint)
+        expect(x,18,name)
+        expect(x,20,'Мастер по дереву',x,18)
+        calls={}
+        seed(x,20,'Занято')
+        draw(mi,'dwarfmode/ViewSheets/UNIT/Relations',w,h,text,paint)
+        assert(not calls[18] and not calls[20])
+    end"""))
+    for w,h in ((192,67),(182,68)):probe(tr[b'roster_draw'],w,h)
+    print('Roster continuation lines and colour sources passed at 192x67 and 182x68')
 def symbols(doc):
     return {int(l.split('\t')[0]):[int(s) for s in l.split('\t')[1:] if s in ('11','12')] for l in doc.splitlines()}
 def run(folder):
@@ -52,4 +111,5 @@ def run(folder):
     assert 'Маршрут 1' in view('rsCartChoice')[6]
     print(folder,'20 animal rows, 26 sex symbols, 7 citizens/3 lists, titles, assignments, 3 counts, route selection')
 if __name__=='__main__':
+    wrapped_rows()
     for s in sys.argv[1:]:run(s)

@@ -15,7 +15,7 @@ CASES = [
     ('Pickup equipment', 'железо кирка', 'нужна железная кирка'),
     ('Store item in stockpile', 'сталь слиток', 'нужен стальной слиток'),
     ('Store item in stockpile', '3 bars of pig iron', 'нужно 3 чугунных слитка'),
-    ('Store item in stockpile', 'nickel silver bars', 'нужны мельхиоровые слитки'),
+    ('Store item in stockpile', 'nickel silver bars', 'нужны нейзильберовые слитки'),
     ('Store item in stockpile', 'rose gold bar', 'нужен слиток из розового золота'),
     ('Make wooden barrel', 'ash logs', 'нужны брёвна из ясеня'),
     ('Make potash from ash', 'ash', 'нужна зола'),
@@ -68,6 +68,7 @@ def check():
         assert len(out) <= 119, (len(out), out)
     for item, wanted in [
         ('steel bars', 'нужны стальные слитки'), ('salt', 'нужна соль'),
+        ('мельхиор слитки', 'нужны мельхиоровые слитки'),
         ('3 стальных слитка', 'нужно 3 стальных слитка'), ('ash', 'нужна зола'),
         ('железо слитки', 'нужны железные слитки'), ('wooden bucket', 'нужно деревянное ведро'),
         ('plant fiber cloth', 'нужна ткань из растительных волокон'),

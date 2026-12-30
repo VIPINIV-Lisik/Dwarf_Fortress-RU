@@ -47,16 +47,16 @@ def examples():
         ('cook','5 blueberries','Нужно 5 ягод голубики'),
         ('cook','5 raspberries','Нужно 5 ягод малины'),
         ('cook','12 strawberries','Нужно 12 ягод клубники'),
-        ('crop','2 onion plants','Нужно 2 растения лука'),
+        ('crop','2 onion plants','Нужно 2 растения репчатого лука'),
         ('cook','5 onions','Нужно 5 луковиц'),
-        ('cook','5 onion leaves','Нужно 5 листьев лука'),
+        ('cook','5 onion leaves','Нужно 5 листьев репчатого лука'),
         ('cook','3 grapes','Нужно 3 виноградины'),
         ('cook','1 cashew','Нужен 1 орех кешью'),
         ('cook','3 cabbages','Нужно 3 кочана капусты'),
         ('seed','11 peas','Нужно 11 горошин'),
         ('seed','1 chickpea','Нужна 1 горошина нута'),
         ('seed','2 lentils','Нужно 2 зерна чечевицы'),
-        ('seed','3 red beans','Нужно 3 боба красной фасоли'),
+        ('seed','3 red beans','Нужно 3 боба фасоли адзуки'),
     ]:
         who,act,person,action=jobs[job]
         yield (f'Урист, {who} cancels {act}: Needs {src}.',
@@ -87,6 +87,7 @@ def sources(trial):
 
 def check(trials):
     from test_botany import plant_names
+    from raw120_fixtures import crop_capture
     _,_,G,tr=lua_init()
     def apply(func,text):
         return dec(tr[func](enc(text)) or b'')
@@ -116,7 +117,10 @@ def check(trials):
     units={src:unit for _,kind,src,unit in natural if kind=='natural_unit'}
     gram={(a,b):k[-1] for _,k,a,b in natural if k!='natural_unit'}
     assert len(gram)==839 and set(gram)==set(data.values())
-    assert len(units)==154 and len(natural)==len(gram)+len(units)
+    assert len(units)==152 and len(natural)==len(gram)+len(units)
+    for label in ('bambara groundnut','bambara groundnuts'):
+        assert label not in units
+    assert units['bambara groundnut plant']==units['bambara groundnut plants']=='растение'
     terms=dict(s.split('\t') for s in read(BUILD/'df-ru/adaptation/names-en.tsv').splitlines())
     assert 'stp' not in terms and not units.keys()-terms.keys()
     for word in units:
@@ -140,11 +144,11 @@ def check(trials):
             check_view(trial)
             continue
         en,ru=trial.split(':')
-        old,new=sources(en),sources(ru)
-        assert old.keys()==new.keys() and new==data
+        old,recorded=sources(en),sources(ru)
+        assert old.keys()==recorded.keys() and recorded==crop_capture(ru,data)
         labels={}
         for key,(a,b) in old.items():
-            x,y=new[key]
+            x,y=data[key]
             if b=='STP':
                 assert key.startswith('IS_GEM/')
                 b=a+'s'

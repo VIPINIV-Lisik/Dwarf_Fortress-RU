@@ -1,4 +1,5 @@
 """Check translated epithets and personal names against the world's name records."""
+from history_rows import glob_pages
 from leg_corpus import *
 from test_bonds_live import PROBES
 from test_relations_live import pieces
@@ -47,7 +48,7 @@ def check(n,trial):
         intro=name+(' по прозвищу «'+title+'»' if title else '')+' — '
         if not first.text.startswith(intro):errors.append(('intro',tag,intro,first.text[:150]))
     assert tuple(count[k] for k in ('epithets','families','deities'))==EXPECTED[n],count
-    for src in old.glob('lex[1256789]p*.txt'):
+    for src in glob_pages(old, 'lex[1256789]p*.txt'):
         # Skip pages that do not mention a candidate even once.
         before=Page(src)
         if not any(key in cast for p in before.paras for kind,key in p.links if kind=='0'):continue

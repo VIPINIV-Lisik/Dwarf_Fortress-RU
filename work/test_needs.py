@@ -43,6 +43,12 @@ def sentence(src,parts):
 
 def offline(parts):
     examples = {
+        'He is not distracted after being unable to practice a craft.':
+            'Нет возможности заниматься ремеслом, но ему это не мешает.',
+        'She is level-headed after staying occupied.':
+            'После того как удалось занять себя делом, она мыслит ясно.',
+        'He is untroubled after acquiring something.':
+            'После приобретения новой вещи он спокоен.',
         'She is not distracted after being unable to argue.':
             'Не доводится спорить, но ей это не мешает.',
         'He is unfocused after a lack of trouble-making.':
@@ -78,8 +84,22 @@ def offline(parts):
             assert not re.search('[a-zA-Z{}|]',ru)
     print('Needs: 31 unfulfilled, 31 fulfilled, 7 summaries, 7 levels,',len(labels),'different phrases')
 
+def captured_needs(trial,parts):
+    # These four captures predate the edits to three need descriptions.
+    # Keep the generated table intact for offline checks and fresh captures.
+    if trial not in ('resCardFull1','resCardFull2','resCardAllFocus3','resCardAllFocus4'):
+        return parts
+    return {**parts,
+        'needlack':{**parts['needlack'],
+            'after being unable to practice a craft':'Ремесло пришлось отложить'},
+        'needplus':{**parts['needplus'],
+            'after staying occupied':'Пока есть чем заняться,',
+            'after acquiring something':'Обзаведясь новой вещью,'}}
+
+
 def check(trial,parts):
     t=Evidence(trial)
+    parts=captured_needs(trial,parts)
     ok,stats=t.expect,t.stats
     meta={r[0]:r[2:] for r in t.table('sheetLog') if r[1]=='P'}
     residents=set()

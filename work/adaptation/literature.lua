@@ -19,6 +19,9 @@ for l in f:lines() do
     short[G.cap(x[1])]=x
 end
 f:close()
+-- A partially rendered caption can supply the Russian subject inside an
+-- English frame. Inflect the subject using the reviewed topic forms.
+short['Мерная рейка']=topics['Surveying Staff']
 
 local rules={}
 for en,entry in pairs(G.terms.titles) do
@@ -32,6 +35,8 @@ table.sort(rules,function(a,b)
     return #a.english>#b.english
 end)
 local function fill(ru,word)
+    if word=='всему' then ru=ru:gsub(' к {1}',' ко {1}') end
+    if word:find('^с[рч]') or word:find('^щ') then ru=ru:gsub(' с {1}',' со {1}') end
     if word:find('^[аоиуэАОИУЭ]') then
         ru=ru:gsub('^О {1}','Об {1}'):gsub(' о {1}',' об {1}')
     end
@@ -62,6 +67,39 @@ function G.literature(nouns,names,stems,adjs,unit)
         if form~=value or (n==4 and not value:match('[ая]$')) then return form end
         if n==2 then return G.gen(value) end
     end
+    local persons={Author=true,Boss=true,Poor=true,['Those in Need']=true}
+    local instruments={Staff=true,Flask=true,Beaker=true,Beakers=true,Lever=true,Crucible=true,
+        ['Surveying Staff']=true,['Mechanical Compass']=true}
+    local celestial={Moon=true,Stars=true,['Star Charts']=true,['Trade Maps']=true}
+    local remedies={['Herbal Remedies']=true,['Animal Remedies']=true}
+    local journeys={Beliefs=true,Dissection=true,Surveying=true,Classification=true,['Diseases of Animals']=true,
+        ['Evaporation and Condensation']=true,['Foraging Behavior']=true,['Food Chain']=true}
+    -- Match a known topic only. Places and personal names keep the original frame.
+    local function topic_title(frame,key)
+        local entry=topics[key]
+        if not entry then return end
+        local person,tool=persons[key],instruments[key]
+        local object=person or tool or celestial[key] or remedies[key]
+        if frame=='Foundations of {1}' and object then
+            return fill('Основные сведения о {1}',entry[6])
+        elseif (frame=='An Introduction to {1}' or frame=='Introduction to {1}') and object then
+            return fill('Знакомство с {1}',entry[5])
+        elseif frame=='The Journey into {1}' and (object or journeys[key]) then
+            return fill('Путешествие в мир {1}',entry[2])
+        elseif frame=='Commentary on {1}' and tool then
+            return fill('Заметки о {1}',entry[6])
+        elseif frame=="The Wizard's Guide to {1}" and tool then
+            return fill('Руководство чародея. Всё о {1}',entry[6])
+        elseif frame=='A Course on {1}' and person then
+            return fill('Учебный курс о {1}',entry[6])
+        elseif frame=='{1}: A Brief Introduction' and object then
+            return fill('Кратко о {1}',entry[6])
+        elseif frame=='Uncanny {1}' and (key=='Star Charts' or key=='Trade Maps') then
+            return fill('Загадочные {1}',entry[1])
+        elseif frame=='Secret {1}' and key=='Trade Maps' then
+            return fill('Тайные {1}',entry[1])
+        end
+    end
     local function translate(s)
         local plain=strip(s):gsub('^An? ','')
         if topics[plain] then return G.cap(topics[plain][1]) end
@@ -74,6 +112,8 @@ function G.literature(nouns,names,stems,adjs,unit)
             local a,b=#r.pre,#r.post
             if #plain>a+b and plain:sub(1,a)==r.pre and (b==0 or plain:sub(-b)==r.post) then
                 local raw=plain:sub(a+1,#plain-b)
+                local specific=topic_title(r.english,strip(raw))
+                if specific then return specific end
                 local value,gender=subject(raw,r.number,r.target:find('^Подвёл ли нас '))
                 if value then
                     local target=r.target

@@ -27,6 +27,20 @@ def check_levels(t):
         attrs.add((sex, attr, int(level)))
     t.expect(len(data) == len(attrs) == 208, 'attribute coverage', len(data), len(attrs))
     terms = {r[2]: r[3] for r in rows('phrases', BUILD) if r[:2] == ['D', 'mind']}
+    if t.path.name in ('resCardAtt5','resCardAtt6'):
+        # The two original screen recordings must keep their actual
+        # captions, wrapping and colour spans. test_merge_people covers
+        # the edited phrases for the same positions in the new build.
+        terms.update({
+            'absolutely no feel for music at all': 'начисто {лишён|лишена|лишено} музыкального слуха',
+            'an astounding feel for the position of {pos} own body': 'ощущает малейшее движение своего тела',
+            'a very good sense of the position of {pos} own body': 'очень хорошо чувствует своё тело',
+            'a good kinesthetic sense': 'точно чувствует движения своего тела',
+            'an ability to read emotions fairly well': 'верно распознаёт чужие эмоции',
+            'a great feel for social relationships': 'отлично разбирается в людях',
+            'a good feel for social relationships': 'хорошо разбирается в людях',
+            'a poor ability to manage or understand social relationships': 'с трудом ладит с окружающими',
+        })
     seen = set()
     for tag, kind, *info in t.table('sheetLog'):
         if kind != 'P':

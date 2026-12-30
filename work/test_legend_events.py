@@ -1,4 +1,5 @@
 """Replay the same Legends resolver with zero-based world vectors and actual UI rows."""
+from history_rows import page_file
 from test_grammar import lua_init
 from test_legoffline import page_renderer
 from common import *
@@ -1374,7 +1375,7 @@ def unit():
         end
     end""")
     process=page_renderer(lua)
-    source=(W/'screens/tryWorldBook13/lex1p412.txt').read_bytes().replace(b'\r',b'')
+    source=page_file(W/'screens/tryWorldBook13/lex1p412.txt').read_bytes().replace(b'\r',b'')
     rows=source.split(b'\n')
     sel=[k for k,x in enumerate(rows) if len(x.split(b'\t'))==9 and x.split(b'\t')[5]==b'20']
     assert sel
@@ -1389,7 +1390,7 @@ def unit():
         assert [x.split(b'\t')[:8] for x in out.splitlines()]==[x.split(b'\t')[:8] for x in words.splitlines()]
         return ' '.join(dec(x.split(b'\t')[8]) for x in out.split(b'\n')[1:] if x.split(b'\t')[8])
     assert resolve()==expected,resolve()
-    site=(W/'screens/tryWorldBook13/lex2p39.txt').read_bytes().replace(b'\r',b'')
+    site=page_file(W/'screens/tryWorldBook13/lex2p39.txt').read_bytes().replace(b'\r',b'')
     expected_work='В конце весны 24-го года Миструм Кандошал написала сочинение «Ветер предрекает» в селении Киксиосплек.'
     assert expected_work in resolve(source)
     lua.execute(enc("""page.header='Миструм Кандошал, "Миструм Ученосиренова", (ж.) человек'"""))
@@ -1537,14 +1538,39 @@ def unit():
         labels=[(-1,-1,f'В {year} году'),(0,first,'Тикес Зекдуэдин'),(-1,-1,'и'),
                 (0,412,'Миструм Ученосиренова'),(-1,-1,verb)]
         return render_labels(labels)
+    # The same visible surname ending translates to different cases in
+    # the widow and travel events. Check both biographies and both link IDs.
+    lua.execute(enc("""who.name.value='миструм кандоша'
+        page.header='Миструм Кандоша, "Миструм Ученосиренова", (ж.) человек'"""))
+    actor=(0,307,'Тикес Зекдуэдин')
+    other=(0,412,'Миструм Ученосиреновой')
+    for own in (6,7):
+        lua.execute(f'page.index={own}'.encode())
+        for stamp in ('В 21 году','Ранним летом 21 года','В незапамятные времена'):
+            row=[(-1,-1,stamp+' после смерти'),other,actor,(-1,-1,'овдовевает.')]
+            assert render_labels(row)==stamp+' после смерти Миструм Кандоши Тикес Зекдуэдин овдовевает.'
+            for verb,surname in [('овдовевает после смерти','Кандоши'),
+                                 ('начинает путешествовать вместе с','Кандошей'),
+                                 ('прекращает совместное путешествие с','Кандошей')]:
+                row=[(-1,-1,stamp),actor,(-1,-1,verb),(0,412,other[2]+'.')]
+                assert render_labels(row)==stamp+' Тикес Зекдуэдин '+verb+' Миструм '+surname+'.'
+        assert render_labels([(-1,-1,'В другой истории'),other]).endswith(other[2])
+    lua.execute(enc("who.name.value='миструм кандошал';page.header=nil"))
+    lovers={'влюбляются друг в друга.':'влюбились друг в друга.','заводят роман.':'завели роман.'}
     for own in [6,7]:
-        assert union_text('влюбляются друг в друга.',own)=='В 21-м году Тикес Зекдуэдин и Миструм Кандошал влюбились друг в друга.'
+        for verb,past in lovers.items():
+            assert union_text(verb,own)=='В 21-м году Тикес Зекдуэдин и Миструм Кандошал '+past
         assert union_text('расстаются.',own).endswith('Миструм Кандошал расстались.')
+    assert not union_text('заводят роман.',own=0).startswith('В 21-м')
+    assert not union_text('заводят роман.',first=7).startswith('В 21-м')
+    assert not union_text('заводят роман.',year=22).startswith('В 22-м')
+    assert not union_text('заводят роман. По слухам.').startswith('В 21-м')
     assert not union_text('расстаются.',own=0).startswith('В 21-м')
     assert not union_text('расстаются.',first=7).startswith('В 21-м')
     assert not union_text('расстаются.',year=22).startswith('В 22-м')
     lua.execute(b'bond.next_element=3')
-    assert not union_text('влюбляются друг в друга.').startswith('В 21-м')
+    for verb in lovers:
+        assert not union_text(verb).startswith('В 21-м')
     assert union_text('расстаются.').startswith('В 21-м')
     lua.execute(b'bond.next_element=1;bond.relationship[0]=0')
     assert union_text('ещё детьми становятся друзьями.').endswith('подружились ещё в детстве.')
@@ -1588,6 +1614,19 @@ def unit():
     assert not exchange('спасается от натиска').startswith(date)
     lua.execute(b'fight.subtype=8')
     assert exchange('отступает, хотя противник,','ранен.',True)==date+'Тикес Зекдуэдин был вынужден отступить, хотя Миструм Кандошал была ранена.'
+    retreat='приходится отступить перед'
+    injuries='несмотря на раны противника.'
+    for mode,index in [(1,6),(1,7),(2,1)]:
+        assert exchange(retreat,injuries,True,index,mode)==date+'Тикесу Зекдуэдину пришлось отступить перед Миструм Кандошал, '+injuries
+    assert not exchange(retreat,injuries).startswith(date)
+    assert not exchange(retreat,'ранен.',True).startswith(date)
+    assert not exchange('отступает, хотя противник,',injuries,True).startswith(date)
+    assert not exchange(retreat,'',True).startswith(date)
+    assert not exchange(retreat,injuries,True,0).startswith(date)
+    lua.execute(b'page.index=7')
+    retreat_links=[(-1,-1,'Ранним летом 22 года'),(0,307,'дварфу Тикесу Зекдуэдину'),(-1,-1,retreat),
+                   (0,412,'человеком Миструм Ученосиреновой,'),(-1,-1,injuries)]
+    assert render_labels(retreat_links)==date+'дварфу Тикесу Зекдуэдину пришлось отступить перед человеком Миструм Кандошал, '+injuries
     lua.execute(b'fight.subtype=1;set_events(fight,fight)')
     assert not exchange('нападает на').startswith(date)
     lua.execute(b'set_events(fight);fight.group1=fighters(412,2)')
@@ -1721,7 +1760,7 @@ def unit():
     lua.execute(b'town.name.nickname="";town.id=26;scr.sites[1]=26;founder.site=26;founder.year=1;founder.seconds=-1')
     # The final full stop occupies its own slot. The earlier punctuation
     # pass moves it onto the site and clears the old unlinked slot.
-    actual=(W/'screens/tryWorldBook52/lex2p25.txt').read_bytes().replace(b'\r',b'').split(b'\n')
+    actual=page_file(W/'screens/tryWorldBook52/lex2p25.txt').read_bytes().replace(b'\r',b'').split(b'\n')
     pos=[i for i,line in enumerate(actual) if b'1' in line.split(b'\t')[2:4]]
     assert 'В 1-м году община «Ущелье Материков» из цивилизации «Угольные Вёсла» основала селение Киксиосплек.' in resolve(
         b'\n'.join([actual[0]]+actual[pos[0]:pos[1]]))
@@ -1815,6 +1854,10 @@ def unit():
         assert exchange('нападает на',swap=True)==date+f'Тикес Зекдуэдин напал на {acc} титана по имени Рифа Одаимепе Имаапаси.'
         lua.execute(b'fight.subtype=6')
         assert exchange('вступает в стычку с',swap=True)==date+f'Тикес Зекдуэдин вступил в стычку с {inst} титаном по имени Рифа Одаимепе Имаапаси.'
+    lua.execute(enc("df.global.world.raws.creatures.all[0].name[0]='титан топей';fight.subtype=1"))
+    assert exchange('нападает на',swap=True)==date+'Тикес Зекдуэдин напал на титана топей по имени Рифа Одаимепе Имаапаси.'
+    lua.execute(b'fight.subtype=6')
+    assert exchange('вступает в стычку с',swap=True)==date+'Тикес Зекдуэдин вступил в стычку с титаном топей по имени Рифа Одаимепе Имаапаси.'
     lua.execute(enc("""fight.subtype=0
         local creature=df.global.world.raws.creatures.all[0]
         creature.creature_id='FORGOTTEN_BEAST_20';creature.name[0]='забытый зверь'

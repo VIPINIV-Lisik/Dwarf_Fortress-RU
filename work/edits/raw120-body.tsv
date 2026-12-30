@@ -1,0 +1,58 @@
+id	count	en_one	en_many	ru_one	ru_many
+L002	1	back	backs	спина	спины
+L022	1	fifth left front toe	fifth left front toes	пятый левый передний палец ноги	пятые левые передние пальцы ноги
+L023	1	fifth left rear toe	fifth left rear toes	пятый левый задний палец ноги	пятые левые задние пальцы ноги
+L024	1	fifth left toe	fifth left toes	пятый левый палец ноги	пятые левые пальцы ноги
+L027	1	fifth right front toe	fifth right front toes	пятый правый передний палец ноги	пятые правые передние пальцы ноги
+L028	1	fifth right rear toe	fifth right rear toes	пятый правый задний палец ноги	пятые правые задние пальцы ноги
+L029	1	fifth right toe	fifth right toes	пятый правый палец ноги	пятые правые пальцы ноги
+L030	4	fifth toe	fifth toes	пятый палец ноги	пятые пальцы ноги
+L038	3	first left front toe	first left front toes	первый левый передний палец ноги	первые левые передние пальцы ноги
+L041	3	first left rear toe	first left rear toes	первый левый задний палец ноги	первые левые задние пальцы ноги
+L042	1	first left toe	first left toes	первый левый палец ноги	первые левые пальцы ноги
+L046	3	first right front toe	first right front toes	первый правый передний палец ноги	первые правые передние пальцы ноги
+L049	3	first right rear toe	first right rear toes	первый правый задний палец ноги	первые правые задние пальцы ноги
+L050	1	first right toe	first right toes	первый правый палец ноги	первые правые пальцы ноги
+L052	16	first toe	first toes	первый палец ноги	первые пальцы ноги
+L060	2	fourth left front toe	fourth left front toes	четвёртый левый передний палец ноги	четвёртые левые передние пальцы ноги
+L061	2	fourth left rear toe	fourth left rear toes	четвёртый левый задний палец ноги	четвёртые левые задние пальцы ноги
+L062	1	fourth left toe	fourth left toes	четвёртый левый палец ноги	четвёртые левые пальцы ноги
+L065	2	fourth right front toe	fourth right front toes	четвёртый правый передний палец ноги	четвёртые правые передние пальцы ноги
+L066	2	fourth right rear toe	fourth right rear toes	четвёртый правый задний палец ноги	четвёртые правые задние пальцы ноги
+L067	1	fourth right toe	fourth right toes	четвёртый правый палец ноги	четвёртые правые пальцы ноги
+L068	8	fourth toe	fourth toes	четвёртый палец ноги	четвёртые пальцы ноги
+L069	1	front	fronts	перед	передние части тела
+L110	1	left frontal appendage	left frontal appendages	левый лобный придаток	левые лобные придатки
+L111	1	left frontal endite	left frontal endites	левый лобный эндит	левые лобные эндиты
+L114	1	left hip	left hips	левый бедренный сустав	левые бедренные суставы
+L121	2	left lower claw	left lower claws	левая нижняя клешня	левые нижние клешни
+L122	1	left lower foreleg	left lower forelegs	левая нижняя передняя нога	левые нижние передние ноги
+L129	1	left middle claw	left middle claws	левая средняя клешня	левые средние клешни
+L145	1	left tentacle club	left tentacle clubs	левая булава щупальца	левые булавы щупальца
+L152	2	left upper claw	left upper claws	левая верхняя клешня	левые верхние клешни
+L153	1	left upper foreleg	left upper forelegs	левая верхняя передняя нога	левые верхние передние ноги
+L161	25	lower body	lower bodies	низ тела	низы тел
+L206	1	right frontal appendage	right frontal appendages	правый лобный придаток	правые лобные придатки
+L207	1	right frontal endite	right frontal endites	правый лобный эндит	правые лобные эндиты
+L210	1	right hip	right hips	правый бедренный сустав	правые бедренные суставы
+L217	2	right lower claw	right lower claws	правая нижняя клешня	правые нижние клешни
+L218	1	right lower foreleg	right lower forelegs	правая нижняя передняя нога	правые нижние передние ноги
+L225	1	right middle claw	right middle claws	правая средняя клешня	правые средние клешни
+L241	1	right tentacle club	right tentacle clubs	правая булава щупальца	правые булавы щупальца
+L248	2	right upper claw	right upper claws	правая верхняя клешня	правые верхние клешни
+L249	1	right upper foreleg	right upper forelegs	правая верхняя передняя нога	правые верхние передние ноги
+L263	3	second left front toe	second left front toes	второй левый передний палец ноги	вторые левые передние пальцы ноги
+L266	3	second left rear toe	second left rear toes	второй левый задний палец ноги	вторые левые задние пальцы ноги
+L267	1	second left toe	second left toes	второй левый палец ноги	вторые левые пальцы ноги
+L271	3	second right front toe	second right front toes	второй правый передний палец ноги	вторые правые передние пальцы ноги
+L274	3	second right rear toe	second right rear toes	второй правый задний палец ноги	вторые правые задние пальцы ноги
+L275	1	second right toe	second right toes	второй правый палец ноги	вторые правые пальцы ноги
+L277	16	second toe	second toes	второй палец ноги	вторые пальцы ноги
+L299	3	third left front toe	third left front toes	третий левый передний палец ноги	третьи левые передние пальцы ноги
+L302	3	third left rear toe	third left rear toes	третий левый задний палец ноги	третьи левые задние пальцы ноги
+L303	1	third left toe	third left toes	третий левый палец ноги	третьи левые пальцы ноги
+L307	3	third right front toe	third right front toes	третий правый передний палец ноги	третьи правые передние пальцы ноги
+L310	3	third right rear toe	third right rear toes	третий правый задний палец ноги	третьи правые задние пальцы ноги
+L311	1	third right toe	third right toes	третий правый палец ноги	третьи правые пальцы ноги
+L313	12	third toe	third toes	третий палец ноги	третьи пальцы ноги
+L322	25	upper body	upper bodies	верх тела	верхи тел

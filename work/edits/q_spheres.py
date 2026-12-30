@@ -9,7 +9,9 @@ def apply(t):
     for en,src,nom,ins in table:
         assert t.data['dictionary'][en][0][1]==src,(en,src)
         keys=[en,nom]
-        if en!='dusk':keys.append(src)
+        # Older saves used this longer label. «Сумерки» belongs to twilight.
+        if en=='dusk':keys.append('вечерние сумерки')
+        else:keys.append(src)
         if en=='war':keys.append('боевой')
         if en=='hunting':keys.append('охотничий')
         for k in keys:

@@ -106,6 +106,7 @@ JOBS = {
 }
 
 REASONS = {
+    'Oblivious': 'Отрешённость',
     'Unscheduled': 'Сейчас этого нет в расписании',
     'Cannot reach site': 'Не удаётся добраться до места',
     'Interrupted by combat': 'Помешал бой',

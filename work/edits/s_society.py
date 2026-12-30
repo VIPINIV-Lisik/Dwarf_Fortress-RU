@@ -21,7 +21,7 @@ def apply(t):
         ('{A} became crazed in {S} after failing to create an artifact.',
          'после неудачной попытки создать артефакт {A} теряет рассудок в {S:pre}.'),
         ('{A} was striken by melancholy in {S} after failing to create an artifact.',
-         'после неудачной попытки создать артефакт {A} впадает в уныние в {S:pre}.'),
+         'после неудачной попытки создать артефакт {A} впадает в тоску в {S:pre}.'),
         ('{A} and {B} developed a business rivalry.','{A} и {B} становятся соперниками в делах.'),
         ('{A} formed a grudge against {B} over the latter\'s romantic relationship.',
          '{A} таит обиду на {B:acc} из-за любовной связи.'),

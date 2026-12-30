@@ -61,13 +61,19 @@ local odd={['гробs']='гробы',['шкафs']='шкафы',['тронs']='
     ['игрушкаs']='игрушки',['тотемs']='тотемы',['инструментs']='инструменты',['сосудs']='сосуды',
     ['каменьs']='камни',['нитьs']='нити',['самоцветs']='самоцветы',['рогs']='рога',['кубs']='кубы'}
 local shape_case={
-    ['лунный серп']='лунного серпа',['лунные серпы']='лунных серпов',
-    ['половина луны']='половины луны',['половинки луны']='половинок луны',
+    ['лунный серп']={'лунный серп','лунного серпа','лунному серпу','лунный серп','лунным серпом','лунном серпе'},
+    ['лунные серпы']={'лунные серпы','лунных серпов','лунным серпам','лунные серпы','лунными серпами','лунных серпах'},
+    ['половина луны']={'половина луны','половины луны','половине луны','половину луны','половиной луны','половине луны'},
+    ['половинки луны']={'половинки луны','половинок луны','половинкам луны','половинки луны','половинками луны','половинках луны'},
 }
+local function shape_form(word,index)
+    local f=shape_case[word]
+    return f and f[index] or G.inflect(word,index)
+end
 local function subject(raw)
     local s=bare(raw)
     local shape=G.d.coin_shape and G.d.coin_shape[s]
-    if shape then return shape,shape_case[shape] or G.inflect(shape,2) end
+    if shape then return shape,shape_form(shape,2) end
     local name,race=s:match('^(.+) the (.+)$')
     if name and not race:find('[a-zA-Z]') then
         local artifact=G.item_name(race)
@@ -130,7 +136,14 @@ local function action(s)
                 local value=subject(object)
                 if value=='themselves' or value=='себя' then value='себя'
                 elseif G.cases[value] or (G.d.coin_shape and G.d.coin_shape[bare(object)]) then
-                    value=G.inflect(value,tonumber(case))
+                    local figure=G.d.coin_shape and G.d.coin_shape[bare(object)]
+                    if figure and case=='4' and (figure=='звёзды' or figure:match(' звёзды$')) then
+                        value=figure
+                    elseif figure then
+                        value=shape_form(figure,tonumber(case))
+                    else
+                        value=G.inflect(value,tonumber(case))
+                    end
                 else
                     local name,kind=bare(object):match('^(.+) the (.+)$')
                     if name and G.cases[kind] then

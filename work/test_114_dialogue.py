@@ -1,4 +1,5 @@
 """Dialogue, quest and performance text in the game's single-byte font."""
+from history_rows import glob_pages, page_file
 from collections import Counter
 from pathlib import Path
 import re
@@ -4933,8 +4934,8 @@ def book_titles(tr):
     captions = {}
     folders = ['classicBooks1'] + [f'classicRef{i}' for i in range(2, 7)]
     for folder in folders:
-        for path in (W / 'screens' / folder).glob('lex4p*.txt'):
-            data = path.read_bytes()
+        for path in glob_pages(W / 'screens' / folder, 'lex4p*.txt'):
+            data = page_file(path).read_bytes()
             if b'\tsettling' not in data and b'\tfoundation' not in data:
                 continue
             rows = [dec(row.rstrip(b'\r')).split('\t', 8) for row in data.split(b'\n')]

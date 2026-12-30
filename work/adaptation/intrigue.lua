@@ -895,8 +895,33 @@ local function assignment(p,j,shape,quote,bare,actor,site)
         p[4].new=bare(p[4].new)..'.'
     end
 end
+-- The game says A "subordinated" B. The old dictionary's reflexive
+-- verb reverses their roles. Match the entire, unmasked plot only.
+local function subordination(p,j,shape,quote,actor,site)
+    if not shape(p,-1,0,-1,0,-1,6,-1,1) or not p[1].new:match('^В %d+ году$')
+        or (p[3].new~='подчинялся' and p[3].new~='subordinated')
+        or (p[5].new~='в качестве члена' and p[5].new~='as a member of')
+        or (p[7].new~='к выполнению замышляемых планов в' and p[7].new~='toward the fulfillment of plots and schemes in')
+        or p[2].id==p[4].id then return end
+    for i=2,8,2 do
+        if not p[i].id or p[i].id<0 or p[i].link<0 or not p[i].new:find('[^ ]') then return end
+    end
+    local known,female=actor(j,p[2],1)
+    p[3].new=known and (female and 'подчинила себе' or 'подчинил себе') or 'подчиняет себе'
+    if actor(j,p[4],4) then p[4].new=p[4].new..','
+    else
+        p[3].new=p[3].new..' персонажа'
+        quote(p[4],',')
+    end
+    p[5].new='члена сообщества'
+    quote(p[6],',')
+    p[7].new='чтобы осуществить свои замыслы в '..site(j,p[8])
+    quote(p[8],'.')
+    return true
+end
 function G.intrigue(p,j,shape,quote,bare,actor,site,dated)
     if #p<4 then return end
+    if #p==8 and subordination(p,j,shape,quote,actor,site) then return end
     if shape(p,-1,0,-1,0,0,-1,0,-1,0,-1,6) and p[1].new:find('под влиянием$') and p[3].new=='via'
         and p[6].new=='обещает' and p[8].new=='to give' and p[10].new=='должность в сообществе' then
         actor(j,p[2],2)

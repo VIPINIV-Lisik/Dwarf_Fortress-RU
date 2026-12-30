@@ -25,6 +25,28 @@ def game_scripts():
     if check:print('Lua scripts checked:',len(scripts))
     return scripts
 
+def table_bytes(name, records):
+    original=(BASE/'df-ru'/(name+'.txt')).read_bytes()
+    text=to_tsv(records)
+    if not original.endswith(b'\n'):text=text.rstrip('\n')
+    if b'\r\n' in original:text=text.replace('\n','\r\n')
+    data=enc(text)
+    if [line.split('\t') for line in dec(data).splitlines()]!=records:
+        raise ValueError(f'Cannot round-trip table {name}')
+    return data
+
+def extra_bytes(name, text):
+    original=BASE/name
+    if (name=='data/credits.txt' or name.endswith('/info.txt')
+            or (original.is_file() and b'\r\n' in original.read_bytes())):
+        text=text.replace('\r\n','\n').replace('\n','\r\n')
+    return enc(text)
+
+def write_changed(dest, data):
+    if dest.is_file() and dest.read_bytes()==data:return
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    dest.write_bytes(data)
+
 class Translation:
     def __init__(self,game=DF):
         from originals import prepare
@@ -125,7 +147,9 @@ class Translation:
         self.dprep.append(r)
         self.changes.append((self.mark,'D/'+group,en,'',ru))
     def text(self,name):
-        return self.extra.get(name,read(BASE/name) if (BASE/name).exists() else (self.original/name).read_bytes().decode('cp437').replace('\r\n','\n'))
+        if name in self.extra:return self.extra[name]
+        if (BASE/name).is_file():return read(BASE/name)
+        return (self.original/name).read_bytes().decode('cp437').replace('\r\n','\n')
     def updatefile(self,name,txt):
         prev=self.text(name)
         if prev==txt:return
@@ -157,40 +181,35 @@ class Translation:
                 if target.strip() and ru.strip() and len(target.strip())>2 and layer=='both':
                     self.term(target.strip(),ru.strip(),'ui',replace=False)
             c+=1
-    def emit(self):
-        scripts=game_scripts()
-        for p in BASE.rglob('*'):
-            if not p.is_file():continue
-            r=p.relative_to(BASE)
-            if r.parts[0] not in ('df-ru','data','dfhooks.dll','dfhooks_dfru.dll'):continue
-            dest=BUILD/r
-            dest.parent.mkdir(parents=True,exist_ok=True)
-            if not dest.exists() or dest.read_bytes()!=p.read_bytes():shutil.copyfile(p,dest)
+    def output_tables(self):
+        # Front-loaded overrides must occur exactly once, even on a second emit.
         ph=self.tables['phrases']
         i=next(i for i,r in enumerate(ph) if r[0]=='T')
         j=next(i for i,r in enumerate(ph) if r[0]=='D')
-        self.tables['phrases']=ph[:j]+self.dprep+ph[j:i]+self.tprep+ph[i:]
-        for name,ar in self.tables.items():
-            dest=BUILD/'df-ru'/(name+'.txt')
-            old=(BASE/'df-ru'/(name+'.txt')).read_bytes()
-            lines=to_tsv(ar)
-            if not old.endswith(b'\n'):lines=lines.rstrip('\n')
-            if b'\r\n' in old:lines=lines.replace('\n','\r\n')
-            dest.write_bytes(enc(lines))
-            assert rows(name,BUILD)==ar,name
-        for name,txt in self.extra.items():
-            dest=BUILD/name
-            dest.parent.mkdir(parents=True,exist_ok=True)
-            if (BASE/name).is_file() and b'\r\n' in (BASE/name).read_bytes() or name=='data/credits.txt' or name.endswith('/info.txt'):txt=txt.replace('\r\n','\n').replace('\n','\r\n')
-            dest.write_bytes(enc(txt))
-        for target,data in scripts.items():
-            target.parent.mkdir(parents=True,exist_ok=True)
-            target.write_bytes(data)
+        phrases=ph[:j]+self.dprep+ph[j:i]+self.tprep+ph[i:]
+        return {**self.tables,'phrases':phrases}
+
+    def emit(self):
+        tables=self.output_tables()
+        # Resolve all overrides before writing, so a base file never replaces
+        # its translated version temporarily during incremental builds.
+        outputs={BUILD/'df-ru'/(name+'.txt'):table_bytes(name,rows)
+                 for name,rows in tables.items()}
+        outputs.update({BUILD/name:extra_bytes(name,text) for name,text in self.extra.items()})
+        outputs.update(game_scripts())
+        for p in BASE.rglob('*'):
+            r=p.relative_to(BASE)
+            if r.parts[0] not in ('df-ru','data','dfhooks.dll','dfhooks_dfru.dll'):continue
+            if BUILD/r not in outputs and p.is_file():write_changed(BUILD/r,p.read_bytes())
+        for dest,data in outputs.items():write_changed(dest,data)
+        self.write_reports(tables)
+
+    def write_reports(self,tables):
         stats=collections.Counter(kind for mark,kind,key,old,new in self.changes)
         print('Changes:',len(self.changes),stats)
         write(REP/'changes.tsv',to_tsv(self.changes))
         write(REP/'indexed.tsv',to_tsv(self.recheck))
-        savejson(REP/'table-counts.json',{name:len(r) for name,r in self.tables.items()})
+        savejson(REP/'table-counts.json',{name:len(r) for name,r in tables.items()})
         savejson(REP/'groups.json',dict(collections.Counter(m for m,*_ in self.changes)))
         savejson(REP/'meta.json',self.meta)
 def build(game=DF):

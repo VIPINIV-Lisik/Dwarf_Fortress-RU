@@ -1,4 +1,5 @@
 """Compare visible pages against original pages from the same world, link by link."""
+from history_rows import glob_pages
 from leg_corpus import *
 
 CASES = (
@@ -11,7 +12,7 @@ CASES = (
 def check():
     count=collections.Counter()
     for trial,reference,n,paragraphs,links in CASES:
-        fileset=lambda k:{p.name for p in (W/'screens'/k).glob('lex*p*.txt')}
+        fileset=lambda k:{p.name for p in glob_pages(W/'screens'/k)}
         assert len(fileset(trial))==n and fileset(trial)<=fileset(reference),trial
         verify(trial,reference)
         summary=json.loads((REP/trial/'summary.json').read_text('utf8'))

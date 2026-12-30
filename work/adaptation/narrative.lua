@@ -60,6 +60,11 @@ local cuts={POINT_CUT_GEM='огранки «пойнт»',TABLE_CUT_GEM='сто�
     ROUND_BRILLIANT_CUT_GEM='круглой бриллиантовой огранки',
     TAPERED_BAGUETTE_CUT_GEM='огранки «суженный багет»'}
 local glass={GLASS_GREEN='зелёного стекла',GLASS_CLEAR='прозрачного стекла',GLASS_CRYSTAL='хрусталя'}
+-- Some translated raws call both ELK and MOOSE «лось». Require the
+-- material token and the decoded creature to identify the same species.
+local function wapiti(m,token)
+    return m.creature.creature_id=='ELK' and G.supply_is_wapiti(token)
+end
 local function ornament_material(im,kind)
     local grade=grades[im.quality]
     if not grade then return end
@@ -72,6 +77,7 @@ local function ornament_material(im,kind)
     if substances[part] and m.creature then
         local species=m.creature.name[0]
         if not species or species=='' or species:find('[a-zA-Z]') then return end
+        if species=='лось' and wapiti(m,token) then species='вапити' end
         local noun=substances[part]
         if part=='IVORY' and (species=='кабан' or species=='бородавочник') then noun='клыка' end
         genitive=noun..' '..G.item_genitive(species)
@@ -137,11 +143,23 @@ local function image_material(im,fixes)
     local m=dfhack.matinfo.decode(im.mat_type,im.mat_index)
     if not m then return end
     local token=m:getToken()
+    if not token then return end
     if token=='INORGANIC:GABBRO' then fixes['габбра']='габбро' end
     if m.creature then
         local creature=m.creature.name[0]
         if not creature or creature=='' or creature:find('[a-zA-Z]') then return end
         local owner=G.item_genitive(creature)
+        if creature=='лось' then
+            local noun=substances[token:match('^CREATURE_MAT:[^:]+:([^:]+)$')]
+            if noun then
+                -- Two images can have identical legacy captions. When
+                -- both species occur, their order cannot identify either.
+                local old=noun..' '..owner
+                if fixes[old]~=false then
+                    fixes[old]=wapiti(m,token) and noun..' вапити'
+                end
+            end
+        end
         if token:find(':SHELL$') then fixes['панцири '..owner]='панциря '..owner end
         if token:find(':IVORY$') then
             local label=(creature=='кабан' or creature=='бородавочник') and 'клыка ' or 'бивня '
@@ -167,7 +185,7 @@ function G.artifact_details(rest,item)
     local groups,images={},nil
     for _,im in ipairs(item.improvements) do
         local kind=df.improvement_type[im:getType()]
-        if kind=='ART_IMAGE' and rest:find(' На предмете — ',1,true) then
+        if kind=='ART_IMAGE' then
             images=images or {}
             image_material(im,images)
         elseif ornaments[kind] then
@@ -196,8 +214,8 @@ function G.artifact_details(rest,item)
         return ' '..ornament_line(kind,group)..'.'
     end)
     if valid and not next(groups) then
-        if images then return image_details(result,images) end
-        return result
+        if images and rest:find(' На предмете — ',1,true) then result=image_details(result,images) end
+        return result,images
     end
 end
 local function art(s)

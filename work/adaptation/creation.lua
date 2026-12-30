@@ -270,10 +270,15 @@ local function draw(scr,w,h,text,paint,fn)
     if scr.mode==0 then
         -- DF splits "Difficulty only / affects / starting skills / and equipment."
         -- before translation. Keep the extra word out of generic "affects".
-        local x,y=w//2+16,(h+1)//2+12
-        if text(x,y,9)=='Сложность' and text(x,y+1,14)=='влияет на     ' and
-                text(x,y+2,13)=='навыки и вещи' then
-            paint(x,y+1,'влияет на','влияет лишь на')
+        -- DF moves the note down a row on the 68-row grid. Match the
+        -- entire four-line caption before writing into the spare cells.
+        local x,first=w//2+16,(h+1)//2+12
+        for y=first,first+1 do
+            if text(x,y,15)=='Сложность      ' and text(x,y+1,15)=='влияет на      ' and
+                    text(x,y+2,15)=='навыки и вещи  ' and text(x,y+3,15)=='в начале игры. ' then
+                paint(x,y+1,'влияет на','влияет лишь на')
+                break
+            end
         end
         return
     end

@@ -1,4 +1,5 @@
 """Match plots on Legends pages to agreement parties and the original link order."""
+from history_rows import open_rows
 from collections import Counter, defaultdict
 import json
 import re
@@ -16,7 +17,7 @@ REQUEST='Кражу можно было совершить лично или п�
 
 def controls(key):
     wanted=defaultdict(dict)
-    with (REP/CASES[key][0]/'all.tsv').open('rb') as source:
+    with open_rows(REP/CASES[key][0], binary=True) as source:
         for line in source:
             raw=line.rsplit(b'\t',1)[-1]
             if b'plotted to steal {2}' not in raw:continue

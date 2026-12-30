@@ -57,9 +57,41 @@ def run(folder,matrix=True):
     assert not faults and not extra
     assert count>20
     assert 'Выберите вагонетку' in view('rsCartChoice')[6]
+def check_hint(lua, draw):
+    """The short native hint may be centred even when there is room on the left."""
+    lua.execute(b"""
+        dfhack={gui={matchFocusString=function(key,scr) return key==scr end}}
+        df={global={plotinfo={hauling={routes={}}}}}
+    """)
+    panel=lua.eval(b'{hauling_stop_conditions={open=true,route_id=1},help={open=false}}')
+    stop=b'dwarfmode/HaulingStopConditions'
+    short='Достаточно одного.'
+    hint='Для отправления хватит одного условия.'
+    for w,h,x in [(182,68,81),(192,67,62)]:
+        for focus,extra in [(stop,''),(stop,'Тест'),(b'dwarfmode/Hauling','')]:
+            line=enc(extra.ljust(x-62)+short)
+            data=bytearray(b' '*62+line.ljust(w-47-62)+enc('Готово').ljust(47))
+            original=bytes(data)
+            def text(col,row,n):
+                assert row==7 and 62<=col and col+n<=w-47
+                return bytes(data[col:col+n])
+            def paint(col,row,old,value,*style):
+                assert row==7 and data[col:col+len(old)]==old
+                assert style==(x,7)
+                value=value.ljust(len(old))
+                data[col:col+len(value)]=value
+            draw(panel,focus,w,h,text,paint)
+            expected=original
+            if focus==stop and not extra:
+                expected=original[:62]+enc(hint).ljust(w-47-62)+original[w-47:]
+            assert bytes(data)==expected,(w,dec(bytes(data)))
+            draw(panel,focus,w,h,text,paint)
+            assert bytes(data)==expected
+
 def offline():
     L,M,G,tr=lua_init()
     v=M('hauling')(G)
+    check_hint(L,v[b'haul_draw'])
     num=0
     for m,d,days,p,wanted,most in itertools.product(range(3),range(4),[0,1,2,3,4,5,10,11,12,13,14,20,21,22,25,31,32,34,41,98,99,100,101,102,103,104,105,110,111,113,114,121,124,199,200,201,999],range(0,101,25),[False,True],[False,True]):
         args=(m,d,days*1200,p,wanted,most)

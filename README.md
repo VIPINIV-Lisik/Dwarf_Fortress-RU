@@ -2,9 +2,9 @@
 
 Неофициальная локализация **Dwarf Fortress 53.18** для Windows x64, Steam, сборка **27449225**.
 
-**[Скачать DF-RU 1.1.5 для Windows](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.5/DF-RU-Steam.exe)** · [SHA-256](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.5/DF-RU-Steam.exe.sha256) · [Что изменилось](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.1.5) · [Все выпуски](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases)
+**[Скачать DF-RU 1.2.0 для Windows](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.2.0/DF-RU-Steam.exe)** · [SHA-256](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.2.0/DF-RU-Steam.exe.sha256) · [Изменения и проверка](docs/release-1.2.0.md) · [Сборка](docs/build.md) · [Опубликованные версии](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases)
 
-В **1.1.5** переработаны боевой журнал, диалоги, поручения и описание местности в приключениях. В крепости уточнены требования мастерских и причины отмены работ. В «Легендах» появились русские описания праздников, шествий, состязаний и строительства дорог. В меню и карточках жителей укорочены подписи, которые выходили за границы кнопок.
+В **1.2.0** доработаны имена и характеристики персонажей, бестиарий, названия книг, описания событий в «Легендах» и уведомления крепости. Подписи интерфейса проверяются при **1920×1080** и **2560×1440**. Для этой версии рекомендуем создать новый мир. Совместимость с мирами из прошлых версий не гарантируется.
 
 [Крепость](docs/fortress-ui.md) · [Создание героя](docs/adventure-ui.md) · [Бой](docs/adventure-combat.md) · [Генератор «Легенд»](generator/README.md) · [Результаты испытаний](docs/verification.md)
 
@@ -12,7 +12,7 @@
 
 ## Установка
 
-1. Закройте Dwarf Fortress. Войдите в GitHub под учётной записью с доступом к репозиторию и скачайте **DF-RU-Steam.exe** со [страницы выпуска](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.1.5).
+1. Закройте Dwarf Fortress. Скачайте **DF-RU-Steam.exe** со [страницы выпуска 1.2.0](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.2.0) под учётной записью с доступом к репозиторию. Если у вас только исходники, [соберите лаунчер](docs/build.md).
 2. Запустите лаунчер. Он найдёт установку по библиотекам Steam. Если нужен другой путь, нажмите **Выбрать…** и укажите `Dwarf Fortress.exe`.
 3. Нажмите **Установить перевод** или **Обновить перевод**, проверьте путь и подтвердите действие. Всё необходимое входит в EXE. Снимать предыдущую версию вручную не нужно.
 4. Нажмите **Играть через Steam** или запустите Dwarf Fortress из библиотеки. Используйте графический режим.

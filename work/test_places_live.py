@@ -4,6 +4,7 @@ The same fact appears under several headings. Original history data,
 English page layout and the new capture of the structure sub-ID each
 contribute an independent part of the key.
 """
+from history_rows import glob_pages, page_file
 from leg_corpus import *
 from test_relations_live import TRIALS,load,dates,source_date,pieces
 from test_duels_live import name_case
@@ -120,9 +121,9 @@ def checks(n,trial):
     hits=collections.defaultdict(list)
     errors=[]
     stats=collections.Counter()
-    for path in src.glob('lex[1256789]p*.txt'):
+    for path in glob_pages(src, 'lex[1256789]p*.txt'):
         if path.stem not in tags:continue
-        data=path.read_bytes()
+        data=page_file(path).read_bytes()
         if not any(w in data for w in (b'founded',b'constructed',b'abducted',b'wandering',b'settled')):continue
         tag=path.stem
         targets=[(i,key) for i,p in enumerate(Page(path).paras) if (key:=identify(p,tag,structure_links))]

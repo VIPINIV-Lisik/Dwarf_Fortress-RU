@@ -1,39 +1,24 @@
 """Run the locally installed payload in a disposable Lab directory with an isolated test world."""
 from pathlib import Path
-import sys,subprocess,shutil,time,re,json
-from uuid import uuid4
+import sys,shutil,time,re,json
+from uuid import uuid4  # Also used by the local multi-mode release runner.
+from fixtures import fixture
 base=Path(__file__).resolve().parents[2]/'work'
 sys.path.insert(0,str(base))
 from common import *
 import screens
 from leg_corpus import Page
+from hd_capture import PROFILES, verify_profile
+from hd_scenarios import MODES, scenario
 
-# Keep the world and interaction plan paired when adding an installation check.
-FORT=W/'QAone/DF-RU-53.18/Game/save/region1'
-ADVENTURE=TEST/'save/region20701'
-MODES={
-    'legends':(W/'test-test/save/region20832',None),
-    'adventure':(ADVENTURE,'playRelease'),
-    'fortress':(FORT,'fortOrdersFind'),
-    'items':(FORT,'playDye'),
-    'coins':(ADVENTURE,'playCoin'),
-    'journal':(ADVENTURE,'playJournal'),
-    'stonework':(FORT,'fortStonework'),
+# Resolve saves here, before the screen collector switches to launcher/test-output.
+WORLDS={
+    91: W/'QAone/DF-RU-53.18/Game/save/region1',
+    20701: TEST/'save/region20701',
+    20832: W/'test-test/save/region20832',
 }
 
-def legends_plan():
-    plan=read(W/'testplans/tryChronicle15.txt').split('books titles')[0]
-    plan+='tab 0\nwait 5\nclick 55 18\nwait 12\nlegpos 1 402\nclick 9 43\nwait 16\nlegend subject 1 412\nsnap bio\nlegfollow 20\nwait 12\nsnap city\nlegend destination\n'
-    # Exercise the event resolvers in the installed payload. Each page
-    # is opened from the game index with the same IDs as the reference.
-    for pos in (0,114,122,354,653):
-        start=pos//17*17
-        plan+='tab 0\nwait 5\nclick 55 18\nwait 12\n'
-        plan+=f'legpos 1 {start}\nclick 9 {13+3*(pos-start)}\nwait 14\nlegend lex1p{pos} 1 {pos}\n'
-    plan+='quit\n'
-    return plan
-
-def gameplay_checks(mode,q):
+def gameplay_checks(mode,q,expected_width):
     def screen(name):
         return read(q/(name+'.txt')).split('\n')[1:]
     def visible(name):
@@ -52,7 +37,7 @@ def gameplay_checks(mode,q):
     elif mode=='journal':
         from test_journal_refresh import live
         width,counts=live(q)
-        assert width==160 and counts['journal']==160
+        assert width==expected_width and counts['journal']==160
     elif mode=='stonework':
         from test_fort_stonework import state,native_grades
         native_grades(q,state(q),None)
@@ -83,11 +68,20 @@ def gameplay_checks(mode,q):
                               ('tissue','Лёгочная ткань кошмара'),('findTraits','Предметы белого цвета')]:
             assert expected in visible(name),(name,expected)
         assert 'Что считать — белые корпуса из грязи для «анека»' in visible('restoreTraits')
+        from test_fort_production import fields
+        before=fields(q,'actualTraits')
+        assert before==fields(q,'reopened')
+        assert [before[k] for k in ('item_type','item_subtype','mat_type','dye_color')]==['86','157','12','112']
+        job=fields(q,'currentOrder')
+        assert job['amount_left']==job['amount_total']=='10' and '10/10' in visible('restoreTraits')
     else:
         raise ValueError(mode)
 
-def smoke(fixture,mode='legends'):
+def smoke(fixture,mode='legends',profile='F'):
     assert re.fullmatch(r'smoke[0-9]+',fixture)
+    assert mode in MODES
+    world,commands=scenario(mode,profile)
+    x,y=PROFILES[profile][:2]
     qa=ROOT/'launcher/test-output'/fixture/'steamapps/common/Dwarf Fortress'
     screens.W=ROOT/'launcher/test-output'
     assert screens.W.resolve()==screens.W and qa.resolve().is_relative_to(screens.W)
@@ -122,16 +116,15 @@ def smoke(fixture,mode='legends'):
     (qa/'prefs/portable.txt').write_text('QA only','ascii')
     init=qa/'prefs/init.txt'
     origprefs=init.read_bytes()
-    # tryChronicle15 clicks the 160 by 66 grid. Other tests may have used
-    # the 192-column viewport in leanqa0 just before this isolated run.
+    # Keep the original scaling policy but set both dimensions explicitly.
     prefs=(W/'leanqa0/prefs/init.txt').read_bytes()
-    for axis,value in ((b'X',b'1280'),(b'Y',b'800')):
+    for axis,value in ((b'X',str(x).encode('ascii')),(b'Y',str(y).encode('ascii'))):
         prefs,count=re.subn(rb'\[WINDOWED'+axis+rb':\d+\]',b'[WINDOWED'+axis+b':'+value+b']',prefs)
         assert count==1
     init.write_bytes(prefs)
     assert '[SOUND:NO]' in read(init) and '[MASTER_VOLUME:0]' in read(init)
     for name in ('qa','temp','user','data/sound','mods','save/current'):(qa/name).mkdir(exist_ok=True,parents=True)
-    source,script_name=MODES[mode]
+    source=WORLDS[world]
     assert source.resolve()==source and source.is_relative_to(W)
     save=qa/'save'/source.name
     assert not save.exists()
@@ -145,18 +138,14 @@ def smoke(fixture,mode='legends'):
     assert cfg==b'ru-local\r\n'
     script=qa/'hack/scripts/ru-screen-test.lua'
     script.write_bytes((W/'screen_test.lua').read_bytes())
-    if mode=='legends':
-        plan=legends_plan()
-    else:
-        plan=read(W/'testplans'/(script_name+'.txt'))
-    write(qa/'qa/plan.txt',plan)
+    write(qa/'qa/plan.txt','\n'.join(commands)+'\n')
     entry.write_bytes(cfg+b'ru-screen-test\r\n')
     beforegame=digest(qa/'Dwarf Fortress.exe')
     label='launchSteamQA'+fixture
     screens.start_wall=time.time()-.1
     screens.QA=qa
     try:
-        screens.run(label,450 if mode=='stonework' else 180)
+        screens.run(label,450 if mode=='stonework' else 240)
     finally:
         entry.write_bytes(cfg)
         script.unlink()
@@ -171,10 +160,15 @@ def smoke(fixture,mode='legends'):
     errors=[s for s in read(q/'stderr.log').split('\n') if re.search('ru-local:|ru-view:|stack traceback:',s)]
     assert not errors,errors[:3]
     assert json.loads((q/'summary.json').read_text('utf8'))['rc']==666
+    verify_profile(q,profile)
     if mode!='legends':
-        gameplay_checks(mode,q)
+        gameplay_checks(mode,q,PROFILES[profile][2])
         print(mode,'verified, save hashes intact:',len(original),flush=True)
         return
+    legends_checks(q)
+    print('Russian biography, destination and six event records verified. Save hashes intact:',len(original))
+
+def legends_checks(q):
     cap=read(q/'bio.txt')
     assert 'Миструм' in cap and 'Киксиосплек' in read(q/'destination.txt').split('\n')[0]
     a=Page(q/'subject.txt')
@@ -199,23 +193,22 @@ def smoke(fixture,mode='legends'):
         p=Page(q/f'lex1p{pos}.txt').paras[i]
         assert p.text==text,(pos,i,p.text)
         assert list(p.links.elements())==[(str(k),str(v)) for k,v in pairs],(pos,i,p.links)
-    print('Russian biography, destination and six event records verified. Save hashes intact:',len(original))
 
 if __name__=='__main__':
-    here=ROOT/'launcher'
-    lab=here/'bin/Lab.exe'
+    # Console encodings such as CP1251 cannot represent every captured glyph.
+    sys.stdout.reconfigure(errors='backslashreplace')
     game=(W/'staging/english').resolve(strict=True)
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument('--gameplay',action='store_true',help='Run all modes in separate test installations, including journal frames and stonework')
+    parser.add_argument('--profile',choices=('F','Q','both'),default='both',
+                        help='F = 1920x1080, Q = 2560x1440. Run both by default.')
+    parser.add_argument('--keep-fixtures',action='store_true',help='Retain successful Lab installations for inspection')
     args=parser.parse_args()
-    def run(op):
-        subprocess.run([lab,op,tag,game],cwd=here,timeout=240,check=True)
-    for mode in (MODES if args.gameplay else ('legends',)):
-        tag='smoke'+str(uuid4().int)[:9]
-        assert not (here/'test-output'/tag).exists()
-        print(tag,mode,flush=True)
-        run('prepare-clean')
-        run('install')
-        smoke(tag,mode)
-        run('remove-smoke')
+    for profile in (PROFILES if args.profile=='both' else [args.profile]):
+        for mode in (MODES if args.gameplay else ('legends',)):
+            with fixture('smoke', game, keep=args.keep_fixtures) as lab:
+                print(lab.tag,mode,profile,flush=True)
+                lab.run('install')
+                smoke(lab.tag,mode,profile)
+                lab.run('remove-smoke')

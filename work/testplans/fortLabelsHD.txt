@@ -1,0 +1,204 @@
+snap home
+click 93 48
+wait 22
+snap about
+click 120 38
+wait 24
+snap main
+click 91 36
+wait 22
+snap worlds
+click 90 36
+wait 28
+snap forts
+click 90 36
+until dwarfmode/Default
+wait 200
+closehelp
+wait 21
+snap rFort
+key D_UNITLIST
+wait 14
+closehelp
+wait 12
+snap people
+click 46 13
+wait 17
+snap citizen
+click 143 13
+wait 20
+snap personality
+click 131 13
+wait 20
+snap thoughts
+click 144 15
+wait 16
+snap unitLabor
+click 97 20
+wait 9
+snap assignedOnly
+click 115 17
+wait 9
+snap unitWorkshop
+click 127 17
+wait 9
+snap unitLocations
+click 141 17
+wait 9
+snap unitAnimals
+click 97 20
+wait 9
+snap allWork
+key LEAVESCREEN
+wait 10
+key D_LABOR
+wait 14
+closehelp
+wait 12
+snap labor
+click 13 11
+wait 9
+snap customLabor
+click 86 11
+wait 9
+snap editDetails
+key LEAVESCREEN
+wait 10
+snap unedit
+key LEAVESCREEN
+wait 10
+key D_LABOR
+wait 14
+closehelp
+wait 12
+snap laborAgain
+click 21 7
+wait 26
+snap standing
+click 20 13
+wait 12
+click 20 16
+wait 12
+click 20 19
+wait 12
+click 20 22
+wait 24
+snap standing1
+click 20 13
+wait 12
+click 20 16
+wait 12
+click 20 19
+wait 12
+click 20 22
+wait 24
+snap standing2
+click 20 13
+wait 24
+snap standing3
+click 22 9
+wait 9
+snap haul
+click 33 9
+wait 9
+snap refuse
+click 44 9
+wait 9
+snap forbid
+click 20 13
+wait 7
+click 20 16
+wait 7
+click 20 19
+wait 7
+click 20 22
+wait 7
+click 20 25
+wait 7
+click 20 37
+wait 7
+click 20 40
+wait 7
+snap forbid1
+click 20 13
+wait 7
+click 20 16
+wait 7
+click 20 19
+wait 7
+click 20 22
+wait 7
+click 20 25
+wait 7
+click 20 37
+wait 7
+click 20 40
+wait 7
+snap forbid2
+click 57 9
+wait 9
+snap petitions
+click 70 9
+wait 9
+snap chores
+key LEAVESCREEN
+wait 18
+key D_HOT_KEYS
+wait 16
+closehelp
+wait 12
+snap bookmarks
+key LEAVESCREEN
+wait 16
+key D_CIVZONE
+wait 16
+closehelp
+wait 12
+snap zoneStart
+key LEAVESCREEN
+wait 16
+key OPTIONS
+wait 45
+snap options
+wait 24
+click 93 34
+wait 36
+snap abandon
+click 120 36
+wait 26
+snap backabandon
+ifkey dwarfmode/Options LEAVESCREEN
+wait 22
+snap mapAgain
+key D_BUILDING
+wait 9
+closehelp
+wait 9
+snap root
+fortmenu gridroot
+game rootInfo construction
+game firstPage construction page 0
+key LEAVESCREEN
+wait 9
+key D_BUILDING
+wait 8
+key HOTKEY_BUILDING_FURNITURE
+wait 10
+snap furn
+key LEAVESCREEN
+wait 18
+key D_BUILDING
+wait 9
+closehelp
+wait 7
+key HOTKEY_BUILDING_TRAP
+wait 9
+key HOTKEY_BUILDING_TRAP_TRIGGER
+wait 12
+click 131 6
+wait 8
+click 117 15
+wait 11
+fortplacement altSettings
+snap panelTrack
+quit

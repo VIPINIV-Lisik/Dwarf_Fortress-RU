@@ -1,4 +1,5 @@
 """Verify names and destinations by object id, independent of Lua name inflection."""
+from history_rows import glob_pages
 from test_chronicle_live import TRIALS,load
 from test_site_forms import places
 from leg_corpus import *
@@ -33,7 +34,7 @@ def check(n,old,trial):
         actors[key]=(name,m[2])
     stats=collections.Counter()
     errors=[]
-    for src in first.glob('lex[127]p*.txt'):
+    for src in glob_pages(first, 'lex[127]p*.txt'):
         dst=other/src.name
         a,b=Page(src),Page(dst)
         assert len(a.paras)==len(b.paras)

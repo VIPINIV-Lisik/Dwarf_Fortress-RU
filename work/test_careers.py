@@ -1,4 +1,5 @@
 """Read the paired game captures and check job identity, case and direction of change."""
+from history_rows import open_rows
 from beast_forms import morph
 from common import *
 from functools import lru_cache
@@ -27,7 +28,7 @@ def check(trial):
     stats=collections.Counter()
     errors=[]
     roles=set()
-    with (REP/trial/'all.tsv').open(encoding='utf8') as f:
+    with open_rows(REP/trial) as f:
         for line in f:
             page,i,t,orig,s=line.rstrip('\n').split('\t',4)
             ref=re.search(r'\{0\} (became|stopped being|gave up being) an? (.+?) in \{1\}$',s)

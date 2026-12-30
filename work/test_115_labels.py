@@ -1,5 +1,5 @@
 """Replay the caption measurements from five window sizes on the built translation."""
-from common import BUILD, W, dec, enc, rows
+from common import BUILD, W, dec, enc, os, rows
 from test_grammar import lua_init
 
 
@@ -9,25 +9,46 @@ def records(name):
 
 
 def check_tab_paint(lua):
-    source = (BUILD / 'hack/scripts/ru-view.lua').read_bytes()
+    if os.getenv('DF_RU_TEST_BUILT_LUA') == '1':
+        source = (BUILD / 'hack/scripts/ru-view.lua').read_bytes()
+    else:
+        source = enc((W / 'adaptation/ru-view.lua').read_text('utf8'))
     start = source.index(b'local function paint(')
     end = source.index(b'\nend', start) + len(b'\nend')
-    # DFHack paintString loses the graphic tab and both half-height flags.
-    # Exercise the actual renderer with a different tile in each column.
+    # A shorter caption must leave the panel, button edges and adjacent
+    # switches intact, including under the spaces that erase the old suffix.
     lua.execute(b"""
-        local cells = {}
+        local cells, base, popup = {}, {}, {}
+        local gps={dimx=192, dimy=67, screentexpos_lower=base, screentexpos_top_lower=popup}
+        local df={global={gps=gps}}
         local screen = {
             readTile=function(x,y) return {fg=7, bg=0, tile=y*100+x} end,
             paintTile=function(p,x,y,ch)
                 assert(p.tile==y*100+x and p.write_to_lower)
+                assert(y==15 or y==16, 'tile without half flags hides the foreground character')
                 assert(p.top_of_text==(y==15) and p.bottom_of_text==(y==16))
                 cells[y]=(cells[y] or '')..string.char(ch)
+            end,
+            paintString=function(p,x,y,value)
+                assert(p.keep_lower and not p.tile and not p.write_to_lower)
+                -- On this game build plain glyphs reset their lower tile even
+                -- when keep_lower is set. Include the cells under the padding.
+                local background=gps.top_in_use and popup or base
+                for i=0,#value-1 do background[(x+i)*gps.dimy+y]=899 end
+                cells[y]=value
             end,
         }
     """ + source[start:end] + b"""
         paint(20,15,'abcdefgh','short',nil,nil,'top')
         paint(20,16,'abcdefgh','short',nil,nil,'bottom')
         assert(cells[15]=='short   ' and cells[16]==cells[15])
+        paint(38,11,'abcdef',' OK')
+        for x=38,43 do assert(base[x*67+11]==1100+x, 'lost button edge') end
+        gps.top_in_use=true
+        paint(120,14,'abcdefghi','short.')
+        for x=120,128 do assert(popup[x*67+14]==1400+x, 'lost switch') end
+        assert(not popup[119*67+14] and not popup[129*67+14] and not base[120*67+14])
+        assert(cells[11]==' OK   ' and cells[14]=='short.   ')
     """)
 
 

@@ -1,4 +1,5 @@
 from common import *
+from history_rows import PAGE, write_pages
 import subprocess, time, socket, argparse
 QA=W/'uitest'
 def verify_overlay(folder):
@@ -63,10 +64,15 @@ def menu_save(name):
     return saved
 def prep(game,world,local,lean=False,generated=None):
     assert QA.resolve().is_relative_to(W)
-    if not QA.exists():
+    # Older lean captures may retain only the save, preferences and QA records.
+    # Recreate the disposable runtime without overwriting those files.
+    lean_bench=lean and QA.parent==W and QA.name.startswith('leanqa')
+    if not QA.exists() or (lean_bench and not (QA/'Dwarf Fortress.exe').exists()):
         def skip(d,files):
-            return [n for n in files if n in ('temp','save','user','df-ru','gamelog.txt','errorlog.txt') or n.startswith('region')]
-        shutil.copytree(TEST,QA,ignore=skip)
+            dest=QA/Path(d).relative_to(TEST)
+            return [n for n in files if n in ('temp','save','user','df-ru','gamelog.txt','errorlog.txt')
+                    or n.startswith('region') or (dest/n).exists()]
+        shutil.copytree(TEST,QA,ignore=skip,dirs_exist_ok=True)
     z=W/'dfhack-test.zip'
     assert digest(z)=='8197508be6d953d569d46a4b67edc468d2f68b8858315136dcf9a4312b20a113'
     if not (QA/'hack/dfhooks_dfhack.dll').exists():
@@ -119,6 +125,26 @@ def prep(game,world,local,lean=False,generated=None):
     (QA/'qa').mkdir(exist_ok=True)
     (QA/'temp').mkdir(exist_ok=True)
     (QA/'user').mkdir(exist_ok=True)
+def collect_frames(bench,out,started,completed):
+    """Keep finished Legends pages once. Other probes still read the live QA folder."""
+    move_pages=(completed and bench.parent==W and
+                bench.name.startswith(('leanqa_menu_', 'leanqa_world_')))
+    if move_pages and (out.parent!=W/'screens' or out.resolve()!=out or (bench/'qa').resolve()!=bench/'qa'):
+        raise ValueError('Unexpected capture path')
+    pages=[]
+    for path in (bench/'qa').glob('*.txt'):
+        if path.name!='plan.txt' and path.stat().st_mtime<=started:continue
+        dest=out/path.name
+        if move_pages and PAGE.fullmatch(path.name) and not path.is_symlink():
+            path.rename(dest)
+            pages.append(dest)
+        else:
+            shutil.copyfile(path,dest)
+    if pages:
+        write_pages(out,pages)
+        for path in pages:
+            path.unlink()
+
 def run(trial,limit):
     assert QA.resolve().is_relative_to(W) and (QA/'prefs/portable.txt').is_file()
     assert digest(QA/'Dwarf Fortress.exe')==GAMEHASH and (QA/'prefs/init.txt').read_bytes().find(b'[SOUND:NO]')>=0
@@ -145,12 +171,14 @@ def run(trial,limit):
             proc.terminate();proc.wait(timeout=12);rc='probe-timeout'
     summary=dict(trial=trial,rc=rc,elapsed=round(time.monotonic()-start,2))
     print(summary)
-    for p in (QA/'qa').glob('*.txt'):
-        if p.stat().st_mtime>start_wall or p.name=='plan.txt':shutil.copyfile(p,out/p.name)
+    status_path=QA/'qa/status.txt'
+    status=status_path.read_text('utf8', errors='replace') if status_path.is_file() else ''
+    collect_frames(QA,out,start_wall,rc==666 and status.rstrip().endswith('test finished'))
     for n in ['stdout.log','stderr.log','errorlog.txt','gamelog.txt','df-ru/hook.log']:
         p=QA/n
         if p.exists():shutil.copyfile(p,out/p.name)
-    print((QA/'qa/status.txt').read_text('utf8', errors='replace')[-660:])
+    if not status_path.is_file():raise FileNotFoundError(status_path)
+    print(status[-660:])
     savejson(out/'summary.json',summary)
 if __name__=='__main__':
     a=argparse.ArgumentParser()

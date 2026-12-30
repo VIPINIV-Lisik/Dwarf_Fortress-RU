@@ -1,4 +1,5 @@
 """Follow actual words with DF's simulated mouse in the private Legends harness."""
+from history_rows import page_file
 from argparse import ArgumentParser
 from collections import defaultdict
 from itertools import groupby
@@ -45,7 +46,7 @@ def selected(reference):
             if target == name:
                 continue
             assert any(len(w[8]) > 1 and int(w[1]) < 50 for w in words)
-            assert (folder / (target + '.txt')).is_file()
+            assert page_file(folder / (target + '.txt')).is_file()
             yield name, paragraph, event.text, link, kind, ident, target
 
 

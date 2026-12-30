@@ -1,4 +1,5 @@
 """Old English saves retain procedural creature descriptions outside the RAW files."""
+from history_rows import glob_pages, page_file
 from leg_corpus import Page
 from test_grammar import lua_init
 from common import *
@@ -136,8 +137,8 @@ def check():
         assert text.endswith('я связываю себя с этим местом».')
     sentences=collections.Counter()
     for trial in ['enPocket2','enShort2']:
-        for path in (W/'screens'/trial).glob('lex1p*.txt'):
-            with path.open('rb') as f:title=dec(f.readline()).strip()
+        for path in glob_pages(W/'screens'/trial, 'lex1p*.txt'):
+            with page_file(path).open('rb') as f:title=dec(f.readline()).strip()
             if not re.search('[a-z]',title):continue
             localized=label(title)
             assert not re.search('[A-Za-z]',localized),(path.stem,localized)

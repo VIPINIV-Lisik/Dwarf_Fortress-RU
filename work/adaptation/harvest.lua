@@ -40,8 +40,24 @@ local function harvest_row(item,x,y,cap,text,paint)
     if not crops[kind] then return end
     local old=G.trim(text(x,y,cap))
     local raw=dfhack.items.getDescription(item,0)
-    if old~=raw and old~='('..raw..')' then return end
-    local value=G.harvest_title(old,kind,false)
+    local label=old
+    if old~=raw and old~='('..raw..')' then
+        -- A complete item description can be longer than the visible row.
+        -- Require the full row prefix and use only this item's original label.
+        if cap~=40 then return end
+        local wrapped='('..raw..')'
+        if #raw>cap and old==G.trim(raw:sub(1,cap)) then label=raw
+        elseif #wrapped>cap and old==G.trim(wrapped:sub(1,cap)) then label=wrapped
+        else return end
+    end
+    local value=G.harvest_title(label,kind,false)
+    -- Keep full names in the description and in any row with enough room.
+    if value and #value>cap then
+        value=value:gsub('бамбарского земляного ореха','бамбарского ореха')
+            :gsub('пластинки листа кокосовой пальмы','листья кокосовой пальмы')
+            :gsub('пластинки листа финиковой пальмы','листья финиковой пальмы')
+            :gsub('пыльцевые серёжки грецкого ореха','пыльц. серёжки грецкого ореха')
+    end
     if value and #value<=cap then paint(x,y,old,value) end
 end
 local function harvest_contents(p,item,x,h,text,paint)

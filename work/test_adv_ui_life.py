@@ -29,8 +29,10 @@ def spheres():
         # Both 'dusk' and 'twilight' have the same legacy translation.
         if english!='dusk':assert result==caption(src),english
     assert caption('hunting, war and crafts')=='Удил, бог охоты, войны и ремёсел.'
-    assert caption('dusk')=='Удил, бог вечерних сумерек.'
-    assert caption('twilight')=='Удил, бог сумерек.'
+    assert caption('dusk')==caption('вечерние сумерки')=='Удил, бог угасания дня.'
+    assert caption('twilight')==caption('сумерки')=='Удил, бог сумерек.'
+    assert caption('fish and fishing')=='Удил, бог рыб и рыболовства.'
+    assert caption('song and persuasion')=='Удил, бог песен и дара убеждения.'
     print('Verified',len(terms),'spheres and mixed forms')
 
 

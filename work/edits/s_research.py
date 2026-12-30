@@ -16,9 +16,12 @@ def apply(t):
     # The game emits both English keys and Russian labels stored in the save.
     # Older translations used the same label for two kinds of reasoning.
     # Never infer which one was meant from that label alone.
+    legacy = {int(n): label for n, label in (line.split('\t') for line in
+              (W/'edits/research_legacy.tsv').read_text('utf8').splitlines())}
+    assert legacy.keys() <= set(IDS)
     alias=collections.defaultdict(dict)
     for num,key,old,topic,predicate in subjects():
-        for label in (key,old,t.value(key),t.value(key,'exe_dict'),topic):
+        for label in (key,old,t.value(key),t.value(key,'exe_dict'),topic,legacy.get(num)):
             if label:alias[label][num]=predicate
         t.term(key,topic,'existing')
     first=len(t.tprep)

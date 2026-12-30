@@ -660,6 +660,7 @@ local attached={
     ['правая ступня']='правая нога',['левая ступня']='левая нога',
     ['левый плечевой сустав']='левое плечо',['правый плечевой сустав']='правое плечо',
     ['левый бедренный сустав']='левое бедро',['правый бедренный сустав']='правое бедро',
+    ['левый тазобедренный сустав']='левое бедро',['правый тазобедренный сустав']='правое бедро',
     ['пояс']='пояс',belt='пояс',waist='пояс',chest='грудь',hand='рука',foot='нога',
     shoulder='плечо',wrist='запястье',arm='рука',leg='нога',
     hands='руки',feet='ноги',arms='руки',legs='ноги',
@@ -742,6 +743,8 @@ local compact_side={
     ['средних']='сред.',
     ['переднем']='пер.',['передней']='пер.',['передних']='пер.',['заднем']='зад.',['задних']='зад.',
     ['верхних']='верх.',['нижних']='нижн.',['нижней']='нижн.',['верхней']='верх.',
+    ['левого']='лев.',['правого']='пр.',['задней']='зад.',
+    ['верхнего']='верх.',['среднего']='сред.',['нижнего']='нижн.',
 }
 local function slot_text(prefix,location)
     if #prefix+#location>38 then location=location:gsub('[^ ]+',compact_part) end
@@ -1465,6 +1468,16 @@ local function bearings(w,h,text,paint)
         if word:match('^[NWES]$') then rows[y]=word end
     end
     if count>0 then
+        -- A second list of bearings can open below the nine landmarks.
+        -- Only touch an isolated direction beside an icon in that panel.
+        if text(0,10,11)=='├         ┤' then
+            for y=11,19 do
+                local line=text(0,y,11)
+                if line=='           ' then break end
+                local word=line:match('^ [^ ] ([NWES]) +$')
+                if word then rows[y]=word end
+            end
+        end
         for y,word in pairs(rows) do paint(3,y,word,directions[word]) end
     end
 end

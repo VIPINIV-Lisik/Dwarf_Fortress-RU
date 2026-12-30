@@ -121,6 +121,7 @@ function D.match(p,page)
         if not v or v<0 then return end
         if n==8 then
             if verb~='сражает' or p[7].link>=0 or p[7].new~='Орудие убийства —' or p[8].kind~=2 then return end
+            if page.mode==3 and page.artifact and page.artifact==p[8].id then ok=true end
         elseif verb=='сражает' then return end
         if p[4].kind==6 then
             if not verb:match('^пожирает .+ из$') or p[5].new~='в' then return end
@@ -156,7 +157,7 @@ local function phrase(female,action)
     return sentence and sentence:match(female and '^Она (.+)%.$' or '^Он (.+)%.$')
 end
 function D.compose(e,p,w,find,proper,figure,report)
-    local who,female=figure(w.history.figures,e.actor,1,p[2].new)
+    local who,female=(p.weapon_actor or figure)(w.history.figures,e.actor,1,p[2].new)
     if not who then return end
     if #p==3 then
         local verb=phrase(female,e.loss)
@@ -199,5 +200,52 @@ function D.compose(e,p,w,find,proper,figure,report)
         if p[9] then out[9]=p[9].new end
     end
     return out
+end
+-- DF lists the victims first and the slayers separately. A list can include
+-- other causes of death or several slayers. Only expand a complete list
+-- whose figures have already been verified in the events on this weapon.
+function D.labels(rows,events,w,find,proper,box,substitute)
+    local count=#events
+    if count==0 or #rows~=count+3 then return end
+    local heading=rows[count+2]
+    if #heading~=1 or heading[1].link>=0 or heading[1].new~='Убийца'
+        or rows[1][1].new~=(count==1 and 'Убийство: ' or 'Убийства: ')..count then return end
+    local actor,targets=events[1].actor,{}
+    for _,e in ipairs(events) do
+        if e.actor~=actor or targets[e.target] then return end
+        targets[e.target]=e
+    end
+    local changes={}
+    for i=2,#rows do
+        local p=rows[i]
+        if p~=heading then
+            if #p~=2 or p[1].kind~=0 or p[2].link>=0 then return end
+            local id=p[1].id
+            local fig=find(w.history.figures,id)
+            local name=proper(fig)
+            local races=w.raws.creatures.all
+            if not name or not fig.race or fig.race<0 or fig.race>=#races
+                or not fig.born_year or not fig.died_year then return end
+            local alias,role,mark=p[1].new:match('^([^,]+), ([^,.]+)([,.])$')
+            if not alias or alias==name or alias:match('^[^ ]+')~=name:match('^[^ ]+')
+                or alias:find('[^А-ЯЁабвгдеёжзийклмнопрстуфхцчшщъыьэюя —%-]')
+                or role~=races[fig.race].name[0] then return end
+            if i==#rows then
+                local born=fig.born_year>=0 and 'род. '..fig.born_year..'. ' or ''
+                if id~=actor or fig.died_year~=-1 or mark~=(born=='' and '.' or ',')
+                    or p[2].new~=born..'Убийств — '..count then return end
+            else
+                local death=targets[id]
+                if not death or mark~=',' or fig.born_year<0 or fig.died_year<0
+                    or not death.date:find(' '..fig.died_year..'-',1,true)
+                    or p[2].new~='род. '..fig.born_year..' ум. '..fig.died_year then return end
+                targets[id]=nil
+            end
+            local shown=name..', «'..alias..'», '..role..mark
+            if box.current_width>0 and #shown+1+#p[2].new>box.current_width then return end
+            changes[p[1]]=shown
+        end
+    end
+    for link,text in pairs(changes) do substitute(box,link,text) end
 end
 end

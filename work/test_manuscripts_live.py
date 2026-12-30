@@ -1,4 +1,5 @@
 """Verify the type, title, direction and links of a physical written object."""
+from history_rows import open_rows
 from collections import Counter
 from leg_corpus import *
 from test_chronicle_live import load,dates
@@ -38,7 +39,7 @@ def check(n,tag):
     errors=[]
     found=set()
     page=None
-    with (REP/PRIOR[n]/'all.tsv').open(encoding='utf8') as f:
+    with open_rows(REP/PRIOR[n]) as f:
         for line in f:
             stem,pos,old,source,mask=line.rstrip('\n').split('\t')
             match=re.search(r'\{3\} was (created|stored|lost|acquired)(?: in| by) ',mask)

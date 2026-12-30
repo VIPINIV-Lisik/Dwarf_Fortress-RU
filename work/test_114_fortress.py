@@ -6,6 +6,7 @@ collections of written works and two earlier versions, --native for 1.1.4,
 the full biographical collections, --sites for the six settlement archives
 and --workshop for the common popup.
 """
+from history_rows import glob_pages, page_file
 import re
 import sys
 from collections import Counter, defaultdict
@@ -307,7 +308,7 @@ def legend_replay(lua, tr):
 
     @lru_cache(maxsize=256)
     def replay(world, stem):
-        src = (legend_folder(world)/(stem+'.txt')).read_bytes().replace(b'\r', b'')
+        src = page_file(legend_folder(world)/(stem+'.txt')).read_bytes().replace(b'\r', b'')
         dst = render(src, checked)
         paragraphs, words = [], []
         targets, visible = set(), set()
@@ -579,7 +580,7 @@ def engravings(replay):
     b = replay(3, 'lex3p0')[2]
     assert b == ('На предмете — изображение из копыта лося. На нём дварф Моном Резохватова и другие дварфы. '
                  'Моном Резохватова в окружении дварфов. Изображено, как дварф Моном Резохватова '
-                 'получает должность «командир ополчения» в сообществе «Ущелье Материков» в 1 году.'), b
+                 'получает должность «командир ополчения» в сообществе «Ущелье Материков» в 1-м году.'), b
 
 
 def recorded_pages(replay, all_pages=False, archive=None, expected=None):
@@ -602,7 +603,7 @@ def recorded_pages(replay, all_pages=False, archive=None, expected=None):
         stems = [f'lex{i}p0' for i in range(1, 10)]
         stems.extend(f'lex{i}p{n}' for i, n in enumerate(indexes, start=1))
         if all_pages or archive:
-            stems = sorted(p.stem for p in folder.glob('lex[1-9]p*.txt'))
+            stems = sorted(p.stem for p in glob_pages(folder, 'lex[1-9]p*.txt'))
         for stem in stems:
             path = folder/(stem+'.txt')
             original, words, prev = [], [], None
@@ -1021,11 +1022,11 @@ def carved_scenes(replay):
         'На предмете — изображение из криолита. На нём дварф Зан Стягомахова и другие дварфы. '
         'Дварфы отвергают Зан Стягомахову. Зан Стягомахова выглядит удручённо. '
         'Изображено, как дварф Зан Стягомахова лишается должности «управляющий» в сообществе '
-        '«Раздутый Уголь» ранней весной 36 года.')
+        '«Раздутый Уголь» ранней весной 36-го года.')
     assert 'Кивиш Берегокорсажева в окружении дварфов.' in b[3]
-    assert b[3].endswith('побеждает на выборах старосты в сообществе «Раздутый Уголь» в 15 году.')
+    assert b[3].endswith('побеждает на выборах старосты в сообществе «Раздутый Уголь» в 15-м году.')
     c = replay(4, 'lex3p9')[2]
-    assert 'из кости орла.' in c and c.endswith('получает титул «леди» в сообществе «Зловещий Обманщик» в 13 году.')
+    assert 'из кости орла.' in c and c.endswith('получает титул «леди» в сообществе «Зловещий Обманщик» в 13-м году.')
 
 
 def inlays(replay):
@@ -1283,7 +1284,7 @@ def instrument_counts(f):
 
 def order_captions(f):
     captions = [row.split('\t') for row in read(BUILD/'df-ru/adaptation/orders.tsv').split('\n') if '\t' in row]
-    assert len(captions) == 2599
+    assert len(captions) == 2799  # 200 additional orders with current alloy labels
     for src, dst in captions:
         for shown in (src, src.title(), src.lower().replace('ё', 'е')):
             assert f('work_label', shown) == dst, (shown, dst, f('work_label', shown))
@@ -1305,7 +1306,7 @@ def native_legends():
     for world in (1, 3, 4):
         source = W/'screens'/f'tryWorldBook{world}'
         current = W/'screens'/f'legend114World{world}A'
-        for path in sorted(current.glob('lex[1-9]p*.txt')):
+        for path in sorted(glob_pages(current, 'lex[1-9]p*.txt')):
             pages += 1
             old, new = Page(source/path.name), Page(path)
             for i, (a, b) in enumerate(zip(old.paras, new.paras, strict=True)):
@@ -2393,6 +2394,9 @@ def old_mixed_covers(lua, g, tr):
             stem = 'lex4p'+str(page)
             live = Page(W/'screens'/'playLibrary110Q2'/(stem+'.txt')).paras[2].full[0]
             title = re.search('«([^«»]+)»', live)[0]
+            if page == 472:
+                assert title == '«Скромное подношение мерной рейке»'
+                title = '«Скромное подношение геодезической рейке»'
             rows = replay('classicLex2', stem)
             assert rows[0].startswith(title+' — '), (page, title, rows[0])
             assert title in rows[2], (page, title, rows[2])
@@ -3354,14 +3358,14 @@ def early_ceremonies(replay):
         result = replay('classicTown1', 'lex3p'+str(page))[2]
         assert result.startswith('На предмете — изображение из '+source+'. На нём гоблин Утес Скорпионовстречева'), result
         assert 'Утес Скорпионовстречева в окружении гоблинов.' in result, result
-        assert result.endswith('получает титул «леди» в сообществе «Беспощадность Костей» в середине лета 1 года.'), result
+        assert result.endswith('получает титул «леди» в сообществе «Беспощадность Костей» в середине лета 1-го года.'), result
     manager = replay('classicTown1', 'lex3p2')[2]
     assert 'из зуба слона.' in manager and 'в окружении дварфов.' in manager, manager
-    assert manager.endswith('получает должность «управляющий» в сообществе «Балка Низин» в 3 году.'), manager
+    assert manager.endswith('получает должность «управляющий» в сообществе «Балка Низин» в 3-м году.'), manager
     for index, material in ((2, 'точечного опала'), (3, 'зуба чёрного медведя')):
         result = replay('classicTown1', 'lex3p34')[index]
         assert result.startswith('На предмете — изображение из '+material+'. На нём трудятся дварфы.'), result
-        assert 'основание поселения «Звездосталь»' in result and result.endswith('«Восточные Кирки» в 131 году.'), result
+        assert 'основание поселения «Звездосталь»' in result and result.endswith('«Восточные Кирки» в 131-м году.'), result
 
 
 def early_motifs(replay):

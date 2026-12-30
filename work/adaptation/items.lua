@@ -113,7 +113,9 @@ G.gear_style={small='малый',large='большой',long='длинный',sh
 -- A report can already contain an inflected adjective and a still
 -- untranslated noun. Resolve the whole adjective before agreeing it.
 local material_forms,solids,split_species={},{},{}
+local material_genitives={['янтаря']=true,['коралла']=true,['рёбер сагуаро']=true}
 for _,entry in pairs(mat) do
+    if entry[4] and entry[4]~='' then material_genitives[entry[4]]=true end
     for i=6,9 do
         if entry[i] and entry[i]~='' and entry[6] then material_forms[entry[i]]=mat[entry[6]] or entry end
     end
@@ -204,10 +206,41 @@ local of={['green glass']='зелёного стекла',['clear glass']='пр�
     shell='панциря',horn='рога',cloth='ткани',hide='шкуры',
     ['зелёное стекло']='зелёного стекла',['прозрачное стекло']='прозрачного стекла',
     ['хрусталь']='хрусталя',['слоновая кость']='слоновой кости',['жемчуг']='жемчуга'}
+-- The original English species slots distinguish elk from moose. In
+-- Russian only the head of the compound declines, never «вапити».
+local wapiti={elk='вапити'}
+local wapiti_groups={}
+for _,row in ipairs({
+    {'giant elk','гигантский лось',' вапити'},
+    {'elk man','человек-лось','-вапити'},
+    {'elk woman','женщина-лось','-вапити'},
+    {'elk fawn','оленёнок лося',' вапити'},
+    {'giant elk fawn','оленёнок лося',' гигантского вапити'},
+    {'elk men','люди-лоси','-вапити',true},
+    {'elk women','женщины-лоси','-вапити',true},
+    {'elk fawns','оленята лося',' вапити',true},
+    {'giant elk fawns','оленята лося',' гигантского вапити',true},
+}) do
+    local forms={}
+    for i,word in ipairs(G.cases[row[2]] or {}) do
+        forms[i]=word:match('^[^ %-]+')..row[3]
+    end
+    if #forms==6 then
+        G.cases[forms[1]]=G.cases[forms[1]] or forms
+        local labels=row[4] and wapiti_groups or wapiti
+        labels[row[1]]=forms[1]
+    end
+end
+G.wapiti_groups=wapiti_groups
+function G.wapiti_actor(raw)
+    local key=G.lower(raw)
+    -- «Giant Elk» without an article may be a personal name.
+    if raw:find(' [A-Z]') and (wapiti[key] or wapiti_groups[key]) then return raw,true end
+    return wapiti[key:gsub('^the ',''):gsub('^an? ','')]
+end
 local function species(name)
     if not name then return end
-    if name=='elk' then return 'вапити' end
-    return G.d.stain_species[name] or (creature[name] and name)
+    return wapiti[name] or G.d.stain_species[name] or (creature[name] and name)
 end
 G.gear_species=species
 -- DF uses SHELL for both molluscs and animals with an armoured shell.
@@ -584,6 +617,22 @@ function G.item_component(s,number)
         end
     end
 end
+-- A report can already contain the Russian menu label, e.g. «рюкзаки из
+-- кожи лисы». Change only the item. Do not treat an arbitrary «из ...»
+-- (a place, a container, a longer clause) as its material.
+for _,form in pairs(of) do material_genitives[form]=true end
+for _,form in pairs(fibers) do material_genitives['волокон '..form]=true end
+local animal_genitives=setmetatable({},{__index=species_genitives})
+for key in pairs(G.d.stain_species) do
+    local name=species(key)
+    if not creature[name] then animal_genitives[gen(name)]=true end
+end
+local function known_material(s)
+    if material_genitives[s] then return true end
+    local kind,source=s:match('^([^ ]+) (.+)$')
+    if kind=='древесины' then return timber['древесина '..source] end
+    return tissue_heads[kind] and animal_genitives[source]
+end
 local function numbered_item(s,number)
     local single,gender=harvest_word(s,'1')
     local one=single and single:match('^1 (.+)$')
@@ -591,6 +640,11 @@ local function numbered_item(s,number)
         local name,g=article(s,number)
         if name and (g==4)==(number=='many') then return name,g end
         if name and natural_plurals[name] then return natural_plurals[name],4 end
+        local head,material=s:match('^(.-) из (.+)$')
+        if head and known_material(material) then
+            name,g=article(head,number)
+            if name and (g==4)==(number=='many') then return name..' из '..material,g end
+        end
         return G.item_component(s,number)
     end
     local many=natural_plurals[one]
@@ -995,8 +1049,11 @@ local function inlaid_gem(raw)
     if head then return head..' '..grade..stone end
     return gem..' '..grade
 end
-local function material_list(raw,c)
+local function material_list(raw,c,after_iz)
     local function material(k)
+        -- After «из» a translated material already has its genitive.
+        -- On redraw «кожи лося» must not become the plural «кож лося».
+        if after_iz and c==2 and known_material(k:match('^пряжи из (шерсти .+)$') or k) then return k end
         if k:find(' кабошоны$') then
             local gem=inlaid_gem(k)
             if gem then return G.gear_case(gem,c) end
@@ -1291,7 +1348,7 @@ local function sentence(s,ctx)
     local handle=s:match('^The handle is made from (.+)$') or s:match('^Ручка сделана из (.+)$')
     local rollers=s:match('^The rollers are made from (.+)$') or s:match('^Валки сделаны из (.+)$')
     if handle or rollers then
-        local detail=material_list(handle or rollers,2)
+        local detail=material_list(handle or rollers,2,not s:find('^The '))
         if detail then
             if rollers then return 'Стержни сделаны из '..detail end
             local head=ctx.first and G.gear_marks(ctx.first) or ''

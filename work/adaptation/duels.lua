@@ -16,6 +16,8 @@ local definitions={
     [10]={'вступает в схватку с',5,'fought with and subdued {1}.','и одерживает верх.'},
 }
 local verbs,actions={},{}
+local retreat='приходится отступить перед'
+local injuries='несмотря на раны противника.'
 for i,row in pairs(definitions) do
     local kind='duel'..i
     verbs[row[1]]=kind
@@ -34,6 +36,10 @@ end
 function D.match(p,owner,site)
     if (#p~=4 and #p~=5) or p[1].link>=0 or p[2].kind~=0 or p[3].link>=0 or p[4].kind~=0 then return end
     if not site and owner~=p[2].id and owner~=p[4].id then return end
+    if p[3].new==retreat then
+        if #p==5 and p[5].link<0 and p[5].new==injuries then return definitions[8].kind end
+        return
+    end
     local kind=verbs[p[3].new]
     local row=actions[kind]
     if not row then return end
@@ -50,6 +56,14 @@ end
 function D.known(kind) return actions[kind] end
 function D.compose(e,p,figures,participant)
     local row=actions[e.kind]
+    -- The newer retreat template already inflects any visible species
+    -- in the dative and instrumental. Keep both linked names in those cases.
+    if row.id==8 and p[3].new==retreat then
+        local first=participant(figures,e.actor,3,p[2].new)
+        local last=participant(figures,e.target,5,p[4].new)
+        if not first or not last then return end
+        return {e.date,first,'пришлось отступить перед',last..',',injuries}
+    end
     local first,female=participant(figures,e.actor,1,p[2].new)
     local last,other=participant(figures,e.target,row[2],p[4].new)
     if not first or not last then return end

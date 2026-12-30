@@ -286,6 +286,8 @@ local job_topics={
         'Отказаться от приглашения в ополчение','Отказаться от титула '},
     {"Offer listener your position as ",'Предложить должность ','Предложить собеседнику свою должность ',1,
         'Предложить собеседнику своё место в ополчении','Предложить собеседнику свой титул '},
+    {"Give report pertaining to service as ",'Отчитаться о службе в должности ','Отчитаться о службе в должности ',1,
+        'Отчитаться о службе в ополчении','Отчитаться о службе как носитель титула '},
     {"Request duty or advice pertaining to service as ",'Попросить поручения или совета по службе в должности ','Запросить задание или совет по службе в должности ',1,
         'Запросить задание или совет по службе в ополчении','Запросить задание или совет как носитель титула '},
     {"Ask to be made ",'Попросить о назначении ','Попросить должность ',1,
@@ -431,10 +433,38 @@ local function about(noun)
     if noun:find('^[аоуиэ]') then return 'об '..noun end
     return 'о '..noun
 end
+-- A conversation can name a creature by its species and personal name.
+-- Only decline a known species. Keep the name and its epithet intact.
+local creature_target
+do
+    -- Older worlds may use чудище instead of чудовище in a caste label.
+    -- The saved wording and the name are both visible in the menu.
+    local labels={
+        ['вечерний ужас']={[3]='вечернему ужасу',[4]='вечернего ужаса',[6]='вечернем ужасе'},
+    }
+    for _,stem in ipairs({'мрачн','ночн','тенев'}) do
+        local title=stem..'ое чудище'
+        labels[title]={[3]=stem..'ому чудищу',[4]=title,[6]=stem..'ом чудище'}
+    end
+    for _,key in ipairs({'blind cave ogre','dingo','troglodyte'}) do
+        local title=G.d.stain_species[key]
+        if title then labels[key],labels[title]=G.cases[title],G.cases[title] end
+    end
+    for key,forms in pairs(G.terms.role) do
+        labels[key],labels[forms[1]]=forms,forms
+    end
+    function creature_target(text,c)
+        local title,name=bare(text):match('^(.-) ([A-ZА-ЯЁ].*)$')
+        local forms=labels[title]
+        local noun=forms and forms[c]
+        if title=='невеста сумеречного создания' then noun=G.creature_form(title,c) end
+        if noun and proper(name) then return noun..' по имени '..name end
+    end
+end
 local function destination(s,guide)
     local site=landmark(s)
     if site then return 'до '..site_form(site,2) end
-    local who=actor_form(s,3,true)
+    local who=actor_form(s,3,true) or creature_target(s,3)
     if who then return ((who=='мне' or who=='всем') and 'ко ' or 'к ')..who end
     if proper(s) then
         if guide then return 'туда, где '..s end
@@ -1912,6 +1942,15 @@ do
         if not ruler then ruler,rule=body:match('^(.+) здесь, а (.+)$') end
         local raw=other or great or ruler
         if not raw then return end
+        -- A seat can belong to a person as well as a community. A bare
+        -- proper name alone proves neither. Keep it as the subject so no
+        -- guessed title, gender or genitive endings enter the report.
+        if proper(raw) and not G.personal(raw,1) and not many_members(raw) then
+            if other then return raw..' тоже имеет здесь резиденцию.' end
+            if great then return raw..' занимает здесь великолепную резиденцию.' end
+            if laws[rule] then return raw..' имеет здесь резиденцию, и '..laws[rule]..'.' end
+            return
+        end
         local owner=army_owner(raw)
         if not owner then return end
         local whose=G.possessive(rulers[G.personal(raw,1)],2,1)
@@ -3358,7 +3397,7 @@ function G.road_speech(text,short)
         -- "о смерти" is already singular, even though the game also
         -- supplies "смерти" as the nominative plural in other slots.
         if declined_topics[target] and not text:find('[A-Za-z]') and about(target)=='о '..target then return text end
-        local whom=relative(target,6,'your') or subject(target,6)
+        local whom=relative(target,6,'your') or subject(target,6) or creature_target(target,6)
         if whom and tell then return 'Расскажите '..about(whom)..'.' end
         if whom then return (short and 'Что знаете ' or 'Что вы можете рассказать ')..about(whom)..'?' end
         if proper(target) and text:find('[A-Za-z]') then return 'Что вам говорит имя «'..target..'»?' end
@@ -3368,7 +3407,7 @@ function G.road_speech(text,short)
     if serve then return 'Как я могу служить '..serve..'?' end
     target=text:match('^Can you tell me where I can find (.+)%?$') or text:match('^Не подскажете, где найти (.+)%?$')
     if target then
-        local whom=subject(target,4)
+        local whom=subject(target,4) or creature_target(target,4)
         if whom then return (short and 'Где найти ' or 'Не подскажете, где найти ')..whom..'?' end
         if proper(target) then return (short and 'Где сейчас ' or 'Не подскажете, где сейчас ')..target..'?' end
     end
@@ -3614,9 +3653,69 @@ local function topic(s,kind)
 end
 -- A remark between bystanders names the addressee inside the speaker
 -- label. Keep the two proper names intact, even when both bear titles.
+-- An unidentified speaker instead gets one appearance token followed
+-- by a job. DF can localise the body part and job independently. Parse
+-- the whole label before the general actor parser sees a possible name.
+do
+    local function adjective(stem,ending)
+        return {stem..(ending or 'ый'),stem..'ому',stem..'ая',stem..'ой'}
+    end
+    local looks={
+        slim=adjective('стройн'), frail=adjective('хил'),
+        lanky=adjective('долговяз'), chubby=adjective('пухл'),
+        stout=adjective('коренаст'), skinny=adjective('худ','ой'),
+        muscular=adjective('мускулист'), squat=adjective('приземист'),
+        ['low-voiced']='с низким голосом',
+    }
+    for _,row in ipairs({
+        {'upturned',adjective('курнос'),'нос','nose','nosed'},
+        {'tangled',adjective('кривозуб'),'зубы','tooth','toothed'},
+        {'long',adjective('длиннобород'),'борода','beard','bearded'},
+        {'greasy','с сальными волосами','волосы','hair','haired'},
+        {'dry','с сухими волосами','волосы','hair','haired'},
+        {'wavy','с волнистыми волосами','волосы','hair','haired'},
+        {'curly','с кудрявыми волосами','волосы','hair','haired'},
+        {'straight','с прямыми волосами','волосы','hair','haired'},
+        {'hooked','с крючковатым носом','нос','nose','nosed'},
+        {'long','с длинным носом','нос','nose','nosed'},
+        {'broad','с широким носом','нос','nose','nosed'},
+        {'narrow','с узким носом','нос','nose','nosed'},
+        {'thin','с тонкими губами','губы','lips','lipped'},
+        {'thick','с толстыми губами','губы','lips','lipped'},
+        {'fuse-lobed','с приросшими мочками ушей','уши','ears','eared'},
+        {'great-lobed','с большими мочками ушей','уши','ears','eared'},
+        {'small-lobed','с маленькими мочками ушей','уши','ears','eared'},
+        {'hanging-lobed','с отвисшими мочками ушей','уши','ears','eared'},
+        {'close-set','с близко посаженными глазами','глаза','eyes','eyed'},
+        {'wide-set','с широко посаженными глазами','глаза','eyes','eyed'},
+    }) do
+        for i=3,#row do looks[row[1]..'-'..row[i]]=row[2] end
+    end
+    local jobs={}
+    for _,key in ipairs({'diagnostician','guard','head doctor','holy beginning','king','law-giver','metal crafter','queen'}) do
+        local title=G.d.office[key]
+        if title then jobs[key],jobs[title]=title,title end
+    end
+    for _,title in ipairs({'прядильщица','травница','девочка','мальчик'}) do jobs[title]=title end
+    function G.conversation_descriptor(s,c,brief)
+        if not s or c and c~=1 and c~=3 then return end
+        local token,job=bare(s):match('^([^ ]+) (.+)$')
+        local look=token and looks[G.uncap(token)]
+        if not look then return end
+        local title=jobs[job] or trades[job]
+        if not title then return end
+        local noun=role_form(title,c or 1)
+        if brief then return ceremonial[title] and '«'..G.cap(title)..'»' or noun end
+        if type(look)=='string' then return noun..' '..look end
+        local index=(not ceremonial[title] and feminine(title) and 2 or 0)+(c==3 and 2 or 1)
+        return look[index]..' '..noun
+    end
+end
 local peoples={['гоблин']=true,['дварф']=true,['эльф']=true,['человек']=true,['кобольд']=true}
 local function participant(s,c,roster)
     s=bare(s)
+    local description=G.conversation_descriptor(s,c)
+    if description then return description end
     -- In the native "(к ...)" label a profession plus a full name is
     -- the roster entry itself. Preserve its spelling and the name.
     local keep=roster and not s:find('[a-z]') and G.lower(s)~=s
@@ -3640,10 +3739,33 @@ local function hunter(words)
     end
     return intro..'Моя добыча — '..game..' ('..n..')'..stop
 end
+-- The native compliment translates "makes" in isolation as "вызывает".
+-- Resolve the entire garment before agreeing the verb with the item count.
+local function outfit_compliment(words)
+    if not G.item_name then return end
+    local body=words:match('^(.+) the outfit%.$') or words:match('^(.+) наряд%.$')
+    if not body then return end
+    local item,verb=body:match('^(.+) really ([^ ]+)$')
+    if not item then item,verb=body:match('^(.+) и правда ([^ ]+)$') end
+    if verb~='make' and verb~='makes' and verb~='вызывает' and verb~='делать' then return end
+    item=bare(item)
+    if not item or item~=G.lower(item) or item:find('[«»"]') then return end
+    local name,gender=G.item_name(item)
+    if not name and item:find(' шерстян',1,true) then
+        local raw=item:gsub(' шерстяная ',' шерстяной '):gsub(' шерстяное ',' шерстяной '):gsub(' шерстяные ',' шерстяной ')
+        if raw~=item then name,gender=G.item_name(raw) end
+    end
+    if not name or not gender or name:find('[a-zA-Z]') then return end
+    return G.cap(name)..(gender==4 and ' отлично дополняют наряд.' or ' отлично дополняет наряд.')
+end
 local function embedded(words,exact,short)
     if not spoken and words:find('[A-Za-z]') then speech_dictionary() end
     local original=G.clean(words)
     if spoken and spoken[original] then return spoken[original] end
+    if original:find(' наряд%.$') or original:find(' the outfit%.$') then
+        local praise=outfit_compliment(original)
+        if praise then return praise end
+    end
     local query=G.road_speech(original,short)
     if query then return query end
     local tally=hunter(original)
@@ -3689,7 +3811,7 @@ local function embedded(words,exact,short)
 end
 local verbs={say=true,says=true,shout=true,shouts=true}
 local shouts={['я']='кричу',['вы']='кричите',['мы']='кричим',['они']='кричат',['ты']='кричишь'}
-local function speaker_label(s,short)
+local function speaker_label(s,short,space)
     -- Both "A says (to B)" and "A (to B) says" occur in combined logs.
     local head,verb=s:match('^(.+) ([a-z]+)$')
     if not verbs[verb] then head,verb=s,nil end
@@ -3701,17 +3823,37 @@ local function speaker_label(s,short)
         if verbs[action] then who,verb=actor,action
         elseif not who then to=nil end
     end
-    local label=G.road_speaker(who or head)
+    local label=G.conversation_descriptor(who or head) or G.road_speaker(who or head)
     if who then label=label or participant(who,1)
     elseif not label and verb and proper(bare(head)) then label=bare(head) end
     if not label then return s end
-    if verb=='shout' or verb=='shouts' then label=label..' '..(shouts[label] or 'кричит') end
-    label=G.cap(label)
+    local shout=(verb=='shout' or verb=='shouts') and ' '..(shouts[label] or 'кричит') or ''
+    local addr=to and participant(to,3,not verb and head:find(' (к ',1,true))
+    -- One fixed journal row can be narrower than the upper banner.
+    -- Keep both jobs, the spoken words and every genuine name. Never
+    -- shorten two similar labels into indistinguishable participants.
+    if space and #label+#shout+(addr and #addr+3 or 0)>space then
+        local actor=G.conversation_descriptor(who or head,1,true)
+        local target=to and G.conversation_descriptor(to,1,true)
+        if actor~=target then
+            if target then addr=G.conversation_descriptor(to,3,true) end
+            if actor and #label+#shout+(addr and #addr+3 or 0)>space then label=actor end
+        end
+    end
+    label=G.cap(label)..shout
     if not to then return label end
-    local addr=participant(to,3,not verb and head:find(' (к ',1,true))
     return label..(short and ' > '..G.cap(addr) or ' (кому — '..addr..')')
 end
 local function joke_intro(words)
+    if words:sub(1,3)=='...' then
+        local tail=words:match('^%.%.%.[Ии] тут (.+)$') or words:match('^%.%.%. and the (.+)$')
+        if not tail then return end
+        local raw=tail:match('^(.+) при виде солнца тут же выворачивает наизнанку!$')
+            or tail:match('^(.+) saw the sun and vomited on the spot!$')
+        local race=races[raw] or peoples[raw] and raw
+        if race then return '...И тут '..G.inflect(race,4)..' при виде солнца вывернуло наизнанку!' end
+        return
+    end
     local joke=words:match('^Так вот, (.+)$') or words:match('^So, the (.+)$')
     if not joke or not joke:find(' and ',1,true) then return end
     local function actor(s)
@@ -3734,9 +3876,9 @@ local function joke_intro(words)
     local last=#list>0 and actor(body:sub(start))
     if last then return 'Так вот, '..table.concat(list,', ')..' и '..last..stop end
 end
-local function heard(speaker,words,short)
+local function heard(speaker,words,short,width)
     words=embedded(words,false,short)
-    speaker=speaker_label(speaker,short)
+    speaker=speaker_label(speaker,short,short and (width or 80)-2-#words)
     words=joke_intro(words) or words
     local name,ending=words:match('^Приветствую ([^,.!?:]+)([.!?].*)$')
     if name and G.uncap(name)~=name then words='Приветствую, '..name..ending end
@@ -3800,7 +3942,7 @@ end
 -- predicate. Let the inspection parser verify the anatomical subject.
 local wound_owner={His=true,Her=true,Its=true,Your=true,Their=true,My=true,Our=true,
     ['Его']=true,['Её']=true,['Ее']=true,['Ваш']=true,['Ваша']=true,['Ваше']=true,['Ваши']=true,['Их']=true}
-local function report(s,short)
+local function report(s,short,width)
     local act=performance(s,short)
     if act then return act end
     local tally=hunter(s)
@@ -3819,7 +3961,7 @@ local function report(s,short)
     end
     local speaker,words=s:match('^(.-):[ \t\r\n]*(.*)$')
     if words then
-        local role,speech=heard(speaker,words,short)
+        local role,speech=heard(speaker,words,short,width)
         if role~=speaker or speech~=words then
             speaker,words=role,speech
             s=speaker..': '..words
@@ -3978,7 +4120,7 @@ local function previews(v,kind)
                     -- translation. Both versions have the same available row.
                     if j==i+1 then width=math.max(width,max_width) end
                     local lines=preview_lines(value,width)
-                    if #lines>j-i then lines=preview_lines(report(raw,true),width) end
+                    if #lines>j-i then lines=preview_lines(report(raw,true,width*(j-i)),width) end
                     if #lines<=j-i then
                         for k=i,j-1 do
                             local ru=lines[k-i+1] or ' '

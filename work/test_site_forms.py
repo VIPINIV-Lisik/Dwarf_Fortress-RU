@@ -1,4 +1,5 @@
 """Check site names against the actual Legends heading, independent of site flags."""
+from history_rows import glob_pages, page_file
 from common import *
 from test_grammar import lua_init
 
@@ -36,7 +37,7 @@ ORIGINS={
 
 
 def title(path):
-    with path.open('rb') as f:header=dec(f.readline().strip())
+    with page_file(path).open('rb') as f:header=dec(f.readline().strip())
     kind=header.split(', ')[-1]
     return FIX.get(kind,kind)
 
@@ -57,7 +58,7 @@ def survey(n):
             W/'screens'/f'tryGenAccess{old}/properties.txt').split('\n')) if a[:2]==['ui','site']}
         assert not idx or idx==original
         idx=original
-    assert idx and len(idx)==len(list((W/'screens'/source).glob('lex2p*.txt')))
+    assert idx and len(idx)==len(list(glob_pages(W/'screens'/source, 'lex2p*.txt')))
     kinds={l[1]:l[2] for l in data if l[0]=='entry'}
     rows=collections.defaultdict(dict)
     for row in data:

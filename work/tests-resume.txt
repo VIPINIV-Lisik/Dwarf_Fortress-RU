@@ -1,7 +1,57 @@
 test_grammar.py
+test_merge120.py
+test_merge_people.py
+test_merge_terms.py --all
+test_merge_raw.py
+test_legend_depictions.py --archive
 test_creature_cases.py
 test_cover_names.py
 test_115_labels.py
+test_liquid_reports.py
+test_dialogue_next.py --archive
+test_speaker_names_next.py
+test_bandit_intro.py
+test_hd_look.py
+test_hd_settings.py liveSettings2F liveSettings2Q liveLegendexit1F liveLegendexit1Q
+test_inventory_next.py --archive --materials
+test_fort_cancel_next.py --archive
+test_intrigue_subordination.py --archive
+test_legend_relations_next.py --archive
+test_legend_weapon_deaths.py --archive --labels old:F:liveOld3F old:Q:liveOld3Q
+test_hd_bookmarks.py hdFort6F hdFort6Q
+test_hd_labels.py
+test_hd_creation.py hdHero3F hdHero3Q
+test_hd_automatic.py hdFort6F hdFort6Q
+test_hd_routes.py hdWagon5F hdCartBare1F hdWagon5Q hdCartBare1Q
+test_hd_artifacts.py old:F:liveOld3F new:F:liveNew3F old:Q:liveOld3Q new:Q:liveNew3Q
+test_hd_gameplay.py liveLegends1F liveLegends1Q liveSpecies2F liveSpecies2Q
+test_hd_gameplay.py liveSpecies3F liveSpecies3Q
+test_hd_cancel.py cancel:F:liveCancel1F cancel:Q:liveCancel1Q
+test_elk_materials.py
+test_species_ids.py --archive --native liveSpecies2F liveSpecies2Q --kinds liveKinds2F
+test_species_ids.py --kinds liveKinds2Q
+test_legend_moods.py --archive old:F:liveOld3F old:Q:liveOld3Q
+test_legend_attacks.py --archive old:F:liveOld3F old:Q:liveOld3Q
+test_scholar_labels.py
+test_hd_names.py liveNames2F liveNames2Q
+test_hd_world.py liveWorld4F liveWorld4Q
+test_hd_perform.py --archive perform:F:livePerform2F perform:Q:livePerform2Q
+test_hd_combat.py --archive combat:F:liveCombat2F combat:Q:liveCombat2Q arena:F:liveArena2F arena:Q:liveArena2Q
+test_hd_dialogue.py --archive dialogue:F:liveDialogue2F dialogue:Q:liveDialogue2Q ruler:F:liveRuler2F ruler:Q:liveRuler2Q
+test_hd_tutorial.py tutorial F liveTutorial2F
+test_hd_tutorial.py tutorial Q liveTutorial2Q
+test_hd_tutorial.py intro F liveIntro1F
+test_hd_tutorial.py intro Q liveIntro1Q
+test_hd_tutorial.py edge F liveEmbark2F
+test_hd_tutorial.py edge Q liveEmbark2Q
+test_hd_tutorial.py saline F liveEmbark3F
+test_hd_travel.py
+test_hd_travel.py F liveTravel3F --case wall
+test_hd_travel.py Q liveTravel3Q --case wall
+test_hd_travel.py F liveOutside1F --case outside --terrain-only
+test_hd_travel.py Q liveOutside1Q --case outside --terrain-only
+test_status_next.py --tables --width hdFort6F hdFort6Q
+test_storage.py
 test_music.py check
 test_theatre.py theatre1 theatreBig1 theatreBig2
 test_items.py

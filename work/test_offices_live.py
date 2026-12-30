@@ -1,4 +1,5 @@
 """Follow exact position IDs from DF events to both the biography and the group."""
+from history_rows import glob_pages, page_file
 from collections import Counter,defaultdict
 from test_duties_live import PRIOR,PROBE
 from test_places_live import captions,TRIALS,load,source_date,dates,pieces
@@ -64,9 +65,9 @@ def check(n,trial):
         stats['appointed' if start else 'left']+=1
     found=defaultdict(set)
     failures=[]
-    for f in src.glob('lex[17]p*.txt'):
+    for f in glob_pages(src, 'lex[17]p*.txt'):
         if f.stem not in headers:continue
-        data=f.read_bytes()
+        data=page_file(f).read_bytes()
         if b'became' not in data and b'ceased' not in data:continue
         entries=[(i,k) for i,p in enumerate(Page(f).paras) if ' {0} ' in p.raw and '{6}' in p.raw and (k:=matching(p)) in jobs]
         if not entries:continue

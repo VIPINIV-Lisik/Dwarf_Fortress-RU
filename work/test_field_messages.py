@@ -8,7 +8,7 @@ from test_adventure_text import initial
 def static():
     lua,g,h,f=initial()
     keys=dict(x.split('|') for x in MESSAGES.splitlines())
-    assert len(keys)==100
+    assert len(keys)==102
     # Keep these independent of the translation table. In particular, entering
     # a tunnel permits travel. The old caption incorrectly prohibited it.
     assert keys["You can't travel until you emerge from underground or enter a tunnel."]==(
@@ -16,6 +16,8 @@ def static():
     assert keys['The signs lead northeast.']=='Следы ведут на северо-восток.'
     assert keys['You do not have a free grasp and your quiver and packs are full.']==(
         'Руки заняты, а колчан и рюкзаки полны.')
+    assert keys['They look sick suddenly.']=='Похоже, внезапно стало плохо.'
+    assert keys['It makes them look even more sick.']=='Похоже, от этого стало ещё хуже.'
     for table in ('exe_dict','dictionary'):
         entries={r[0]:r[1] for r in rows(table,BUILD)}
         for src,ru in keys.items():
@@ -46,7 +48,7 @@ def static():
                          ('1st Granite in 30','1 Гранита 30-го года'),
                          ('Дварфийский','Дварфийский')]:
         assert f('log_event',raw)==expected
-    print('100 journal messages and HUD copies verified')
+    print(len(keys),'journal messages and HUD copies verified')
 
 
 def field(tag):

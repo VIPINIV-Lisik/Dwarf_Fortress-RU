@@ -174,6 +174,10 @@ local function combatant(src,c)
         if job=='ребёнок' or job=='младенец' then title=role..'-'..title
         else title=title..'-'..role end
     else
+        -- With no article, number, parentheses or recognised role,
+        -- «Elk Stone» can be the whole personal name.
+        if src==key and prefix:find('вапити$') and key:match('^[A-Z][A-Za-z %-]+$')
+            and not key:find(' [a-z]') then return src end
         name=name:match('^%(([^()]+)%)$') or name
         if G.cap(name)~=name or G.uncap(name)==name or name:find('[()«»,:!?]') then return end
         title=title..(number and ' '..number or '')..' ('..name..')'
@@ -189,11 +193,20 @@ end
 local function actor(src,c,prep,known)
     local pronoun=G.personal(src,c,prep)
     if pronoun then return pronoun end
+    -- Check the complete subject before stripping arena numbers. Do not
+    -- infer an unidentified bystander from a personal name or a fragment.
+    if not known and (not c or c==1) and G.conversation_descriptor then
+        local label=G.conversation_descriptor(src,1)
+        if label then return label end
+    end
+    local base,num=src:match('^(.-)( %d+)$')
+    local wapiti,personal=G.wapiti_actor(base or src)
+    if personal then return src end
+    if wapiti then return animal_name(wapiti,c or 1)..(num or '') end
     local group=group_name(src)
     if group then return G.encounters.species_form(group,c or 1) end
     -- An arena number identifies a fighter. A generic item lookup can
     -- otherwise interpret "goblin 2" as an object made of goblin material.
-    local base,num=src:match('^(.-)( %d+)$')
     local role=rank(base or src,c or 1) or combatant(base or src,c or 1)
     if role then return role..(num or '') end
     local s=G.report_actor(base or src)
@@ -316,6 +329,18 @@ for source,label in pairs(G.d.gear_limb) do
         if right and G.d.gear_limb['right '..key]==right[1]..' '..word then add_limb(key,word,right[2]) end
     end
 end
+add_limb('lower claw','коготь нижнего щупальца',1)
+add_limb('lower claws','когти нижних щупалец',4)
+add_limb('lower foreleg','нижняя часть передней ноги',2)
+add_limb('lower forelegs','нижние части передних ног',4)
+add_limb('middle claw','коготь среднего щупальца',1)
+add_limb('middle claws','когти средних щупалец',4)
+add_limb('tentacle club','булава щупальца',2)
+add_limb('tentacle clubs','булавы щупалец',4)
+add_limb('upper claw','коготь верхнего щупальца',1)
+add_limb('upper claws','когти верхних щупалец',4)
+add_limb('upper foreleg','верхняя часть передней ноги',2)
+add_limb('upper forelegs','верхние части передних ног',4)
 add_limb('forearm','предплечье',3)
 add_limb('paw','лапа',2)
 add_limb('toe','палец ноги',1)
@@ -669,6 +694,12 @@ local function equipment_event(s,short)
     end
     local result=possession(s,short) or embedded_item(s,short)
     if result then return result end
+    local actor,arrow=s:match('^(.+) pulls? out and drops? the (.+)$')
+    if not actor then actor,arrow=s:match('^(.+) pulls? out and роняет the (.+)$') end
+    if actor and G.combat_gear(arrow,4) then
+        return foe(actor,1,short)..' '..voice(actor,'вытаскивает и роняет',
+            'вытаскиваете и роняете','вытаскивают и роняют')..' '..item_label(arrow,4,actor,short)
+    end
     local lodged=extraction(s,short)
     if lodged then return lodged end
     local fighter,label=s:match('^(.+) loses? hold of (.+)$')
@@ -946,6 +977,25 @@ fighter_event({'retch','retches'},'%s испытывает рвотные поз
 event({'cough up blood','coughs up blood','cough кровью','coughs кровью'},
     'кашляет кровью','кашляете кровью','кашляют кровью')
 event({'vomit blood','vomits blood','vomit кровь','vomits кровь'},'%s рвёт кровью',nil,nil,4)
+-- The verb and its complement come from separate dictionary entries.
+-- Reuse the complete English event to agree the predicate with the actor.
+do
+    local function mixed(key,forms)
+        local entry={}
+        for field,value in pairs(events[key]) do entry[field]=value end
+        entry.fighter=true
+        for _,form in ipairs(forms) do events[form]=entry end
+    end
+    mixed('feel less pain',{'чувствуете, что боль утихает','явно меньше страдает от боли'})
+    mixed('recover from nerve damage',{
+        'восстанавливаетесь from nerve damage','восстанавливается from nerve damage',
+        'восстанавливаетесь после повреждения нервов','восстанавливается после повреждения нервов'})
+    mixed('cough up blood',{'кашляете up blood','кашляет up blood','кашляете кровью','кашляет кровью'})
+    mixed('vomit blood',{'рвота blood','рвота кровь'})
+    mixed('feel sick',{'чувствуете sick','выглядит sick','чувствуете тошнит','выглядит тошнит'})
+    mixed('feel even more sick',{'чувствуете even more sick','выглядит even more sick',
+        'чувствуете тошнит ещё сильнее','выглядит тошнит ещё сильнее'})
+end
 -- 53.18 may repeat the species after a possessive ("Troll 1's troll
 -- blood"). Keep the fighter's name and number exactly once.
 local fluid_gender={['слёзы']=4,['пыль']=2,['наледь']=2,['слизь']=2}
@@ -1063,15 +1113,21 @@ end
 local native_endings={}
 for form in pairs(events) do
     if not form:find('[a-zA-Z]') and form~='в огне' then
-        native_endings[form:match('[^ ]+$')]=' '..form
+        -- Several inflected verbs can end in the same word («кровью»).
+        local last=form:match('[^ ]+$')
+        local forms=native_endings[last] or {}
+        forms[#forms+1]=' '..form
+        native_endings[last]=forms
     end
 end
 function G.combat_status_preview(s)
     if not s:find('[!.]$') then return end
     if native_possession(s) or native_embedded(s) then return true end
-    local ending=native_endings[s:match(' ([^ ]+)[!.]$')]
-    if ending and #s>#ending+1 and s:sub(-#ending-1,-2)==ending then
-        return status_fighter(s:sub(1,-#ending-2))
+    local forms=native_endings[s:match(' ([^ ]+)[!.]$')]
+    if not forms then return end
+    for _,ending in ipairs(forms) do
+        if #s>#ending+1 and s:sub(-#ending-1,-2)==ending
+            and status_fighter(s:sub(1,-#ending-2)) then return true end
     end
 end
 -- In a ghost attack the afflicted creature and the attacker are
@@ -1151,6 +1207,13 @@ local function sudden_effect(s)
     end
 end
 local function status(s)
+    -- Adventure can emit the same unnamed speaker first in dialogue,
+    -- then in STAND_UP with only the verb already translated.
+    local rising=s:match('^(.+) встаёт$') or s:match('^(.+) stands up$')
+    if rising and G.conversation_descriptor then
+        local who=G.conversation_descriptor(rising,1)
+        if who then return who..' встаёт' end
+    end
     if s=='The webs make it impossible to stand' then return 'Паутина не даёт вам встать' end
     if s=='Many are stunned by divine power' or s=='Многие stunned by divine power'
         or s=='Many are ошеломлен божественной силой' or s=='Many are ошеломлён божественной силой' then

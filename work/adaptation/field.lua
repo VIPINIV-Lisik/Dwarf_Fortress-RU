@@ -1374,6 +1374,7 @@ do
         if label:find('^детёныши ') then groups[key],groups[label]=label,label end
     end
     groups['snow goats']=groups['mountain goats']
+    for key,label in pairs(G.wapiti_groups) do groups[key],groups[label]=label,label end
 end
 -- A report can name a single numbered fighter or a species in the
 -- plural. Keep the same strict check available to other event handlers.
@@ -1390,11 +1391,11 @@ local function animal(raw,c)
     local group=groups[key] and G.encounters.group_name(raw)
     if group then return G.encounters.species_form(group,c) end
 end
-local singular={'is','was','попадает','может'}
-local everyone={'is','was','попадают','могут'}
+local singular={'is','was','попадает','может','барахтается'}
+local everyone={'is','was','попадают','могут','барахтаются'}
 local field_voices={
-    i={'am','was','попадаю','могу'},you={'are','were','попадаете','можете'},
-    we={'are','were','попадаем','можем'},they={'are','were','попадают','могут'},
+    i={'am','was','попадаю','могу','барахтаюсь'},you={'are','were','попадаете','можете','барахтаетесь'},
+    we={'are','were','попадаем','можем','барахтаемся'},they={'are','were','попадают','могут','барахтаются'},
     everyone=everyone,everybody=everyone,he=singular,she=singular,it=singular,
 }
 for en,ru in pairs({i='я',we='мы',you='вы',they='они',he='он',she='она',it='оно'}) do
@@ -1406,6 +1407,8 @@ local function field_subject(who,be)
         if be and be~=voice[1] and be~=voice[2] then return end
         return G.cap(G.personal(who,1)),voice
     end
+    local _,personal=G.wapiti_actor(who)
+    if personal then return who,singular end
     local group=groups[bare(who)]
     if group then
         if G.lower(who):find('^an? ') or be and be~='are' and be~='were' then return end
@@ -1430,6 +1433,30 @@ local function in_cloud(s)
     if not cloud then return end
     local actor,voice=field_subject(who,be)
     if actor then return actor..' '..voice[3]..' в облако '..cloud end
+end
+-- Recognise the entire action before generic report slots can read a
+-- pike as a weapon or a snow goat as an object made of snow.
+local function flounder(s,last)
+    if last~='water' and last~='lava' and last~='magma' then return end
+    local who,ending=s:match('^(.+) flounder(s?) in the [a-z]+$')
+    if not who then return end
+    local actor,voice=field_subject(who)
+    if not actor then
+        -- Creature raws list separate bear species, not the generic noun.
+        local key=bare(who)
+        local number=key:match('^bear( %d+)$')
+        if key=='bear' or number then actor,voice='Медведь'..(number or ''),singular
+        elseif key=='bears' and not G.lower(who):find('^an? ') then actor,voice='Медведи',field_voices.they
+        elseif key==G.lower(who) and not who:find('[%d«»%[%]{}():,.!?"*]') then
+            -- A personal name such as Pike Hammer is not an item description.
+            for part in who:gmatch('[^ ]+') do
+                if G.uncap(part)==part then return end
+            end
+            actor,voice=who,singular
+        end
+    end
+    if not voice or (ending=='s')~=(voice[1]=='is') then return end
+    return actor..' '..voice[5]..' в '..liquids[terrain[last]][3]
 end
 local function located(s)
     local what,side=s:match('^(.+) to the (.+)$')
@@ -2072,7 +2099,7 @@ function G.field_event(text)
     -- This callback also sees combat and dialogue. Check a single last
     -- word before trying the patterns with a variable-length subject.
     local first,last=s:match('^([^ ]+) '),s:match('^.+ ([^ ]+)$')
-    local ru=camp[s] or air and wind(air) or sky(s,last) or in_cloud(s) or journey(s,first,last)
+    local ru=camp[s] or air and wind(air) or sky(s,last) or in_cloud(s) or flounder(s,last) or journey(s,first,last)
         or (first=='Вы' or s:find('^You will ')) and duration(s)
     if ru then return ru..mark end
     return nil
@@ -2299,6 +2326,30 @@ local function reload_bar(text,paint)
         if ch=='m' or ch=='o' then paint(i,11,ch,' ') end
     end
 end
+-- The first OptionList repaint can still contain the previous Look panel.
+-- Limit the replacement to a complete description in its right-hand list.
+local function look_people(scr,w,h,text,paint)
+    if w<110 or h<36 or not scr or not G.conversation_descriptor then return end
+    local help='Наведите курсор и нажмите Enter для взаимодействия.'
+    local middle=math.floor(w/2)
+    if text(middle-29,h-8,1)~='Н' or text(middle-29,h-8,#help)~=help then return end
+    if not (dfhack.gui.matchFocusString('dungeonmode/Look',scr)
+        or dfhack.gui.matchFocusString('dungeonmode/OptionList',scr)) then return end
+    local x=w-96
+    for y=4,h-10 do
+        -- A door's material row is indented by one cell. The native
+        -- ground and track labels can still follow it in the same list.
+        if text(x,y,2)=='  ' then break end
+        local row=text(x,y,96):gsub(' +$','')
+        if row:find('^An? ') or row:find('^The ') then
+            local label=G.conversation_descriptor(row,1)
+            if label and #label<=94 then paint(x,y,row,G.cap(label)) end
+        elseif row:find('^Следы: ') and #row<=57 then
+            local label=G.field_event(row)
+            if label and label~=row and #label<=57 then paint(x,y,row,label) end
+        end
+    end
+end
 local function draw(mi,scr,w,h,text,paint)
     if mi.view_sheets.open or w<110 or h<36 then return end
     local a=mi.adventure
@@ -2325,6 +2376,7 @@ local function draw(mi,scr,w,h,text,paint)
         if kind=='movement' then G.popup_text(mi.help,w,h,text,paint) end
     end
     if not mi.help.open then
+        look_people(scr,w,h,text,paint)
         local log=a.announcements
         if not log.open then reload_bar(text,paint) end
         G.inventory_feedback(df.global.world.status.adv_announcement,log.open and log.adv_announcement,w,h,text,paint)
@@ -2347,5 +2399,5 @@ local function draw(mi,scr,w,h,text,paint)
     elseif a.abilities.open and a.abilities.targeting then ability(x,h,text,paint)
     elseif a.perform.open then perform(a.perform,x-1,h,text,paint) end
 end
-return {adventure_view=draw,rest_time=sleep_phrase,ability_target=target,reload_bar=reload_bar}
+return {adventure_view=draw,look_people=look_people,rest_time=sleep_phrase,ability_target=target,reload_bar=reload_bar}
 end

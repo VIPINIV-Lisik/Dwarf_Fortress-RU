@@ -395,9 +395,15 @@ local function artifact_paragraph(parts,card)
         local lead='Это '..card.shown..'.'
         if parts[1].new:sub(1,#lead)==lead then
             local rest=parts[1].new:sub(#lead+1)
-            local ok,text=pcall(G.artifact_details,rest,card.item)
+            local ok,text,images=pcall(G.artifact_details,rest,card.item)
             parts[1].new='Это '..card.label..'.'..(ok and text or rest)
+            if ok then card.images=images end
         end
+    elseif card.images and parts[1].link<0 then
+        -- A scene with links to historical figures sits in a separate
+        -- paragraph. Its unlinked lead still belongs to this exact item.
+        local lead,mat,tail=parts[1].new:match('^(На предмете — [^%.]-изображение из )([^%.]+ лося)(%..*)$')
+        if mat and card.images[mat] then parts[1].new=lead..card.images[mat]..tail end
     end
 end
 local codex_index
@@ -1197,6 +1203,20 @@ local function book_parts(parts)
         end
     end
 end
+-- The native conviction templates have already resolved the number from
+-- D/num. Only inflect the fixed unit after a prison term, never a link.
+local function duration(s)
+    if not s:find('срок в ',1,true) then return s end
+    return (s:gsub('(срок в )(%d+) ([^ .]+)%.',function(prefix,count,word)
+        if word~='лет' and word~='дней' then return end
+        local n=tonumber(count)
+        if n%100>=11 and n%100<=14 then return end
+        if n%10==1 then word=word=='лет' and 'год' or 'день'
+        elseif n%10>=2 and n%10<=4 then word=word=='лет' and 'года' or 'дня'
+        else return end
+        return prefix..count..' '..word..'.'
+    end))
+end
 local function paragraph(box,parts,journal,work,card)
     if #parts==0 then return false end
     local changed=false
@@ -1225,6 +1245,7 @@ local function paragraph(box,parts,journal,work,card)
     G.annals(parts,journal and not journal.artifact and journal or nil)
     for i,p in ipairs(parts) do
         local prev=parts[i-1]
+        if p.link<0 then p.new=duration(p.new) end
         p.new=former_titles(p,prev,parts[i+1])
         if p.kind==3 then p.new=inner_quotes(p.new) end
         if p.kind==6 and prev and prev.new:find('^Шантажист грозит предать огласке растрату на посту ') then

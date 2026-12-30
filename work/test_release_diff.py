@@ -3,6 +3,7 @@
 Count appearances, including repeated mentions in other biographies. The
 number of paragraphs touched is not a measure of game-wide completion.
 """
+from history_rows import open_rows
 from common import *
 
 BASELINE=('tryWorldBook34','tryWorldBook35','tryWorldBook36','tryBook45')
@@ -13,7 +14,7 @@ FIELDS=('pages','paragraphs','links')
 
 
 def rows_of(trial):
-    with (REP/trial/'all.tsv').open(encoding='utf8') as stream:
+    with open_rows(REP/trial) as stream:
         for line in stream:
             page,index,text,source,template=line.rstrip('\n').split('\t')
             yield page,index,text,source,template

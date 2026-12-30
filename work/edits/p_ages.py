@@ -63,6 +63,6 @@ def apply(t):
             t.domain('era_beast',first.lower(),second.lower())
     biomes={'swamp':'болотный','forest':'лесной','desert':'пустынный','tundra':'тундровый',
             'savanna':'титан саванны','glacier':'ледниковый','plains':'равнинный','mountain':'горный',
-            'marsh':'болотный','grassland':'степной','hills':'титан холмов','ocean':'океанский'}
+            'marsh':'титан топей','grassland':'степной','hills':'титан холмов','ocean':'океанский'}
     for name,ru in biomes.items():
         t.domain('era_beast',name+' titan',ru if ru.startswith('титан ') else ru+' титан')

@@ -115,7 +115,8 @@ local collections={
 }
 local catalogue={}
 for _,v in pairs(G.d.species_intro or {}) do catalogue[v]=true end
-local function box(b,cap,setbox,kind)
+local function box(item,cap,setbox,kind)
+    local b=item.main_text_box
     local data=b.text
     if not data or #data==0 then return end
     local source,items,changed={}, {}, false
@@ -129,7 +130,7 @@ local function box(b,cap,setbox,kind)
     if kind=='bestiary_entry' and G.d.species_intro then
         local first=rawbox:match('^(.-)\n\n') or rawbox
         local original=G.clean(first)
-        local full=G.d.species_intro[original] or original
+        local full=G.bestiary_wapiti(item,original) or G.d.species_intro[original] or original
         -- The index draws just three description rows. Keep the unabridged
         -- paragraph in the RAW and the unit's own description.
         local intro=(G.d.species_brief and G.d.species_brief[full]) or full
@@ -197,7 +198,7 @@ local function handle(scr,setbox)
                         end
                     end
                 end
-                box(item.main_text_box,51,setbox,pair[1])
+                box(item,51,setbox,pair[1])
             end
         end
     end

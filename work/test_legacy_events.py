@@ -1,4 +1,5 @@
 """Replay old English-world event names and two versions of the same ceremony."""
+from history_rows import page_file
 from test_legoffline import page_renderer
 from test_grammar import lua_init
 from leg_corpus import *
@@ -13,7 +14,7 @@ def check():
     for name in ('lex2p8','lex9p0'):
         source=W/'screens/enPocket4'/(name+'.txt')
         target=temp/source.name
-        target.write_bytes(render(source.read_bytes().replace(b'\r',b''),h[b'translate']))
+        target.write_bytes(render(page_file(source).read_bytes().replace(b'\r',b''),h[b'translate']))
         for old,new in zip(Page(source).paras,Page(target).paras,strict=True):
             if 'shooting of' in old.text:
                 assert 'гоблин Боса' in new.text and 'дварф Эдзул' in new.text

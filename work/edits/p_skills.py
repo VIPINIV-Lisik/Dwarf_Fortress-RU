@@ -1,4 +1,5 @@
 from common import *
+from edits.zz120_people import editorial_rows
 
 def apply(t):
     # Both DF captions (skill and profession) can be used after the same
@@ -29,6 +30,14 @@ def apply(t):
         if len(codes)==1:
             code=next(iter(codes))
             aliases[caption]=aliases[caption.capitalize()]=code
+    # Mixed-language saves and current builds can spell a skill as a job.
+    # Keep these precise spellings local to skill messages.
+    for layer,term,caption,ident in editorial_rows():
+        if layer != 'D/skill' or not ident.startswith('P09-'):
+            continue
+        code = ident.split('-')[1]
+        assert names[code] == caption and aliases.get(term,code) == code, (ident,term)
+        aliases[term] = code
     for term,code in aliases.items():
         if term in original:
             t.change(original[term],3,names[code],'D/skill',term)

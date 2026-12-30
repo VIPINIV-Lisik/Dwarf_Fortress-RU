@@ -1,4 +1,5 @@
 """Check offers, claims, heirlooms and symbols of office against each saved world."""
+from history_rows import open_rows
 import collections
 import json
 import re
@@ -38,7 +39,7 @@ OFFICES={
 def controls(key):
     reference,_,pages,count=CASES[key]
     wanted=collections.defaultdict(dict)
-    with (REP/reference/'all.tsv').open('rb') as source:
+    with open_rows(REP/reference, binary=True) as source:
         for line in source:
             pattern=line.rsplit(b'\t',1)[-1]
             if not ENTRY.search(pattern):continue

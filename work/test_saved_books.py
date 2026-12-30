@@ -14,6 +14,13 @@ CASES={
 }
 SHORT=re.compile(r'(?<![A-Za-z])(?:is an?|the)(?![A-Za-z])',re.I)
 
+# The 1.1.0 screen captures contain the previous wording. Check both texts
+# against the same saved work, including books whose cover was already Russian.
+OLD_TITLES={k:(a,b) for k,a,b in (s.split('\t') for s in
+            (W/'testplans/saved-books-120.tsv').read_text('utf8').splitlines())}
+assert len(OLD_TITLES)==141 and all(a!=b for a,b in OLD_TITLES.values())
+CHANGED_COPIES=(72,38,32,5,5,5)
+
 
 def inspect(which,trial):
     case,reference,n=CASES[which]
@@ -72,6 +79,11 @@ def inspect(which,trial):
         expected=dec(g[b'booktitle'](enc(title))).replace('«','"').replace('»','"')
         full='«'+expected+'»'
         ok(not re.search('[a-zA-Z]',expected),'untranslated source title',key,title,expected)
+        if trial==f'playLibrary110Q{which}' and title in OLD_TITLES:
+            previous,current=OLD_TITLES[title]
+            ok(expected==current,'current title differs',key,title,current,expected)
+            full='«'+previous+'»'
+            ru.stats['revised titles']+=1
         ok(after.title.startswith(full+', '),'header differs',key,title,full,after.title)
         ok(full in lead,'opening differs',key,title,full,lead)
         ok(full in body,'work differs',key,title,full,body)
@@ -83,6 +95,8 @@ def inspect(which,trial):
     for k in ('linkdiffs','tagleaks','mismatchlen','headlatin','overflow','latin','unique_miss','missing_reference'):
         ok(report.get(k,0)==0,k,report.get(k))
     ok(seen==set(source),'missing or extra pages',len(seen),len(source))
+    if trial==f'playLibrary110Q{which}':
+        ok(ru.stats['revised titles']==CHANGED_COPIES[which-1],'changed title count',trial)
     return ru.result('saved_books')
 
 

@@ -26,12 +26,27 @@ def apply(t):
     field=glossary('field_species.tsv')
     more=glossary('legacy_species.tsv')
     assert not field.keys() & more.keys()
-    edited={**field,**more}
-    short=glossary('bestiary_short.tsv')
+    earlier={**field,**more}
+    updated=glossary('release120_species.tsv')
+    assert len(updated)==142
+    edited={raw:updated.get(previous,previous) for raw,previous in earlier.items()}
+    # Keep both the pre-1.1.5 RAW text and the Russian text stored in a
+    # 1.1.5 save. Only the former needs to occur in the input RAW files.
+    for previous,value in updated.items():
+        if previous not in earlier.values():
+            assert edited.setdefault(previous,value)==value
+    old_short=glossary('bestiary_short.tsv')
+    short={key:value for key,value in old_short.items() if key not in updated}
+    for line in (W/'edits/release120.tsv').read_text('utf8').splitlines()[1:]:
+        layer,key,value,ident=line.split('\t')
+        if layer=='D/species_brief':
+            assert key in updated.values() and key not in short, ident
+            short[key]=value
+    assert len(short)==len(old_short)==7
     seen=set()
     # Read English from the matching creature ID and description index. The
     # translated RAW can contain a different number of header/comment lines.
-    saved={}
+    saved=updated.copy()
     native_count=0
     def fix(m):
         old=clean(m[2])

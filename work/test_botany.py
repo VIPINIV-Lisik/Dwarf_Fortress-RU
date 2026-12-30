@@ -66,12 +66,13 @@ def check_tables(data):
             counts['fruit']+=1
         for head,forms in (
             ('листья','листья листьев листьям листья листьями листьях'),
+            ('пластинки','пластинки пластинок пластинкам пластинки пластинками пластинках'),
             ('цветки','цветки цветков цветкам цветки цветками цветках'),
         ):
             if p.startswith(head+' '):
                 expect(p,[v+p[len(head):] for v in forms.split()])
                 counts[head]+=1
-    assert counts=={'листья':150,'цветки':102,'fruit':7},counts
+    assert counts=={'листья':148,'пластинки':2,'цветки':102,'fruit':7},counts
     for value in ('помело','канихуа','личи','киноа','манго','авокадо'):
         expect(value,[value]*6)
     for line in """
@@ -96,6 +97,8 @@ def check_tables(data):
 
 
 def check_game(trial,data):
+    from raw120_fixtures import crop_capture
+    data=crop_capture(trial,data)
     directory=W/'screens'/trial
     verify_finished(directory)
     verify_overlay(directory)

@@ -39,8 +39,11 @@ def check():
         for row in (W/'edits'/src).read_text('utf8').splitlines():
             old,new=row.split('\t')
             if old!=new:revised[old]=new
+    update = dict(line.split('\t') for line in (W/'edits/release120_species.tsv').read_text('utf8').splitlines())
+    assert len(revised)==168 and len(update)==142 and not revised.keys() & update.keys()
+    revised={**{k:update.get(v,v) for k,v in revised.items()},**update}
     assert {k:v for k,v in mapping.items() if not k.isascii()}==revised
-    assert len(revised)==168 and len(short)==7
+    assert len(revised)==310 and len(short)==7
     # DF vector slots are zero-based. Reuse the real log handler and the
     # same wrapping as entry.lua. The second paragraph is independent.
     display=lua.eval(br"""function(fn,wrap,text)
@@ -95,7 +98,15 @@ def cards(tag):
     lines=read(BUILD/'df-ru/phrases.txt').split('\n')
     pairs=[s.split('\t')[2:] for s in lines if s.startswith('D\tspecies_intro\t')]
     summary=dict(s.split('\t')[2:] for s in lines if s.startswith('D\tspecies_brief\t'))
-    assert len(pairs)==1115 and len(summary)==7
+    assert len(pairs)==1257 and len(summary)==7
+    if tag in ('playSpeciesP14','playSpeciesWideP14','liveSpecies2F','liveSpecies2Q'):
+        # Historical screens used the original ordering and earlier wording.
+        original={v:k for k,v in (l.split('\t') for l in
+                  (W/'edits/release120_species.tsv').read_text('utf8').splitlines())}
+        assert len(original)==142 and set(original.values())=={k for k,_ in pairs[:142]}
+        pairs=[(k,original.get(v,v)) for k,v in pairs[142:]]
+        summary=dict(l.split('\t') for l in (W/'edits/bestiary_short.tsv').read_text('utf8').splitlines())
+        assert len(pairs)==1115 and len(summary)==7
     sizes=set()
     for pos in range(0,len(pairs),12):
         w,h,rows=test.snap(f'specimen{pos}')

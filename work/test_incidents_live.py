@@ -1,4 +1,5 @@
 """Check battle rosters, old and new link order and the incident records in each save."""
+from history_rows import open_rows, page_file
 from collections import Counter, defaultdict
 from test_chronicle_live import dates
 from test_site_forms import FORMS, ORIGINS, title as site_kind
@@ -85,7 +86,7 @@ def location_names(n):
     for row in records(W/'screens'/f'tryGenAccess{n}','properties'):
         if row[:2]!=['ui','site']:continue
         path=W/'screens'/source/f'lex2p{row[2]}.txt'
-        with path.open('rb') as f:name=dec(f.readline()).split(',')[0]
+        with page_file(path).open('rb') as f:name=dec(f.readline()).split(',')[0]
         sites[row[3]]=name,site_kind(path)
     return sites
 
@@ -133,7 +134,7 @@ def check(n,trial,thefts_only=False):
     locations=location_names(n)
     copies=defaultdict(set)
     page=None
-    with (REP/PRIOR[n]/'all.tsv').open(encoding='utf8') as f:
+    with open_rows(REP/PRIOR[n]) as f:
         for line in f:
             stem,pos,old,source,mask=line.rstrip('\n').split('\t')
             if 'участвует в сражении' in old:kind='battle'

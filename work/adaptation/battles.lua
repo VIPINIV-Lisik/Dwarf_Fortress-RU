@@ -101,4 +101,69 @@ function B.apply(p,owner,w,find,proper,figure,report)
     p[1].new,p[2].new,p[3].new,place.new=t.date,who,action..' '..title..tail,dest
     return true
 end
+
+-- A battle's participants do not identify its commanders. The separate
+-- WAR_ATTACKED_SITE record also distinguishes a local government from
+-- its defending civilisation. Hired companies have their own link layouts.
+local function attack(attacker,group,defender)
+    return 'attack/'..attacker..'/'..group..'/'..defender
+end
+function B.record_attack(e,add)
+    if e.attacker_merc_enid~=-1 or e.defender_merc_enid~=-1
+        or e.attacker_civ<0 or e.site_civ<0 or e.defender_civ<0 or e.site<0
+        or e.attacker_civ==e.site_civ or e.attacker_civ==e.defender_civ
+        or e.attacker_general_hf<0 or e.defender_general_hf< -1
+        or e.attacker_general_hf==e.defender_general_hf then return end
+    local k=attack(e.attacker_civ,e.site_civ,e.defender_general_hf)
+    local fact=add(e,k,e.attacker_general_hf,e.defender_civ,e.site)
+    if fact then fact.attack=true end
+end
+function B.match_attack(p,page)
+    local n=#p
+    if (n~=8 and n~=10 and n~=12) or p[1].link>=0 or p[2].kind~=6 or p[3].link>=0
+        or p[3].new~='нападает на' and p[3].new~='нападают на' or p[4].kind~=6 then return end
+    local pos=n==12 and 8 or 6
+    if n==12 and (p[5].link>=0 or p[5].new~='из' or p[6].kind~=6 or p[4].id==p[6].id) then return end
+    if p[pos-1].link>=0 or p[pos-1].new~='в' or p[pos].kind~=1 or p[pos+1].link>=0
+        or p[pos+1].new~='Нападение возглавляет' or p[pos+2].kind~=0 then return end
+    if n>8 and (p[n-1].link>=0 or p[n-1].new~='оборону —' or p[n].kind~=0) then return end
+    for i=2,n,2 do
+        local mark=(i==pos or i==n) and '.' or i==pos+2 and ',' or ''
+        local shown=p[i].new:match('^[А-ЯЁабвгдеёжзийклмнопрстуфхцчшщъыьэюя —%-]+([,.]?)$')
+        if not p[i].id or p[i].id<0 or shown~=mark then return end
+    end
+    local civ,local_group,other=p[2].id,p[4].id,p[pos-2].id
+    local leader,defence=p[pos+2].id,n>8 and p[n].id or -1
+    if page.site~=p[pos].id and page.id~=leader and (defence<0 or page.id~=defence)
+        and page.entity~=civ and page.entity~=local_group and page.entity~=other then return end
+    return attack(civ,local_group,defence),other,p[pos].id,leader
+end
+local function ending(female)
+    return female=='neuter' and 'о' or female and 'а' or ''
+end
+function B.compose_attack(e,p,w,find,proper,actor)
+    local kind,invader=G.communities.caption(w,find,p[2].id,1)
+    local target,group=G.communities.caption(w,find,p[4].id,1)
+    local site=find(w.world_data.sites,e.place)
+    local where,name=G.location(site,false),proper(site)
+    if kind~='цивилизацию' or not group or not where or not name then return end
+    local out={e.date..' цивилизация',invader,'напала на '..target,group}
+    if #p==12 then
+        local origin,title=G.communities.caption(w,find,e.target,2)
+        if origin~='цивилизации' then return end
+        out[5],out[6]='из '..origin,title
+    end
+    local pos=#out+2
+    out[pos-1],out[pos]=where,name..'.'
+    local figures=w.history.figures
+    local who,female=actor(figures,e.actor,1,p[pos+2].new)
+    if not who then return end
+    out[pos+1],out[pos+2]='Нападение возглавил'..ending(female),who..'.'
+    if #p>8 then
+        local defender,woman=actor(figures,p[#p].id,1,p[#p].new)
+        if not defender then return end
+        out[pos+3],out[pos+4]='Защитниками командовал'..ending(woman),defender..'.'
+    end
+    return out
+end
 end

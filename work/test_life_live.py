@@ -1,4 +1,5 @@
 """Verify daily life events against an independent survey of the same four worlds."""
+from history_rows import glob_pages
 from test_chronicle_live import dates, load, TRIALS, site_forms
 from test_careers import matches, FEMALE
 from omegat_project import pairs
@@ -70,7 +71,7 @@ def inspect(n,trial):
     errors=[]
     directory=W/'screens'/trial
     assert read(directory/'status.txt').strip().endswith('test finished')
-    for f in directory.glob('lex[12]p*.txt'):
+    for f in glob_pages(directory, 'lex[12]p*.txt'):
         current=Page(f)
         control=Page(W/'screens'/base/f.name)
         assert len(current.paras)==len(control.paras)

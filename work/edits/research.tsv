@@ -24,8 +24,8 @@
 21170	discourse on diplomacy	рассуждения о дипломатии	рассуждает о дипломатии
 21171	discourse on education	рассуждения об образовании	рассуждает об образовании
 21172	discourse on grammar	рассуждения о грамматике	рассуждает о грамматике
-21173	the notion of conflict between members of a community	понятие о конфликтах в обществе	формулирует понятие общественного конфликта
-21174	formal reasoning	формальная логика	формулирует принципы формальной логики
+21173	the notion of conflict between members of a community	понятие конфликта между членами общества	вводит понятие конфликта между членами общества
+21174	formal reasoning	формальное рассуждение	описывает принципы формального рассуждения
 21175	the notion of historical, governmental and social cycles	представление о цикличности истории, жизни общества и государства	выдвигает идею о цикличности истории, жизни общества и государства
 21176	the notion of bonds between members of a community	представление о связях между членами общества	описывает связи между членами общества
 21177	the idea of source reliability	понятие достоверности источников	ставит вопрос о достоверности источников
@@ -48,15 +48,15 @@
 21194	the nature of justification	обоснование суждений	исследует способы обоснования суждений
 21195	ethics as it regards the benefit of the state	этика с точки зрения пользы для государства	рассматривает этику с точки зрения пользы для государства
 21196	the nature of truth	природа истины	исследует природу истины
-21197	the role of systemic bias in sources	систематические искажения в источниках	описывает систематические искажения в источниках
-21198	the role of state bias and propaganda in sources	влияние государственной идеологии и пропаганды на источники	исследует влияние государственной идеологии и пропаганды на источники
+21197	the role of systemic bias in sources	роль системных искажений в источниках	исследует роль системных искажений в источниках
+21198	the role of state bias and propaganda in sources	влияние предвзятости властей и пропаганды на источники	исследует влияние предвзятости властей и пропаганды на источники
 21199	the properties of chords	свойства хорд	описывает свойства хорд
 21200	the reliability of sources	достоверность источников	исследует достоверность источников
 21201	experiments with symbolic notation for addition	опыты с условными обозначениями сложения	испытывает разные знаки для обозначения сложения
 21202	the divergence of the harmonic series	расходимость гармонического ряда	доказывает расходимость гармонического ряда
 21203	a triangular configuration of numbers relating to the successive powers of any sum	числовой треугольник для последовательных степеней суммы	составляет числовой треугольник для последовательных степеней суммы
 21204	methods for solving certain equations involving powers higher than the quadratic	методы решения некоторых уравнений степени выше второй	разрабатывает методы решения некоторых уравнений степени выше второй
-21205	the method of compiling several biographies to compare and contrast the subjects' character and to gain insight into history	сопоставление характеров исторических лиц по их биографиям	предлагает изучать историю, сопоставляя характеры людей по их биографиям
+21205	the method of compiling several biographies to compare and contrast the subjects' character and to gain insight into history	составление биографий для сравнения характеров исторических лиц	предлагает составлять биографии нескольких людей и сравнивать их характеры для изучения прошлого
 21206	the compilation of brief biographies into one large collection	сборник кратких жизнеописаний	объединяет краткие жизнеописания в большой сборник
 21207	conflict between members of a community	конфликты между членами общества	исследует конфликты между членами общества
 21208	the method of writing the history of a single individual	метод составления биографии	описывает, как составить жизнеописание одного человека
@@ -64,13 +64,13 @@
 21210	bonds between members of a community	связи между членами общества	исследует связи между членами общества
 21211	using personal interviews as sources	личные беседы как исторический источник	предлагает использовать личные беседы как исторический источник
 21212	the causes of historical events	причины исторических событий	исследует причины исторических событий
-21213	the exploration of how history would be different if some key past events had transpired differently	исследование возможных вариантов хода истории	рассматривает, как изменилась бы история при ином исходе ключевых событий
-21214	the method of collecting and evaluating artifacts to learn about history and culture	сбор и изучение предметов старины как источников по истории и культуре	предлагает изучать историю и культуру по предметам старины
+21213	the exploration of how history would be different if some key past events had transpired differently	возможный ход истории при ином исходе ключевых событий	рассматривает, как изменилась бы история при ином исходе ключевых событий
+21214	the method of collecting and evaluating artifacts to learn about history and culture	сбор и оценка предметов старины как источников по истории и культуре	предлагает собирать и оценивать предметы старины для изучения истории и культуры
 21215	the method of comparing and contrasting different cultures	сравнительное изучение культур	предлагает метод сравнения разных культур
 21216	the role of cultural differences in source reliability and interpretation	влияние культурных различий на достоверность и толкование источников	исследует, как культурные различия влияют на достоверность и толкование источников
 21217	the compilation of many summaries into a single text	составление свода кратких изложений	объединяет краткие изложения разных трудов в одном своде
 21218	the method of accurately and comprehensively describing cultures and civilizations	метод точного и всестороннего описания культур и цивилизаций	разрабатывает метод точного и всестороннего описания культур и цивилизаций
-21219	the method of writing a biography of oneself, particularly as it concerns a military campaign or adventure	автобиографическое описание походов и приключений	описывает, как вести рассказ о собственной жизни, особенно о походах и приключениях
+21219	the method of writing a biography of oneself, particularly as it concerns a military campaign or adventure	автобиография с упором на походы и приключения	описывает, как вести рассказ о собственной жизни, особенно о походах и приключениях
 21220	the compilation of family lineages and methods of displaying them artfully	составление и художественное оформление родословных	описывает, как составлять и украшать родословные
 21221	the rise of the sun according to the season	зависимость восхода солнца от времени года	устанавливает, как время восхода солнца меняется в течение года
 21222	the relationship between the lunar and solar year	связь лунного и солнечного года	устанавливает соотношение между лунным и солнечным годом
@@ -78,7 +78,7 @@
 21224	the height of the tides, the moon and the sun	влияние луны и солнца на высоту приливов	описывает влияние луны и солнца на высоту приливов
 21225	the rise of the moon according to the season	зависимость восхода луны от времени года	устанавливает, как время восхода луны меняется в течение года
 21226	the path of the moon	путь луны по небу	описывает путь луны по небу
-21227	the method of examining artifacts to determine how techniques have changed over time	изучение развития ремёсел по сохранившимся предметам	предлагает проследить развитие ремёсел по сохранившимся предметам
+21227	the method of examining artifacts to determine how techniques have changed over time	история ремесленных приёмов по сохранившимся предметам	предлагает проследить по сохранившимся предметам, как менялись ремесленные приёмы
 21228	the phases of the moon	фазы луны	описывает фазы луны
 21229	the precise compilation of information about stars	составление точных звёздных каталогов	составляет точный звёздный каталог
 21230	the classification of stars according to color	классификация звёзд по цвету	классифицирует звёзды по цвету
@@ -90,24 +90,24 @@
 21236	the theory that the sun moves around the world	теория о движении солнца вокруг мира	выдвигает теорию о движении солнца вокруг мира
 21237	the anatomical study of creatures	изучение анатомии живых существ	исследует строение тела живых существ
 21238	the comparison of the anatomy of creatures	сравнительная анатомия живых существ	сопоставляет строение тела разных существ
-21239	the method of forming precise models for the paths of astronomical objects	точные модели движения небесных тел	разрабатывает способ точно описывать движение небесных тел
-21240	the dissection of creatures	препарирование живых организмов	описывает метод анатомического препарирования
+21239	the method of forming precise models for the paths of astronomical objects	построение точных моделей траекторий небесных тел	разрабатывает метод построения точных моделей траекторий небесных тел
+21240	the dissection of creatures	анатомическое препарирование	описывает метод анатомического препарирования
 21241	the precession of the equinoxes over great periods of time	смещение точек равноденствия за долгие промежутки времени	обнаруживает медленное смещение точек равноденствия
 21242	methods of empirical observation in astronomy	методы астрономических наблюдений	разрабатывает методы астрономических наблюдений
 21243	the classification of stars according to brightness	классификация звёзд по яркости	классифицирует звёзды по яркости
 21244	the shape of the world	форма мира	определяет форму мира
 21245	the diseases of creatures	болезни животных	описывает болезни животных
 21246	the ways that creatures are suited to the climates in which they live	приспособление животных к местному климату	описывает, как животные приспосабливаются к местному климату
-21247	the links between the diets of different creatures	связь между рационами разных животных	выявляет связь между рационами разных животных
+21247	the links between the diets of different creatures	пищевые связи между животными	выявляет пищевые связи между разными животными
 21248	the social behavior of creatures	общественное поведение животных	описывает общественное поведение животных
-21249	the reproductive behavior of creatures	брачное поведение животных	описывает поведение животных в период размножения
+21249	the reproductive behavior of creatures	репродуктивное поведение животных	описывает поведение животных в период размножения
 21250	the foraging behavior and diet of creatures	поиск пищи и рацион животных	описывает, чем питаются животные и как они добывают пищу
-21251	the classification of creatures by their physical features	классификация живых существ по внешним признакам	классифицирует живых существ по внешним признакам
+21251	the classification of creatures by their physical features	классификация живых существ по физическим признакам	классифицирует живых существ по физическим признакам
 21252	the migratory patterns of creatures	пути миграции животных	описывает пути миграции животных
-21253	the classification of materials based on which elemental materials might form them	классификация материалов по составляющим их элементам	классифицирует материалы по составляющим их элементам
+21253	the classification of materials based on which elemental materials might form them	классификация материалов по предполагаемому элементному составу	классифицирует материалы по тому, из каких элементов они могут состоять
 21254	the preparation and use of adhesive materials	приготовление и применение клеящих веществ	описывает приготовление и применение клеящих веществ
 21255	the mixture of metals to produce alloys	получение сплавов из разных металлов	описывает получение сплавов из разных металлов
-21256	a method of classify the hardness of materials by scratching them against each other	сравнение твёрдости материалов по оставляемым ими царапинам	предлагает сравнивать твёрдость материалов по оставляемым ими царапинам
+21256	a method of classify the hardness of materials by scratching them against each other	сравнение твёрдости материалов методом царапания	предлагает царапать одни материалы другими, чтобы сравнить их твёрдость
 21257	the classification of combustible materials	классификация горючих материалов	предлагает классификацию горючих материалов
 21258	the classification of ores	классификация руд	предлагает классификацию руд
 21259	the embriological development of creatures	развитие зародышей	описывает развитие зародышей
@@ -136,9 +136,9 @@
 21282	dictionaries	составление словарей	описывает принципы составления словарей
 21283	direct inference	непосредственное умозаключение	описывает непосредственное умозаключение
 21284	the nature of beauty	природа красоты	исследует природу красоты
-21285	the angles of triangles inscribed in a circle with one edge on the diameter	углы треугольника, вписанного в окружность со стороной на диаметре	описывает углы вписанного треугольника, одна из сторон которого служит диаметром окружности
+21285	the angles of triangles inscribed in a circle with one edge on the diameter	углы вписанного треугольника, одна из сторон которого — диаметр окружности	описывает углы вписанного треугольника, одна из сторон которого служит диаметром окружности
 21286	the relationship between the lengths of the hypotenuse of a right triangle and the other two sides	соотношение длин гипотенузы и катетов	устанавливает соотношение между длинами гипотенузы и катетов
-21287	the relationship between the length of the altitude of a right triangle and the lengths of the segments into which it divides the hypotenuse	связь высоты прямоугольного треугольника с отрезками, на которые она делит гипотенузу	устанавливает связь высоты прямоугольного треугольника с отрезками, на которые она делит гипотенузу
+21287	the relationship between the length of the altitude of a right triangle and the lengths of the segments into which it divides the hypotenuse	соотношение длин высоты и отрезков, на которые она делит гипотенузу	устанавливает соотношение длин высоты и отрезков, на которые она делит гипотенузу
 21288	the equality of the base angle of isosceles triangles	равенство углов при основании равнобедренного треугольника	доказывает равенство углов при основании равнобедренного треугольника
 21289	the method of exhaustion	метод исчерпывания	предлагает метод исчерпывания
 21290	the properties of similar and congruent triangles	свойства подобных и равных треугольников	описывает свойства подобных и равных треугольников
@@ -171,7 +171,7 @@
 21317	the relationship between the half chords of a triangle's angles, the opposite side lengths, and the diameter of the triangle's circumscribed circle	связь полухорд углов треугольника с длинами противолежащих сторон и диаметром описанной окружности	устанавливает связь полухорд углов треугольника с длинами противолежащих сторон и диаметром описанной окружности
 21318	trigonometric identities relating to the sums and differences of angles	тригонометрические тождества для сумм и разностей углов	выводит тригонометрические тождества для сумм и разностей углов
 21319	a formula which solves quadratic equations	формула решения квадратных уравнений	выводит формулу решения квадратных уравнений
-21320	notation for abbreviating the unknown and other elements of an equation in a systematic and useful fashion	краткая система обозначений для неизвестной и других частей уравнения	предлагает краткие обозначения для неизвестной и других частей уравнения
+21320	notation for abbreviating the unknown and other elements of an equation in a systematic and useful fashion	система кратких обозначений для неизвестной и других частей уравнения	предлагает систему кратких обозначений для неизвестной и других частей уравнения
 21321	the techniques of balancing and completion for solving equations	приёмы восполнения и уравнивания при решении уравнений	описывает приёмы восполнения и уравнивания при решении уравнений
 21322	the solving of quadratic equations by completion of the square	решение квадратных уравнений выделением полного квадрата	описывает решение квадратных уравнений выделением полного квадрата
 21323	simple formulas for certain arbitrarily large sums	простые формулы для некоторых сумм с произвольным числом слагаемых	выводит простые формулы для некоторых сумм с произвольным числом слагаемых
@@ -182,11 +182,11 @@
 21328	the surgical method of draining	хирургическое дренирование	описывает метод хирургического дренирования
 21329	the tracheotomy surgery	трахеотомия	описывает трахеотомию
 21330	the lithotomy surgery	камнесечение	описывает камнесечение
-21331	the surgical method of incision	хирургический разрез	описывает метод хирургического разреза
+21331	the surgical method of incision	хирургический разрез	описывает, как делают хирургический разрез
 21332	hernia surgery	хирургическое лечение грыж	описывает хирургическое лечение грыж
 21333	the construction and use of forceps	устройство и применение хирургических щипцов	описывает устройство и применение хирургических щипцов
 21334	the construction and use of the scalpel	устройство и применение скальпеля	описывает устройство и применение скальпеля
-21335	the use of animals as surgical models	животные как модели для обучения хирургии	предлагает обучать хирургии на животных
+21335	the use of animals as surgical models	животные как учебные модели в хирургии	предлагает использовать животных как учебные модели в хирургии
 21336	the use of specialized surgical instruments	применение специальных хирургических инструментов	описывает применение специальных хирургических инструментов
 21337	the use of mud bags as surgical models	мешки с грязью как учебные модели в хирургии	предлагает использовать мешки с грязью как учебные модели в хирургии
 21338	the use of plants as surgical models	растения как учебные модели в хирургии	предлагает использовать растения как учебные модели в хирургии
@@ -211,7 +211,7 @@
 21357	the use of a laboratory for preparation of remedies in a hospital	приготовление лекарств в больничной лаборатории	предлагает готовить лекарства в лаборатории при больнице
 21358	schools of medicine	врачебные школы	предлагает создавать врачебные школы
 21359	the use of professional hospital staff	профессиональный персонал больниц	предлагает набирать в больницы обученных работников
-21360	the use of specialized wards in hospitals	специализированные отделения больниц	предлагает выделить в больницах специализированные отделения
+21360	the use of specialized wards in hospitals	специализированные палаты в больницах	предлагает выделить в больницах специализированные палаты
 21361	the treatment of mental illnesses	лечение душевных болезней	описывает лечение душевных болезней
 21362	the preparation and use of dedicated hospitals	организация и работа специализированных больниц	описывает устройство специализированных больниц и их работу
 21363	the classification of muscles	классификация мышц	предлагает классификацию мышц
@@ -219,7 +219,7 @@
 21365	the construction and use of the hourglass	устройство и применение песочных часов	описывает устройство и применение песочных часов
 21366	the construction and use of mechanical clocks	устройство и применение механических часов	описывает устройство и применение механических часов
 21367	the use of reservoirs in water-based clocks to improve their accuracy	повышение точности водяных часов с помощью резервуаров	описывает роль резервуаров в повышении точности водяных часов
-21368	the construction and use of the astrarium	устройство и применение астрария	описывает устройство и применение астрария
+21368	the construction and use of the astrarium	устройство и применение астрариума	описывает устройство и применение астрариума
 21369	the use of water-based devices to tell time	измерение времени с помощью водяных часов	описывает измерение времени с помощью водяных часов
 21370	the use of conical shapes in water-based clocks to improve their accuracy	повышение точности водяных часов благодаря конической форме сосуда	описывает влияние конической формы сосуда на точность водяных часов
 21371	the creation of asylums for the mentally ill	создание лечебниц для душевнобольных	предлагает создавать лечебницы для душевнобольных
@@ -227,7 +227,7 @@
 21373	the reasons why the wedge is effective	принцип действия клина	объясняет принцип действия клина
 21374	the reasons why the lever is effective	принцип действия рычага	объясняет принцип действия рычага
 21375	the reasons why the wheel-and-axle construction is effective	принцип действия колеса с осью	объясняет принцип действия колеса с осью
-21376	the construction and use of the windlass	устройство и применение ворота	описывает устройство и применение ворота
+21376	the construction and use of the windlass	устройство и применение лебёдки	описывает устройство и применение лебёдки
 21377	the reasons why screws are effective	принцип действия винта	объясняет принцип действия винта
 21378	the construction and use of the screw	устройство и применение винта	описывает устройство и применение винта
 21379	the reasons why pulleys are effective	принцип действия блока	объясняет принцип действия блока
@@ -239,7 +239,7 @@
 21385	the reasons why gears are effective	принцип действия зубчатой передачи	объясняет принцип действия зубчатой передачи
 21386	the construction and use of the warded lock	устройство и применение замка с неподвижными преградами	описывает устройство и применение замка с неподвижными преградами
 21387	the construction and use of the lever	устройство и применение рычага	описывает устройство и применение рычага
-21388	the construction and use of the straight-beam balance	устройство и применение равноплечих весов	описывает устройство и применение равноплечих весов
+21388	the construction and use of the straight-beam balance	устройство и применение весов с прямым коромыслом	описывает устройство и применение весов с прямым коромыслом
 21389	methods for performing experiments systematically in the laboratory	методы систематического проведения лабораторных опытов	описывает методы систематического проведения лабораторных опытов
 21390	the construction and use of the flask	устройство и применение колбы	описывает устройство и применение колбы
 21391	the theory and methods involved in evaporation	теория и методы выпаривания	описывает теорию и методы выпаривания
@@ -277,7 +277,7 @@
 21423	a world-wide cycle involving precipitation, oceans, rivers and other forms of water	круговорот воды в природе	описывает круговорот воды в природе
 21424	the division of the world into climate zones	деление мира на климатические пояса	предлагает разделить мир на климатические пояса
 21425	the forces that govern wind patterns	силы, определяющие направление и характер ветров	исследует силы, определяющие направление и характер ветров
-21426	the origin of rainfall through evaporation and condensation	объяснение дождя испарением и конденсацией воды	объясняет появление дождя испарением и конденсацией воды
+21426	the origin of rainfall through evaporation and condensation	роль испарения и конденсации воды в образовании дождя	объясняет, как испарение и конденсация воды приводят к образованию дождя
 21427	the collection of maps and other information into a single text	объединение карт и пояснений к ним в атлас	объединяет карты и пояснения к ним в атлас
 21428	the process of the formation of deltas at the mouths of rivers	образование дельт в устьях рек	объясняет образование дельт в устьях рек
 21429	mineral remedies	лекарства минерального происхождения	описывает лекарства минерального происхождения
@@ -285,7 +285,7 @@
 21431	herbal remedies	растительные лекарства	описывает растительные лекарства
 21432	remedies prepared from animals	лекарства животного происхождения	описывает лекарства животного происхождения
 21433	the method of autopsy	патологоанатомическое вскрытие	описывает метод патологоанатомического вскрытия
-21434	determining the likely outcome given a patient's current status	прогноз исхода болезни по текущему состоянию больного	описывает прогнозирование исхода болезни по состоянию больного
+21434	determining the likely outcome given a patient's current status	прогноз исхода болезни по текущему состоянию больного	описывает, как по текущему состоянию больного оценить вероятный исход болезни
 21435	the connection between disease and fouled water	связь болезней с загрязнением воды	устанавливает связь между болезнями и загрязнением воды
 21436	the method of physical examination in diagnosing illness	осмотр больного для постановки диагноза	описывает диагностический осмотр больного
 21437	the notion of paroxysm	понятие приступа болезни	вводит понятие приступа болезни
@@ -298,7 +298,7 @@
 21444	the classification of toxic substances	классификация ядовитых веществ	предлагает классификацию ядовитых веществ
 21445	the creation and use of the orthopedic cast	изготовление и применение гипсовой повязки	описывает изготовление и применение гипсовой повязки
 21446	the surgical method of excision	хирургическое иссечение	описывает метод хирургического иссечения
-21447	the construction and use of the traction bench	устройство и применение скамьи для вытяжения	описывает устройство и применение скамьи для вытяжения
+21447	the construction and use of the traction bench	устройство и применение вытяжного стола	описывает устройство и применение вытяжного стола
 21448	the method of fracture immobilization	обездвиживание при переломах	описывает методы обездвиживания при переломах
 21449	the treatment of fractures	лечение переломов	описывает лечение переломов
 21450	the classification of fractures	классификация переломов	предлагает классификацию переломов
@@ -311,7 +311,7 @@
 21516	the construction and use of chain drives	устройство и применение цепных передач	описывает устройство и применение цепных передач
 21517	the construction and use of the mechanical compass	устройство и применение механического компаса	описывает устройство и применение механического компаса
 21518	the construction and use of the water-powered sawmill	устройство и применение водяной лесопилки	описывает устройство и применение водяной лесопилки
-21519	the construction and use of the chariot odometer	устройство и применение счётчика пути для колесницы	описывает устройство и применение счётчика пути для колесницы
+21519	the construction and use of the chariot odometer	устройство и применение одометра колесницы	описывает устройство и применение одометра колесницы
 21520	the construction and use of the camera obscura	устройство и применение камеры-обскуры	описывает устройство и применение камеры-обскуры
 21521	the construction and use of the parabolic mirror	устройство и применение параболического зеркала	описывает устройство и применение параболического зеркала
 21522	the construction and use of water-filled sphere as a lens	устройство и применение наполненного водой шара в качестве линзы	описывает устройство и применение наполненного водой шара в качестве линзы
@@ -322,14 +322,14 @@
 21527	the construction and use of valves	устройство и применение клапанов	описывает устройство и применение клапанов
 21528	the construction and use of the astrolabe	устройство и применение астролябии	описывает устройство и применение астролябии
 21529	the construction and use of the armillary sphere	устройство и применение армиллярной сферы	описывает устройство и применение армиллярной сферы
-21530	the use of lamination	применение многослойных материалов	описывает применение многослойных материалов
+21530	the use of lamination	послойное соединение материалов	описывает, как соединять материалы в несколько слоёв
 21531	the construction and use of the dioptra	устройство и применение диоптры	описывает устройство и применение диоптры
 21532	the relation between refraction and the half chord	связь преломления света с длиной полухорды	устанавливает связь преломления света с длиной полухорды
 21533	the use of models and templates in engineering	применение моделей и шаблонов в инженерном деле	описывает применение моделей и шаблонов в инженерном деле
 21534	the theory of light and color	теория света и цвета	формулирует теорию света и цвета
 21535	the appearance of rainbows based on optical theories	оптическое объяснение радуги	объясняет появление радуги с помощью законов оптики
 21536	atmospheric refraction	преломление света в атмосфере	описывает преломление света в атмосфере
-21537	a precise explanation of the cause of twilight involving atmospheric refraction	объяснение сумерек преломлением света в атмосфере	даёт точное объяснение сумерек на основе преломления света в атмосфере
+21537	a precise explanation of the cause of twilight involving atmospheric refraction	точное объяснение сумерек преломлением света в атмосфере	даёт точное объяснение сумерек на основе преломления света в атмосфере
 21538	the construction and use of double-acting piston bellows	устройство и применение поршневых мехов двойного действия	описывает устройство и применение поршневых мехов двойного действия
 21539	a precise description of buoyancy and water displacement	точное описание плавучести и вытеснения воды	даёт точное описание плавучести и вытеснения воды
 21540	the construction and use of the orrery	устройство и применение механической модели планетной системы	описывает устройство и применение механической модели планетной системы

@@ -202,6 +202,8 @@ local function physical(s,g)
     if got then return 'У '..P['p:gen_n'][g]..' '..got end
     local prefix=G.cap(me[g])..' '
     if forms[s] then return prefix..forms[s] end
+    local build=D.buildru and D.buildru[s]
+    if build then return prefix..G.render(build,g) end
     local en=s:gsub('^is ','')
     if dict[g].body[en] then return prefix..dict[g].body[en] end
     if not s:find('[A-Za-z]') then
@@ -238,7 +240,8 @@ for key,template in pairs(D.app) do
     end
     -- «Высокий» and «выпуклый» each have two English descriptors.
     -- Pick the contextual one in feature(), independent of table order.
-    if D.app['very '..key] and key~='high' and key~='protruding' then
+    if (D.app['very '..key] and key~='high' and key~='protruding') or
+        key=='slightly low' or key=='slightly sparse' then
         for gender=1,4 do
             local word=G.render(template,gender,gender)
             if word then shapes[word]=key end

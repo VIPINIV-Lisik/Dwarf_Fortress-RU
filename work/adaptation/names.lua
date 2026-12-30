@@ -225,19 +225,25 @@ end
 local governed={
     ['вступает в брак с']=5,['расстаётся с']=5,['сражается с']=5,['встречается с']=5,
     ['вступает в схватку с']=5,['вступает в стычку с']=5,
+    ['прекращает совместное путешествие с']=5,['начинает путешествовать вместе с']=5,
+    ['овдовевает после смерти']=2,['В незапамятные времена после смерти']=2,
     ['нападает из засады на']=4,['побеждает']=4,['влюбляется в']=4,['убивает']=4,
     ['гибнет от руки убийцы']=2,['при посредничестве']=2,['становится наставником']=2,
     ['поступает в ученики к']=3,['помогает']=3,
 }
+local function name_case(lead)
+    if lead:match('^В %d+ году после смерти$') or lead:match(' %d+ года после смерти$') then return 2 end
+    return governed[lead] or G.governed_case(lead)
+end
 function G.name_in_sentence(forms,base,lead)
     if not forms then return end
     local v=forms[base]
     if forms.extended==base and lead then
-        local k=governed[lead] or G.governed_case(lead)
+        local k=name_case(lead)
         if k then return forms[k+6] end
     end
     if v~=false or not lead then return v end
-    local k=governed[lead] or G.governed_case(lead)
+    local k=name_case(lead)
     if k and forms[k]==base then return forms[k+6] end
 end
 -- Cross references use the translated surname, even when the heading

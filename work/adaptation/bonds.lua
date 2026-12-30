@@ -5,7 +5,7 @@ local B={}
 G.bonds=B
 local descriptions={
     childhood_friend={'ещё детьми становятся друзьями.','became childhood friends.'},
-    lover={'влюбляются друг в друга.','became lovers.'},
+    lover={'заводят роман.','became lovers.','влюбляются друг в друга.'},
     former_lover={'расстаются.','broke up.'},
     war_buddy={'скрепляют дружбу в пылу сражения.','cemented a bond of friendship amidst the horror of combat.'},
     athlete_buddy={'становятся друзьями благодаря общей любви к спорту.','become friends over a shared love of athletics.'},
@@ -18,6 +18,8 @@ for kind,pair in pairs(descriptions) do
         local joint,tail=text:match('^{1} (.+) {2} (.+)$')
         if joint and tail then
             actions[pair[1]]=kind
+            -- Earlier records can supply the old literal after the two linked names.
+            if pair[3] then actions[pair[3]]=kind end
             printed[kind]={joint,tail}
         end
     end
@@ -64,7 +66,11 @@ function B.compose(e,p,figures,participant,report)
     local first,female=participant(figures,e.actor,1,p[2].new,mutual~=nil)
     local last=participant(figures,e.target,mutual and 1 or 4,p[4].new,mutual~=nil)
     if not first or not last then return end
-    if mutual then return {e.date,first,mutual[1],last,mutual[2]} end
+    if mutual then
+        local tail=mutual[2]
+        if e.kind=='lover' and p[5].new==descriptions.lover[1] then tail='завели роман.' end
+        return {e.date,first,mutual[1],last,tail}
+    end
     local verb=report(female,'became infatuated with')
     if not verb then return end
     if last:find('^[ВФвф][бвгджзйклмнпрстфхцчшщ]') then verb=verb:gsub(' в$',' во') end

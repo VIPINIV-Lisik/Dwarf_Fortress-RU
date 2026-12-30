@@ -1,4 +1,5 @@
 """Shared UI and adventure messages as seen by the player, in the DF font."""
+from history_rows import glob_pages
 import re
 import sys
 
@@ -260,7 +261,7 @@ def legend_visits(version='A'):
         verify_finished(folder)
         verify_overlay(folder)
         assert f'verified region{region} year {year} ' in read(folder/'status.txt')
-        for frame in sorted(folder.glob('lex[1-9]p*.txt')):
+        for frame in sorted(glob_pages(folder, 'lex[1-9]p*.txt')):
             expected = targets(old/frame.name)
             actual = targets(frame, True)
             assert expected == actual, (frame, expected-actual, actual-expected)
@@ -471,10 +472,19 @@ def original_arena(tr):
         current = normalized(dec(tr[b'translate_report'](enc(raw)) or enc(raw)))
         if current != previous:
             changes.append((ident, raw, previous, current))
-    assert changes == [('19', 'Дварф 1 теряет захват железо болты [13].',
-                        'Дварф 1 выпускает из рук железо болты [13].',
-                        'Дварф 1 выпускает из рук железные болты [13].')], changes
-    print('tryArena18: 37 archived reports, 5 identical views, one material adjective corrected')
+    # P13-L210 changed the hip label in new worlds. The recorded parent
+    # and its five on-screen copies must still contain the original spelling.
+    hip = 'Сила удара сгибает правый бедренный сустав, ушибая the мышца and ушибая the мышца!'
+    updated = 'Сила удара сгибает правый тазобедренный сустав, ушибая мышцу!'
+    assert changes == [
+        ('47', hip, 'Сила удара сгибает правый бедренный сустав, ушибая мышцу!', updated),
+        ('19', 'Дварф 1 теряет захват железо болты [13].',
+         'Дварф 1 выпускает из рук железо болты [13].',
+         'Дварф 1 выпускает из рук железные болты [13].'),
+    ], changes
+    new_parent = hip.replace('бедренный сустав', 'тазобедренный сустав')
+    assert dec(tr[b'translate_report'](enc(new_parent)) or b'') == updated
+    print('tryArena18: 37 archived reports, 5 identical views, hip and bolt corrections verified')
 
 
 def original_coin(g, tr):

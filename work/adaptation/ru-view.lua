@@ -19,23 +19,38 @@ local function paint(x,y,old,val,style_x,style_y,half)
     local p=screen.readTile(style_y and style_x or x,style_y or y,false)
     if not p then return end
     if #val<#old then val=val..string.rep(' ',#old-#val) end
-    if half then
-        -- paintString discards the tab sprite and its half-height text flags.
-        -- Preserve the native tile at each position, including the end caps.
+    if not half then
+        -- DFHack 53.18 draws a plain glyph over the standard interior even
+        -- with keep_lower. Preserve the native backgrounds under this label,
+        -- including any padding that clears the previous caption.
+        local gps=df.global.gps
+        local h=gps.dimy
+        if x<0 or y<0 or y>=h or x>=gps.dimx then return end
+        if x+#val>gps.dimx then val=val:sub(1,gps.dimx-x) end
+        local lower=gps.top_in_use and gps.screentexpos_top_lower or gps.screentexpos_lower
+        local tiles={}
         for i=1,#val do
             local cell=screen.readTile(x+i-1,y,false)
-            if cell then
-                screen.paintTile({fg=cell.fg,bg=cell.bg,bold=cell.bold,tile=cell.tile,
-                    write_to_lower=true,top_of_text=half=='top',bottom_of_text=half=='bottom'},
-                    x+i-1,y,val:byte(i))
-            end
+            if cell and cell.tile and cell.tile>0 then tiles[i]=cell.tile end
+        end
+        screen.paintString({fg=p.fg,bg=p.bg,bold=p.bold,keep_lower=true},x,y,val,false)
+        if lower then
+            for i,tile in pairs(tiles) do lower[(x+i-1)*h+y]=tile end
         end
         return
     end
-    screen.paintString({fg=p.fg,bg=p.bg,bold=p.bold},x,y,val,false)
+    -- A tab needs its own sprite and half-height flags in every cell.
+    for i=1,#val do
+        local cell=screen.readTile(x+i-1,y,false)
+        if cell then
+            screen.paintTile({fg=cell.fg,bg=cell.bg,bold=cell.bold,tile=cell.tile,
+                write_to_lower=true,top_of_text=half=='top',bottom_of_text=half=='bottom'},
+                x+i-1,y,val:byte(i))
+        end
+    end
 end
 local tags={[0]='Сущ. в ед. числе',[1]='Сущ. во мн. числе',[2]='Прилагательное',[3]='Префикс',
-            [4]='Глагол',[5]='Глагол, 3-е лицо',[6]='Прошедшее время',[7]='Причастие прош. вр.',[8]='Название действия'}
+            [4]='Инфинитив',[5]='Глагол, 3-е лицо',[6]='Прошедшее время',[7]='Причастие',[8]='Название действия'}
 local base_lists={}
 local filter_key
 local function fold(s) return (G.lower(s):gsub('ё','е')) end
@@ -263,6 +278,9 @@ local function short_order(s,cap)
     local v=s:gsub('^Изготовить ',''):gsub('^Выковать ',''):gsub('^Сделать ',''):gsub('^Сшить ','')
     v=G.cap(v)
     if #v<=cap then return v end
+    v=v:gsub(' из пьютера высшего сорта',', пьютер высш. сорта')
+    v=v:gsub(' из пьютера среднего сорта',', пьютер ср. сорта')
+    v=v:gsub(' из пьютера низшего сорта',', пьютер низш. сорта')
     v=v:gsub(' из среднего пьютера',', средний пьютер'):gsub(' из чистого пьютера',', чистый пьютер')
     v=v:gsub(' из простого пьютера',', простой пьютер'):gsub(' для «',' «'):gsub('Оружейную стойку','Оружейная стойка')
     if #v<=cap then return v end
@@ -711,7 +729,8 @@ local function creation_menu(w,h)
     local cx=math.floor(w/2)
     -- The heading is centred differently on a clean first launch and
     -- when worlds are already present. Both variants cover the grid.
-    if text(cx-31,7,62):find('Добро пожаловать',1,true) then
+    local intro=text(cx-31,7,62):find('Добро пожаловать',1,true)
+    if intro then
         -- The introduction is drawn over the option grid. Repaint the
         -- complete text, spaces included, so letters below cannot show.
         if not welcome then
@@ -727,21 +746,27 @@ local function creation_menu(w,h)
                     line..string.rep(' ',57-#line),false)
             end
         end
-        return
     end
     if text(4,4,9)~='Карманный' then return end
+    if text(w-45,h-4,17)=='  Подробный режим' then
+        paint(w-44,h-4,' Подробный режим','Подробный режим',w-43,h-4)
+    end
     for _,y in ipairs({14,19,24,29,39}) do
         local options=y==29 and wildness or y==39 and minerals or quantities
+        -- Only the choices fully to the left of the welcome box are visible
+        -- in the first three rows. Never read or overwrite the box itself.
+        local limit=intro and y<=25 and cx-31 or w
         for i,v in ipairs(options) do
             local x=4+(i-1)*22
-            -- The final option may begin one cell earlier at 192 columns.
-            -- Include its entire old label, including the first letter.
-            local old=text(x-2,y,20):gsub(' +$','')
+            if x+#v>limit then break end
+            -- The last caption can start one cell earlier or later. Match
+            -- the colour of the first real letter, never the blank margin.
+            local old=text(x-2,y,math.min(20,limit-x+2)):gsub(' +$','')
             local first=old:find('[^ ]')
             if first and first<=5 then
                 local pos=x-3+first
                 local start=math.min(pos,x)
-                paint(start,y,old:sub(start-x+3),string.rep(' ',x-start)..v)
+                paint(start,y,old:sub(start-x+3),string.rep(' ',x-start)..v,pos,y)
             end
         end
     end
@@ -771,7 +796,11 @@ local function draw()
     if not mi.help.open and (mi.view_sheets.open or mi.info.open or dfhack.gui.matchFocusString('title/Default',scr)) then
         handlers.compact_labels(scr,w,h,text,paint)
     end
-    if dfhack.gui.matchFocusString('legends',scr) then handlers.legend_list(scr,w,h,text,paint) return end
+    if dfhack.gui.matchFocusString('legends',scr) then
+        handlers.legend_header(w,h,text,paint)
+        handlers.legend_list(scr,w,h,text,paint)
+        return
+    end
     if dfhack.gui.matchFocusString('new_region/Basic',scr) then creation_menu(w,h) return end
     if dfhack.gui.matchFocusString('new_region/Advanced',scr) then
         handlers.world_params(scr,w,h,text,paint)
@@ -889,10 +918,9 @@ end
 local function visible()
     if not G then return false end
     local mi=df.global.game.main_interface
-    if mi.settings.open then
-        local mode=mi.settings.current_mode
-        return mode==2 or mode==3 or mode==4
-    end
+    -- The shared exit button is present on every settings tab, including
+    -- Video and Audio, which do not otherwise need dynamic labels.
+    if mi.settings.open then return true end
     if mi.hotkey.open then return true end
     local scr=dfhack.gui.getCurViewscreen(true)
     if dfhack.gui.matchFocusString('title/Default',scr)

@@ -41,3 +41,37 @@ def fixture(setup):
 
 def plain(text):
     return -1, -1, text
+
+
+def replay(rows):
+    """Replay consecutive paragraphs with the captured word slots and link targets."""
+    prepare = lua.eval(b"""function(c,fn)
+        c.clear() c.step()
+        return function(box)
+            local refs={}
+            for i,w in ipairs(box.word) do
+                local k=w.link_index
+                if k>=0 then refs[i]={k,box.link[k].type,box.link[k].id} end
+            end
+            fn(box,c.page(scr,page))
+            for i,w in ipairs(box.word) do
+                local k,r=w.link_index,refs[i]
+                if r then assert(k==r[1] and box.link[k].type==r[2] and box.link[k].id==r[3])
+                else assert(k<0) end
+            end
+        end
+    end""")
+    lines = ['page']
+    for words in rows:
+        for i, word in enumerate(words):
+            lines.append('\t'.join(word[:2] + [str(int(i == 0)), '0', '0'] + word[5:]))
+    result = process(enc('\n'.join(lines)), prepare(grammar[b'chronicle'], handlers[b'translate']))
+    out = []
+    for line, original in zip(dec(result).split('\n')[1:], lines[1:], strict=True):
+        *fields, value = line.split('\t', 8)
+        assert fields == original.split('\t', 8)[:8]
+        if fields[2] == '1':
+            out.append([])
+        if value:
+            out[-1].append(value)
+    return [' '.join(text) for text in out]

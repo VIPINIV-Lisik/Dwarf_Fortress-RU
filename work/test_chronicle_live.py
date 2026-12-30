@@ -1,4 +1,5 @@
 """Verify event placement against the independent survey and pre-integration captures."""
+from history_rows import page_file
 from leg_corpus import *
 from test_site_forms import places as site_forms
 import csv
@@ -24,7 +25,7 @@ def dates(year,seconds):
 
 
 def links(path):
-    return [s.split(b'\t')[2:8] for s in path.read_bytes().split(b'\n')[1:] if s.count(b'\t')>=8]
+    return [s.split(b'\t')[2:8] for s in page_file(path).read_bytes().split(b'\n')[1:] if s.count(b'\t')>=8]
 
 
 def check(trial,n,example,old,short=False):

@@ -84,8 +84,10 @@ def vocab():
     table=g[b'd'][b'species_intro']
     index=[line.split('\t') for line in (W/'edits/field_species.tsv').read_text('utf8').splitlines() if line]
     assert len(index)==74 and sum(src!=dst for src,dst in index)==67
-    assert len(list(table.keys()))==1115
+    assert len(list(table.keys()))==1257
+    update = dict(line.split('\t') for line in (W/'edits/release120_species.tsv').read_text('utf8').splitlines())
     for src,dst in index:
+        dst=update.get(dst,dst)
         if src==dst:continue
         assert dec(table[enc(src)])==dst
         for width in (51,53):
@@ -93,7 +95,8 @@ def vocab():
             assert shown==dst,(width,src,shown)
     en={dec(k):dec(v) for k,v in table.items() if re.search('[a-zA-Z]',dec(k))}
     assert len(en)==947
-    assert en['A small mammalian carnivore. It is usually domestic and hunts vermin.'].endswith('ловит мелких вредителей.')
+    assert en['A small mammalian carnivore. It is usually domestic and hunts vermin.'] == (
+        'Небольшой хищный зверь, чаще всего домашний. Ловит мелких вредителей.')
     # An edited or custom description never matches the full text key.
     assert not table[enc(index[0][0]+' По прозвищу Серебро.')]
 

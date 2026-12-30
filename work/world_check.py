@@ -14,7 +14,7 @@ LAB = W/'staging/world-check'
 CASES = ('english','raw','hook','russian','dfhack','full')
 
 
-def fixture(name, kind):
+def fixture(name, kind, profile='F'):
     if not name.isalnum() or kind not in CASES or LAB.resolve()!=LAB:
         raise ValueError('Expected new local test name and known variant')
     dst = LAB/name
@@ -61,7 +61,13 @@ def fixture(name, kind):
             for rel in ('dfhack-config/overlay.json','hack/scripts/ru-local.lua','hack/scripts/ru-view.lua'):
                 put(rel,(BUILD/rel).read_bytes())
     put('prefs/portable.txt',b'Isolated DF-RU verification\n')
-    put('prefs/init.txt',(W/'leanqa0/prefs/init.txt').read_bytes())
+    from hd_capture import PROFILES
+    settings=(W/'leanqa0/prefs/init.txt').read_bytes()
+    for axis,value in zip(('X','Y'),PROFILES[profile][:2]):
+        settings,count=re.subn(rb'\[WINDOWED'+axis.encode()+rb':\d+\]',
+                               f'[WINDOWED{axis}:{value}]'.encode(),settings)
+        assert count==1
+    put('prefs/init.txt',settings)
     return dst
 
 
@@ -72,8 +78,8 @@ def exported_seeds(data):
 
 
 def run(name,kind,num=24002,seed=95482,param='SMALL ISLAND',limit=320,template=None,years=None,
-        fixed=None,fps=None,classic=False):
-    root=fixture(name,kind)
+        fixed=None,fps=None,classic=False,profile='F'):
+    root=fixture(name,kind,profile)
     assert digest(root/'Dwarf Fortress.exe')==GAMEHASH and (root/'prefs/portable.txt').is_file()
     assert all(t in (root/'prefs/init.txt').read_bytes() for t in (b'[SOUND:NO]',b'[MASTER_VOLUME:0]'))
     assert not list((root/'save').iterdir())
@@ -157,7 +163,7 @@ def run(name,kind,num=24002,seed=95482,param='SMALL ISLAND',limit=320,template=N
     observe()
     actual=root/f'region{num}-world_gen_param.txt'
     recorded=exported_seeds(actual.read_bytes()) if actual.exists() else None
-    result=dict(kind=kind,world=num,param=param,seed=seed,template=template,years=years,fixed=fixed,fps=fps,classic=classic,
+    result=dict(kind=kind,profile=profile,world=num,param=param,seed=seed,template=template,years=years,fixed=fixed,fps=fps,classic=classic,
                 exported_seeds=recorded,rc=rc,elapsed=round(time.monotonic()-start,2),
                 times=times,world_size=world.stat().st_size if world.exists() else 0,
                 exports=sorted(p.name for p in root.glob('region*') if p.is_file()))
@@ -171,6 +177,8 @@ if __name__=='__main__':
     parser.add_argument('label')
     parser.add_argument('variants',choices=CASES,nargs='+')
     parser.add_argument('--pocket',action='store_true')
+    parser.add_argument('--profile',choices=('F','Q'),default='F',
+                        help='Window size in the isolated copy. F = 1920x1080, Q = 2560x1440.')
     parser.add_argument('--seed',type=int)
     parser.add_argument('--id',type=int,default=24002)
     parser.add_argument('--template',help='Use exported settings from a successful local case')
@@ -184,5 +192,5 @@ if __name__=='__main__':
     param='POCKET ISLAND' if a.pocket else 'SMALL ISLAND'
     seed=a.seed if a.seed is not None else (87917 if a.pocket else 95482)
     results=[run(a.label+k,k,a.id,seed,param,template=a.template,years=a.years,
-                 fixed=a.fixed,fps=a.fps,classic=a.classic) for k in a.variants]
+                 fixed=a.fixed,fps=a.fps,classic=a.classic,profile=a.profile) for k in a.variants]
     sys.exit(not all(results))

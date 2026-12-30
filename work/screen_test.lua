@@ -6,22 +6,39 @@ local function log(s)
   f:write(tostring(s),'\n')
   f:close()
 end
+local record_tiles=false
 local function snap(out)
   local w,h=dfhack.screen.getWindowSize()
   local s=dfhack.gui.getCurViewscreen(true)
   local focus=table.concat(dfhack.gui.getFocusStrings(s),'|')
   local f=assert(io.open('qa/'..out..'.txt','wb'))
   f:write(('%d x %d  %s\n'):format(w,h,focus))
+  -- The caption, its background and the painted glyph must come from
+  -- the same frame. A separate command could already see the next state.
+  local edge,paint
+  if record_tiles then
+    edge=assert(io.open('qa/'..out..'Edge.txt','wb'))
+    paint=assert(io.open('qa/'..out..'Paint.txt','wb'))
+  end
   for j=0,h-1 do
     local a={}
+    if record_tiles then edge:write(j) paint:write(j) end
     for i=0,w-1 do
       local pen=dfhack.screen.readTile(i,j,false)
       local ch=pen and pen.ch or 0
+      if record_tiles then
+        local cell=pen or {}
+        edge:write('\t',cell.tile or ch)
+        paint:write('\t',ch,',',cell.fg or 0,',',cell.bg or 0,',',
+          cell.top_of_text and 1 or 0,',',cell.bottom_of_text and 1 or 0)
+      end
       if ch<32 or ch>=256 then ch=32 end
       a[#a+1]=string.char(ch)
     end
+    if record_tiles then edge:write('\n') paint:write('\n') end
     f:write(table.concat(a):gsub(' +$',''),'\n')
   end
+  if record_tiles then edge:close() paint:close() end
   f:close()
   log(out..' '..focus)
 end
@@ -101,7 +118,10 @@ local function run()
   local op=t[1]
   local delay=5
   local ok,err=pcall(function()
-    if op=='snap' then
+    if op=='tilecapture' then
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and (t[2]=='on' or t[2]=='off'))
+      record_tiles=t[2]=='on'
+    elseif op=='snap' then
       assert(t[2]:match('^[%w_]+$'))
       if t[2]:match('^L%d+at%d+i%d+$') or t[2]:match('^before%d+$') or t[2]:match('^after%d+$')
           or t[2]:match('^opened%d+p%d+$') then
@@ -164,6 +184,32 @@ local function run()
           delay=12
         end
       else retries=0 end
+    elseif op=='dismisswelcome' then
+      -- The welcome button is painted before the initial game data have
+      -- finished loading. Only click while its full label is still visible.
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy')
+      local scr=dfhack.gui.getCurViewscreen(true)
+      assert(dfhack.gui.matchFocusString('new_region/Basic',scr))
+      local g=df.global.gps
+      local x=math.floor(g.dimx/2)-4
+      local visible=true
+      assert(#t==7)
+      for i=2,#t do
+        local cell=dfhack.screen.readTile(x+i-2,22,false)
+        if not cell or cell.ch~=tonumber(t[i]) then visible=false break end
+      end
+      if visible then
+        retries=retries+1
+        assert(retries<=80,'welcome button did not close')
+        aim((x+3)*g.tile_pixel_x+4,22*g.tile_pixel_y+4)
+        df.global.enabler.mouse_focus=true
+        if retries%2==0 then gui.simulateInput(scr,'_MOUSE_L') end
+        idx=idx-1
+        delay=24
+      else
+        log('welcome cleared after '..math.floor(retries/2)..' clicks')
+        retries=0
+      end
     elseif op=='untiltile' then
       assert(os.getenv('SDL_VIDEODRIVER')=='dummy')
       local x,y=tonumber(t[2]),tonumber(t[3])
@@ -453,7 +499,7 @@ local function run()
       local a=df.global.game.main_interface.adventure.perform
       local kind,key=tonumber(t[2]),tonumber(t[3])
       local w,h=dfhack.screen.getWindowSize()
-      assert(kind and key and a.open and (h==66 or h==67))
+      assert(kind and key and a.open and (h==66 or h==67 or h==68))
       local found
       for i,entry in ipairs(a.choice) do
         if entry.type==kind and entry.id==key then
@@ -703,6 +749,96 @@ local function run()
       actor(adventurer)
       for _,u in ipairs(df.global.world.units.active) do
         if u~=adventurer and dfhack.units.isAlive(u) and u.hist_figure_id>=0 and u.pos.x>=0 and not u.flags1.caged then actor(u) end
+      end
+      f:close()
+    elseif op=='travelobs' then
+      -- Read the adventure map without moving units or changing the weather.
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and os.getenv('SDL_AUDIODRIVER')=='dummy')
+      assert(t[2]:match('^%w+$') and t[3]:match('^%w+$'))
+      local hero=assert(dfhack.world.getAdventurer())
+      local p=hero.pos
+      local block=assert(dfhack.maps.getTileBlock(p))
+      local x,y=p.x%16,p.y%16
+      local d=block.designation[x][y]
+      local weather=df.global.current_weather
+      local f=report_file(t[2])
+      f:write(t[3],'\thero\t',hero.id,'\t',p.x,'\t',p.y,'\t',p.z,
+          '\t',df.tiletype[block.tiletype[x][y]],'\t',tostring(d.outside),'\t',tostring(d.subterranean),
+          '\t',d.flow_size,'\t',d.flow_size==0 and 'dry' or d.liquid_type and 'magma' or 'water',
+          '\t',block.temperature_1[x][y],'\t',df.weather_type[weather[2][2]] or weather[2][2],'\t')
+      for i=0,4 do for j=0,4 do f:write(weather[i][j]) end end
+      f:write('\n')
+      if t[4]=='survey' then
+        -- A single local level, sampled without revealing hidden terrain,
+        -- moving the adventurer, or altering any map flags.
+        local width,height=dfhack.maps.getTileSize()
+        local left,right=math.max(0,p.x-64),math.min(width-1,p.x+64)
+        local top,bottom=math.max(0,p.y-64),math.min(height-1,p.y+64)
+        local function terrain(b,ax,ay)
+          if not b then return '?' end
+          local tx,ty=ax%16,ay%16
+          local flags=b.designation[tx][ty]
+          if flags.hidden then return '?' end
+          local occ=b.occupancy[tx][ty]
+          if math.abs(ax-p.x)<=8 and math.abs(ay-p.y)<=8 then
+            f:write(t[3],'\tnear\t',ax,'\t',ay,'\t',p.z,'\t',df.tiletype[b.tiletype[tx][ty]],
+                '\t',tostring(occ.building),'\t',b.walkable[tx][ty],'\t',tostring(flags.outside),'\n')
+          end
+          if flags.flow_size>0 then
+            if flags.liquid_type then return '#' end
+            if flags.flow_size>3 then return '~' end
+          end
+          if b.walkable[tx][ty]==0 then return '#' end
+          if (ax~=p.x or ay~=p.y) and (occ.unit or occ.unit_grounded) then return 'u' end
+          if flags.flow_size>0 then return tostring(flags.flow_size) end
+          return flags.outside and 'o' or 'i'
+        end
+        for ay=top,bottom do
+          local line,b={}
+          for ax=left,right do
+            if ax==left or ax%16==0 then b=dfhack.maps.getTileBlock(ax,ay,p.z) end
+            line[#line+1]=terrain(b,ax,ay)
+          end
+          f:write(t[3],'\tmap\t',left,'\t',ay,'\t',p.z,'\t',table.concat(line),'\n')
+        end
+      end
+      -- Each spoor belongs to its map block. Keep the block origin so local
+      -- offsets can be compared with the bearing from the hero's actual tile.
+      for bx=p.x-x-16,p.x-x+16,16 do
+        for by=p.y-y-16,p.y-y+16,16 do
+          local b=bx>=0 and by>=0 and dfhack.maps.getTileBlock(bx,by,p.z)
+          if b then
+            for i,event in ipairs(b.block_events) do
+              if getmetatable(event)=='block_square_event_spoorst' then
+                f:write(t[3],'\tspoor\t',bx,'\t',by,'\t',p.z,'\t',i)
+                for k,v in pairs(event.info) do
+                  f:write('\t',k,'=',(tostring(v):gsub(': 0x%x+>','>')))
+                end
+                f:write('\n')
+                -- Skip uninitialized values in cells without a present track.
+                -- A map block event can cover several individual tracks.
+                local info=event.info
+                for sx=0,15 do
+                  for sy=0,15 do
+                    local mark=info.flags[sx][sy]
+                    if not b.designation[sx][sy].hidden and mark.present then
+                      local flags={'bits='..tostring(mark.whole)}
+                      for k,v in pairs(mark) do
+                        if v==true then flags[#flags+1]=tostring(k)
+                        elseif type(v)=='number' and k~='whole' then flags[#flags+1]=tostring(k)..'='..v end
+                      end
+                      table.sort(flags)
+                      f:write(t[3],'\tmark\t',bx+sx,'\t',by+sy,'\t',p.z,'\t',i,
+                          '\t',info.type[sx][sy],'\t',info.id1[sx][sy],
+                          '\t',info.race[sx][sy],'\t',info.caste[sx][sy],
+                          '\t',info.age[sx][sy],'\t',table.concat(flags,','),'\n')
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
       end
       f:close()
     elseif op=='qatalkto' or op=='qavisitor' then
@@ -1281,6 +1417,55 @@ local function run()
       retries=retries+1
       if retries<wd.world_height then idx=idx-1;delay=1
       else retries=0;log('site atlas complete '..t[2]) end
+    elseif op=='sitecard' then
+      -- SDL dummy drops mouse focus between frames. Capture the native hover
+      -- card on the same render that receives the map-centre pointer.
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and os.getenv('SDL_AUDIODRIVER')=='dummy')
+      local s=dfhack.gui.getCurViewscreen(true)
+      assert(dfhack.gui.matchFocusString('choose_start_site',s) and t[2]:match('^%w+$'))
+      local g,e=df.global.gps,df.global.enabler
+      local mx,my,px,py=g.mouse_x,g.mouse_y,g.precise_mouse_x,g.precise_mouse_y
+      local tracking,focus=e.tracking_on,e.mouse_focus
+      local ok,msg=pcall(function()
+        if t[3] then
+          -- Use the same pixel inside the requested cell as sitepoint.
+          local x,y=tonumber(t[3]),tonumber(t[4])
+          assert(x and y and x>=0 and x<g.dimx and y>=0 and y<g.dimy)
+          aim(x*g.tile_pixel_x+4,y*g.tile_pixel_y+4)
+        else
+          aim(math.floor(g.dimx/2)*g.tile_pixel_x+3,34*g.tile_pixel_y+3)
+        end
+        e.mouse_focus=true
+        if t[5] then
+          -- The native selection screen updates neighbour and size fields
+          -- in its own frame. Keep the synthetic mouse in place until the
+          -- screen has processed it and the resulting card has been drawn.
+          assert(s.zoomed_in and s.choosing_embark and tonumber(t[5]) and tonumber(t[6]))
+          gui.simulateInput(s,{})
+          s:logic()
+          assert(dfhack.gui.getCurViewscreen(true)==s and s.zoomed_in and s.choosing_embark)
+        end
+        s:render(dfhack.getTickCount())
+        if t[5] and (s.neighbor_hover_mm_sx~=tonumber(t[5]) or s.neighbor_hover_mm_sy~=tonumber(t[6])
+            or s.neighbor_hover_mm_ex~=tonumber(t[5])+3 or s.neighbor_hover_mm_ey~=tonumber(t[6])+3) then
+          return false
+        end
+        snap(t[2])
+        return true
+      end)
+      g.mouse_x,g.mouse_y,g.precise_mouse_x,g.precise_mouse_y=mx,my,px,py
+      e.tracking_on,e.mouse_focus=tracking,focus
+      assert(ok,msg)
+      if not msg then
+        retries=retries+1
+        if retries>36 then
+          log('ERROR site hover '..t[2]..' got '..s.neighbor_hover_mm_sx..','..s.neighbor_hover_mm_sy)
+          dfhack.run_command('die')
+          return
+        end
+        idx=idx-1
+        delay=6
+      else retries=0 end
     elseif op=='sitepoint' then
       assert(os.getenv('SDL_VIDEODRIVER')=='dummy')
       local scr=dfhack.gui.getCurViewscreen(true)
@@ -2112,6 +2297,66 @@ local function run()
       end
       f:close()
       log('books recorded '..#wc)
+    elseif op=='bestiaryids' then
+      -- Snapshot the current world's own combined caste index. The rows
+      -- are neither the arena chooser order nor the bestiary sort order.
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and t[2]:match('^[%w_]+$'))
+      local scr=dfhack.gui.getCurViewscreen(true)
+      assert(dfhack.gui.matchFocusString('adventure_log',scr))
+      local species=df.global.world.raws.creatures
+      local races,castes=species.list_creature,species.list_caste
+      assert(#races==#castes and #races==species.num_caste)
+      local f=assert(io.open('qa/'..t[2]..'.txt','wb'))
+      f:write('counts\t',#species.all,'\t',#races,'\t',#scr.bestiary_entry,'\n')
+      for id=0,#races-1 do
+        local r,c=races[id],castes[id]
+        assert(r>=0 and r<#species.all)
+        local raw=species.all[r]
+        assert(c>=0 and c<#raw.caste)
+        local caste=raw.caste[c]
+        f:write('raw\t',id,'\t',r,'\t',c,'\t',raw.creature_id,'\t',caste.caste_id,
+                '\t',caste.sex,'\t',raw.name[0],'\t',caste.caste_name[0],'\n')
+      end
+      for i,entry in ipairs(scr.bestiary_entry) do
+        local id=entry.ck and entry.ck.combined_caste_id or -1
+        f:write('entry\t',i,'\t',id,'\t',entry.list_name,'\t',entry.p_list_name,'\n')
+      end
+      f:close()
+      log('bestiary read '..#scr.bestiary_entry..' entries and '..#races..' castes')
+    elseif op=='bestiarycaption' then
+      -- Only the temporary p_list_name in a disposable journal. Keep the
+      -- original name, sex glyph, creature and knowledge record untouched.
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy')
+      local scr=dfhack.gui.getCurViewscreen(true)
+      assert(dfhack.gui.matchFocusString('adventure_log',scr) and scr.scroll_position_bestiary==0)
+      local row=assert(scr.bestiary_entry[0])
+      local id=assert(row.ck.combined_caste_id)
+      local saved=opened.bestiary_probe
+      local phase=t[2]
+      if phase=='mark' then
+        assert(not saved and row.list_name==row.p_list_name)
+        local label=row.list_name
+        assert(#label>=4 and label:sub(-3,-2)==', ' and (label:byte(-1)==11 or label:byte(-1)==12))
+        saved={native=label,probe=label:sub(1,-4)..' *'..label:sub(-3),id=id}
+        opened.bestiary_probe=saved
+      else
+        assert(saved and id==saved.id and (phase=='restore' or phase=='verify'))
+      end
+      local f=report_file('kindTitle')
+      local old=dfhack.screen.readTile(#saved.native,2,false)
+      local shifted=dfhack.screen.readTile(#saved.probe,2,false)
+      f:write(phase,'\t',id,'\t',row.list_name,'\t',row.p_list_name,'\t',
+              old and old.ch or -1,'\t',shifted and shifted.ch or -1,'\n')
+      f:close()
+      if phase=='mark' then
+        row.p_list_name=saved.probe
+      elseif phase=='restore' then
+        row.p_list_name=saved.native
+      else
+        assert(row.p_list_name==saved.native and row.list_name==saved.native)
+        opened.bestiary_probe=nil
+      end
+      delay=20
     elseif op=='speciesgrid' then
       -- Isolated replay of original and older localized descriptions. Only
       -- the twelve visible text boxes are replaced, never creatures or saves.
@@ -2127,7 +2372,7 @@ local function run()
           if original then oldCaptions[#oldCaptions+1]=original end
         end
         f:close()
-        assert(#oldCaptions==1115)
+        assert(#oldCaptions==1257)
       end
       assert(offset>=0 and offset<#oldCaptions)
       for j=0,math.min(11,#oldCaptions-1-offset) do
@@ -3795,6 +4040,22 @@ local function run()
         for i,k in ipairs(a.interactions) do f:write(t[3],'\tC\t',i,'\t',k.index,'\t',k.interaction_id,'\t',k.arena_name,'\n') end
         f:close()
       end
+    elseif op=='arenaobs' then
+      -- Read the tile under the native arena brush. Only the regular click
+      -- command can change water levels. Do not write to the terrain here.
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and os.getenv('SDL_AUDIODRIVER')=='dummy')
+      local scr=dfhack.gui.getCurViewscreen(true)
+      assert(dfhack.gui.matchFocusString('dwarfmode/DWARF_ARENA/Paint',scr))
+      local mode=assert(table.concat(dfhack.gui.getFocusStrings(scr),'|'):match('/(ARENA_%u+_PAINT)'))
+      local p=assert(dfhack.gui.getMousePos())
+      local b=assert(dfhack.maps.getTileBlock(p))
+      local x,y=p.x%16,p.y%16
+      local d=b.designation[x][y]
+      local f=report_file(t[2])
+      f:write(t[3],'\t',p.x,'\t',p.y,'\t',p.z,'\t',df.tiletype[b.tiletype[x][y]],'\t',d.flow_size,
+          '\t',d.flow_size==0 and 'dry' or d.liquid_type and 'magma' or 'water',
+          '\t',tostring(df.global.pause_state),'\t',mode,'\n')
+      f:close()
     elseif op=='optenvwait' then
       assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and df.global.game.main_interface.arena_weather.open)
       local index=tonumber(t[2])

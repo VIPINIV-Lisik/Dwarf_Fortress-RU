@@ -15,6 +15,11 @@
 !/work/adaptation/
 !/work/edits/
 !/work/testplans/
+!/work/qa_capture/
+/work/qa_capture/*
+!/work/qa_capture/*.def
+!/work/qa_capture/raster.c
+!/work/qa_capture/compile-raster.cmd
 **/__pycache__/
 *.pyc
 *.log

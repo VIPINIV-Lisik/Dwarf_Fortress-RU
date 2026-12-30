@@ -45,11 +45,19 @@ def snapshot(dest, regression):
         target.parent.mkdir(exist_ok=True)
         shutil.copyfile(PROJECT / name, target)
     if regression:
+        # Captured Legends pages may be packed in pages.zip. The isolated
+        # regression copy still needs just the selected, individual files.
+        sys.path.insert(0, str(work))
+        try:
+            from history_rows import page_file
+        finally:
+            sys.path.pop(0)
         for folder, files in FIXTURES.items():
             dest_dir = out / 'screens' / folder
             dest_dir.mkdir(parents=True)
             for name in files:
-                shutil.copyfile(work / 'screens' / folder / name, dest_dir / name)
+                source = page_file(work / 'screens' / folder / name)
+                (dest_dir / name).write_bytes(source.read_bytes())
 
 
 def companions(dest):

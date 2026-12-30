@@ -1,4 +1,5 @@
 """Verify old-save unnamed figures, with their original clickable targets."""
+from history_rows import glob_pages
 from leg_corpus import Page, verify
 from common import *
 
@@ -6,7 +7,7 @@ from common import *
 def check(tag):
     sample={f'lex1p{i}' for first in (23241,23606,23948) for i in range(first,first+10)}
     path=W/'screens'/tag
-    assert {f.stem for f in path.glob('lex*p*.txt')}==sample
+    assert {f.stem for f in glob_pages(path)}==sample
     totals=collections.Counter()
     result={}
     labels={r[0]:r[-1] for r in (s.split('\t') for s in read(path/'pages.txt').split('\n') if s)}

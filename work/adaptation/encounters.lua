@@ -40,6 +40,7 @@ local function role(s,names)
     end
 end
 local torso={['верх тела']='верхняя часть тела',['низ тела']='нижняя часть тела'}
+torso['верхняя часть тела'],torso['нижняя часть тела']='верхняя часть тела','нижняя часть тела'
 local limb_names={
     ['left forearm']='левое предплечье',['right forearm']='правое предплечье',
     ['left paw']='левая лапа',['right paw']='правая лапа',
@@ -498,7 +499,7 @@ local function condition(tail,person,compact,label,b,gen)
     if tail=='fractured' then
         local noun=b==4 and 'трещины ' or 'трещина '
         local place=G.combat_limb and G.combat_limb(label,6) or G.inflect(label,6)
-        local prep=place:find('^в[нс]') and 'во ' or 'в '
+        local prep=(place:find('^в[нс]') or place:find('^втор')) and 'во ' or 'в '
         if label=='лоб' then place,prep='лбу','во ' end
         return (compact and G.cap(noun) or poss[person]..' '..noun)..prep..place
     end

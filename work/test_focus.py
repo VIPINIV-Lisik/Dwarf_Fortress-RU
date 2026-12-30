@@ -2,6 +2,7 @@ from test_needs import *
 
 def check(trial,parts):
     t=Evidence(trial)
+    parts=captured_needs(trial,parts)
     ok,stats=t.expect,t.stats
     meta={r[0]:r[2:] for r in t.table('sheetLog') if r[1]=='P'}
     levels=set()
@@ -71,4 +72,5 @@ def check(trial,parts):
 
 if __name__=='__main__':
     data=entries()
+    offline(data)
     sys.exit(not all([check(tag,data) for tag in sys.argv[1:]]))

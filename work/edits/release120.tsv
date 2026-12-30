@@ -1,0 +1,1875 @@
+слой	оригинал	перевод	ID
+dictionary + exe_dict	more anxiety-prone	более склонный к тревоге	P01-C1-01-E20073
+dictionary + exe_dict	less anxiety-prone	менее склонный к тревоге	P01-C1-02-E20074
+dictionary + exe_dict	less open-minded	менее открытый новому	P01-C1-03-E20098
+dictionary + exe_dict	more acquiescing	более уступчивый	P01-C1-04-E6308
+dictionary + exe_dict	less private	менее скрытный	P01-C1-05-E6312
+dictionary + exe_dict	less prone to cheerfulness	менее жизнерадостный	P01-C1-06-E20076
+dictionary + exe_dict	more presumptious	более самонадеянный	P01-C1-07-E20102
+dictionary + exe_dict	more violent	более агрессивный	P01-C1-08-E20082
+dictionary + exe_dict	less violent	менее агрессивный	P01-C1-09-E20091
+dictionary + exe_dict	more discordant	более склонный к раздорам	P01-C1-10-E20093
+dictionary + exe_dict	more harmonious	более склонный к согласию	P01-C1-11-E20094
+dictionary + exe_dict	more prone to flights of fancy	более склонен фантазировать	P01-C1-12-E6345
+dictionary + exe_dict	amused	веселье	P01-C1-13-E1810
+dictionary + exe_dict	feeling rejected	чувство отверженности	P01-C1-14-E9213
+dictionary + exe_dict	the wheel-and-axle	колесо с осью	P01-C1-15-E22852
+dictionary + exe_dict	the treasury	сокровищница	P01-C1-19-E9280
+dictionary + exe_dict	The treasury	Сокровищница	P01-C1-20-E9364
+dictionary + exe_dict	noted bard	признанный бард	P01-C2-01-E239
+dictionary + exe_dict	noted poet	признанный поэт	P01-C2-02-E234
+dictionary + exe_dict	noted dancer	признанный танцор	P01-C2-03-E248
+dictionary + exe_dict	rumored dancer	известный по слухам танцор	P01-C2-04-E246
+dictionary + exe_dict	famous comrade	знаменитый товарищ	P01-C2-05-E183
+dictionary + exe_dict	famous ally	знаменитый союзник	P01-C2-06-E192
+dictionary + exe_dict	legendary intruder	легендарный нарушитель	P01-C2-07-E287
+dictionary + exe_dict	rumored intruder	известный по слухам нарушитель	P01-C2-08-E291
+dictionary + exe_dict	legendary training partner	легендарный партнёр по тренировке	P01-C2-09-E147
+dictionary + exe_dict	training partner	партнёр по тренировке	P01-C2-10-E150
+dictionary + exe_dict	dabbling training partner	начинающий партнёр по тренировке	P01-C2-11-E151
+dictionary + exe_dict	famous training partner	знаменитый партнёр по тренировке	P01-C2-12-E152
+dictionary + exe_dict	noted training partner	признанный партнёр по тренировке	P01-C2-13-E153
+dictionary + exe_dict	legendary trade partner	легендарный торговый партнёр	P01-C2-14-E162
+dictionary + exe_dict	trade partner	торговый партнёр	P01-C2-15-E169
+dictionary + exe_dict	dabbling trade partner	начинающий торговый партнёр	P01-C2-16-E166
+dictionary + exe_dict	famous trade partner	знаменитый торговый партнёр	P01-C2-17-E163
+dictionary + exe_dict	noted trade partner	признанный торговый партнёр	P01-C2-18-E168
+dictionary + exe_dict	squeaky-voiced	с писклявым голосом	P01-C2-19-E11854
+dictionary + exe_dict	blowgun	духовая трубка	P01-C2-20-E14347
+dictionary + exe_dict	the blowgun	духовая трубка	P01-C2-21-E16187
+dictionary + exe_dict	the thievery	кража	P01-C2-22-E15971
+dictionary + exe_dict	a poem	стихотворение	P01-C2-23-E634
+dictionary + exe_dict	the Competition	Состязание	P01-C2-24-E22076
+dictionary + exe_dict	the Wheel-and-Axles	Колёсно-осевые механизмы	P01-C2-25-E22074
+dictionary + exe_dict	the Surveying Staff	Геодезическая рейка	P01-C2-27-E21938
+dictionary + exe_dict	natural history	естествознание	P01-C2-28-E15447
+dictionary + exe_dict	Grammar	Грамматика	P01-C2-29-E21686
+dictionary + exe_dict	the Individual	Личность	P01-C2-30-E21502
+dictionary + exe_dict	the Student	Ученик	P01-C2-31-E21688
+dictionary + exe_dict	the State	Государство	P01-C2-32-E21650
+dictionary + exe_dict	the Military	Войско	P01-C2-33-E21671
+dictionary + exe_dict	the Food Chain	Пищевая цепь	P01-C2-34-E21754
+dictionary + exe_dict	Maps and the Economy	Карты и экономика	P01-C2-35-E21827
+dictionary + exe_dict	Daylight and the Seasons	Долгота дня и времена года	P01-C2-36-E21709
+dictionary + exe_dict	Reliability	Надёжность	P01-C2-37-E21788
+dictionary + exe_dict	Stubborness	Упрямство	P01-C2-38-E21506
+dictionary + exe_dict	Opposites	Противоположности	P01-C2-39-E21574
+dictionary + exe_dict	Artwork	Искусство	P01-C2-40-E38
+dictionary + exe_dict	Animal Remedies	Лекарства животного происхождения	P01-C2-41-E21849
+dictionary + exe_dict	the Balance Wheel	Балансовое колесо	P02-21968-E21968
+dictionary + exe_dict	Balance Wheels	Балансовые колёса	P02-21969-E21969
+dictionary + exe_dict	the Verge Escapement	Шпиндельный спуск	P02-21970-E21970
+dictionary + exe_dict	Verge Escapements	Шпиндельные спуски	P02-21971-E21971
+dictionary + exe_dict	the Camera Obscura	Камера-обскура	P02-21974-E21974
+dictionary + exe_dict	the Force Pump	Нагнетательный насос	P02-21978-E21978
+dictionary + exe_dict	Force Pumps	Нагнетательные насосы	P02-21979-E21979
+dictionary + exe_dict	the Orrery	Механическая модель планетной системы	P02-21996-E21996
+dictionary + exe_dict	Orreries	Механические модели планетной системы	P02-21997-E21997
+dictionary + exe_dict	the Mural Instrument	Настенный астрономический инструмент	P02-21998-E21998
+dictionary + exe_dict	Mural Instruments	Настенные астрономические инструменты	P02-21999-E21999
+dictionary + exe_dict	the Bellows	Кузнечные мехи	P02-22008-E22008
+dictionary + exe_dict	the Pulley	Блок	P02-22062-E22062
+dictionary + exe_dict	Pulleys	Блоки	P02-22063-E22063
+dictionary + exe_dict	the Straight-Beam Balance	Весы с прямым коромыслом	P02-22068-E22068
+dictionary + exe_dict	Straight-Beam Balances	Весы с прямым коромыслом	P02-22069-E22069
+dictionary + exe_dict	mathematics:notation:syncopated algebra	математика:нотация:синкопированная алгебра	P02-22343-E22343
+dictionary + exe_dict	medicine:tool:animal remedies	медицина:инструменты:лекарства животного происхождения	P02-22455-E22455
+dictionary + exe_dict	medicine:method:surgery draining	медицина:методика:хирургическое дренирование	P02-22479-E22479
+dictionary + exe_dict	medicine:tool:forceps	медицина:инструменты:хирургические щипцы	P02-22488-E22488
+dictionary + exe_dict	medicine:method:surgery ligature	медицина:методика:наложение лигатур	P02-22494-E22494
+dictionary + exe_dict	astronomy:daylight variation with solar year	астрономия:изменение продолжительности дня в течение года	P02-22518-E22518
+dictionary + exe_dict	astronomy:method empirical observation	астрономия:метод эмпирического наблюдения	P02-22521-E22521
+dictionary + exe_dict	chemistry:laboratory:glass beaker	химия:лаборатория:стеклянный лабораторный стакан	P02-22558-E22558
+dictionary + exe_dict	ethics and the state	этика и государство	P02-22590-E22590
+dictionary + exe_dict	negative quantities	отрицательные величины	P02-22604-E22604
+dictionary + exe_dict	social welfare	общественное благосостояние	P02-22605-E22605
+dictionary + exe_dict	triangle and circles	треугольник и окружности	P02-22626-E22626
+dictionary + exe_dict	systemic bias	системные искажения	P02-22635-E22635
+dictionary + exe_dict	state bias	предвзятость властей	P02-22636-E22636
+dictionary + exe_dict	engineering:horology:shadow clock	инженерия:часовое дело:теневые часы	P02-22651-E22651
+dictionary + exe_dict	engineering:machine:straight-beam balance	инженерия:машины:весы с прямым коромыслом	P02-22667-E22667
+dictionary + exe_dict	engineering:machine:verge escapement	инженерия:машины:шпиндельный спуск	P02-22672-E22672
+dictionary + exe_dict	engineering:machine:balance wheel	инженерия:машины:балансовое колесо	P02-22685-E22685
+dictionary + exe_dict	military surveying	военная геодезия	P02-22705-E22705
+dictionary + exe_dict	distance scales	масштабные линейки	P02-22717-E22717
+dictionary + exe_dict	disease and fouled water	болезни и загрязнённая вода	P02-22721-E22721
+dictionary + exe_dict	animal remedies	лекарства животного происхождения	P02-22733-E22733
+dictionary + exe_dict	forceps	хирургические щипцы	P02-22752-E22752
+dictionary + exe_dict	ligature	лигатура	P02-22758-E22758
+dictionary + exe_dict	daylight and seasons	долгота дня и времена года	P02-22775-E22775
+dictionary + exe_dict	extensive star catalogues	обширные звёздные каталоги	P02-22785-E22785
+dictionary + exe_dict	empirical observation	эмпирическое наблюдение	P02-22797-E22797
+dictionary + exe_dict	dietary relationships	пищевые связи	P02-22806-E22806
+dictionary + exe_dict	the beaker	лабораторный стакан	P02-22817-E22817
+dictionary + exe_dict	the vial	склянка	P02-22818-E22818
+dictionary + exe_dict	the surveying staff	геодезическая рейка	P02-22824-E22824
+dictionary + exe_dict	shadow clocks	теневые часы	P02-22847-E22847
+dictionary + exe_dict	the pulley	блок	P02-22854-E22854
+dictionary + exe_dict	the warded lock	замок с неподвижными преградами	P02-22862-E22862
+dictionary + exe_dict	the straight-beam balance	весы с прямым коромыслом	P02-22864-E22864
+dictionary + exe_dict	the balance wheel	балансовое колесо	P02-22866-E22866
+dictionary + exe_dict	the verge escapement	шпиндельный спуск	P02-22869-E22869
+dictionary + exe_dict	the chariot odometer	одометр колесницы	P02-22872-E22872
+dictionary + exe_dict	chain drives	цепные передачи	P02-22873-E22873
+dictionary + exe_dict	the glass lens	стеклянная линза	P02-22876-E22876
+dictionary + exe_dict	the camera obscura	камера-обскура	P02-22877-E22877
+dictionary + exe_dict	the crystal lens	хрустальная линза	P02-22878-E22878
+dictionary + exe_dict	the force pump	нагнетательный насос	P02-22881-E22881
+dictionary + exe_dict	mural instruments	настенные астрономические инструменты	P02-22883-E22883
+dictionary + exe_dict	the bellows	кузнечные мехи	P02-22891-E22891
+dictionary + exe_dict	double-acting piston bellows	поршневые мехи двойного действия	P02-22894-E22894
+dictionary + exe_dict	water displacement	вытеснение воды	P02-22895-E22895
+dictionary + exe_dict	the orrery	механическая модель планетной системы	P02-22896-E22896
+dictionary + exe_dict	the notion of conflict between members of a community	понятие конфликта между членами общества	P02-research-21173-E21173
+dictionary + exe_dict	formal reasoning	формальное рассуждение	P02-research-21174-E21174
+dictionary + exe_dict	the role of systemic bias in sources	роль системных искажений в источниках	P02-research-21197-E21197
+dictionary + exe_dict	the role of state bias and propaganda in sources	влияние предвзятости властей и пропаганды на источники	P02-research-21198-E21198
+dictionary + exe_dict	the method of compiling several biographies to compare and contrast the subjects' character and to gain insight into history	составление биографий для сравнения характеров исторических лиц	P02-research-21205-E21205
+dictionary + exe_dict	the exploration of how history would be different if some key past events had transpired differently	возможный ход истории при ином исходе ключевых событий	P02-research-21213-E21213
+dictionary + exe_dict	the method of collecting and evaluating artifacts to learn about history and culture	сбор и оценка предметов старины как источников по истории и культуре	P02-research-21214-E21214
+dictionary + exe_dict	the method of writing a biography of oneself, particularly as it concerns a military campaign or adventure	автобиография с упором на походы и приключения	P02-research-21219-E21219
+dictionary + exe_dict	the method of examining artifacts to determine how techniques have changed over time	история ремесленных приёмов по сохранившимся предметам	P02-research-21227-E21227
+dictionary + exe_dict	the method of forming precise models for the paths of astronomical objects	построение точных моделей траекторий небесных тел	P02-research-21239-E21239
+dictionary + exe_dict	the dissection of creatures	анатомическое препарирование	P02-research-21240-E21240
+dictionary + exe_dict	the links between the diets of different creatures	пищевые связи между животными	P02-research-21247-E21247
+dictionary + exe_dict	the reproductive behavior of creatures	репродуктивное поведение животных	P02-research-21249-E21249
+dictionary + exe_dict	the classification of creatures by their physical features	классификация живых существ по физическим признакам	P02-research-21251-E21251
+dictionary + exe_dict	the classification of materials based on which elemental materials might form them	классификация материалов по предполагаемому элементному составу	P02-research-21253-E21253
+dictionary + exe_dict	a method of classify the hardness of materials by scratching them against each other	сравнение твёрдости материалов методом царапания	P02-research-21256-E21256
+dictionary + exe_dict	the angles of triangles inscribed in a circle with one edge on the diameter	углы вписанного треугольника, одна из сторон которого — диаметр окружности	P02-research-21285-E21285
+dictionary + exe_dict	the relationship between the length of the altitude of a right triangle and the lengths of the segments into which it divides the hypotenuse	соотношение длин высоты и отрезков, на которые она делит гипотенузу	P02-research-21287-E21287
+dictionary + exe_dict	notation for abbreviating the unknown and other elements of an equation in a systematic and useful fashion	система кратких обозначений для неизвестной и других частей уравнения	P02-research-21320-E21320
+dictionary + exe_dict	the use of animals as surgical models	животные как учебные модели в хирургии	P02-research-21335-E21335
+dictionary + exe_dict	the use of specialized wards in hospitals	специализированные палаты в больницах	P02-research-21360-E21360
+dictionary + exe_dict	the construction and use of the astrarium	устройство и применение астрариума	P02-research-21368-E21368
+dictionary + exe_dict	the construction and use of the windlass	устройство и применение лебёдки	P02-research-21376-E21376
+dictionary + exe_dict	the construction and use of the straight-beam balance	устройство и применение весов с прямым коромыслом	P02-research-21388-E21388
+dictionary + exe_dict	the origin of rainfall through evaporation and condensation	роль испарения и конденсации воды в образовании дождя	P02-research-21426-E21426
+dictionary + exe_dict	the construction and use of the traction bench	устройство и применение вытяжного стола	P02-research-21447-E21447
+dictionary + exe_dict	the construction and use of the chariot odometer	устройство и применение одометра колесницы	P02-research-21519-E21519
+dictionary + exe_dict	the use of lamination	послойное соединение материалов	P02-research-21530-E21530
+dictionary + exe_dict	a precise explanation of the cause of twilight involving atmospheric refraction	точное объяснение сумерек преломлением света в атмосфере	P02-research-21537-E21537
+dictionary + exe_dict	fight	схватка	P04-G039-E642
+dictionary + exe_dict	exhilarated	душевный подъём	P04-G062-E1841
+dictionary + exe_dict	exhilaration	душевный подъём	P04-G062-E10961
+dictionary + exe_dict	gaiety	беззаботную радость	P04-G062-E1794
+dictionary + exe_dict	glee	восторг	P04-G062-E10960
+dictionary + exe_dict	jolliness	весёлость	P04-G062-E11035
+dictionary + exe_dict	jovial	жизнерадостность	P04-G062-E1884
+dictionary + exe_dict	joviality	жизнерадостность	P04-G062-E11032
+dictionary + exe_dict	the Fluids	Жидкости организма	P04-G158-E22031
+dictionary + exe_dict	bowmen	лучники	P04-G266-E23586
+dictionary + exe_dict	swordsmen	мечники	P04-G283-E23573
+dictionary + exe_dict	hammermen	молотобойцы	P04-G289-E23578
+dictionary + exe_dict	ambivalent	смешанные чувства	P04-G438-E1811
+dictionary + exe_dict	Balancing	Уравнивание	P04-G449-E21778
+dictionary + exe_dict	Balancing and Completion	Восполнение и уравнивание	P04-G449-E21777
+dictionary + exe_dict	mathematics:algebra:balancing and completion	математика:алгебра:восполнение и уравнивание	P04-G449-E22348
+dictionary + exe_dict	handler	куратор	P04-G521-E16878
+dictionary + exe_dict	the companionship of	товарищеские отношения	P04-G580-E16278
+dictionary + exe_dict	the end of the companionship of	конец товарищеских отношений	P04-G580-E16385
+dictionary + exe_dict	spearmen	копейщики	P04-EXE:23577-E23577
+dictionary + exe_dict	Elite Crossbowmen	Элитные арбалетчики	P04-EXE:23571-E23571
+dictionary + exe_dict	Elite Bowmen	Элитные лучники	P04-EXE:23584-E23584
+dictionary + exe_dict	crossbowmen	арбалетчики	P04-G005-E23580
+dictionary + exe_dict	are free-lobed	со свободными мочками	P04-G011-E11798
+dictionary + exe_dict	free-lobed	со свободными мочками	P04-G011-E11793
+dictionary + exe_dict	main part	основную часть	P04-G038-E720
+dictionary + exe_dict	macemen	булавоносцы	P04-G042-E23592
+dictionary + exe_dict	indignant	негодование	P04-G072-E1891
+dictionary + exe_dict	thrill	восторг	P04-G077-E11010
+dictionary + exe_dict	thrilled	восторг	P04-G077-E1915
+dictionary + exe_dict	elation	воодушевление	P04-G083-E10965
+dictionary + exe_dict	enraptured	упоение	P04-G083-E1899
+dictionary + exe_dict	rapture	упоение	P04-G083-E11053
+dictionary + exe_dict	excited	волнение	P04-G083-E1795
+dictionary + exe_dict	excitement	волнение	P04-G083-E10998
+dictionary + exe_dict	is long	длинный	P04-G096-E11440
+dictionary + exe_dict	somewhat long	довольно длинный	P04-G139-E11733
+dictionary + exe_dict	somewhat short	довольно короткий	P04-G140-E11740
+dictionary + exe_dict	slightly low	низковатый	P04-G140-E11697
+dictionary + exe_dict	slightly sparse	редковатые	P04-G141-E11781
+dictionary + exe_dict	ferocity	свирепость	P04-G155-E1839
+dictionary + exe_dict	is a riddle	представляет собой загадку	P04-G161-E20643
+dictionary + exe_dict	a fine dish	отличного блюда	P04-G166-E20155
+dictionary + exe_dict	a wonderful dish	чудесного блюда	P04-G166-E20149
+dictionary + exe_dict	a fine drink	отличного напитка	P04-G167-E20254
+dictionary + exe_dict	a wonderful drink	чудесного напитка	P04-G167-E20255
+dictionary + exe_dict	make trills	издавать трели	P04-G193-E18902
+dictionary + exe_dict	use mordents	использовать морденты	P04-G203-E18901
+dictionary + exe_dict	panicked	панику	P04-G204-E1873
+dictionary + exe_dict	very round	очень круглый	P04-G237-E11788
+dictionary + exe_dict	gleeful	восторг	P04-G261-E1867
+dictionary + exe_dict	thin-irised	узкие радужки	P04-G269-E11711
+dictionary + exe_dict	is incredibly long	невероятно длинный	P04-G308-E11474
+dictionary + exe_dict	short	короткий	P04-G309-E11639
+dictionary + exe_dict	fondness	симпатию	P04-G310-E1806
+dictionary + exe_dict	aversion	отторжение	P04-G316-E1834
+dictionary + exe_dict	mortified	жгучий стыд	P04-G331-E1878
+exe_dict	 degree	 ступень	P04-G346-E19050
+dictionary + exe_dict	sharpened	повышенная	P04-G346-E19049
+dictionary + exe_dict	rejected	отверженность	P04-G348-E1898
+dictionary + exe_dict	rejection	отверженность	P04-G348-E11050
+dictionary + exe_dict	loathing	омерзение	P04-G350-E1882
+dictionary + exe_dict	breaking away	отламывая	P04-G358-E730
+dictionary + exe_dict	isolated	оторванность от других	P04-G360-E1886
+dictionary + exe_dict	isolation	оторванность от других	P04-G360-E11034
+dictionary + exe_dict	is very long	очень длинный	P04-G363-E11489
+dictionary + exe_dict	very short	очень короткий	P04-G364-E11741
+dictionary + exe_dict	reedy	язычковый	P04-G435-E12973
+dictionary + exe_dict	emptiness	опустошённость	P04-G443-E10963
+dictionary + exe_dict	delighted	восторг	P04-G451-E1826
+dictionary + exe_dict	jolly	весёлость	P04-G451-E1885
+dictionary + exe_dict	annoyance	досада	P04-G454-E10952
+dictionary + exe_dict	annoyed	досаду	P04-G454-E1790
+dictionary + exe_dict	exasperated	сильную досаду	P04-G454-E1842
+dictionary + exe_dict	exasperation	сильная досада	P04-G454-E10964
+dictionary + exe_dict	ripping off	срывая	P04-G460-E15659
+dictionary + exe_dict	remorse	угрызения совести	P04-G461-E11049
+dictionary + exe_dict	remorseful	угрызения совести	P04-G461-E1895
+dictionary + exe_dict	burning out	выжигая	P04-G527-E15656
+dictionary + exe_dict	syncopate	синкопировать	P04-G530-E18897
+dictionary + exe_dict	strident	резкий	P04-G534-E12972
+dictionary + exe_dict	confused	замешательство	P04-G571-E1830
+dictionary + exe_dict	confusion	замешательство	P04-G571-E10943
+dictionary + exe_dict	anguish	мучение	P04-G593-E1808
+dictionary + exe_dict	fright	испуг	P04-G595-E10962
+dictionary + exe_dict	is thin	худой	P04-G620-E11414
+dictionary + exe_dict	slim	стройный	P04-G620-E11807
+dictionary + exe_dict	negotiated persuasively	убедительно вёл переговоры	P04-G641-E3739
+dictionary + exe_dict	wonder	изумление	P04-G646-E1912
+dictionary + exe_dict	terrified	панический страх	P04-G649-E1916
+dictionary + exe_dict	mortification	жгучий стыд	P04-G652-E11029
+dictionary + exe_dict	breathy	с придыханием	P04-G674-E12943
+dictionary + exe_dict	feeling fond	чувство симпатии	P04-G687-E9246
+dictionary + exe_dict	feeling aversion	чувство неприятия	P04-G689-E9259
+dictionary + exe_dict	feeling loathing	чувство омерзения	P04-G689-E9215
+dictionary + exe_dict	sabotage actor	сорвать планы участника	P04-G135-E17025
+dictionary + exe_dict	was struck down	был сражён	P04-G160-E15844
+dictionary + exe_dict	outcast	изгнанник	P04-G192-E22991
+dictionary + exe_dict	stone carver	резчик по камню	P04-G211-E23392
+dictionary + exe_dict	playing	игра	P04-G288-E9355
+dictionary + exe_dict	beast	чудовище	P04-G290-E8154
+dictionary + exe_dict	fail	потерпеть неудачу	P04-G321-E8606
+dictionary + exe_dict	occupations	оккупации	P04-G341-E6441
+dictionary + exe_dict	deny	отказать	P04-G352-E8480
+dictionary + exe_dict	reject	отклонить	P04-G352-E8644
+dictionary + exe_dict	laired within	устроил логово в	P04-G397-E16119
+dictionary + exe_dict	feasts	пиры	P04-G405-E9416
+dictionary + exe_dict	approve	одобрить	P04-G429-E8636
+dictionary + exe_dict	right around here	где-то рядом	P04-G442-E9361
+dictionary + exe_dict	a work	произведение	P04-G447-E16532
+dictionary + exe_dict	storytelling	повествование	P04-G492-E18573
+dictionary + exe_dict	extravagance	любовь к роскоши	P04-G493-E16966
+dictionary + exe_dict	rant	гневная тирада	P04-G501-E24081
+dictionary + exe_dict	power	власть	P04-G528-E6391
+dictionary + exe_dict	tube	трубка	P04-G631-E14700
+dictionary + exe_dict	discord	раздор	P04-G663-E16972
+dictionary + exe_dict	the rampage of	буйство	P04-G705-E16051
+dictionary + exe_dict	negotiate with discernment	проявлять проницательность на переговорах	P04-EXE:3713-E3713
+dictionary + exe_dict	feel out intentions and argue	выяснять намерения собеседника и приводить доводы	P04-EXE:3750-E3750
+dictionary + exe_dict	the Dioptra	Диоптра	P04-EXE:21990-E21990
+dictionary + exe_dict	the dioptra	диоптра	P04-EXE:22887-E22887
+RAW/NAME	cerulean	насыщенно-голубой	P01-COLOR:CERULEAN
+RAW/NAME	chartreuse	салатовый	P01-COLOR:CHARTREUSE
+RAW/NAME	crimson	багряный	P01-COLOR:CRIMSON
+RAW/NAME	dark tan	тёмно-бурый	P01-COLOR:DARK_TAN
+RAW/NAME	flax	цвета льна	P01-COLOR:FLAX
+RAW/NAME	raw umber	цвета натуральной умбры	P01-COLOR:RAW_UMBER
+RAW/NAME	rose	цвета чайной розы	P01-COLOR:ROSE
+RAW/NAME	rust	ржаво-рыжий	P01-COLOR:RUST
+RAW/NAME	silver	серебристый	P01-COLOR:SILVER
+RAW/NAME	pebble:pebbles	камешек:камешки	P01-SHAPE:SMOOTH_PEBBLE
+RAW/NAME	spelt	спельта	P01-PLANT:SPELT
+RAW/NAME	elephant-head amaranth	трёхцветный амарант	P01-PLANT:ELEPHANT-HEAD_AMARANTH
+RAW/NAME	bambara groundnut plant	бамбарский земляной орех	P01-PLANT:BAMBARA_GROUNDNUT
+RAW/NAME	cowpea plant	коровий горох	P01-PLANT:COWPEA
+RAW/NAME	onion plant	репчатый лук	P01-PLANT:ONION
+RAW/NAME	red bean vine	фасоль адзуки	P01-PLANT:RED_BEAN
+RAW/NAME	wormy tendril	червеобразный усик	P01-PLANT:WORMY TENDRILS
+RAW/STATE_NAME_ADJ:ALL_SOLID	fine pewter	пьютер высшего сорта	P01-INORGANIC:PEWTER_FINE
+RAW/STATE_NAME_ADJ:ALL_SOLID	trifle pewter	пьютер среднего сорта	P01-INORGANIC:PEWTER_TRIFLE
+RAW/STATE_NAME_ADJ:ALL_SOLID	lay pewter	пьютер низшего сорта	P01-INORGANIC:PEWTER_LAY
+RAW/STATE_NAME_ADJ:ALL_SOLID	nickel silver	нейзильбер	P01-INORGANIC:NICKEL_SILVER
+legend_terms/shade	aqua-colored	цвета морской волны	P01-SHADE:aqua-colored
+legend_terms/shade	cerulean-colored	насыщенно-голубой	P01-SHADE:cerulean-colored
+legend_terms/shade	chartreuse-colored	салатовый	P01-SHADE:chartreuse-colored
+legend_terms/shade	flax-colored	цвета льна	P01-SHADE:flax-colored
+legend_terms/shade	ivory-colored	цвета слоновой кости	P01-SHADE:ivory-colored
+legend_terms/shade	midnight blue-colored	полуночно-синий	P01-SHADE:midnight blue-colored
+legend_terms/shade	raw umber-colored	цвета натуральной умбры	P01-SHADE:raw umber-colored
+legend_terms/shade	rose-colored	цвета чайной розы	P01-SHADE:rose-colored
+legend_terms/shade	sepia-colored	цвета сепии	P01-SHADE:sepia-colored
+legend_terms/shade	spring green-colored	весенне-зелёный	P01-SHADE:spring green-colored
+legend_terms/shade	woodland green-colored	цвета лесной зелени	P01-SHADE:woodland green-colored
+research/predicate	the notion of conflict between members of a community	вводит понятие конфликта между членами общества	P02-pred-21173
+research/predicate	formal reasoning	описывает принципы формального рассуждения	P02-pred-21174
+research/predicate	the role of systemic bias in sources	исследует роль системных искажений в источниках	P02-pred-21197
+research/predicate	the role of state bias and propaganda in sources	исследует влияние предвзятости властей и пропаганды на источники	P02-pred-21198
+research/predicate	the method of compiling several biographies to compare and contrast the subjects' character and to gain insight into history	предлагает составлять биографии нескольких людей и сравнивать их характеры для изучения прошлого	P02-pred-21205
+research/predicate	the method of collecting and evaluating artifacts to learn about history and culture	предлагает собирать и оценивать предметы старины для изучения истории и культуры	P02-pred-21214
+research/predicate	the method of examining artifacts to determine how techniques have changed over time	предлагает проследить по сохранившимся предметам, как менялись ремесленные приёмы	P02-pred-21227
+research/predicate	the method of forming precise models for the paths of astronomical objects	разрабатывает метод построения точных моделей траекторий небесных тел	P02-pred-21239
+research/predicate	the links between the diets of different creatures	выявляет пищевые связи между разными животными	P02-pred-21247
+research/predicate	the classification of creatures by their physical features	классифицирует живых существ по физическим признакам	P02-pred-21251
+research/predicate	the classification of materials based on which elemental materials might form them	классифицирует материалы по тому, из каких элементов они могут состоять	P02-pred-21253
+research/predicate	a method of classify the hardness of materials by scratching them against each other	предлагает царапать одни материалы другими, чтобы сравнить их твёрдость	P02-pred-21256
+research/predicate	the relationship between the length of the altitude of a right triangle and the lengths of the segments into which it divides the hypotenuse	устанавливает соотношение длин высоты и отрезков, на которые она делит гипотенузу	P02-pred-21287
+research/predicate	notation for abbreviating the unknown and other elements of an equation in a systematic and useful fashion	предлагает систему кратких обозначений для неизвестной и других частей уравнения	P02-pred-21320
+research/predicate	the surgical method of incision	описывает, как делают хирургический разрез	P02-pred-21331
+research/predicate	the use of animals as surgical models	предлагает использовать животных как учебные модели в хирургии	P02-pred-21335
+research/predicate	the use of specialized wards in hospitals	предлагает выделить в больницах специализированные палаты	P02-pred-21360
+research/predicate	the construction and use of the astrarium	описывает устройство и применение астрариума	P02-pred-21368
+research/predicate	the construction and use of the windlass	описывает устройство и применение лебёдки	P02-pred-21376
+research/predicate	the construction and use of the straight-beam balance	описывает устройство и применение весов с прямым коромыслом	P02-pred-21388
+research/predicate	the origin of rainfall through evaporation and condensation	объясняет, как испарение и конденсация воды приводят к образованию дождя	P02-pred-21426
+research/predicate	determining the likely outcome given a patient's current status	описывает, как по текущему состоянию больного оценить вероятный исход болезни	P02-pred-21434
+research/predicate	the construction and use of the traction bench	описывает устройство и применение вытяжного стола	P02-pred-21447
+research/predicate	the construction and use of the chariot odometer	описывает устройство и применение одометра колесницы	P02-pred-21519
+research/predicate	the use of lamination	описывает, как соединять материалы в несколько слоёв	P02-pred-21530
+D/value	has a negative view of those who exercise power over others	недолюбливает тех, кто властвует над другими	P02-value-032
+D/value	finds eloquence and artful speech off-putting	испытывает неприязнь к красноречию	P02-value-053
+D/value	is disgusted by the idea of fairness and will freely cheat anybody at any time	презирает справедливость и без колебаний обманет кого угодно в любой момент	P02-value-062
+D/value	believes that the creation and appreciation of artwork is one of the highest ideals	считает умение создавать и ценить произведения искусства одним из высших идеалов	P02-value-077
+D/value	places cooperation as one of the highest ideals	считает сотрудничество одним из высших идеалов	P02-value-084
+D/value	sees cooperation as very important in life	придаёт огромное значение сотрудничеству	P02-value-085
+D/value	treasures independence	очень дорожит независимостью	P02-value-092
+D/value	finds the ideas of independence and freedom somewhat foolish	считает сами идеи свободы и независимости несколько нелепыми	P02-value-095
+D/value	thinks the quest for knowledge is a delusional fantasy	считает погоню за знаниями нелепой фантазией	P02-value-110
+D/value	views {X}ship with disgust and would desecrate a so-called masterwork or two if {p} could get away with it	презирает мастерство и охотно испортит один-другой так называемый шедевр, если это сойдёт с рук	P02-value-153
+D/value	finds those that develop skill with weapons and fighting distasteful	недолюбливает тех, кто оттачивает боевые навыки и учится владеть оружием	P02-value-158
+D/value	doesn't care if others take the time to master skills	не придаёт особого значения тому, оттачивают ли другие свои навыки	P02-value-164
+D/value	finds the pursuit of skill mastery off-putting	с неприязнью относится к стремлению достичь мастерства	P02-value-165
+D/value	believes that the time taken to master a skill is a horrible waste	считает оттачивание навыков чудовищной тратой времени	P02-value-166
+D/value	sees the whole idea of taking time to master a skill as appalling	не выносит самой мысли о том, чтобы тратить время на оттачивание навыков	P02-value-167
+D/value	deeply respects those that work hard at their labors	глубоко уважает тех, кто усердно трудится	P02-value-169
+D/value	sees working hard as a foolish waste of time	считает усердный труд глупой тратой времени	P02-value-172
+D/value	finds the proposition that one should work hard in life utterly abhorrent	не выносит самой мысли о том, что в жизни надо усердно трудиться	P02-value-174
+D/value	sees competition as reasonably important	считает соперничество довольно важным	P02-value-184
+D/value	believes that it would be a fine thing if all time were leisure time	мечтает о том, чтобы всё время было свободным	P02-value-196
+D/facet	can easily fall in love or develop positive sentiments	может легко влюбиться или проникнуться симпатией	P02-facet-002
+D/facet	is often inflamed by hatred and easily develops hatred toward things	легко и часто вспыхивает ненавистью	P02-facet-006
+D/facet	never envies others their status, situation or possessions	никогда не завидует ни положению других, ни их образу жизни, ни их имуществу	P02-facet-017
+D/facet	is very slow to anger	очень долго сохраняет спокойствие, прежде чем рассердиться	P02-facet-034
+D/facet	becomes completely helpless in stressful situations	в напряжённой обстановке совершенно {беспомощен|беспомощна|беспомощно}	P02-facet-048
+D/facet	can handle stress	может справиться с напряжением	P02-facet-051
+D/facet	feels strong urges and seeks short-term rewards	испытывает сильные порывы и ищет сиюминутных удовольствий	P02-facet-061
+D/facet	only rarely feels strong cravings or urges	лишь изредка испытывает сильные желания	P02-facet-064
+D/facet	would flee even the most necessary battle to avoid any form of physical confrontation	лишь бы не драться, сбежит с поля боя даже тогда, когда сражаться совершенно необходимо	P02-facet-071
+D/facet	is unbelievably stubborn and will stick with even the most futile action once {pos} mind is made up	из невероятного упрямства не отступает от принятого решения, даже если дело безнадёжно	P02-facet-072
+D/facet	has a noticeable lack of perseverance	явно недостаточно {упорен|упорна|упорно}	P02-facet-075
+D/facet	doesn't mind a little tumult and discord in day-to-day living	спокойно относится к небольшой сумятице и разногласиям в повседневной жизни	P02-facet-086
+D/facet	would be deeply satisfied if everyone could live as one in complete harmony	испытает глубокое удовлетворение, если все заживут в полном согласии	P02-facet-089
+D/facet	is quite a bold flatterer, extremely friendly but just a little insufferable	чрезвычайно {любезен|любезна|любезно} и так откровенно льстит другим, что слегка им досаждает	P02-facet-090
+D/facet	is unfriendly and disagreeable	держится недружелюбно и с трудом уживается с окружающими	P02-facet-094
+D/facet	has a tendency to go it alone, without considering the advice of others	обычно действует самостоятельно, не принимая в расчёт чужих советов	P02-facet-104
+D/facet	tends to ask others for help with difficult decisions	обычно просит совета у других, когда нужно принять трудное решение	P02-facet-105
+D/facet	is unable to make decisions without a great deal of input from others	ничего не может решить без множества чужих советов	P02-facet-107
+D/facet	is a coward, completely overwhelmed by fear when confronted with danger	крайне {труслив|труслива|трусливо} и при виде опасности полностью поддаётся страху	P02-facet-113
+D/facet	presupposes success in any venture requiring {pos} skills with what could be called blind overconfidence	слепо верит в успех любого дела, которое требует {его|её|его} умений	P02-facet-114
+D/facet	is not inherently proud of {pos} talents and accomplishments	не {склонен|склонна|склонно} гордиться своими талантами и успехами	P02-facet-123
+D/facet	does not feel the slightest need to reciprocate favors that others do for {obj}, no matter how major the help or how much {p} needed it	не считает нужным отвечать услугой на услугу, сколь бы велика и необходима ни была помощь	P02-facet-137
+D/facet	cleaves to an austere lifestyle, disdaining even minor immodesties in appearance	придерживается строгого образа жизни и презирает малейшую нескромность во внешнем виде	P02-facet-143
+D/facet	does not find most jokes humorous	не считает большинство шуток смешными	P02-facet-148
+D/facet	has no sense of vengeance or retribution	совершенно {лишён|лишена|лишено} жажды мести	P02-facet-155
+D/facet	is deliberately cruel to those unfortunate enough to be subject to {pos} sadism	намеренно причиняет страдания тем, кто становится жертвой {его|её|его} садизма	P02-facet-162
+D/facet	generally acts impartially and is rarely moved to mercy	обычно поступает беспристрастно и редко проявляет милосердие	P02-facet-164
+D/facet	is intellectually stubborn, rarely changing {pos} mind during a debate regardless of the merits	в споре упрямо стоит на своём и редко меняет мнение, даже если чужие доводы вески	P02-facet-205
+D/facet	often finds {refl} changing {pos} mind to agree with somebody else	часто меняет мнение, соглашаясь с собеседником	P02-facet-208
+D/facet	is not bothered in the slightest by deviations from the norm or even extreme differences in lifestyle or appearance	совершенно спокойно относится даже к разительным различиям во внешности и образе жизни	P02-facet-210
+D/facet	is quite comfortable with others that have a different appearance or culture	чувствует себя вполне свободно среди тех, кто иначе выглядит или принадлежит к другой культуре	P02-facet-212
+D/facet	tends to form only tenuous emotional bonds with others	обычно не испытывает сильной привязанности к другим	P02-facet-219
+D/facet	is buffeted by others' emotions and can't help but to respond to them	невольно откликается на каждое чужое переживание	P02-facet-222
+D/facet	is swayed by emotional appeals	легко поддаётся уговорам, когда взывают к {его|её|его} чувствам	P02-facet-223
+D/facet	tends not to be swayed by emotional appeals	редко поддаётся уговорам, когда взывают к {его|её|его} чувствам	P02-facet-225
+D/facet	does not generally respond to emotional appeals	обычно не откликается, когда взывают к {его|её|его} чувствам	P02-facet-226
+D/facet	finds helping others emotionally rewarding	радуется, когда помогает другим	P02-facet-230
+D/facet	feels helping others is an imposition on {pos} time	считает, что помощь другим отнимает слишком много времени	P02-facet-233
+D/facet	has a sense of duty	обладает чувством долга	P02-facet-236
+D/facet	never deliberates before acting, to the point of being considered thoughtless	всегда действует не раздумывая и потому слывёт {безрассудным|безрассудной|безрассудным}	P02-facet-240
+D/facet	can sometimes act without deliberation	порой действует не раздумывая	P02-facet-242
+D/facet	lives an orderly life, organized and neat	ведёт упорядоченную жизнь и отличается аккуратностью	P02-facet-247
+D/facet	is sloppy with {pos} living space	не следит за порядком в своём жилище	P02-facet-250
+D/facet	tends to be passive in discussions	при обсуждении обычно остаётся в стороне	P02-facet-267
+D/facet	would never under any circumstances speak up or otherwise put forth {pos} point of view in a discussion	ни при каких обстоятельствах не выскажет своего мнения при обсуждении	P02-facet-269
+D/memory	Disillusioned	Утрата иллюзий	P02-E068-01
+D/memory	disillusioned	Утрата иллюзий	P02-E068-02
+D/memory	Disillusionment	Утрата иллюзий	P02-E069-03
+D/memory	disillusionment	Утрата иллюзий	P02-E069-04
+D/memory	Exasperated	Сильная досада	P02-E095-05
+D/memory	exasperated	Сильная досада	P02-E095-06
+D/memory	Exasperation	Сильная досада	P02-E096-07
+D/memory	exasperation	Сильная досада	P02-E096-08
+D/memory	Expectancy	Предвкушение	P02-E102-09
+D/memory	expectancy	Предвкушение	P02-E102-10
+D/memory	Expectant	Предвкушение	P02-E103-11
+D/memory	expectant	Предвкушение	P02-E103-12
+D/memory	Grouchiness	Дурное настроение	P02-E129-13
+D/memory	grouchiness	Дурное настроение	P02-E129-14
+D/memory	Grouchy	Дурное настроение	P02-E130-15
+D/memory	grouchy	Дурное настроение	P02-E130-16
+D/memory	Grumpiness	Ворчливость	P02-E131-17
+D/memory	grumpiness	Ворчливость	P02-E131-18
+D/memory	Grumpy	Ворчливость	P02-E132-19
+D/memory	grumpy	Ворчливость	P02-E132-20
+D/memory	Neutral	Нейтральное отношение	P02-E186-21
+D/memory	neutral	Нейтральное отношение	P02-E186-22
+D/memory	Neutrality	Нейтральное отношение	P02-E187-23
+D/memory	neutrality	Нейтральное отношение	P02-E187-24
+D/memory	Nothing	Отсутствие эмоций	P02-E190-25
+D/memory	nothing	Отсутствие эмоций	P02-E190-26
+D/memory	Righteous Indignation	Праведное негодование	P02-E222-27
+D/memory	Righteous indignation	Праведное негодование	P02-E222-28
+D/memory	righteous indignation	Праведное негодование	P02-E222-29
+D/memory	Suspicion	Подозрения	P02-E235-30
+D/memory	suspicion	Подозрения	P02-E235-31
+D/memory	Suspicious	Подозрения	P02-E236-32
+D/memory	suspicious	Подозрения	P02-E236-33
+D/memory	Terrified	Панический страх	P02-E239-34
+D/memory	terrified	Панический страх	P02-E239-35
+D/memory	Terror	Панический страх	P02-E240-36
+D/memory	terror	Панический страх	P02-E240-37
+D/memory	Unhappiness	Огорчение	P02-E247-38
+D/memory	unhappiness	Огорчение	P02-E247-39
+D/memory	Unhappy	Огорчение	P02-E248-40
+D/memory	unhappy	Огорчение	P02-E248-41
+D/memory	Worried	Обеспокоенность	P02-E252-42
+D/memory	worried	Обеспокоенность	P02-E252-43
+D/memory	Worry	Обеспокоенность	P02-E253-44
+D/memory	worry	Обеспокоенность	P02-E253-45
+spheres/nom	dusk	угасание дня	P03-S028-nom
+spheres/ins	dusk	угасанием дня	P03-S028-ins
+spheres/nom	fish	рыбы	P03-S037-nom
+spheres/ins	fish	рыбами	P03-S037-ins
+spheres/nom	fishing	рыболовство	P03-S038-nom
+spheres/ins	fishing	рыболовством	P03-S038-ins
+spheres/nom	persuasion	дар убеждения	P03-S084-nom
+spheres/ins	persuasion	даром убеждения	P03-S084-ins
+spheres/nom	song	песни	P03-S102-nom
+spheres/ins	song	песнями	P03-S102-ins
+plurals	второй левый задний палец ноги	вторые пальцы левых задних ног	P03-P065
+plurals	второй левый палец ноги	вторые пальцы левых ног	P03-P067
+plurals	второй левый передний палец ноги	вторые пальцы левых передних ног	P03-P068
+plurals	второй палец ноги	вторые пальцы ног	P03-P076
+plurals	второй правый задний палец ноги	вторые пальцы правых задних ног	P03-P077
+plurals	второй правый палец ноги	вторые пальцы правых ног	P03-P079
+plurals	второй правый передний палец ноги	вторые пальцы правых передних ног	P03-P080
+plurals	левая булава щупальца	булавы левых щупалец	P03-P163
+plurals	первый левый задний палец ноги	первые пальцы левых задних ног	P03-P281
+plurals	первый левый палец ноги	первые пальцы левых ног	P03-P283
+plurals	первый левый передний палец ноги	первые пальцы левых передних ног	P03-P284
+plurals	первый палец ноги	первые пальцы ног	P03-P292
+plurals	первый правый задний палец ноги	первые пальцы правых задних ног	P03-P293
+plurals	первый правый палец ноги	первые пальцы правых ног	P03-P295
+plurals	первый правый передний палец ноги	первые пальцы правых передних ног	P03-P296
+plurals	правая булава щупальца	булавы правых щупалец	P03-P315
+plurals	пятый левый задний палец ноги	пятые пальцы левых задних ног	P03-P402
+plurals	пятый левый палец ноги	пятые пальцы левых ног	P03-P404
+plurals	пятый левый передний палец ноги	пятые пальцы левых передних ног	P03-P405
+plurals	пятый палец ноги	пятые пальцы ног	P03-P407
+plurals	пятый правый задний палец ноги	пятые пальцы правых задних ног	P03-P408
+plurals	пятый правый палец ноги	пятые пальцы правых ног	P03-P410
+plurals	пятый правый передний палец ноги	пятые пальцы правых передних ног	P03-P411
+plurals	третий левый задний палец ноги	третьи пальцы левых задних ног	P03-P490
+plurals	третий левый палец ноги	третьи пальцы левых ног	P03-P492
+plurals	третий левый передний палец ноги	третьи пальцы левых передних ног	P03-P493
+plurals	третий палец ноги	третьи пальцы ног	P03-P495
+plurals	третий правый задний палец ноги	третьи пальцы правых задних ног	P03-P496
+plurals	третий правый палец ноги	третьи пальцы правых ног	P03-P498
+plurals	третий правый передний палец ноги	третьи пальцы правых передних ног	P03-P499
+plurals	четвёртый левый задний палец ноги	четвёртые пальцы левых задних ног	P03-P638
+plurals	четвёртый левый палец ноги	четвёртые пальцы левых ног	P03-P640
+plurals	четвёртый левый передний палец ноги	четвёртые пальцы левых передних ног	P03-P641
+plurals	четвёртый палец ноги	четвёртые пальцы ног	P03-P643
+plurals	четвёртый правый задний палец ноги	четвёртые пальцы правых задних ног	P03-P644
+plurals	четвёртый правый палец ноги	четвёртые пальцы правых ног	P03-P646
+plurals	четвёртый правый передний палец ноги	четвёртые пальцы правых передних ног	P03-P647
+D/circ	while crying on a priest	, плача на плече у жреца	P03-circ-0013
+D/circ	while crying on somebody in charge	, плача на плече у кого-то из начальства	P03-circ-0015
+D/circ	after retching on a miasma	, когда от миазмов {его|её} стали мучить рвотные позывы	P03-circ-0029
+D/circ	after choking on smoke underground	, когда под землёй стало трудно дышать из-за дыма	P03-circ-0030
+D/circ	after an agreement to construct a temple for {X} was abandoned	, когда расторгли соглашение о строительстве храма для «{X}»	P03-circ-0043
+D/circ	after an agreement to construct a guildhall for {X} was abandoned	, когда расторгли соглашение о строительстве зала гильдии «{X}»	P03-circ-0046
+D/circ	after suffering the travesty of art defacement	, увидев изуродованное произведение искусства	P03-circ-0104
+D/circ	after performing the rites of {X} in a dedicated temple	, совершив обряды в храме, посвящённом божеству «{X}»	P03-circ-0124
+D/circ	after incompletely performing the rites of {X} in an improperly dedicated temple	, не завершив обряды в честь божества «{X}» в храме с другим посвящением	P03-circ-0125
+D/circ	after incompletely performing the rites of {X} in an undedicated temple	, не завершив обряды в честь божества «{X}» в храме без посвящения	P03-circ-0126
+D/circ	after communing with {X} in a dedicated temple	, обратившись к божеству «{X}» в посвящённом ему храме	P03-circ-0127
+D/circ	after accepting bribes in exchange for leniency	, взяв взятки в обмен на снисхождение	P03-circ-0131
+D/circ	after embezzling funds	, присвоив доверенные средства	P03-circ-0132
+D/circ	during an infiltration mission	 во время тайного проникновения по заданию	P03-circ-0135
+D/circ	after sleeping in a fantastic bedroom	 после сна в великолепной спальне	P03-circ-0164
+D/circ	having a fantastic tomb after gaining another year	, став на год старше и уже имея свою великолепную гробницу	P03-circ-0165
+D/circ	retching on a miasma	, когда от миазмов {его|её} стали мучить рвотные позывы	P03-circ-0335
+D/circ	choking on smoke underground	, когда под землёй стало трудно дышать из-за дыма	P03-circ-0336
+D/circ	an agreement to construct a temple for {X} was abandoned	, когда расторгли соглашение о строительстве храма для «{X}»	P03-circ-0344
+D/circ	an agreement to construct a guildhall for {X} was abandoned	, когда расторгли соглашение о строительстве зала гильдии «{X}»	P03-circ-0347
+D/circ	suffering the travesty of art defacement	, увидев изуродованное произведение искусства	P03-circ-0386
+D/circ	performing the rites of {X} in a dedicated temple	, совершив обряды в храме, посвящённом божеству «{X}»	P03-circ-0399
+D/circ	incompletely performing the rites of {X} in an improperly dedicated temple	, не завершив обряды в честь божества «{X}» в храме с другим посвящением	P03-circ-0400
+D/circ	incompletely performing the rites of {X} in an undedicated temple	, не завершив обряды в честь божества «{X}» в храме без посвящения	P03-circ-0401
+D/circ	communing with {X} in a dedicated temple	, обратившись к божеству «{X}» в посвящённом ему храме	P03-circ-0402
+D/circ	accepting bribes in exchange for leniency	, взяв взятки в обмен на снисхождение	P03-circ-0405
+D/circ	embezzling funds	, присвоив доверенные средства	P03-circ-0406
+D/circ	sleeping in a fantastic bedroom	 после сна в великолепной спальне	P03-circ-0410
+D/recall	when being a family member received justice through a criminal's conviction	о справедливом приговоре обидчику одного из родных	P03-recall-0002
+D/recall	being a family member received justice through a criminal's conviction	о справедливом приговоре обидчику одного из родных	P03-recall-0005
+D/recall	when a family member received justice through a criminal's conviction	о справедливом приговоре обидчику одного из родных	P03-recall-0008
+D/recall	a family member received justice through a criminal's conviction	о справедливом приговоре обидчику одного из родных	P03-recall-0012
+D/recall	after being tortured by a dead and still annoying acquaintance	о пытках, которые устроил призрак знакомого, надоедливого даже после смерти	P03-recall-0017
+D/recall	after being haunted by a dead and still annoying acquaintance	о том, как не давал покоя призрак знакомого, надоедливого даже после смерти	P03-recall-0019
+D/recall	after being unable to find somebody in charge to yell at	о том, что среди начальства не нашлось никого, на кого можно было накричать	P03-recall-0032
+D/recall	after being unable to practice a martial art for so long	о том, что так долго не удавалось упражняться в боевых искусствах	P03-recall-0033
+D/recall	being tortured by a dead and still annoying acquaintance	о пытках, которые устроил призрак знакомого, надоедливого даже после смерти	P03-recall-0034
+D/recall	after being unable to find somebody in charge to cry on	о том, что среди начальства не нашлось никого, кому можно было излить душу	P03-recall-0039
+D/recall	being haunted by a dead and still annoying acquaintance	о том, как не давал покоя призрак знакомого, надоедливого даже после смерти	P03-recall-0043
+D/recall	after being tortured by a dead animal training partner	о пытках, которые устроил призрак дрессируемого животного	P03-recall-0045
+D/recall	after being unable to hear eloquent speech for so long	о том, что так долго не доводилось слышать искусной речи	P03-recall-0046
+D/recall	upon receiving justice through a criminal's conviction	о справедливом приговоре своему обидчику	P03-recall-0050
+D/recall	after being haunted by a dead animal training partner	о том, как не давал покоя призрак дрессируемого животного	P03-recall-0051
+D/recall	after being unable to acquire something for so long	о том, что так долго не удавалось обзавестись чем-нибудь новым	P03-recall-0066
+D/recall	after being unable to practice a craft for so long	о том, что так долго не удавалось заняться ремеслом	P03-recall-0078
+D/recall	after being unable to practice a skill for so long	о том, что так долго не удавалось оттачивать своё мастерство	P03-recall-0079
+D/recall	being unable to find somebody in charge to yell at	о том, что среди начальства не нашлось никого, на кого можно было накричать	P03-recall-0081
+D/recall	being unable to practice a martial art for so long	о том, что так долго не удавалось упражняться в боевых искусствах	P03-recall-0082
+D/recall	being unable to find somebody in charge to cry on	о том, что среди начальства не нашлось никого, кому можно было излить душу	P03-recall-0105
+D/recall	receiving justice through a criminal's conviction	о справедливом приговоре своему обидчику	P03-recall-0111
+D/recall	after being unable to be extravagant for so long	о том, что так долго не удавалось пожить на широкую ногу	P03-recall-0112
+D/recall	being tortured by a dead animal training partner	о пытках, которые устроил призрак дрессируемого животного	P03-recall-0116
+D/recall	being unable to hear eloquent speech for so long	о том, что так долго не доводилось слышать искусной речи	P03-recall-0117
+D/recall	after making suggestions about work allocations	о предложениях по распределению работы	P03-recall-0127
+D/recall	after telling somebody about being trapped here	о том, как довелось рассказать, что отсюда не выбраться	P03-recall-0128
+D/recall	being haunted by a dead animal training partner	о том, как не давал покоя призрак дрессируемого животного	P03-recall-0129
+D/recall	after being away from great beasts for so long	о том, что так долго не доводилось видеть могучих зверей	P03-recall-0138
+D/recall	after being unable to help anybody for so long	о том, что так долго не было возможности никому помочь	P03-recall-0139
+D/recall	after being unable to make romance for so long	о том, что так долго не было возможности для романтических встреч	P03-recall-0140
+D/recall	after being unable to take it easy for so long	о том, что так долго не удавалось как следует отдохнуть	P03-recall-0142
+D/recall	while being yelled at by an unhappy worshipper	о том, как пришлось выслушать крики несчастного прихожанина в свой адрес	P03-recall-0156
+D/recall	after a lack of abstract thinking for so long	о том, что так долго не было времени поразмышлять об отвлечённых вещах	P03-recall-0157
+D/recall	being unable to acquire something for so long	о том, что так долго не удавалось обзавестись чем-нибудь новым	P03-recall-0172
+D/recall	after being away from traditions for so long	о том, что так долго не удавалось соблюдать традиции	P03-recall-0182
+D/recall	after being tortured by your own dead father	о пытках, которые устроил призрак отца	P03-recall-0185
+D/recall	after being tortured by your own dead mother	о пытках, которые устроил призрак матери	P03-recall-0186
+D/recall	after being unable to admire art for so long	о том, что так долго не удавалось полюбоваться искусством	P03-recall-0187
+D/recall	after being unable to make merry for so long	о том, что так долго не удавалось повеселиться	P03-recall-0188
+D/recall	after leading an unexciting life for so long	о том, что так долго жизнь была скучна	P03-recall-0191
+D/recall	being unable to practice a craft for so long	о том, что так долго не удавалось заняться ремеслом	P03-recall-0197
+D/recall	being unable to practice a skill for so long	о том, что так долго не удавалось оттачивать своё мастерство	P03-recall-0198
+D/recall	after being haunted by your own dead father	о том, как не давал покоя призрак отца	P03-recall-0208
+D/recall	after being haunted by your own dead mother	о том, как не давал покоя призрак матери	P03-recall-0209
+D/recall	after being tortured by your own dead child	о пытках, которые устроил призрак ребёнка	P03-recall-0210
+D/recall	while being yelled at by an unhappy citizen	о том, как пришлось выслушать крики несчастного жителя в свой адрес	P03-recall-0226
+D/recall	after a lack of trouble-making for so long	о том, что так долго не было случая напроказничать	P03-recall-0229
+D/recall	after being haunted by your own dead child	о том, как не давал покоя призрак ребёнка	P03-recall-0232
+D/recall	being unable to be extravagant for so long	о том, что так долго не удавалось пожить на широкую ногу	P03-recall-0235
+D/recall	that the tax collection didn't go smoothly	о трудностях при сборе налогов	P03-recall-0240
+D/recall	after a lack of introspection for so long	о том, что так долго не было времени разобраться в себе	P03-recall-0248
+D/recall	after being away from animals for so long	о том, что так долго не доводилось видеть животных	P03-recall-0249
+D/recall	after being away from friends for so long	о том, что так долго не удавалось повидаться с друзьями	P03-recall-0251
+D/recall	after being kept from alcohol for so long	о том, что так долго приходилось обходиться без выпивки	P03-recall-0253
+D/recall	making suggestions about work allocations	о предложениях по распределению работы	P03-recall-0266
+D/recall	telling somebody about being trapped here	о том, как довелось рассказать, что отсюда не выбраться	P03-recall-0268
+D/recall	after a lack of decent meals for so long	о том, что так долго не удавалось прилично поесть	P03-recall-0270
+D/recall	after being away from family for so long	о том, что так долго приходилось жить вдали от семьи	P03-recall-0272
+D/recall	after being away from people for so long	о том, что так долго не удавалось побыть среди людей	P03-recall-0273
+D/recall	after being unable to wander for so long	о том, что так долго не удавалось постранствовать	P03-recall-0277
+D/recall	after doing nothing creative for so long	о том, что так долго не удавалось заняться творчеством	P03-recall-0278
+D/recall	being away from great beasts for so long	о том, что так долго не доводилось видеть могучих зверей	P03-recall-0280
+D/recall	being unable to help anybody for so long	о том, что так долго не было возможности никому помочь	P03-recall-0281
+D/recall	being unable to make romance for so long	о том, что так долго не было возможности для романтических встреч	P03-recall-0282
+D/recall	being unable to take it easy for so long	о том, что так долго не удавалось как следует отдохнуть	P03-recall-0284
+D/recall	being yelled at by an unhappy worshipper	о том, как пришлось выслушать крики несчастного прихожанина в свой адрес	P03-recall-0285
+D/recall	a lack of abstract thinking for so long	о том, что так долго не было времени поразмышлять об отвлечённых вещах	P03-recall-0295
+D/recall	after being unable to argue for so long	о том, что так долго не с кем было поспорить	P03-recall-0299
+D/recall	after being unable to fight for so long	о том, что так долго не доводилось драться	P03-recall-0300
+D/recall	after not learning anything for so long	о том, что так долго не удавалось узнать ничего нового	P03-recall-0301
+D/recall	after punishing somebody with a beating	о том, как довелось наказать кого-то побоями	P03-recall-0302
+D/recall	when being joining an existing conflict	о вступлении в уже начавшуюся схватку	P03-recall-0320
+D/recall	after being tortured by a dead sibling	о пытках, которые устроил призрак брата или сестры	P03-recall-0327
+D/recall	after bringing somebody to rest in bed	о том, как довелось уложить кого-то в постель для отдыха	P03-recall-0328
+D/recall	after putting on a finely-crafted item	о том, как довелось надеть искусно сделанную вещь	P03-recall-0330
+D/recall	after putting on a truly splendid item	о том, как довелось надеть поистине великолепную вещь	P03-recall-0331
+D/recall	being away from traditions for so long	о том, что так долго не удавалось соблюдать традиции	P03-recall-0333
+D/recall	being tortured by your own dead father	о пытках, которые устроил призрак отца	P03-recall-0336
+D/recall	being tortured by your own dead mother	о пытках, которые устроил призрак матери	P03-recall-0337
+D/recall	being unable to admire art for so long	о том, что так долго не удавалось полюбоваться искусством	P03-recall-0338
+D/recall	being unable to make merry for so long	о том, что так долго не удавалось повеселиться	P03-recall-0339
+D/recall	leading an unexciting life for so long	о том, что так долго жизнь была скучна	P03-recall-0342
+D/recall	after being haunted by a dead sibling	о том, как не давал покоя призрак брата или сестры	P03-recall-0350
+D/recall	after being tortured by a dead friend	о пытках, которые устроил призрак друга	P03-recall-0355
+D/recall	after sleeping on a pile of driftwood	о сне на куче принесённой водой древесины	P03-recall-0361
+D/recall	being haunted by your own dead father	о том, как не давал покоя призрак отца	P03-recall-0364
+D/recall	being haunted by your own dead mother	о том, как не давал покоя призрак матери	P03-recall-0365
+D/recall	being tortured by your own dead child	о пытках, которые устроил призрак ребёнка	P03-recall-0366
+D/recall	being yelled at by an unhappy citizen	о том, как пришлось выслушать крики несчастного жителя в свой адрес	P03-recall-0367
+D/recall	the tax collection didn't go smoothly	о трудностях при сборе налогов	P03-recall-0372
+D/recall	to be being wearing tattered clothing	об изорванной одежде	P03-recall-0373
+D/recall	a lack of trouble-making for so long	о том, что так долго не было случая напроказничать	P03-recall-0377
+D/recall	after beating somebody with a hammer	о том, как довелось ударить кого-то молотом несколько раз	P03-recall-0378
+D/recall	after being haunted by a dead friend	о том, как не давал покоя призрак друга	P03-recall-0379
+D/recall	after being tortured by a dead lover	о пытках, которые устроил призрак любимого человека	P03-recall-0381
+D/recall	after putting on a well-crafted item	о том, как довелось надеть хорошо сделанную вещь	P03-recall-0382
+D/recall	after putting on an exceptional item	о том, как довелось надеть вещь исключительной работы	P03-recall-0383
+D/recall	being haunted by your own dead child	о том, как не давал покоя призрак ребёнка	P03-recall-0394
+D/recall	a lack of introspection for so long	о том, что так долго не было времени разобраться в себе	P03-recall-0400
+D/recall	after being haunted by a dead lover	о том, как не давал покоя призрак любимого человека	P03-recall-0401
+D/recall	after drinking water without a well	о том, как пришлось пить воду не из колодца	P03-recall-0406
+D/recall	at the unexpected death of somebody	о чьей-то неожиданной смерти	P03-recall-0408
+D/recall	being away from animals for so long	о том, что так долго не доводилось видеть животных	P03-recall-0409
+D/recall	being away from friends for so long	о том, что так долго не удавалось повидаться с друзьями	P03-recall-0411
+D/recall	being kept from alcohol for so long	о том, что так долго приходилось обходиться без выпивки	P03-recall-0413
+D/recall	a lack of decent meals for so long	о том, что так долго не удавалось прилично поесть	P03-recall-0424
+D/recall	after being tortured by a dead pet	о пытках, которые устроил призрак питомца	P03-recall-0425
+D/recall	after being unoccupied for so long	о том, что так долго приходилось сидеть без дела	P03-recall-0426
+D/recall	after choking on smoke underground	о том, как под землёй было трудно дышать из-за дыма	P03-recall-0427
+D/recall	being away from family for so long	о том, что так долго приходилось жить вдали от семьи	P03-recall-0436
+D/recall	being away from people for so long	о том, что так долго не удавалось побыть среди людей	P03-recall-0437
+D/recall	being joining an existing conflict	о вступлении в уже начавшуюся схватку	P03-recall-0439
+D/recall	being unable to wander for so long	о том, что так долго не удавалось постранствовать	P03-recall-0443
+D/recall	doing nothing creative for so long	о том, что так долго не удавалось заняться творчеством	P03-recall-0445
+D/recall	after being haunted by a dead pet	о том, как не давал покоя призрак питомца	P03-recall-0451
+D/recall	after choking on dust underground	о том, как под землёй было трудно дышать из-за пыли	P03-recall-0454
+D/recall	being unable to argue for so long	о том, что так долго не с кем было поспорить	P03-recall-0464
+D/recall	being unable to fight for so long	о том, что так долго не доводилось драться	P03-recall-0465
+D/recall	not learning anything for so long	о том, что так долго не удавалось узнать ничего нового	P03-recall-0470
+D/recall	punishing somebody with a beating	о том, как довелось наказать кого-то побоями	P03-recall-0471
+D/recall	when joining an existing conflict	о вступлении в уже начавшуюся схватку	P03-recall-0477
+D/recall	after being tortured by the dead	о пытках, которые устроили мертвецы	P03-recall-0484
+D/recall	after putting on a superior item	о том, как довелось надеть превосходную вещь	P03-recall-0487
+D/recall	being tortured by a dead sibling	о пытках, которые устроил призрак брата или сестры	P03-recall-0495
+D/recall	bringing somebody to rest in bed	о том, как довелось уложить кого-то в постель для отдыха	P03-recall-0496
+D/recall	putting on a finely-crafted item	о том, как довелось надеть искусно сделанную вещь	P03-recall-0504
+D/recall	putting on a truly splendid item	о том, как довелось надеть поистине великолепную вещь	P03-recall-0505
+D/recall	the unexpected death of somebody	о чьей-то неожиданной смерти	P03-recall-0507
+D/recall	after being haunted by the dead	о том, как не давали покоя мертвецы	P03-recall-0511
+D/recall	being haunted by a dead sibling	о том, как не давал покоя призрак брата или сестры	P03-recall-0513
+D/recall	being tortured by a dead friend	о пытках, которые устроил призрак друга	P03-recall-0519
+D/recall	sleeping on a pile of driftwood	о сне на куче принесённой водой древесины	P03-recall-0526
+D/recall	to be wearing tattered clothing	об изорванной одежде	P03-recall-0527
+D/recall	beating somebody with a hammer	о том, как довелось ударить кого-то молотом несколько раз	P03-recall-0539
+D/recall	being haunted by a dead friend	о том, как не давал покоя призрак друга	P03-recall-0540
+D/recall	being tortured by a dead lover	о пытках, которые устроил призрак любимого человека	P03-recall-0542
+D/recall	putting on a well-crafted item	о том, как довелось надеть хорошо сделанную вещь	P03-recall-0550
+D/recall	putting on an exceptional item	о том, как довелось надеть вещь исключительной работы	P03-recall-0551
+D/recall	being haunted by a dead lover	о том, как не давал покоя призрак любимого человека	P03-recall-0565
+D/recall	drinking water without a well	о том, как пришлось пить воду не из колодца	P03-recall-0573
+D/recall	after chaining up a creature	о том, как довелось посадить существо на цепь	P03-recall-0579
+D/recall	being tortured by a dead pet	о пытках, которые устроил призрак питомца	P03-recall-0587
+D/recall	being unoccupied for so long	о том, что так долго приходилось сидеть без дела	P03-recall-0588
+D/recall	choking on smoke underground	о том, как под землёй было трудно дышать из-за дыма	P03-recall-0590
+D/recall	joining an existing conflict	о вступлении в уже начавшуюся схватку	P03-recall-0598
+D/recall	while watching a performance	об увиденном выступлении	P03-recall-0604
+D/recall	after a site was controlled	о контроле над поселением	P03-recall-0606
+D/recall	after entering the nobility	о вхождении в число знати	P03-recall-0608
+D/recall	after giving somebody water	о том, как довелось дать кому-то воды	P03-recall-0609
+D/recall	being haunted by a dead pet	о том, как не давал покоя призрак питомца	P03-recall-0615
+D/recall	choking on dust underground	о том, как под землёй было трудно дышать из-за пыли	P03-recall-0618
+D/recall	having disappointed a noble	о том, как довелось разочаровать знатную особу	P03-recall-0621
+D/recall	after giving somebody food	о том, как довелось дать кому-то еды	P03-recall-0629
+D/recall	after retching on a miasma	о рвотных позывах от миазмов	P03-recall-0631
+D/recall	being tortured by the dead	о пытках, которые устроили мертвецы	P03-recall-0637
+D/recall	putting on a superior item	о том, как довелось надеть превосходную вещь	P03-recall-0642
+D/recall	after seeing somebody die	о том, как на глазах кто-то умер	P03-recall-0648
+D/recall	being haunted by the dead	о том, как не давали покоя мертвецы	P03-recall-0651
+D/recall	being near to a waterfall	о том, как довелось побывать у водопада	P03-recall-0652
+D/recall	while yelling at a priest	о том, как довелось накричать на жреца	P03-recall-0658
+D/recall	after throwing something	о том, как довелось что-то бросить	P03-recall-0672
+D/recall	having a mandate ignored	об указе, оставленном без внимания	P03-recall-0679
+D/recall	after caging a creature	о том, как довелось посадить существо в клетку	P03-recall-0687
+D/recall	chaining up a creature	о том, как довелось посадить существо на цепь	P03-recall-0707
+D/recall	watching a performance	об увиденном выступлении	P03-recall-0716
+D/recall	a site was controlled	о контроле над поселением	P03-recall-0718
+D/recall	entering the nobility	о вхождении в число знати	P03-recall-0725
+D/recall	giving somebody water	о том, как довелось дать кому-то воды	P03-recall-0726
+D/recall	giving somebody food	о том, как довелось дать кому-то еды	P03-recall-0743
+D/recall	retching on a miasma	о рвотных позывах от миазмов	P03-recall-0746
+D/recall	seeing somebody die	о том, как на глазах кто-то умер	P03-recall-0759
+D/recall	yelling at a priest	о том, как довелось накричать на жреца	P03-recall-0766
+D/recall	throwing something	о том, как довелось что-то бросить	P03-recall-0784
+D/recall	caging a creature	о том, как довелось посадить существо в клетку	P03-recall-0790
+D/recall	being far away	о пребывании вдали	P03-recall-0822
+D/recall	after incompletely performing the rites of {X} in an improperly dedicated temple	о незавершённых обрядах в честь божества «{X}» в храме с другим посвящением	P03-recall-0864
+D/recall	incompletely performing the rites of {X} in an improperly dedicated temple	о незавершённых обрядах в честь божества «{X}» в храме с другим посвящением	P03-recall-0865
+D/recall	after incompletely performing the rites of {X} in an undedicated temple	о незавершённых обрядах в честь божества «{X}» в храме без посвящения	P03-recall-0866
+D/recall	after an agreement to construct a guildhall for {X} being abandoned	о расторжении соглашения о строительстве зала гильдии «{X}»	P03-recall-0867
+D/recall	after an agreement to construct a guildhall for {X} was abandoned	о расторжении соглашения о строительстве зала гильдии «{X}»	P03-recall-0868
+D/recall	incompletely performing the rites of {X} in an undedicated temple	о незавершённых обрядах в честь божества «{X}» в храме без посвящения	P03-recall-0869
+D/recall	after an agreement to construct a temple for {X} being abandoned	о расторжении соглашения о строительстве храма для «{X}»	P03-recall-0870
+D/recall	after an agreement to construct a temple for {X} was abandoned	о расторжении соглашения о строительстве храма для «{X}»	P03-recall-0871
+D/recall	an agreement to construct a guildhall for {X} being abandoned	о расторжении соглашения о строительстве зала гильдии «{X}»	P03-recall-0872
+D/recall	an agreement to construct a guildhall for {X} was abandoned	о расторжении соглашения о строительстве зала гильдии «{X}»	P03-recall-0876
+D/recall	an agreement to construct a temple for {X} being abandoned	о расторжении соглашения о строительстве храма для «{X}»	P03-recall-0878
+D/recall	an agreement to construct a temple for {X} was abandoned	о расторжении соглашения о строительстве храма для «{X}»	P03-recall-0880
+D/recall	after performing the rites of {X} in a dedicated temple	об исполнении обрядов в храме божества «{X}»	P03-recall-0881
+D/recall	performing the rites of {X} in a dedicated temple	об исполнении обрядов в храме божества «{X}»	P03-recall-0893
+D/recall	after being unable to pray to {X} for too long	о том, что слишком долго не удавалось помолиться божеству «{X}»	P03-recall-0903
+D/recall	after communing with {X} in a dedicated temple	об общении с божеством «{X}» в посвящённом ему храме	P03-recall-0904
+D/recall	after being tortured by {pos} own dead father	о пытках, которые устроил призрак отца	P03-recall-0909
+D/recall	after being tortured by {pos} own dead mother	о пытках, которые устроил призрак матери	P03-recall-0910
+D/recall	after being haunted by {pos} own dead father	о том, как не давал покоя призрак отца	P03-recall-0911
+D/recall	after being haunted by {pos} own dead mother	о том, как не давал покоя призрак матери	P03-recall-0912
+D/recall	after being tortured by {pos} own dead child	о пытках, которые устроил призрак ребёнка	P03-recall-0913
+D/recall	after being haunted by {pos} own dead child	о том, как не давал покоя призрак ребёнка	P03-recall-0917
+D/recall	after making a breakthrough concerning {X}	о прорыве в изучении темы «{X}»	P03-recall-0920
+D/recall	being unable to pray to {X} for too long	о том, что слишком долго не удавалось помолиться божеству «{X}»	P03-recall-0927
+D/recall	communing with {X} in a dedicated temple	об общении с божеством «{X}» в посвящённом ему храме	P03-recall-0928
+D/recall	being tortured by {pos} own dead father	о пытках, которые устроил призрак отца	P03-recall-0932
+D/recall	being tortured by {pos} own dead mother	о пытках, которые устроил призрак матери	P03-recall-0933
+D/recall	being haunted by {pos} own dead father	о том, как не давал покоя призрак отца	P03-recall-0936
+D/recall	being haunted by {pos} own dead mother	о том, как не давал покоя призрак матери	P03-recall-0937
+D/recall	being tortured by {pos} own dead child	о пытках, которые устроил призрак ребёнка	P03-recall-0938
+D/recall	being haunted by {pos} own dead child	о том, как не давал покоя призрак ребёнка	P03-recall-0941
+D/recall	making a breakthrough concerning {X}	о прорыве в изучении темы «{X}»	P03-recall-0945
+D/recall	after communing with {X}	об общении с божеством «{X}»	P03-recall-0965
+D/recall	after {X} was given away	о том, как отдали {X:acc}	P03-recall-0967
+D/recall	after seeing {X} die	о том, как довелось увидеть смерть {X:gen}	P03-recall-0979
+D/recall	communing with {X}	об общении с божеством «{X}»	P03-recall-0988
+D/recall	{X} was given away	о том, как отдали {X:acc}	P03-recall-0990
+D/recall	seeing {X} die	о том, как довелось увидеть смерть {X:gen}	P03-recall-0997
+legend_terms/shape	ox	вол	P04-G043-01
+legend_terms/occupation	high doctor	верховный врач	P04-G058-02
+legend_terms/occupation	head priest	старший жрец	P04-G106-03
+legend_terms/occupation	head chef	старший повар	P04-G108-04
+legend_terms/topic	Fluids	Жидкости организма	P04-G158-05
+legend_terms/occupation	broker	торговый посредник	P04-G398-06
+legend_terms/topic	Balancing	Уравнивание	P04-G449-07
+legend_terms/topic	Balancing and Completion	Восполнение и уравнивание	P04-G449-08
+legend_terms/occupation	road official	чиновник по делам дорог	P04-G548-09
+legend_terms/occupation	trade official	чиновник по делам торговли	P04-G567-10
+legend_terms/occupation	harvest official	чиновник по делам сбора урожая	P04-G569-11
+legend_terms/topic	Animal Remedies	Лекарства животного происхождения	P05a-01
+legend_terms/topic	Herbal Remedies	Растительные лекарства	P05a-02
+legend_terms/topic	Surveying Staff	Геодезическая рейка	P05a-03
+legend_terms/topic	Beaker	Лабораторный стакан	P05a-04
+legend_terms/topic	Beakers	Лабораторные стаканы	P05a-05
+legend_terms/topic	Those in Need	Нуждающиеся	P05-B21567
+legend_terms/topic	Generalization	Обобщение	P05-B21568
+legend_terms/topic	Social Welfare	Общественное благосостояние	P05-B21569
+legend_terms/topic	Poor	Бедные	P05-B21570
+legend_terms/topic	Shape	Фигура	P05-B21581
+legend_terms/topic	Place Holders	Знаки пустых разрядов	P05-B21583
+legend_terms/topic	Congruence	Равенство фигур	P05-B21589
+legend_terms/topic	Similarity	Подобие	P05-B21591
+legend_terms/topic	Triangles and Circles	Треугольники и окружности	P05-B21597
+legend_terms/topic	Hypotenuse	Гипотенуза	P05-B21598
+legend_terms/topic	Isoceles Triangles	Равнобедренные треугольники	P05-B21599
+legend_terms/topic	Inscribed Triangle	Вписанный треугольник	P05-B21600
+legend_terms/topic	Perpendicularity	Перпендикулярность	P05-B21601
+legend_terms/topic	Angles	Углы	P05-B21602
+legend_terms/topic	Altitude	Высота	P05-B21603
+legend_terms/topic	Right Triangles	Прямоугольные треугольники	P05-B21604
+legend_terms/topic	Primes	Простые числа	P05-B21606
+legend_terms/topic	Assumptions	Предположения	P05-B21608
+legend_terms/topic	Sum of Squares	Сумма квадратов	P05-B21609
+legend_terms/topic	Incommensurable Ratios	Несоизмеримые величины	P05-B21610
+legend_terms/topic	Right Triangle	Прямоугольный треугольник	P05-B21611
+legend_terms/topic	Sides and Hypotenuse	Катеты и гипотенуза	P05-B21612
+legend_terms/topic	Cone	Конус	P05-B21613
+legend_terms/topic	Sphere	Сфера	P05-B21614
+legend_terms/topic	Pyramid	Пирамида	P05-B21615
+legend_terms/topic	Volume	Объём	P05-B21616
+legend_terms/topic	Greatest Common Divisor	Наибольший общий делитель	P05-B21618
+legend_terms/topic	Prime Divisors	Простые делители	P05-B21619
+legend_terms/topic	Uniqueness	Единственность	P05-B21620
+legend_terms/topic	Area	Площадь	P05-B21621
+legend_terms/topic	Table	Таблица	P05-B21623
+legend_terms/topic	Chords	Хорды	P05-B21624
+legend_terms/topic	Circumference	Длина окружности	P05-B21627
+legend_terms/topic	Ratio	Отношение величин	P05-B21628
+legend_terms/topic	Reasoning	Рассуждение	P05-B21629
+legend_terms/topic	Analogy	Аналогия	P05-B21640
+legend_terms/topic	Inference	Умозаключение	P05-B21641
+legend_terms/topic	Thought	Мысль	P05-B21655
+legend_terms/topic	Cause	Причина	P05-B21661
+legend_terms/topic	Effect from Cause	Зависимость следствия от причины	P05-B21670
+legend_terms/topic	Rule	Правило	P05-B21677
+legend_terms/topic	Etymology	Этимология	P05-B21684
+legend_terms/topic	Technology	Технология	P05-B21694
+legend_terms/topic	Techniques	Приёмы	P05-B21696
+legend_terms/topic	Methods	Методы	P05-B21697
+legend_terms/topic	Eclipse	Затмение	P05-B21718
+legend_terms/topic	Eclipses	Затмения	P05-B21719
+legend_terms/topic	Shape of the World	Форма мира	P05-B21724
+legend_terms/topic	Equinoxes	Равноденствия	P05-B21725
+legend_terms/topic	Star Brightness	Яркость звёзд	P05-B21726
+legend_terms/topic	World's Shape	Форма мира	P05-B21727
+legend_terms/topic	Star Color	Цвет звёзд	P05-B21728
+legend_terms/topic	Brightness of Stars	Яркость звёзд	P05-B21729
+legend_terms/topic	Star Catalogues	Звёздные каталоги	P05-B21730
+legend_terms/topic	Color of Stars	Цвет звёзд	P05-B21731
+legend_terms/topic	Precession	Прецессия	P05-B21738
+legend_terms/topic	Parabola	Парабола	P05-B21756
+legend_terms/topic	Diagonal	Диагональ	P05-B21757
+legend_terms/topic	Conic Sections	Конические сечения	P05-B21758
+legend_terms/topic	Remainders	Остатки	P05-B21759
+legend_terms/topic	Area and Circumference	Площадь круга и длина окружности	P05-B21761
+legend_terms/topic	Area and Sides	Площадь и стороны	P05-B21762
+legend_terms/topic	Simultaneous Solutions	Решение систем уравнений	P05-B21764
+legend_terms/topic	Linear Equations	Линейные уравнения	P05-B21765
+legend_terms/topic	Surface Area	Площадь поверхности	P05-B21768
+legend_terms/topic	Incommensurable	Несоизмеримость	P05-B21771
+legend_terms/topic	Quadratic Equation	Квадратное уравнение	P05-B21772
+legend_terms/topic	Quadratic Formula	Формула решения квадратных уравнений	P05-B21773
+legend_terms/topic	Quadratics	Квадратные уравнения	P05-B21774
+legend_terms/topic	Completing the Square	Выделение полного квадрата	P05-B21775
+legend_terms/topic	Completion	Восполнение	P05-B21779
+legend_terms/topic	Powers of Sums	Степени сумм	P05-B21781
+legend_terms/topic	Angle Sums	Суммы углов	P05-B21782
+legend_terms/topic	Sums and Differences	Суммы и разности	P05-B21783
+legend_terms/topic	Chord and Diameter	Хорда и диаметр	P05-B21784
+legend_terms/topic	Ratios	Отношения величин	P05-B21785
+legend_terms/topic	Chords and Sides	Хорды и стороны	P05-B21787
+legend_terms/topic	Bias	Предвзятость	P05-B21789
+legend_terms/topic	Circle and Angle	Окружность и угол	P05-B21790
+legend_terms/topic	Sum	Сумма	P05-B21792
+legend_terms/topic	Chord	Хорда	P05-B21793
+legend_terms/topic	Coefficients	Коэффициенты	P05-B21794
+legend_terms/topic	Historical Cycles	Исторические циклы	P05-B21796
+legend_terms/topic	Bonds	Общественные связи	P05-B21797
+legend_terms/topic	Cycles	Циклы	P05-B21798
+legend_terms/topic	Repetition	Повторение	P05-B21799
+legend_terms/topic	Systemic Bias	Системние искажения	P05-B21802
+legend_terms/topic	Propaganda	Пропаганда	P05-B21803
+legend_terms/topic	Your Own Story	Ваша собственная история	P05-B21805
+legend_terms/topic	Biographies	Биографии	P05-B21806
+legend_terms/topic	Comparison	Сравнение	P05-B21807
+legend_terms/topic	Disputes	Споры	P05-B21811
+legend_terms/topic	Outcomes	Исходы событий	P05-B21812
+legend_terms/topic	Histories	Истории	P05-B21813
+legend_terms/topic	Another History	Другая история	P05-B21815
+legend_terms/topic	Cultural Differences	Культурные различия	P05-B21817
+legend_terms/topic	Collection	Коллекция	P05-B21819
+legend_terms/topic	River Mouth	Устье реки	P05-B21822
+legend_terms/topic	Delta	Дельта	P05-B21823
+legend_terms/topic	Atlas	Атлас	P05-B21825
+legend_terms/topic	Mountains and Valleys	Горы и долины	P05-B21826
+legend_terms/topic	Climate Zones	Климатические зоны	P05-B21828
+legend_terms/topic	Maps and the World	Карты и мир	P05-B21829
+legend_terms/topic	Examination of the Dead	Осмотр тел умерших	P05-B21836
+legend_terms/topic	Autopsy	Вскрытие	P05-B21839
+legend_terms/topic	Adjusting Maps	Уточнение карт	P05-B21842
+legend_terms/topic	Wound Wrapping	Перевязка ран	P05-B21844
+legend_terms/topic	Mineral Remedies	Лекарства минерального происхождения	P05-B21846
+legend_terms/topic	Bandages	Повязки	P05-B21847
+legend_terms/topic	Epidemic Diseases	Эпидемические заболевания	P05-B21852
+legend_terms/topic	Acute and Chronic Diseases	Острые и хронические заболевания	P05-B21854
+legend_terms/topic	Convalescence	Выздоровление	P05-B21860
+legend_terms/topic	Sudden Attacks	Внезапные приступы	P05-B21862
+legend_terms/topic	Relapse	Рецидив	P05-B21863
+legend_terms/topic	Exacerbation	Обострение	P05-B21864
+legend_terms/topic	Paroxysm	Приступ болезни	P05-B21865
+legend_terms/topic	Contagion	Заражение	P05-B21867
+legend_terms/topic	Fractures	Переломы	P05-B21868
+legend_terms/topic	Different Fractures	Виды переломов	P05-B21869
+legend_terms/topic	Breaks	Переломы	P05-B21870
+legend_terms/topic	Fracture Treatment	Лечение переломов	P05-B21871
+legend_terms/topic	Hernia	Грыжа	P05-B21876
+legend_terms/topic	Tracheotomy	Трахеотомия	P05-B21877
+legend_terms/topic	Immobilization	Обездвиживание	P05-B21880
+legend_terms/topic	Cast	Гипсовая повязка	P05-B21881
+legend_terms/topic	Traction	Вытяжение	P05-B21882
+legend_terms/topic	Traction Bench	Вытяжной стол	P05-B21883
+legend_terms/topic	Alloys	Сплавы	P05-B21899
+legend_terms/topic	Solutions	Растворы	P05-B21903
+legend_terms/topic	Alembic	Перегонный куб	P05-B21904
+legend_terms/topic	Alembics	Перегонные кубы	P05-B21905
+legend_terms/topic	Alkalis and Acids	Щёлочи и кислоты	P05-B21914
+legend_terms/topic	Acids and Alkalis	Кислоты и щёлочи	P05-B21915
+legend_terms/topic	Spirit of Niter	Азотная кислота	P05-B21916
+legend_terms/topic	Vial	Склянка	P05-B21922
+legend_terms/topic	Laboratory Ovens	Лабораторные печи	P05-B21924
+legend_terms/topic	Retorts	Реторты	P05-B21926
+legend_terms/topic	Laboratory Oven	Лабораторная печь	P05-B21927
+legend_terms/topic	Ampoules	Ампулы	P05-B21928
+legend_terms/topic	Retort	Реторта	P05-B21929
+legend_terms/topic	Aqua Regia	Царская водка	P05-B21930
+legend_terms/topic	Ampoule	Ампула	P05-B21931
+legend_terms/topic	Triangulation	Триангуляция	P05-B21932
+legend_terms/topic	Allocation	Межевание земель	P05-B21933
+legend_terms/topic	Making Maps	Составление карт	P05-B21934
+legend_terms/topic	Mapmaking	Картография	P05-B21935
+legend_terms/topic	Map	Карта	P05-B21936
+legend_terms/topic	Maps and Distances	Карты и расстояния	P05-B21940
+legend_terms/topic	Height Measurement	Измерение высоты	P05-B21941
+legend_terms/topic	Map Grids	Координатные сетки на картах	P05-B21942
+legend_terms/topic	Distance Scale	Масштабная линейка	P05-B21943
+legend_terms/topic	Minerals and Maps	Минералы и карты	P05-B21944
+legend_terms/topic	Grid	Координатная сетка	P05-B21945
+legend_terms/topic	Surveying and War	Геодезия и война	P05-B21946
+legend_terms/topic	Straight Road	Прямая дорога	P05-B21947
+legend_terms/topic	Crankshaft	Коленчатый вал	P05-B21948
+legend_terms/topic	Crankshafts	Коленчатые валы	P05-B21949
+legend_terms/topic	Camshaft	Распределительный вал	P05-B21950
+legend_terms/topic	Camshafts	Распределительные валы	P05-B21951
+legend_terms/topic	Mechanical Compass	Механический компас	P05-B21956
+legend_terms/topic	Mechanical Compasses	Механические компасы	P05-B21957
+legend_terms/topic	Chain Drive	Цепная передача	P05-B21958
+legend_terms/topic	Chain Drives	Цепные передачи	P05-B21959
+legend_terms/topic	Odometer	Одометр	P05-B21960
+legend_terms/topic	Odometers	Одометры	P05-B21961
+legend_terms/topic	Sawmill	Лесопилка	P05-B21962
+legend_terms/topic	Sawmills	Лесопилки	P05-B21963
+legend_terms/topic	Balance Wheel	Балансовое колесо	P05-B21968
+legend_terms/topic	Balance Wheels	Балансовые колёса	P05-B21969
+legend_terms/topic	Verge Escapement	Шпиндельный спуск	P05-B21970
+legend_terms/topic	Verge Escapements	Шпиндельные спуски	P05-B21971
+legend_terms/topic	Parabolic Mirror	Параболическое зеркало	P05-B21972
+legend_terms/topic	Burning Glass	Зажигательная линза	P05-B21973
+legend_terms/topic	Camera Obscura	Камера-обскура	P05-B21974
+legend_terms/topic	Force Pump	Нагнетательный насос	P05-B21978
+legend_terms/topic	Force Pumps	Нагнетательные насосы	P05-B21979
+legend_terms/topic	Models	Модели	P05-B21980
+legend_terms/topic	Templates	Шаблоны	P05-B21981
+legend_terms/topic	Refraction	Преломление света	P05-B21982
+legend_terms/topic	Law of Refraction	Закон преломления света	P05-B21983
+legend_terms/topic	Rainbows	Радуги	P05-B21984
+legend_terms/topic	Origin of Rainbows	Происхождение радуг	P05-B21985
+legend_terms/topic	Burning Mirror	Зажигательное зеркало	P05-B21986
+legend_terms/topic	Light and Color	Свет и цвет	P05-B21987
+legend_terms/topic	Astrolabe	Астролябия	P05-B21988
+legend_terms/topic	Astrolabes	Астролябии	P05-B21989
+legend_terms/topic	Dioptra	Диоптра	P05-B21990
+legend_terms/topic	Dioptras	Диоптры	P05-B21991
+legend_terms/topic	Template	Шаблон	P05-B21992
+legend_terms/topic	Lamination	Послойное соединение материалов	P05-B21993
+legend_terms/topic	Models and Templates	Модели и шаблоны	P05-B21994
+legend_terms/topic	Orrery	Механическая модель планетной системы	P05-B21996
+legend_terms/topic	Orreries	Механические модели планетной системы	P05-B21997
+legend_terms/topic	Mural Instrument	Настенный астрономический инструмент	P05-B21998
+legend_terms/topic	Mural Instruments	Настенные астрономические инструменты	P05-B21999
+legend_terms/topic	Spherical Astrolabe	Сферическая астролябия	P05-B22000
+legend_terms/topic	Spherical Astrolabes	Сферические астролябии	P05-B22001
+legend_terms/topic	Armillary Sphere	Армиллярная сфера	P05-B22002
+legend_terms/topic	Armillary Spheres	Армиллярные сферы	P05-B22003
+legend_terms/topic	Sky and Refraction	Небо и преломление света	P05-B22005
+legend_terms/topic	Buoyancy	Плавучесть	P05-B22006
+legend_terms/topic	Water Displacement	Вытеснение воды	P05-B22007
+legend_terms/topic	Trip Hammer	Падающий молот	P05-B22010
+legend_terms/topic	Trip Hammers	Падающие молоты	P05-B22011
+legend_terms/topic	Practicing Surgery	Хирургическая практика	P05-B22012
+legend_terms/topic	Surgery Models	Учебные модели в хирургии	P05-B22013
+legend_terms/topic	Ligature	Лигатура	P05-B22015
+legend_terms/topic	Draining	Хирургическое дренирование	P05-B22016
+legend_terms/topic	Removing Stones	Удаление камней	P05-B22018
+legend_terms/topic	Surgical Needle	Хирургическая игла	P05-B22020
+legend_terms/topic	Surgical Needles	Хирургические иглы	P05-B22021
+legend_terms/topic	Scalpels	Скальпели	P05-B22022
+legend_terms/topic	Surgical Scissors	Хирургические ножницы	P05-B22023
+legend_terms/topic	Forceps	Хирургические щипцы	P05-B22024
+legend_terms/topic	Scalpel	Скальпель	P05-B22025
+legend_terms/topic	Anatomy of the Eye	Анатомия глаза	P05-B22029
+legend_terms/topic	Cauterization	Прижигание	P05-B22032
+legend_terms/topic	Cataracts	Катаракты	P05-B22034
+legend_terms/topic	Cataract Surgery	Хирургическое лечение катаракты	P05-B22035
+legend_terms/topic	Blood and Breath	Кровь и дыхание	P05-B22036
+legend_terms/topic	Comparative Anatomy	Сравнительная анатомия	P05-B22037
+legend_terms/topic	Blood Vessels	Кровеносные сосуды	P05-B22038
+legend_terms/topic	Circulation	Кровообращение	P05-B22039
+legend_terms/topic	Reaction Time	Время реакции	P05-B22040
+legend_terms/topic	Veins and Arteries	Вены и артерии	P05-B22041
+legend_terms/topic	Nerves	Нервы	P05-B22042
+legend_terms/topic	Types of Nerves	Типы нервов	P05-B22043
+legend_terms/topic	School of Medicine	Врачебная школа	P05-B22044
+legend_terms/topic	Asylum	Лечебница для душевнобольных	P05-B22045
+legend_terms/topic	Hospital	Больница	P05-B22046
+legend_terms/topic	Medical School	Медицинская школа	P05-B22047
+legend_terms/topic	Mental Illness	Душевная болезнь	P05-B22048
+legend_terms/topic	Hospitals	Больницы	P05-B22049
+legend_terms/topic	Types of Muscles	Типы мышц	P05-B22051
+legend_terms/topic	Astrarium	Астрариум	P05-B22052
+legend_terms/topic	Astrariums	Астрариумы	P05-B22053
+legend_terms/topic	Water Clock	Водяные часы	P05-B22054
+legend_terms/topic	Water Clocks	Водяные часы	P05-B22055
+legend_terms/topic	Sundials	Солнечные часы	P05-B22056
+legend_terms/topic	Shadow Clocks	Теневые часы	P05-B22057
+legend_terms/topic	Sundial	Солнечные часы	P05-B22058
+legend_terms/topic	Shadow Clock	Теневые часы	P05-B22059
+legend_terms/topic	Mechanical Clock	Механические часы	P05-B22064
+legend_terms/topic	Mechanical Clocks	Механические часы	P05-B22065
+legend_terms/topic	Hourglass	Песочные часы	P05-B22066
+legend_terms/topic	Hourglasses	Песочные часы	P05-B22067
+legend_terms/topic	Straight-Beam Balance	Весы с прямым коромыслом	P05-B22068
+legend_terms/topic	Straight-Beam Balances	Весы с прямым коромыслом	P05-B22069
+legend_terms/topic	Cranks	Кривошипы	P05-B22140
+legend_terms/topic	Water Wheel	Водяное колесо	P05-B22141
+legend_terms/topic	Pistons	Поршни	P05-B22142
+legend_terms/topic	Crank	Кривошип	P05-B22143
+legend_terms/topic	Height of the Sky	Высота неба	P05-B22144
+legend_terms/topic	Piston	Поршень	P05-B22145
+legend_terms/topic	Cause of Twilight	Причина сумерек	P05-B22147
+legend_terms/topic	Water Wheels	Водяные колёса	P05-B22154
+dictionary + exe_dict	(0 for unnumbered plural)	(0 — мн. ч. без количества)	P06-D2665+E3122
+dictionary + exe_dict	thought of as two disjoint chords spanning a perfect fifth and a major third	представляет собой два несвязанных аккорда, охватывающие чистую квинту и большую терцию	P06-D16164+E19141
+dictionary + exe_dict	thought of as two disjoint chords drawn from the fundamental division of the perfect fourth	представляет собой два несвязанных аккорда, полученных при основном делении чистой кварты	P06-D16166+E19143
+dictionary	[B]The rhythm system is fundamentally polyrhythmic.  There are always multiple rhythm lines, and each of their bars is played over the same period of time, regardless of the number of beats.  The rhythm lines are thought of as one, without a primary-subordinate relationship, though individual lines can be named.	[B]В основе ритмической системы лежит полиритмия.  Всегда звучат несколько ритмических линий. Такты у всех линий длятся одинаково независимо от числа долей.  Линии воспринимаются как единое целое, без деления на главную и подчинённые. При этом у каждой линии может быть своё название.	P06-D16170
+dictionary	The patterns are to be played in the same beat, allowing one to repeat before the other is concluded.	Ритмические рисунки исполняются с общей пульсацией. Один рисунок может повториться до того, как завершится другой.	P06-D16176
+dictionary	[B]The rhythm system is fundamentally polymetric.  There are always multiple rhythm lines, and the beats are always played together, even if one rhythm line completes (and then repeats) before the other is finished.  The rhythm lines are thought of as one, without a primary-subordinate relationship, though individual lines can be named.	[B]В основе ритмической системы лежит полиметрия.  Всегда звучат несколько ритмических линий. Доли всех линий совпадают, даже если одна линия успевает завершиться и начаться заново до окончания другой.  Линии воспринимаются как единое целое, без деления на главную и подчинённые. При этом у каждой линии может быть своё название.	P06-D16178
+dictionary + exe_dict	Bad script! #1	Плохой сценарий! #1	P06-D20127+E23482
+exe_dict	[B]The rhythm system is fundamentally polyrhythmic.  There are always multiple rhythm lines, and each of their bars is played over the same period of time, regardless of the number of beats.  The rhythm lines are thought of as one, without a primary-subordinate relationship, though individual lines can be named.  	[B]В основе ритмической системы лежит полиритмия.  Всегда звучат несколько ритмических линий. Такты у всех линий длятся одинаково независимо от числа долей.  Линии воспринимаются как единое целое, без деления на главную и подчинённые. При этом у каждой линии может быть своё название.  	P06-E19147
+exe_dict	The patterns are to be played in the same beat, allowing one to repeat before the other is concluded.  	Ритмические рисунки исполняются с общей пульсацией. Один рисунок может повториться до того, как завершится другой.  	P06-E19154
+exe_dict	[B]The rhythm system is fundamentally polymetric.  There are always multiple rhythm lines, and the beats are always played together, even if one rhythm line completes (and then repeats) before the other is finished.  The rhythm lines are thought of as one, without a primary-subordinate relationship, though individual lines can be named.  	[B]В основе ритмической системы лежит полиметрия.  Всегда звучат несколько ритмических линий. Доли всех линий совпадают, даже если одна линия успевает завершиться и начаться заново до окончания другой.  Линии воспринимаются как единое целое, без деления на главную и подчинённые. При этом у каждой линии может быть своё название.  	P06-E19156
+dictionary + exe_dict	Noted protector of the weak	Признанный защитник слабых	P06-EXE:1498
+dictionary + exe_dict	Noted loyal soldier	Признанный верный солдат	P06-EXE:1503
+dictionary + exe_dict	Noted fighter	Признанный боец	P06-EXE:1508
+dictionary + exe_dict	Move goods to/from depot	Перенос товаров на торговый пост и обратно	P06-EXE:1720
+dictionary + exe_dict	Saving army controllers...	Сохранение командования армиями...	P06-EXE:2220
+dictionary + exe_dict	Saving agreement...	Сохранение договора...	P06-EXE:2223
+dictionary + exe_dict	Do you approve this request?	Удовлетворить эту просьбу?	P06-EXE:5588
+dictionary + exe_dict	Leather Clothing Workshop	Мастерская кожаной одежды	P06-EXE:7389
+exe_dict	 was destroyed.	 был разрушен.	P06-EXE:7929
+dictionary + exe_dict	State feelings of enjoyment	Сказать, что получаете от этого удовольствие	P06-EXE:8857
+dictionary + exe_dict	State feelings, enraptured	Сказать, что вы в упоении	P06-EXE:8878
+dictionary + exe_dict	Acknowledge lack of exasperation	Признать, что не испытываете сильной досады	P06-EXE:9066
+dictionary + exe_dict	Acknowledge lack of wonder	Признать, что вас это не изумляет	P06-EXE:9119
+dictionary + exe_dict	Acknowledge lack of rapture	Признать, что не испытываете упоения	P06-EXE:9130
+dictionary + exe_dict	Acknowledge lack of uneasiness	Признать, что вы не чувствуете беспокойства	P06-EXE:9153
+dictionary + exe_dict	It is terrifying.	Это страшно.	P06-EXE:10791
+dictionary + exe_dict	is incredibly long and muscular	невероятно длинный и мускулистый	P06-EXE:11390
+dictionary + exe_dict	is long and skinny	длинный и худой	P06-EXE:11441
+dictionary + exe_dict	is long and very skinny	длинный и очень худой	P06-EXE:11442
+dictionary + exe_dict	is long and incredibly skinny	длинный и невероятно худой	P06-EXE:11443
+dictionary + exe_dict	is long and very fat	длинный и очень толстый	P06-EXE:11445
+dictionary + exe_dict	is long and scrawny	длинный и тощий	P06-EXE:11447
+dictionary + exe_dict	is skinny and very long	худой и очень длинный	P06-EXE:11490
+dictionary + exe_dict	is very long and skinny	очень длинный и худой	P06-EXE:11491
+dictionary + exe_dict	is very long and incredibly skinny	очень длинный и невероятно худой	P06-EXE:11492
+dictionary + exe_dict	is fat and very long	толстый и очень длинный	P06-EXE:11493
+dictionary + exe_dict	is very long and fat	очень длинный и толстый	P06-EXE:11494
+dictionary + exe_dict	is very long and muscular	очень длинный и мускулистый	P06-EXE:11500
+dictionary + exe_dict	is very short in length but muscular and fat as well	очень короткий, но мускулистый и толстый	P06-EXE:11502
+dictionary + exe_dict	Metalsmithing	Ковка мебели	P06-EXE:12704
+dictionary + exe_dict	Stone Crafter	Камнерез	P06-EXE:12834
+dictionary + exe_dict	Rebuilding more temporary information...	Восстановление дополнительных временных данных...	P06-EXE:13144
+dictionary + exe_dict	Stonecrafting	Поделки из камня	P06-EXE:14842
+dictionary + exe_dict	made a masterful improvement	внёс мастерское улучшение	P06-EXE:15501
+dictionary + exe_dict	added masterful thread	мастерски добавил нить	P06-EXE:15502
+dictionary + exe_dict	making of a masterful improvement	внесение мастерского улучшения	P06-EXE:15592
+dictionary + exe_dict	Unnamed underground area	Безымянная подземная область	P06-EXE:18669
+dictionary + exe_dict	Unnamed Underworld area	Безымянная область преисподней	P06-EXE:18671
+dictionary + exe_dict	glide from note to note	скользить от ноты к ноте	P06-EXE:18892
+dictionary + exe_dict	match notes and syllables	соотносить ноты со слогами	P06-EXE:18906
+dictionary + exe_dict	does the counterpoint melody	исполняет контрапункт	P06-EXE:19064
+dictionary + exe_dict	matches notes and syllables	соотносит ноты со слогами	P06-EXE:19086
+dictionary + exe_dict	Overcome by terror!	В паническом страхе!	P06-EXE:24284
+dictionary	Crash while saving activities	Сбой при сохранении активности	P06-DICT:30548
+dictionary + exe_dict	Acknowledge lack of glee	Признать, что не испытываете восторга	P06-EXE:9105
+dictionary + exe_dict	This is mortifying.	Как стыдно!	P06-EXE:10090
+dictionary + exe_dict	I don't feel agitated.	Я не волнуюсь.	P06-EXE:10158
+dictionary + exe_dict	There is no sense of wonder.	Меня ничто не изумляет.	P06-EXE:10313
+dictionary	You retch.	У вас рвотные позывы.	P06-DICT:30297
+dictionary	You retch!	У вас рвотные позывы!	P06-D30298
+dictionary + exe_dict	Loading army controllers...	Загрузка командования армиями...	P06-D11650
+T	This is mortifying.	Как стыдно!	P06-T1
+T	I don't feel agitated.	Я не волнуюсь.	P06-T2
+T	There is no sense of wonder.	Меня ничто не изумляет.	P06-T3
+D/circ	a petition for a guildhall for {X} being ignored	, когда прошение о зале гильдии «{X}» оставили без ответа	P06-circ6-15258
+D/circ	after a petition for a guildhall for {X} being ignored	, когда прошение о зале гильдии «{X}» оставили без ответа	P06-circ6-15259
+D/circ	an agreement to construct a guildhall for {X} being abandoned	, когда расторгли соглашение о строительстве зала гильдии «{X}»	P06-circ6-15260
+D/circ	after an agreement to construct a guildhall for {X} being abandoned	, когда расторгли соглашение о строительстве зала гильдии «{X}»	P06-circ6-15261
+D/circ	a petition for a temple for {X} being ignored	, когда прошение о храме для «{X}» оставили без ответа	P06-circ6-15262
+D/circ	after a petition for a temple for {X} being ignored	, когда прошение о храме для «{X}» оставили без ответа	P06-circ6-15263
+D/circ	an agreement to construct a temple for {X} being abandoned	, когда расторгли соглашение о строительстве храма для «{X}»	P06-circ6-15264
+D/circ	after an agreement to construct a temple for {X} being abandoned	, когда расторгли соглашение о строительстве храма для «{X}»	P06-circ6-15265
+D/circ	after seeing somebody's dead body	, увидев тело умершего	P06-circ6-36174
+D/circ	at the unexpected death of somebody	 из-за чьей-то неожиданной смерти	P06-circ6-36177
+D/circ	when joining an existing conflict	, вступая в уже начавшуюся схватку	P06-circ6-36182
+D/circ	after attending a sermon	 после услышанной проповеди	P06-circ6-36185
+D/circ	while watching a performance	, наблюдая за выступлением	P06-circ6-36186
+D/circ	watching a performance	, наблюдая за выступлением	P06-circ6-36187
+D/circ	after an agreement was cancelled	 после расторжения соглашения	P06-circ6-36203
+D/circ	after a site was controlled	 после установления контроля над поселением	P06-circ6-36205
+D/circ	after petitioning for citizenship	, подав прошение о гражданстве	P06-circ6-36215
+D/circ	after telling somebody about being trapped here	, рассказав кому-то, что не может отсюда выбраться	P06-circ6-36223
+D/circ	after throwing something	, бросив что-то	P06-circ6-36231
+D/circ	to be wearing tattered clothing	 из-за изорванной одежды	P06-circ6-36237
+D/circ	when utterly sleep-deprived	 от мучительного недосыпа	P06-circ6-36255
+D/circ	after loud noises made it impossible to sleep	, когда громкий шум не давал уснуть	P06-circ6-36262
+D/circ	after being disturbed during sleep by loud noises	, когда {его|её} разбудил громкий шум	P06-circ6-36263
+D/circ	after choking on dust underground	, когда под землёй стало трудно дышать из-за пыли	P06-circ6-36272
+D/circ	after being granted residency	, получив право на проживание	P06-circ6-36283
+D/circ	that nobody could be punished for a failure	 оттого, что за провал некого было наказать	P06-circ6-36295
+D/circ	having a mandate ignored	, когда {его|её} указ оставили без внимания	P06-circ6-36300
+D/circ	after putting on an exceptional item	, надев вещь исключительной работы	P06-circ6-36324
+D/circ	eating without a proper dining room	, обедая без приличной столовой	P06-circ6-36349
+D/circ	after putting a piece on display	, выставив предмет на обозрение	P06-circ6-36359
+D/circ	having to conduct an official meeting in a bedroom	, когда пришлось проводить официальную встречу в спальне	P06-circ6-36437
+D/circ	having to conduct an official meeting in a dining room	, когда пришлось проводить официальную встречу в столовой	P06-circ6-36438
+D/circ	after abducting somebody	, похитив кого-то	P06-circ6-36459
+D/circ	being unnaturally ageless	 из-за того, что вопреки природе не стареет	P06-circ6-36462
+D/circ	dining in a fantastic dining room	, пообедав в великолепной столовой	P06-circ6-36526
+D/circ	after conducting a meeting in a fantastic setting	, проведя встречу в великолепной обстановке	P06-circ6-36528
+D/circ	seeing somebody's dead body	, увидев тело умершего	P06-circ6-36706
+D/circ	attending a sermon	 после услышанной проповеди	P06-circ6-36711
+D/circ	an agreement was cancelled	 после расторжения соглашения	P06-circ6-36721
+D/circ	a site was controlled	 после установления контроля над поселением	P06-circ6-36722
+D/circ	petitioning for citizenship	, подав прошение о гражданстве	P06-circ6-36731
+D/circ	telling somebody about being trapped here	, рассказав кому-то, что не может отсюда выбраться	P06-circ6-36735
+D/circ	throwing something	, бросив что-то	P06-circ6-36739
+D/circ	loud noises made it impossible to sleep	, когда громкий шум не давал уснуть	P06-circ6-36758
+D/circ	being disturbed during sleep by loud noises	, когда {его|её} разбудил громкий шум	P06-circ6-36759
+D/circ	choking on dust underground	, когда под землёй стало трудно дышать из-за пыли	P06-circ6-36764
+D/circ	being granted residency	, получив право на проживание	P06-circ6-36769
+D/circ	putting on an exceptional item	, надев вещь исключительной работы	P06-circ6-36797
+D/circ	putting a piece on display	, выставив предмет на обозрение	P06-circ6-36820
+D/circ	abducting somebody	, похитив кого-то	P06-circ6-36894
+D/circ	conducting a meeting in a fantastic setting	, проведя встречу в великолепной обстановке	P06-circ6-36907
+D/circ	when being joining an existing conflict	, вступая в уже начавшуюся схватку	P06-circ6-37063
+D/circ	to be being wearing tattered clothing	 из-за изорванной одежды	P06-circ6-37066
+D/circ	when being utterly sleep-deprived	 от мучительного недосыпа	P06-circ6-37070
+dictionary + exe_dict	Running around babbling!	Бегает и бессвязно бормочет!	P07-D785
+dictionary + exe_dict	Crawling around babbling!	Ползает и бессвязно бормочет!	P07-D786
+dictionary + exe_dict	Stricken by melancholy...	Тоскует...	P07-D787
+dictionary + exe_dict	Possessed by unknown forces!	Во власти неведомых сил!	P07-D788
+dictionary + exe_dict	Peculiarly secretive...	Ведёт себя необычайно скрытно...	P07-D789
+dictionary + exe_dict	Has the aspect of one fey!	Словно в порыве таинственного вдохновения!	P07-D790
+dictionary + exe_dict	Brooding darkly...	Предаётся мрачным мыслям...	P07-D791
+dictionary + exe_dict	Has a horrible fell look!	Выглядит устрашающе и зловеще!	P07-D792
+dictionary + exe_dict	Stumbling obliviously!	Бредёт, спотыкаясь и ничего не замечая!	P07-D793
+dictionary + exe_dict	You are in a fey mood.	Вас осенило таинственное вдохновение.	P07-D4661
+dictionary + exe_dict	You are in a fell mood.	Вас охватило зловещее вдохновение.	P07-D4663
+dictionary + exe_dict	You are berserk.	Вы впали в буйство.	P07-D4666
+dictionary + exe_dict	after failing to create an artifact	после неудачной попытки создать артефакт	P07-D13540
+dictionary + exe_dict	the fell mood of	зловещее вдохновение	P07-D13786
+dictionary + exe_dict	the possession of	одержимость	P07-D13788
+dictionary + exe_dict	the dark brooding of	мрачные думы	P07-D13789
+dictionary + exe_dict	the fey mood of	таинственное вдохновение	P07-D13790
+dictionary + exe_dict	the withdrawal from society of	затворничество	P07-D13791
+dictionary + exe_dict	went berserk	впадает в буйство	P07-D13792
+dictionary + exe_dict	stopped responding to the outside world	перестаёт реагировать на окружающий мир	P07-D13793
+dictionary + exe_dict	was striken by melancholy	впадает в тоску	P07-D13794
+dictionary + exe_dict	became crazed	теряет рассудок	P07-D13795
+dictionary + exe_dict	began to skulk and brood	начинает прятаться и предаваться мрачным мыслям	P07-D13796
+dictionary + exe_dict	was taken by a fell mood	поддаётся зловещему вдохновению	P07-D13797
+dictionary + exe_dict	withdrew from society	уходит в затворничество	P07-D13798
+dictionary + exe_dict	was possessed	оказывается во власти неведомой силы	P07-D13799
+dictionary + exe_dict	was taken by a fey mood	испытывает прилив таинственного вдохновения	P07-D13801
+dictionary + exe_dict	macabre	мрачный	P07-D14339
+dictionary + exe_dict	fell	зловещий	P07-D14340
+dictionary + exe_dict	Oblivious	Отрешённость	P07-D20099
+dictionary + exe_dict	Catatonic	Ступор	P07-D20104
+dictionary + exe_dict	Taken by mood	Странное настроение	P07-D20105
+dictionary + exe_dict	 has begun a mysterious construction!	 начинает мастерить что-то загадочное!	P07-D30948
+dictionary	has begun a mysterious construction!	начинает мастерить что-то загадочное!	P07-D30949
+legend_terms/mood	was taken by a fey mood in	испытывает прилив таинственного вдохновения	P07-L853
+legend_terms/mood	was possessed in	оказывается во власти неведомой силы	P07-L854
+legend_terms/mood	went berserk in	впадает в буйство	P07-L855
+legend_terms/mood	began to skulk and brood in	начинает прятаться и предаваться мрачным мыслям	P07-L876
+T	In {T@when} of {Y}, {A} was striken by melancholy in {S} after failing to create an artifact.	{T} {Y} года после неудачной попытки создать артефакт {A} впадает в тоску в {S:pre}.	P07-P28068
+T	In {Y}, {A} was striken by melancholy in {S} after failing to create an artifact.	В {Y} году после неудачной попытки создать артефакт {A} впадает в тоску в {S:pre}.	P07-P28069
+T	In a time before time, {A} was striken by melancholy in {S} after failing to create an artifact.	В незапамятные времена после неудачной попытки создать артефакт {A} впадает в тоску в {S:pre}.	P07-P28070
+T	The {X} is stricken by melancholy!	{X} впадает в тоску!	P07-P30236
+T	{X} is stricken by melancholy!	{X} впадает в тоску!	P07-P30237
+D/reason	Oblivious	Отрешённость	P07-P41070
+reports.tsv	The {X} is stricken by melancholy!	{X} впадает в тоску!	P07-R63
+reports.tsv	{X} is stricken by melancholy!	{X} впадает в тоску!	P07-R64
+reports.tsv	You are in a fey mood.	Вас осенило таинственное вдохновение.	P07-R635
+reports.tsv	You are in a fell mood.	Вас охватило зловещее вдохновение.	P07-R637
+reports.tsv	You are berserk.	Вы впали в буйство.	P07-R640
+wrap.txt	You are in a fell mood.	Вас охватило зловещее вдохновение.	P07-W598
+wrap.txt	You are in a fey mood.	Вас осенило таинственное вдохновение.	P07-W600
+wrap.txt	You are berserk.	Вы впали в буйство.	P07-W605
+legend_terms/titlenomn	{1}: A Quandary	{1}. Непростой вопрос	P07-T1252
+legend_terms/topic	Stars	Звёзды	P07-Stars
+D/species_intro	A colorful lizard that spends its life hunting insects with its long tongue. It moves slowly through the trees, spying the surroundings with its independently roving eyes.	Пёстрая ящерица. Всю жизнь охотится на насекомых, ловя их длинным языком. Медленно ползает по деревьям и оглядывается по сторонам. Глаза у неё движутся независимо друг от друга.	P08-SP0004
+D/species_intro	A colorful person with the head and wings of a masked lovebird.	Пёстрый человек с головой и крыльями маскового неразлучника.	P08-SP0008
+D/species_intro	A colorful person with the head and wings of a peach-faced lovebird.	Пёстрый человек с головой и крыльями розовощёкого неразлучника.	P08-SP0009
+D/species_intro	A creature that crawls along the cavern ceiling with four long arms. Its body is shaped as the head of a man with a mouth full of shark teeth. It waits for its prey to pass below.	По своду пещеры на четырёх длинных руках ползёт подобие человеческой головы. Рот полон акульих зубов. Ждёт, пока внизу пройдёт добыча.	P08-SP0012
+D/species_intro	A fearsome, long-toothed mouth the size of a man's head, flying on bat wings. It is found in deep caves.	Жуткая длиннозубая пасть с человеческую голову. Летает на крыльях летучей мыши в глубоких пещерах.	P08-SP0017
+D/species_intro	A giant dragon-like monster with seven biting heads.	Драконоподобный гигант с семью кусачими головами.	P08-SP0034
+D/species_intro	A giant marine mammal with a toothy jaw.	Морское млекопитающее-гигант с зубастой челюстью.	P08-SP0041
+D/species_intro	A giant oceanic fish with rows and rows of razor-sharp pointed teeth.	Гигантская океанская рыба. У неё много рядов зубов, заострённых на конце и острых как бритва.	P08-SP0045
+D/species_intro	A gigantic bipedal dinosaur with a ferocious biting jaw and short arms. It is amphibious and has a sail and a horn.	Исполинский двуногий динозавр с короткими передними лапами, рогом и парусом на спине. У него мощные челюсти и страшный укус. Живёт и в воде, и на суше.	P08-SP0049
+D/species_intro	A gigantic bipedal dinosaur with a ferocious biting jaw and short arms. It is amphibious and has a sail.	Двуногий ящер-гигант с мощной челюстью, парусом и короткими передними лапами. Живёт в воде и на суше.	P08-SP0050
+D/species_intro	A gigantic bipedal dinosaur with a mighty jaw and very short arms with two claws.	Исполинский двуногий динозавр с мощной челюстью. На очень коротких передних лапах по два когтя.	P08-SP0051
+D/species_intro	A gigantic filter-feeding fish found in tropical oceans.	Исполинская рыба тропических океанов. Добывает пищу, процеживая воду.	P08-SP0057
+D/species_intro	A gigantic monster, once a dragon, now adapted to and polluted by the underground. Its wings fall limp at its side. Its face is full of incredibly long teeth. Its eyes are large to penetrate the darkness.	Когда-то этот исполин был драконом. Он приспособился к подземью, исказившему его облик. Крылья безвольно повисли. Пасть полна невероятно длинных зубов. Большие глаза видят во тьме.	P08-SP0065
+D/species_intro	A gigantic reptilian creature. It is magical and can breathe fire. These monsters can live for thousands of years.	Исполинское волшебное существо, похожее на ящера. Может дышать огнём и жить тысячи лет.	P08-SP0066
+D/species_intro	A gigantic version of its tiny cousin, this long, slimy creature tunnels through the rocks deep underground.	Это длинное склизкое существо — исполинское подобие крошечного дождевого червя. Глубоко под землёй оно прокладывает ходы в скалах.	P08-SP0071
+D/species_intro	A hideous monster that has the body of a giant mole-rat and the torso of a mole-rat man. It is found deep underground.	Отвратительное чудовище с телом гигантского землекопа и торсом человека-землекопа. Водится глубоко под землёй.	P08-SP0082
+D/species_intro	A huge ape found in the forest. It lives in small groups eating plants. The groups are lead by a large dominant male with a silver back.	Огромная человекообразная обезьяна. Живёт в лесу малыми группами, ест растения. Вожак — крупный самец с серебристой спиной.	P08-SP0088
+D/species_intro	A huge aquatic mammal with giant tusks and dense whiskers. They are thick and blubbery and live almost exclusively on mussels.	Огромное водное млекопитающее с гигантскими бивнями и густыми усами. У него массивное тело с толстым слоем жира. Питается почти исключительно мидиями.	P08-SP0089
+D/species_intro	A huge bipedal dinosaur with a giant biting jaw and short arms.	Огромный двуногий динозавр с короткими передними лапами. У него громадные челюсти и мощный укус.	P08-SP0092
+D/species_intro	A huge bipedal dinosaur with a giant biting jaw and short arms. It has two small horns over its eyes.	Огромный двуногий динозавр с громадной пастью и короткими передними лапами. Над глазами два рожка.	P08-SP0093
+D/species_intro	A huge bipedal herbivorous dinosaur. It has two prominent thumb spikes and a beaked mouth.	Огромный двуногий травоядный динозавр с клювом и двумя заметными шипами на больших пальцах.	P08-SP0096
+D/species_intro	A huge cave monster with hundreds of feet moving along the bottom of its long body. In place of a head, it has an enormous toothy maw.	Огромное пещерное чудовище. Снизу вдоль всего его длинного тела шевелятся сотни ног. Вместо головы у него громадная зубастая пасть.	P08-SP0099
+D/species_intro	A huge emaciated-looking bear with great drooping ears and many sharp teeth. It is found deep underground.	Огромный исхудалый на вид медведь с большими висячими ушами и множеством острых зубов. Водится глубоко под землёй.	P08-SP0101
+D/species_intro	A huge filter-feeding fish with great wings. They travel the oceans and are curious and friendly.	Огромная рыба-фильтратор. Любопытна, дружелюбна. Крупные плавники — как крылья. Кочует по океанам.	P08-SP0103
+D/species_intro	A huge fish covered with growths and spots it uses to hide on the sea bed. It is not usually aggressive.	Огромная рыба. Наросты и пятна помогают ей прятаться на морском дне. Обычно неагрессивна.	P08-SP0104
+D/species_intro	A huge intelligent ape found in the tropical forests. It is bright red and found living in the trees.	Огромная умная человекообразная обезьяна. Ярко-рыжая, живёт на деревьях тропических лесов.	P08-SP0114
+D/species_intro	A huge oceanic fish capable of great speed. It has a long, sharp snout used for slashing its prey.	Огромная океанская рыба. Очень быстро плавает. Длинным острым рылом рубит добычу.	P08-SP0209
+D/species_intro	A huge, hairless mammal, found grazing in grasslands in groups. It eats plants which it lifts up with its long trunk. When angered, it will attack with its long tusks.	Огромный бесшёрстный зверь. Пасётся стадами на лугах. Длинным хоботом тянет растения ко рту. В ярости бьёт длинными бивнями.	P08-SP0224
+D/species_intro	A huge, predatory reptile found in coastal marshes and river deltas. It ambushes its prey at the shore and uses its great size to drag the victim under and drown them.	Огромная хищная рептилия приморских болот и речных дельт. Караулит добычу у берега и благодаря своим размерам утаскивает под воду и топит.	P08-SP0225
+D/species_intro	A huge, round, hairless river creature. It is a plant-eating animal but has long tusks and can be aggressive and deadly if disturbed.	Огромный круглый речной зверь без шерсти. Ест растения, но клыки у него длинные. Если его потревожить, бывает свиреп и смертельно опасен.	P08-SP0227
+D/species_intro	A humanoid creature with the head of a blind cave fish. They live in colonies in watery regions far underground.	Человекоподобное существо с головой слепой пещерной рыбы. Такие существа живут колониями глубоко под землёй, где много воды.	P08-SP0230
+D/species_intro	A humanoid monster found lurking far underground. It feigns death, usually near water, until a victim passes by. It then uses its long arms to drag its prey into the water to drown or strangle them.	Человекоподобное чудовище из глубин подземья. Ждёт жертву, притворяясь мёртвым, обычно у воды. Длинными руками утаскивает добычу в воду, чтобы утопить или задушить.	P08-SP0232
+D/species_intro	A large ball of skin found moving around the debris near underground ponds. It is there that it absorbs dead matter for food.	Большой шар из кожи. Движется среди мусора у подземных прудов и там поглощает всё отмершее.	P08-SP0249
+D/species_intro	A large bird monster in the shape of a snowy owl.	Крупная птица-чудовище в облике полярной совы.	P08-SP0251
+D/species_intro	A large bird monster that is the same shape as a peregrine falcon.	Крупная птица-чудовище в облике сапсана.	P08-SP0252
+D/species_intro	A large cavern-dwelling humanoid monster. It has a gaping mouth with many sharp teeth. It has no eyes and only two digits on each hand and foot.	Крупное человекоподобное чудище из пещер. Глаз у него нет, а разинутая пасть полна острых зубов. На каждой руке и каждой ноге всего по два пальца.	P08-SP0260
+D/species_intro	A large cephalod person with the tentacled face and shell of an ammonite.	Крупный головоногий гуманоид с лицом в щупальцах и раковиной аммонита.	P08-SP0261
+D/species_intro	A large dinosaur person with a long neck that has a sail.	Крупный человек-динозавр. Вдоль его длинной шеи тянется парус.	P08-SP0275
+D/species_intro	A large dinosaur person with a thick domed head.	Крупный человек-динозавр. Череп как толстый купол.	P08-SP0277
+D/species_intro	A large ferocious predator found in grasslands. It lives in groups of females and one male with a large mane. They hunt together and are capable of felling extremely large prey.	Крупные свирепые хищники лугов. В прайде самки и один самец с пышной гривой. Охотятся сообща и могут свалить очень крупную добычу.	P08-SP0291
+D/species_intro	A large hairless mammal person with a forked horn.	Крупный человек-зверь без шерсти. Рог раздвоен.	P08-SP0300
+D/species_intro	A large humanoid monster from the wild tundra. It has translucent skin, icicles for teeth, red glowing eyes and pointed ears.	Крупное человекоподобное чудовище из дикой тундры. Кожа полупрозрачная, уши острые, глаза горят красным. Вместо зубов сосульки.	P08-SP0305
+D/species_intro	A large legless armor-plated person with the powerful biting jaws of a dunkleosteus.	Крупный безногий человек в пластинчатой броне с мощными челюстями дунклеостея.	P08-SP0307
+D/species_intro	A large mammalian herbivore living in cold climates. It has large antlers and sought-after fur.	Крупное травоядное млекопитающее холодных краёв. У него большие ветвистые рога и ценный мех.	P08-SP0317
+D/species_intro	A large mongoose-like monster known for hunting people amongst other things.	Крупное чудовище, похожее на мангуста. Известно, что оно охотится в том числе и на людей.	P08-SP0322
+D/species_intro	A large monkey with blue face and rump. It lives in large groups and often survives by destroying crops and stealing garbage. The males are larger, with powerful jaws.	Крупная обезьяна с синей мордой и синим задом. Живёт большими стаями, часто разоряет посевы и крадёт отбросы. Самцы крупнее, с мощными челюстями.	P08-SP0323
+D/species_intro	A large monster in the shape of a monarch butterfly.	Большое чудовище в облике данаиды-монарха.	P08-SP0359
+D/species_intro	A large person with the prominent back sail and tail of a dimetrodon.	Крупный человек с заметным парусом на спине и хвостом диметродона.	P08-SP0387
+D/species_intro	A large quadruped with a mane circling its manlike face and hands at the end of its forelimbs. It lives underground and is fond of raiding the supplies of cavern outposts.	Крупный четвероногий зверь из пещер. Грива обрамляет почти людское лицо. Передние лапы оканчиваются кистями. Разоряет кладовые пещерных застав.	P08-SP0392
+D/species_intro	A large reptile with a thick ridged shell. It has been known to consume snakes and smaller turtles, and its bite can amputate fingers.	Крупная рептилия с толстым ребристым панцирем. Ест змей и черепах помельче. Может откусить пальцы.	P08-SP0396
+D/species_intro	A large shark with a strikingly bizarre tooth whorl for biting prey.	Крупная акула. Впивается в добычу зубами, образующими причудливую спираль.	P08-SP0399
+D/species_intro	A large slug-like creature with the torso of a man. Its face is a mockery of teeth and slime.	Крупное подобие слизня с торсом человека. Вместо лица — жуткое месиво из зубов и слизи.	P08-SP0401
+D/species_intro	A large, dangerous fish found hunting in packs in any ocean.	Крупная опасная рыба всех океанов. Охотится стаями.	P08-SP0410
+D/species_intro	A large, long-necked creature with two fleshy humps on its back. It is domesticated to carry passengers and cargo.	Крупный зверь с длинной шеей и парой мясистых горбов на спине. Приручён для перевозки людей и грузов.	P08-SP0417
+D/species_intro	A large, muscular, spotted feline found in tropical jungles. It is solitary and stalks and ambushes its prey.	Крупная мускулистая пятнистая кошка тропических джунглей. Живёт поодиночке. Выслеживает добычу и нападает из засады.	P08-SP0418
+D/species_intro	A large, round, lowland rodent. It lives in burrows in the ground and ventures out to eat.	Крупный округлый грызун. Живёт в норах на низменностях и выходит на поверхность кормиться.	P08-SP0421
+D/species_intro	A medium-sized fish which shelters in caves on the shallow sea floor. It hunts for food in packs but is not aggressive.	Рыба среднего размера. Укрывается в пещерах на морском мелководье. Охотится стаями, но не отличается агрессивностью.	P08-SP0450
+D/species_intro	A medium-sized highly social mammalian carnivore. It has a keen sense of smell. It can be trained to obey commands.	Очень общительный хищный зверь средней величины с тонким нюхом. Его можно обучить командам.	P08-SP0455
+D/species_intro	A medium-sized humanoid driven to cruelty by its evil nature.	Человекоподобное существо среднего роста. Злая природа толкает его на жестокие поступки.	P08-SP0457
+D/species_intro	A medium-sized monkey found in woods and grassland. It usually lives on roots and insects but can become a pest in civilized areas, roaming in large groups and begging for scraps.	Обезьяна средних размеров из лесов и лугов. Обычно ест коренья и насекомых. В поселениях порой бродит в больших стаях, назойливо клянча объедки.	P08-SP0462
+D/species_intro	A medium-sized monster walking on two clawed legs. It has two mouths on the ends of a pair of tentacles. It uses its mouths to digest its victims with acid and rows of razor-like teeth.	Чудовище средних размеров на двух когтистых ногах. На концах двух щупалец по пасти с рядами острых как бритва зубов. Добычу переваривает кислотой.	P08-SP0463
+D/species_intro	A medium-sized oceanic fish, often hunted for its meat.	Океанская рыба среднего размера. Её часто ловят ради мяса.	P08-SP0465
+D/species_intro	A medium-sized predatory fish found in lakes and streams. It is known for its ferocious attacks and interlocking teeth.	Хищная рыба среднего размера из озёр и ручьёв. Известна свирепыми атаками и сцепляющимися зубами.	P08-SP0468
+D/species_intro	A medium-sized reptile. They can be found foraging for food such as eggs or worms. They are said to be the most intelligent of their kind.	Рептилия среднего размера. Ищет яйца, червей и другую пищу. Говорят, в своём роде она умнее всех.	P08-SP0472
+D/species_intro	A medium-sized sea mammal with a long thin horn on its nose. It uses this horn to communicate and break up ice.	Морское млекопитающее среднего размера. Длинный тонкий рог на носу помогает ему общаться и ломать лёд.	P08-SP0473
+D/species_intro	A medium-sized snake that lives in the trees. It eats prey much larger than itself and slays them by crushing them to death.	Древесная змея среднего размера. Сдавливает насмерть и ест добычу намного крупнее себя.	P08-SP0475
+D/species_intro	A medium-sized underwater mollusk with eight arms. It is the most clever of its kind.	Подводный моллюск среднего размера с восемью руками. Самый умный среди сородичей.	P08-SP0478
+D/species_intro	A medium-sized, aggressive, territorial fish. It can be found in shallow oceanic waters, and has also been known to travel up large rivers.	Агрессивная рыба среднего размера. Охраняет свои угодья. Живёт на морском мелководье, порой поднимается по крупным рекам.	P08-SP0479
+D/species_intro	A medium-sized, green fish found in temperate lakes.	Зелёная рыба средней величины. Озёра средних широт.	P08-SP0483
+D/species_intro	A medium-sized, walking red panda with arms and a tail. It prefers the forest and its beloved trees.	Прямоходящая малая панда средней величины с руками и хвостом. Предпочитает лес и любит деревья.	P08-SP0486
+D/species_intro	A monster in the shape of a woman with a bird's wings in place of arms and talons for feet.	Чудовище в облике женщины с птичьими крыльями вместо рук и когтистыми лапами вместо ступней.	P08-SP0488
+D/species_intro	A monster many times the size of an ordinary kea.	Чудовище во много раз крупнее обычного кеа.	P08-SP0489
+D/species_intro	A person with the wings and head of a monarch butterfly.	Человек с крыльями и головой данаиды-монарха.	P08-SP0596
+D/species_intro	A small animal found in the canopy of the jungle. They have extremely long arms and legs.	Небольшой зверь, обитающий в кронах деревьев в джунглях. У него очень длинные руки и ноги.	P08-SP0612
+D/species_intro	A small ape found in pairs, swinging from the trees.	Мелкие гиббоны. Живут парами, качаются на ветвях.	P08-SP0613
+D/species_intro	A small ape found in the trees eating fruit.	Мелкий гиббон. Ест плоды на деревьях.	P08-SP0614
+D/species_intro	A small ape found in the trees of the tropical forest. It is known for its calls.	Мелкий гиббон тропических лесов. Живёт на деревьях и славится своими криками.	P08-SP0615
+D/species_intro	A small ape that swings from the trees, eating fruit.	Мелкий гиббон. Ест плоды, качаясь на ветвях.	P08-SP0617
+D/species_intro	A small arthropod person reminescent of a myriapod.	Мелкий членистоногий гуманоид. Похож на многоножку.	P08-SP0619
+D/species_intro	A small arthropod person with six spined projections radiating out from its head shield.	Мелкий членистоногий гуманоид. От головного щита лучами расходятся шесть шипастых выростов.	P08-SP0623
+D/species_intro	A small bird of prey that is capable of great speed. They dive on unsuspecting vermin.	Мелкая хищная птица. На огромной скорости пикирует на ничего не подозревающую мелкую живность.	P08-SP0626
+D/species_intro	A small bird with long legs and bill, and a extremely long wingspan.	Небольшая птица с длинными ногами и длинным клювом. Размах крыльев очень велик.	P08-SP0629
+D/species_intro	A small dinosaur person with a bony head crest.	Малый человек-динозавр. На голове костяной гребень.	P08-SP0640
+D/species_intro	A small dinosaur person with a thick domed head.	Мелкий человек-динозавр. Череп как толстый купол.	P08-SP0642
+D/species_intro	A small forest bird. The male's tail creates an extravagant display for females. At night, they roost in the trees.	Небольшая лесная птица. Самцы распускают перед самками пышные хвосты. Павлины ночуют на деревьях.	P08-SP0667
+D/species_intro	A small fruit-eating ape, found in the trees.	Мелкий гиббон. Живёт на деревьях и ест плоды.	P08-SP0670
+D/species_intro	A small gregarious bird, blue and black with yellow eyes, found in temperate pastures.	Мелкая птица с синим и чёрным оперением и жёлтыми глазами. Живёт стаями на пастбищах умеренной зоны.	P08-SP0671
+D/species_intro	A small horse person with three fingers and three toes.	Маленький человек-лошадь. На каждой руке и на каждой ноге у него по три пальца.	P08-SP0676
+D/species_intro	A small humanoid surrounded by fire which they can hurl at their enemies.	Небольшое человекоподобное существо. Может метать во врагов огонь, который его окружает.	P08-SP0680
+D/species_intro	A small lagomorph with long ears. It has powerful hind legs which it uses to swiftly avoid predators. It can be found anywhere from forests to deserts.	Небольшой длинноухий зверёк из зайцеобразных. Сильные задние лапы помогают быстро уходить от хищников. Живёт всюду, от лесов до пустынь.	P08-SP0683
+D/species_intro	A small limbless reptile known for its deadly venom and the warning of its hood.	Небольшая безногая рептилия со смертоносным ядом. В знак предупреждения раздувает капюшон.	P08-SP0685
+D/species_intro	A small lizard with adhesive feet for climbing. It can change color from brown to green to fit its surroundings.	Небольшая ящерица. Её лапки прилипают к поверхности, помогая ей лазать. Может менять окраску с бурой на зелёную, сливаясь с окружением.	P08-SP0686
+D/species_intro	A small mammalian carnivore. It is usually domestic and hunts vermin.	Небольшой хищный зверь, чаще всего домашний. Ловит мелких вредителей.	P08-SP0693
+D/species_intro	A small reptile person with a gliding membrance between their legs. They also have wings.	Мелкий крылатый человек-ящер. Перепонка между ногами позволяет ему планировать в воздухе.	P08-SP0714
+D/species_intro	A small reptile person with a wide two-part carapace.	Малый человек-ящер. Широкий панцирь из двух частей.	P08-SP0716
+D/species_intro	A small reptile with a tell-tale rattle and vicious bite that leads to a quick death.	Небольшая рептилия с приметной погремушкой. Её страшный укус быстро приводит к смерти.	P08-SP0717
+D/species_intro	A small rock-eating creature that lives in molten rock. It scurries on little feet and swims through liquid rock with sharp wings. It uses magma to digest rock and spits out burning globs.	Мелкое существо, живущее в магме. Семенит на коротких ножках и плавает с помощью острых крыльев. Магмой переваривает камни и плюётся горящими сгустками.	P08-SP0721
+D/species_intro	A small salamander found in remote lakes. It has the mysterious ability to regrow limbs.	Мелкая саламандра глухих озёр. Загадочным образом заново отращивает утраченные конечности.	P08-SP0725
+D/species_intro	A small sea bird with great wings. It soars through the sky and dives for food on the surface of the water.	Малая морская птица с огромными крыльями. Парит в небе и пикирует за добычей к поверхности воды.	P08-SP0726
+D/species_intro	A small underground monster that crawls across the cavern wall with its four clawed hands. It has a single large eye which can shine with its own light, otherwise its stony skin blends in with the rock. It has no mouth and is said to feed on evil alone.	Маленькое подземное чудовище. Ползает по стенам пещер на четырёх когтистых руках. Его единственный большой глаз может излучать свет. Каменная кожа сливается со скалой. Рта у него нет. Говорят, оно питается одним лишь злом.	P08-SP0736
+D/species_intro	A small winged fish found in shallow seas.	Мелкая рыба морских отмелей с плавниками-крыльями.	P08-SP0745
+D/species_intro	A small winged reptile person with a ferocious jaw.	Мелкий крылатый человек-ящер с грозной челюстью.	P08-SP0746
+D/species_intro	A small wolf-like scavenger. Normally found in pairs, jackals can form packs when they find a body.	Небольшой волкоподобный падальщик. Шакалы обычно живут парами, но у трупа могут сбиться в стаю.	P08-SP0749
+D/species_intro	A small, foreboding black bird that feeds on carrion. It is social, very intelligent, and knows how to use tools.	Мелкая чёрная птица зловещего вида. Ест падаль. Общительна, очень умна и пользуется орудиями.	P08-SP0755
+D/species_intro	A small, jawless, filter-feeding fish found in brooks and streams.	Небольшая бесчелюстная рыба. Водится в ручьях и речках. Добывает пищу, процеживая воду.	P08-SP0759
+D/species_intro	A small, round humanoid found wandering the caves deep underground. Most of its body is taken up by a huge tusked mouth.	Небольшой округлый гуманоид. Бродит по глубоким пещерам. Большую часть его тела занимает огромная пасть с бивнями.	P08-SP0770
+D/species_intro	A snake-like creature living deep underground. Its head is covered in armor so that is resembles the head of a dragon.	Змееподобное существо, живущее глубоко под землёй. Броня придаёт его голове сходство с драконьей.	P08-SP0778
+D/species_intro	A tiny amphibious limbless vertebrate that feeds on creatures as it slithers about.	Крошечное безногое позвоночное. Живёт и в воде, и на суше. Ползает, по пути поедая разную живность.	P08-SP0792
+D/species_intro	A tiny bird of prey. It hovers above the ground and swoops down to snatch rodents and mice.	Крошечная хищная птица. Зависает над землёй и бросается вниз за мышами и другими грызунами.	P08-SP0799
+D/species_intro	A tiny diving bird found living on seaside cliffs in the colder climates.	Крошечная ныряющая птица. Живёт на скалах у моря в холодных краях.	P08-SP0813
+D/species_intro	A tiny feathered dinosaur with wings capable of flight.	Крошечный оперённый динозавр с крыльями. Умеет летать.	P08-SP0815
+D/species_intro	A tiny grey rodent that is only active at night. It can sail between trees on wings stretching between its front and hind legs.	Крошечный серый грызун, активный только ночью. Перепонки между передними и задними лапами позволяют ему планировать с дерева на дерево.	P08-SP0823
+D/species_intro	A tiny marine fish found in vast schools.	Крошечная морская рыба. Ходит огромными косяками.	P08-SP0833
+D/species_intro	A tiny pest insect. It uses its long nose to suck blood from its host.	Крошечное насекомое-вредитель. Длинным хоботком высасывает кровь у своей жертвы.	P08-SP0840
+D/species_intro	A tiny reptile with a gliding membrane between its back legs.	Крошечная рептилия. Между задними ногами у неё перепонка, позволяющая планировать в воздухе.	P08-SP0842
+D/species_intro	A tiny scuttling arthropod with large compound eyes.	Крошечное юркое членистоногое. Большие сложные глаза.	P08-SP0846
+D/species_intro	A tiny soft-bodied aquatic creature with a grasping forward appendage, two eyestalks and a finned tail.	Мягкотелая водная кроха с хватательным хоботком, двумя глазными стебельками и хвостовым плавником.	P08-SP0854
+D/species_intro	A tiny underground monster with large claws and horns. It walks on two legs and is dangerous when encountered in large numbers.	Крошечные подземные чудища с большими когтями и рогами. Ходят на двух ногах. Опасны, когда их много.	P08-SP0860
+D/species_intro	A tiny winged humanoid with shifting colors which performs intricate aerial dances in large groups.	Крылатая кроха в облике человека. Меняет цвет. В больших стаях затейливо танцует в воздухе.	P08-SP0864
+D/species_intro	A tiny, brightly-colored tree parrot. It uses its tongue to feed on plants.	Крошечный ярко окрашенный древесный попугай. Добывает растительную пищу с помощью языка.	P08-SP0871
+D/species_intro	A towering herbivorous quadrupedal dinosaur with a long neck.	Травоядный четвероногий динозавр огромного роста с длинной шеей.	P08-SP0879
+D/species_intro	A very large bipedal dinosaur with a giant biting jaw and a strong flexible neck.	Очень крупный двуногий динозавр с гигантской челюстью и сильной гибкой шеей.	P08-SP0884
+D/species_intro	A very large carnivorous bipedal dinosaur with two parallel head crests and short arms.	Очень крупный двуногий хищный динозавр. Передние лапы коротки. На голове два параллельных гребня.	P08-SP0886
+D/species_intro	A very large cephalopod with a coiled shell.	Очень крупный головоногий со спиральной раковиной.	P08-SP0887
+D/species_intro	A very large dinosaur person with a ferocious jaw, short arms, a sail and a horn.	Очень крупный человек-динозавр с грозной челюстью, короткими руками, рогом и парусом на спине.	P08-SP0888
+D/species_intro	A very large herbivorous bipedal dinosaur with a thick domed head.	Очень крупный травоядный двуногий динозавр с толстым куполообразным черепом.	P08-SP0898
+D/species_intro	A very large mammalian omnivore with a long head.	Очень крупный всеядный зверь с длинной головой.	P08-SP0903
+D/species_intro	A very large quadrupedal predator, well-suited to the hunt. It has a tail and powerful jaws, and it is terrestrial.	Очень крупный четвероногий хищник, прекрасно приспособленный к охоте. Живёт на суше. У него есть хвост и мощные челюсти.	P08-SP0906
+D/species_intro	A very large woolly mammal person with two tusks.	Очень крупный шерстистый человек-зверь. Два бивня.	P08-SP0908
+D/species_intro	A very small bipedal herbivorous dinosaur with a thick domed head.	Очень маленький двуногий травоядный динозавр с толстым куполообразным черепом.	P08-SP0913
+D/species_intro	A very small flying reptile with a long narrow mouth.	Очень малая летающая рептилия. Пасть длинна и узка.	P08-SP0917
+D/species_intro	A very small flying reptile with long wings and a ferocious jaw.	Очень маленькая летающая рептилия с длинными крыльями и грозной челюстью.	P08-SP0918
+D/species_intro	A very small mammal with short legs and a long tail. It hunts small animals to eat.	Очень маленькое млекопитающее с короткими лапами и длинным хвостом. Охотится на мелких животных.	P08-SP0920
+D/species_intro	An arthropod person with the pronounced head shape of an aegirocassis.	Членистоногий гуманоид. Голова у него такой же приметной формы, как у эгирокассиса.	P08-SP0929
+D/species_intro	An evil humanoid with a long tail, black spiky fur and a twitching nose. It lives far underground.	Злой гуманоид с длинным хвостом. Чёрная шерсть дыбом, нос подёргивается. Живёт глубоко под землёй.	P08-SP0931
+D/species_intro	An insect many times the size of its peers. It is known for its deafening buzz.	Это насекомое во много раз крупнее своих сородичей. Известно оглушительным жужжанием.	P08-SP0933
+D/species_intro	An insidious form of vermin. It lives only to steal food from others.	Коварный вредитель. Живёт лишь для того, чтобы воровать чужую еду.	P08-SP0934
+D/species_intro	An invertebrate found off the coast. It has a sting which can be severe.	Беспозвоночное прибрежных вод. Может сильно ужалить.	P08-SP0935
+D/species_intro	Living gabbro in the shape of a man. These strange creatures are found deep underground.	Живое габбро в облике человека. Эти странные существа водятся глубоко под землёй.	P08-SP0940
+D/species_intro	The most intelligent of birds. It can be found in the rainforest.	Умнейшая из птиц. Живёт во влажных лесах тропиков.	P08-SP0943
+D/species_intro	These creatures are shaped like men covered with rough scales. They have the head and tail of a lizard and possess a dark and evil intelligence. They are found deep under the earth.	Похожи на людей в грубой чешуе. Голова и хвост как у ящерицы. Наделены мрачным и злобным разумом. Водятся глубоко под землёй.	P08-SP0944
+D/species_intro	These evil creatures resemble walking frogs with arms and the intelligence to use them. They live in the waters far under the earth.	Эти злые существа похожи на ходячих лягушек с руками. Они достаточно умны, чтобы ими пользоваться. Живут в водах глубоко под землёй.	P08-SP0945
+D/species_brief	Пёстрая ящерица. Всю жизнь охотится на насекомых, ловя их длинным языком. Медленно ползает по деревьям и оглядывается по сторонам. Глаза у неё движутся независимо друг от друга.	Пёстрая ящерица. Всю жизнь ловит насекомых длинным языком. Медленно ползает по деревьям. Глаза движутся независимо друг от друга.	P08-brief-SP0004
+D/species_brief	Когда-то этот исполин был драконом. Он приспособился к подземью, исказившему его облик. Крылья безвольно повисли. Пасть полна невероятно длинных зубов. Большие глаза видят во тьме.	Исполин, некогда бывший драконом. Подземье изменило его облик. Крылья обвисли. Зубы очень длинные. Огромные глаза видят во тьме.	P08-brief-SP0065
+D/species_brief	Человекоподобное чудовище из глубин подземья. Ждёт жертву, притворяясь мёртвым, обычно у воды. Длинными руками утаскивает добычу в воду, чтобы утопить или задушить.	Подземное чудовище. Притворяется мёртвым, обычно у воды. Длинными руками утаскивает жертву в воду, чтобы утопить или задушить.	P08-brief-SP0232
+D/species_brief	Крупный четвероногий зверь из пещер. Грива обрамляет почти людское лицо. Передние лапы оканчиваются кистями. Разоряет кладовые пещерных застав.	Крупный четвероногий зверь из пещер. Вокруг лица — грива, на концах передних лап — кисти. Разоряет кладовые пещерных застав.	P08-brief-SP0392
+D/species_brief	Мелкое существо, живущее в магме. Семенит на коротких ножках и плавает с помощью острых крыльев. Магмой переваривает камни и плюётся горящими сгустками.	Живёт в магме. Семенит на коротких ножках, плавает с помощью острых крыльев. Магмой переваривает камни и плюётся горящими сгустками.	P08-brief-SP0721
+D/species_brief	Маленькое подземное чудовище. Ползает по стенам пещер на четырёх когтистых руках. Его единственный большой глаз может излучать свет. Каменная кожа сливается со скалой. Рта у него нет. Говорят, оно питается одним лишь злом.	Одноглазое чудовище с каменной кожей. Ползает по стенам пещер на четырёх когтистых руках. Глаз может светиться. Говорят, оно питается лишь злом.	P08-brief-SP0736
+D/skill	Вскрытие рыбы	Разделка рыбы	P09-DISSECT_FISH-1
+D/skill	вскрытие рыбы	Разделка рыбы	P09-DISSECT_FISH-2
+D/skill	Препаратор рыбы	Разделка рыбы	P09-DISSECT_FISH-3
+D/skill	препаратор рыбы	Разделка рыбы	P09-DISSECT_FISH-4
+D/skill	Вскрытие животных	Вскрытие мелких животных	P09-DISSECT_VERMIN-5
+D/skill	вскрытие животных	Вскрытие мелких животных	P09-DISSECT_VERMIN-6
+D/skill	Препаратор животных	Вскрытие мелких животных	P09-DISSECT_VERMIN-7
+D/skill	препаратор животных	Вскрытие мелких животных	P09-DISSECT_VERMIN-8
+D/skill	Ловчее дело	Ловля в силки	P09-TRAPPING-9
+D/skill	ловчее дело	Ловля в силки	P09-TRAPPING-10
+D/skill	Дубильщик	Дубление кожи	P09-TANNER-11
+D/skill	дубильщик	Дубление кожи	P09-TANNER-12
+D/skill	Булавоносец	Булавы	P09-MACE-13
+D/skill	булавоносец	Булавы	P09-MACE-14
+D/skill	Зашиватель ран	Наложение швов	P09-SUTURE-15
+D/skill	зашиватель ран	Наложение швов	P09-SUTURE-16
+D/skill	Ведение учёта	Счетоводство	P09-RECORD_KEEPING-17
+D/skill	ведение учёта	Счетоводство	P09-RECORD_KEEPING-18
+D/skill	Счетовод	Счетоводство	P09-RECORD_KEEPING-19
+D/skill	счетовод	Счетоводство	P09-RECORD_KEEPING-20
+D/skill	Отжим	Отжим на прессе	P09-PRESSING-21
+D/skill	отжим	Отжим на прессе	P09-PRESSING-22
+D/skill	Animal training	Дрессировка	P09-ANIMALTRAIN-23
+D/skill	Bone doctor	Вправление костей	P09-SET_BONE-24
+D/skill	Cheesemaker	Сыроварение	P09-CHEESEMAKING-25
+D/skill	Cheesemaking	Сыроварение	P09-CHEESEMAKING-26
+D/skill	Clothesmaking	Портняжное дело	P09-CLOTHESMAKING-27
+D/skill	Leatherworking	Работа с кожей	P09-LEATHERWORK-28
+D/skill	Metalcrafter	Художественная ковка	P09-METALCRAFT-29
+D/skill	Metalcrafting	Художественная ковка	P09-METALCRAFT-30
+D/skill	Planter	Земледелие	P09-PLANT-31
+D/skill	Stone Carver	Резьба по камню	P09-CARVE_STONE-32
+D/skill	Stone Carving	Резьба по камню	P09-CARVE_STONE-33
+D/skill	Stonecrafter	Поделки из камня	P09-STONECRAFT-34
+D/skill	Stonecrafting	Поделки из камня	P09-STONECRAFT-35
+D/skill	Stonecutting	Тёска камня	P09-CUT_STONE-36
+D/skill	Woodcrafter	Резьба по дереву	P09-WOODCRAFT-37
+D/skill	Woodcrafting	Резьба по дереву	P09-WOODCRAFT-38
+D/skill	Woodcutter	Рубка леса	P09-WOODCUTTING-39
+D/skill	Woodcutting	Рубка леса	P09-WOODCUTTING-40
+D/skill	metalcrafter	Художественная ковка	P09-METALCRAFT-41
+D/skill	stonecrafter	Поделки из камня	P09-STONECRAFT-42
+D/skill	Металлург	Ковка мебели	P09-FORGE_FURNITURE-43
+D/skill	металлург	Ковка мебели	P09-FORGE_FURNITURE-44
+D/skill	Blacksmith	Ковка мебели	P09-FORGE_FURNITURE-45
+D/needlack	after being unable to practice a craft	Нет возможности заниматься ремеслом	P10-P15363
+D/needplus	after staying occupied	После того как удалось занять себя делом,	P10-P15383
+D/needplus	after acquiring something	После приобретения новой вещи	P10-P15401
+D/mind	absolutely no feel for music at all	начисто {лишён|лишена|лишено} музыкального чутья	P10-P34870
+D/mind	an astounding feel for the position of {pos} own body	с поразительной точностью ощущает положение своего тела	P10-P34874
+D/mind	a very good sense of the position of {pos} own body	очень хорошо ощущает положение своего тела	P10-P34876
+D/mind	a good kinesthetic sense	хорошо чувствует движения своего тела	P10-P34877
+D/mind	an ability to read emotions fairly well	довольно хорошо распознаёт чужие эмоции	P10-P34884
+D/mind	a great feel for social relationships	отлично разбирается в отношениях между людьми	P10-P34890
+D/mind	a good feel for social relationships	хорошо разбирается в отношениях между людьми	P10-P34892
+D/mind	a poor ability to manage or understand social relationships	с трудом понимает отношения между людьми и выстраивает их	P10-P34895
+D/dream	dreams of bringing lasting peace to the world	мечтает установить прочный мир на всей земле	P10-P35136
+D/conflict	{p} dislikes the adoration of fighting as an art to be refined	{ему|ей|ему} не по душе преклонение перед боем как искусством, которое надо совершенствовать	P10-P35460
+D/conflict	{p} is conflicted by this part of {pos} nature since {p} values harmony as an intellectual concept	эта черта {его|её|его} смущает, ведь {p} ценит саму идею согласия	P10-P35463
+D/conflict	{p} is troubled by {pos} own nature as {p} prefers discord and debate at a more abstract level	эта черта {его|её|его} беспокоит, ведь в теории {p} предпочитает споры и раздоры	P10-P35465
+D/conflict	{p} is conflicted by this since {p} sees these tendencies as an impediment to the quest for power	{его|её|его} это тяготит, ведь такие склонности кажутся {ему|ей|ему} помехой на пути к власти	P10-P35472
+D/conflict	{p} is conflicted by this as {p} dislikes this sort of concealment in the abstract	{его|её|его} это смущает, ведь в теории {p} не одобряет такой скрытности	P10-P35475
+D/conflict	{p} values the concept of loyalty and is troubled by {pos} natural tendencies	{p} ценит верность, и собственные склонности {его|её|его} тревожат	P10-P35480
+D/conflict	{p} still views loyalty in a dim light, at least in the abstract	к самой идее верности {p} по-прежнему относится неодобрительно	P10-P35481
+D/conflict	{p} is conflicted by this because {p} considers tranquility preferable to tumult, conceptually	{его|её|его} это смущает, ведь в теории {p} предпочитает покой суете	P10-P35484
+D/conflict	{p} is torn by this since {p} sees the whole pursuit of art as a waste	это вызывает у {p:gen_n} противоречивые чувства, ведь {p} считает занятия искусством пустой тратой времени	P10-P35487
+D/shift	less love-prone	менее влюбчив{|а|о}, чем обычно	P10-P35491
+D/shift	more hate-prone	больше склон{ен|на|но} к ненависти	P10-P35492
+D/shift	less hate-prone	меньше склон{ен|на|но} к ненависти	P10-P35493
+D/shift	less envy-prone	менее завистлив{|а|о}, чем обычно	P10-P35495
+D/shift	less prone to cheerfulness	менее жизнерадост{ен|на|но}, чем обычно	P10-P35497
+D/shift	more depression-prone	больше склон{ен|на|но} к унынию	P10-P35498
+D/shift	less depression-prone	меньше склон{ен|на|но} к унынию	P10-P35499
+D/shift	less anger-prone	менее вспыльчив{|а|о}, чем обычно	P10-P35501
+D/shift	less anxiety-prone	менее тревож{ен|на|но}, чем обычно	P10-P35503
+D/shift	less lust-prone	менее похотлив{|а|о}, чем обычно	P10-P35505
+D/shift	less vulnerable	менее уязвим{|а|о}, чем обычно	P10-P35507
+D/shift	less greedy	менее жад{ен|на|но}, чем обычно	P10-P35509
+D/shift	less violent	менее агрессив{ен|на|но}, чем обычно	P10-P35513
+D/shift	less stubborn	менее упрям{|а|о}, чем обычно	P10-P35515
+D/shift	less confident	менее уверен{|а|о}, чем обычно	P10-P35529
+D/shift	less vain	менее тщеслав{ен|на|но}, чем обычно	P10-P35531
+D/shift	less ambitious	менее честолюбив{|а|о}, чем обычно	P10-P35533
+D/shift	less grateful	менее благодар{ен|на|но}, чем обычно	P10-P35535
+D/shift	more extravagant	больше склон{ен|на|но} к роскоши, чем обычно	P10-P35536
+D/shift	more austere	ведёт более скромный образ жизни, чем обычно	P10-P35537
+D/shift	more humorless	реже проявляет чувство юмора, чем обычно	P10-P35539
+D/shift	less vengeful	менее мстител{ен|ьна|ьно}, чем обычно	P10-P35541
+D/shift	more despairing	сильнее поддаётся отчаянию, чем обычно	P10-P35549
+D/shift	less curious	менее любопыт{ен|на|но}, чем обычно	P10-P35551
+D/shift	less attentive	менее внимател{ен|ьна|ьно}, чем обычно	P10-P35557
+D/shift	less open-minded	менее восприимчив{|а|о} к новому, чем обычно	P10-P35558
+D/shift	less tolerant	менее терпим{|а|о}, чем обычно	P10-P35561
+D/shift	less obsessive	менее одержим{|а|о}, чем обычно	P10-P35563
+D/shift	less sensitive	менее чувствител{ен|ьна|ьно}, чем обычно	P10-P35565
+D/shift	less altruistic	менее бескорыст{ен|на|но}, чем обычно	P10-P35567
+D/shift	less dutiful	менее исполнител{ен|ьна|ьно}, чем обычно	P10-P35569
+D/shift	more of a loner	чаще стремится к уединению, чем обычно	P10-P35577
+D/shift	less assertive	менее напорист{|а|о}, чем обычно	P10-P35579
+D/shift	more of a thrill seeker	чаще ищет острых ощущений, чем обычно	P10-P35582
+D/shift	less of a thrill seeker	реже ищет острых ощущений, чем обычно	P10-P35583
+D/shift	more inclined to the abstract	больше склон{ен|на|но} к отвлечённым рассуждениям	P10-P35586
+D/shift	more inclined to the practical	больше склон{ен|на|но} к практическим делам	P10-P35587
+D/shift	more inclined to create	больше склон{ен|на|но} к творчеству	P10-P35588
+D/shift	less inclined to create	меньше склон{ен|на|но} к творчеству	P10-P35589
+D/needcause	after communing with {X}	после общения с божеством «{X}»	P10-P35620
+D/needcause	after meditation	после медитации	P10-P35621
+D/needcause	after being unable to pray to {X}	без возможности помолиться божеству «{X}»	P10-P35622
+D/needcause	after being unable to pray	без возможности помолиться	P10-P35623
+D/needcause	after staying occupied	после того, как удалось занять себя делом	P10-P35624
+D/needcause	after admiring art	после созерцания произведений искусства	P10-P35626
+D/needcause	after being unable to admire art	без возможности любоваться искусством	P10-P35627
+D/needcause	after doing something creative	после занятий творчеством	P10-P35628
+D/needcause	after leading an unexciting life	при однообразной жизни	P10-P35631
+D/needcause	after learning something	после получения новых знаний	P10-P35632
+D/needcause	after being with family	после общения с семьёй	P10-P35634
+D/needcause	after being with friends	после общения с друзьями	P10-P35636
+D/needcause	after hearing eloquent speech	после выступления хорошего оратора	P10-P35638
+D/needcause	after being unable to hear eloquent speech	без возможности слушать хороших ораторов	P10-P35639
+D/needcause	after upholding tradition	после того, как удалось отдать дань традициям	P10-P35640
+D/needcause	after being away from traditions	в отрыве от традиций	P10-P35641
+D/needcause	after making merry	после веселья	P10-P35644
+D/needcause	after practicing a craft	после занятий ремеслом	P10-P35646
+D/needcause	after being unable to practice a craft	без возможности заниматься ремеслом	P10-P35647
+D/needcause	after practicing a martial art	после боевой тренировки	P10-P35648
+D/needcause	after practicing a skill	после практики в своём деле	P10-P35650
+D/needcause	after being unable to practice a skill	без возможности упражняться в своём деле	P10-P35651
+D/needcause	after taking it easy	после отдыха	P10-P35652
+D/needcause	after making romance	после свидания	P10-P35654
+D/needcause	after being unable to make romance	без романтических отношений	P10-P35655
+D/needcause	after seeing animals	после встречи с животными	P10-P35656
+D/needcause	after seeing a great beast	после встречи с могучим зверем	P10-P35658
+D/needcause	after being away from great beasts	вдали от могучих зверей	P10-P35659
+D/needcause	after acquiring something	после приобретения новой вещи	P10-P35660
+D/needcause	after causing trouble	после шалости	P10-P35666
+D/needcause	after being extravagant	после того, как удалось пожить в роскоши	P10-P35670
+D/needcause	after helping somebody	после того, как удалось кому-то помочь	P10-P35674
+D/needcause	after being unable to help anybody	без возможности помочь другим	P10-P35675
+D/needcause	after thinking abstractly	после размышлений об отвлечённых вещах	P10-P35676
+D/coin_action	making a submissive gesture before	жестом выражает покорность перед|жестом выражают покорность перед|5	P10-P21440
+D/coin_action	выражают покорность перед	жестом выражает покорность перед|жестом выражают покорность перед|5	P10-P21452
+D/coin_pose	making a submissive gesture	жестом выражает покорность|жестом выражают покорность	P10-P21479
+D/coin_pose	выражают покорность	жестом выражает покорность|жестом выражают покорность	P10-P21489
+D/chin	has a jutting very round	очень круглый и выступающий вперёд	P10-P13995
+D/body	incredibly tough	невероятно {крепок|крепка|крепко}	P10-P14000
+D/body	basically unbreakable	почти {несокрушим|несокрушима|несокрушимо}	P10-P14001
+D/body	possessed of amazing recuperative powers	обладает поразительной способностью оправляться от ран	P10-P14003
+D/body	unquestionably weak	поистине {слаб|слаба|слабо} физически	P10-P34766
+D/body	very weak	очень {слаб|слаба|слабо}	P10-P34767
+D/body	quite durable	весьма {крепок|крепка|крепко}	P10-P34775
+D/body	tough	{крепок|крепка|крепко}	P10-P34776
+D/body	quite quick to heal	весьма быстро оправляется от ран	P10-P34787
+D/body	stunningly susceptible to disease	отличается поразительной восприимчивостью к болезням	P10-P34796
+D/body	quite susceptible to disease	довольно легко заболевает	P10-P34798
+D/app	slightly low	{@B:низковатый|низковатая|низковатое|низковатые}	P10-P38580
+D/app	slightly sparse	{@B:редковатый|редковатая|редковатое|редковатые}	P10-P38730
+D/app_post	slightly large-irised	с крупноватой радужкой	P10-P38971
+D/app_post	slightly thin-irised	с узковатой радужкой	P10-P38973
+D/app_have	have slightly large irises	с крупноватой радужкой	P10-P38988
+D/app_have	have slightly thin irises	с узковатой радужкой	P10-P38991
+D/chin	has a massive very round	массивный и очень круглый	P10-P39021
+D/chin	has a deeply recessed, broad	широкий и сильно скошенный назад	P10-P39022
+D/chin	has a deeply recessed, broad square	широкий, квадратный и сильно скошенный назад	P10-P39023
+D/chin	has a deeply recessed, broad round	широкий, круглый и сильно скошенный назад	P10-P39024
+D/chin	has a deeply recessed, broad angular	широкий, угловатый и сильно скошенный назад	P10-P39025
+D/chin	has a deeply recessed, broad very round	широкий, очень круглый и сильно скошенный назад	P10-P39026
+D/chin	has a very broad very round	очень широкий и очень круглый	P10-P39031
+D/chin	has a narrow, jutting very round	узкий, очень круглый и выступающий вперёд	P10-P39036
+D/chin	has a deeply recessed, narrow	узкий и сильно скошенный назад	P10-P39037
+D/chin	has a deeply recessed, narrow square	узкий, квадратный и сильно скошенный назад	P10-P39038
+D/chin	has a deeply recessed, narrow round	узкий, круглый и сильно скошенный назад	P10-P39039
+D/chin	has a deeply recessed, narrow angular	узкий, угловатый и сильно скошенный назад	P10-P39040
+D/chin	has a deeply recessed, narrow very round	узкий, очень круглый и сильно скошенный назад	P10-P39041
+D/chin	has a very narrow very round	очень узкий и очень круглый	P10-P39046
+D/chin	has a broad, prominent very round	широкий, очень круглый и выдающийся вперёд	P10-P39051
+D/chin	has a broad, recessed very round	широкий, очень круглый и скошенный	P10-P39056
+D/chin	has a broad very round	широкий и очень круглый	P10-P39061
+D/chin	has a narrow, prominent very round	узкий, очень круглый и выдающийся вперёд	P10-P39066
+D/chin	has a narrow, recessed very round	узкий, очень круглый и скошенный	P10-P39071
+D/chin	has a narrow very round	узкий и очень круглый	P10-P39076
+D/chin	has a prominent very round	очень круглый и выдающийся вперёд	P10-P39081
+D/chin	has a recessed very round	очень круглый и скошенный	P10-P39086
+D/chin	has a deeply recessed	сильно скошенный назад	P10-P39087
+D/chin	has a deeply recessed square	квадратный и сильно скошенный назад	P10-P39088
+D/chin	has a deeply recessed round	круглый и сильно скошенный назад	P10-P39089
+D/chin	has a deeply recessed angular	угловатый и сильно скошенный назад	P10-P39090
+D/chin	has a deeply recessed very round	очень круглый и сильно скошенный назад	P10-P39091
+D/mact	talks to себя all of the time	постоянно разговаривает сам{|а|о} с собой	P10-P13984
+D/mact	talks to себя	разговаривает сам{|а|о} с собой	P10-P13985
+D/mact	often starts talking to себя	часто начинает разговаривать сам{|а|о} с собой	P10-P13986
+D/mact	starts talking to себя	начинает разговаривать сам{|а|о} с собой	P10-P13987
+D/mstate	 is he excited	{взволнован|взволнована|взволновано}	P10-P14459
+D/mstate	 is she excited	{взволнован|взволнована|взволновано}	P10-P14460
+D/mstate	 is it excited	{взволнован|взволнована|взволновано}	P10-P14461
+D/mstate	 is he surprised	{удивлён|удивлена|удивлено}	P10-P14462
+D/mstate	 is she surprised	{удивлён|удивлена|удивлено}	P10-P14463
+D/mstate	 is it surprised	{удивлён|удивлена|удивлено}	P10-P14464
+T	When {p} is excited during conversations, {p} often can't help interrupting others.	Когда {p} {увлечён|увлечена|увлечено} разговором, {p} не может удержаться, чтобы не перебивать других.	P10-P35782
+D/mstate	 is excited	{взволнован|взволнована|взволновано}	P10-P35810
+D/mstate	's excited	{взволнован|взволнована|взволновано}	P10-P35811
+D/mstate	 is surprised	{удивлён|удивлена|удивлено}	P10-P35813
+D/mstate	's surprised	{удивлён|удивлена|удивлено}	P10-P35814
+D/mstate	's been surprised	{удивился|удивилась|удивилось}	P10-P35815
+D/mact	talks to {refl} all of the time	постоянно разговаривает сам{|а|о} с собой	P10-P35888
+D/mact	talks to {refl}	разговаривает сам{|а|о} с собой	P10-P35889
+D/mact	often starts talking to {refl}	часто начинает разговаривать сам{|а|о} с собой	P10-P35890
+D/mact	starts talking to {refl}	начинает разговаривать сам{|а|о} с собой	P10-P35891
+D/mact	tends to be very focused during conversations	обычно очень сосредоточен{|а|о} в разговоре	P10-P35902
+D/mact	has a very distinct laugh for when {p}'s excited	особенно смеётся, когда {взволнован|взволнована|взволновано}	P10-P35953
+D/mact	has a tendency to chew on {pos} {B}	склон{ен|на|но} жевать {B:acc}	P10-P35981
+D/buildru	гигантский с невероятными мышцами	гигантских размеров, с невероятно развитой мускулатурой	P11-P14005
+D/buildru	долговязый, с сильными мышцами и небольшим количеством жира	{долговязый|долговязая|долговязое}, с мощной мускулатурой и небольшой жировой прослойкой	P11-P14010
+D/buildru	большой, но тощий	{крупный|крупная|крупное}, но {худой|худая|худое}	P11-P14013
+D/buildru	имеет большое тело, но невероятно тощий	{крупный|крупная|крупное}, но невероятно {худой|худая|худое}	P11-P14015
+D/buildru	имеет большое и жирное тело	{крупный|крупная|крупное} и очень {толстый|толстая|толстое}	P11-P14017
+D/buildru	имеет большое тело, покрытое горами жира	крупного телосложения, а обилие жира делает {его|её|его} ещё крупнее	P11-P14018
+D/buildru	большой со слабо заметными мышцами	{крупный|крупная|крупное}, но со слабо выраженной мускулатурой	P11-P14019
+D/buildru	с большим телом, но и довольно слабый	{крупный|крупная|крупное}, но довольно {слабый|слабая|слабое}	P11-P14020
+D/buildru	имеет крупные мышцы на большом теле	крупного телосложения, с массивными мышцами	P11-P14024
+D/buildru	слабый и тощий, но имеет довольно большое тело	{слабый|слабая|слабое} и {худой|худая|худое}, но довольно {крупный|крупная|крупное}	P11-P14025
+D/buildru	невысокий и коренастый, покрыт слоями мышц и жира	{невысокий|невысокая|невысокое} и {коренастый|коренастая|коренастое}, с мощной мускулатурой и толстым слоем жира	P11-P14026
+D/buildru	имеет высокое, тонкое тело с малым количеством жира	высокого роста и худощавого сложения, с небольшим слоем жира	P11-P14028
+D/buildru	высокий и имеет худое сложение с очень малым количеством жира	высокого роста и худощавого сложения, с очень тонким слоем жира	P11-P14029
+D/buildru	имеет высокое, узкое и просто невероятно тощее тело	высокого роста, с узким и невероятно худым телом	P11-P14030
+D/buildru	высокий и тонкий, покрытый слоем жира	{высокий|высокая|высокое} и {худощавый|худощавая|худощавое}, с небольшой жировой прослойкой	P11-P14031
+D/buildru	высокий и имеет худое сложение, но при этом умудряется быть очень толстым	высокого роста и тонкого сложения, но при этом умудряется быть очень {толстым|толстой|толстым}	P11-P14032
+D/buildru	покрыт невероятным слоем жира, скрывающим его некогда высокое и худое тело	прежде {был|была|было} {высоким|высокой|высоким} и {худым|худой|худым}, а теперь чрезвычайно {тучен|тучна|тучно}	P11-P14033
+D/buildru	высокий и тонкий с невероятными мышцами	высокого роста и худощавого сложения, с невероятно развитой мускулатурой	P11-P14039
+D/buildru	высокий, тонкий и слабый с небольшим слоем жира	{высокий|высокая|высокое}, {худой|худая|худое} и {слабый|слабая|слабое}, почти без жира	P11-P14040
+D/buildru	слабый и тощий, но очень крупный	{слабый|слабая|слабое} и {худой|худая|худое}, но {крупный|крупная|крупное}	P11-P14042
+D/buildru	очень большой, покрыт большими складками жира и впечатляющими мышцами	очень {крупный|крупная|крупное}, с большими складками жира и внушительной мускулатурой	P11-P14045
+D/buildru	имеет крупное телосложение, но очень худой	{огромный|огромная|огромное}, но очень {тощий|тощая|тощее}	P11-P14048
+D/buildru	несёт невыразимое количество жира на гигантском теле	гигантских размеров, с невероятно толстым слоем жира	P11-P14052
+D/buildru	не очень мускулистый, но с гигантским телосложением	не очень {мускулистый|мускулистая|мускулистое}, но гигантских размеров	P11-P14053
+D/buildru	очень мускулистый и вообще просто гигантский	поистине гигантских размеров, с очень развитой мускулатурой	P11-P14057
+D/buildru	имеет большое тело, но очень тонкий и хрупкий	{крупный|крупная|крупное}, но очень {худой|худая|худое} и {хилый|хилая|хилое}	P11-P14058
+D/buildru	очень крупно сложен, но невероятно тощ	очень крупного телосложения, но невероятно {худой|худая|худое}	P11-P14064
+D/buildru	имеет очень крупное тело с небольшим количеством жира	очень крупного телосложения, с изрядным слоем жира	P11-P14066
+D/buildru	очень большой с сильными мышцами	очень {крупный|крупная|крупное}, с мощной мускулатурой	P11-P14071
+D/buildru	очень большой и мускулистый	очень {крупный|крупная|крупное} и очень {мускулистый|мускулистая|мускулистое}	P11-P14072
+D/buildru	коренастый и с очень небольшим количеством жира	очень {коренастый|коренастая|коренастое}, с очень тонким слоем жира	P11-P14074
+D/buildru	имеет плохо обозначенные мышцы на коренастом теле	{коренастый|коренастая|коренастое}, со слабо выраженной мускулатурой	P11-P14080
+D/buildru	в целом коренастый, но слабый и с малым количеством жира	очень {коренастый|коренастая|коренастое}, но {слабый|слабая|слабое}, с тонким слоем жира	P11-P14085
+D/buildru	очень коренастый, с огромными складками жира, покрывающими гигантские мышцы	очень {коренастый|коренастая|коренастое}, с гигантскими мышцами и огромными жировыми отложениями	P11-P14088
+D/buildru	имеет коренастое тело, покрытое большим количеством сала, делающим его ещё более широким	широкого сложения, а толстый слой жира делает {его|её|его} ещё шире	P11-P14093
+D/buildru	обладает невероятными мышцами, покрывающими коренастое тело	{коренастый|коренастая|коренастое}, с невероятно развитой мускулатурой	P11-P14099
+D/buildru	коренастый, с впечатляющими мускулами и непомерным бременем жира	{коренастый|коренастая|коренастое}, с внушительной мускулатурой и толстым слоем жира	P11-P14103
+D/buildru	невысокий и коренастый, но довольно тощий	{невысокий|невысокая|невысокое} и {коренастый|коренастая|коренастое}, но {худощавый|худощавая|худощавое}	P11-P14107
+D/buildru	невысокий, коренастый и с очень небольшим количеством жира	{невысокий|невысокая|невысокое} и {коренастый|коренастая|коренастое}, с очень тонким слоем жира	P11-P14108
+D/buildru	невысокий, коренастый и почти без жира	{невысокий|невысокая|невысокое} и {коренастый|коренастая|коренастое}, почти без жира	P11-P14109
+D/buildru	невысокий и коренастый, с плохо обозначенными мышцами	{невысокий|невысокая|невысокое} и {коренастый|коренастая|коренастое}, со слабо выраженной мускулатурой	P11-P14113
+D/buildru	невысокий и коренастый, с небольшим количеством мышц	{невысокий|невысокая|невысокое} и {коренастый|коренастая|коренастое}, со слабо развитой мускулатурой	P11-P14114
+D/buildru	невысокий и очень хилый, но коренастый	{невысокий|невысокая|невысокое} и {коренастый|коренастая|коренастое}, но очень {хилый|хилая|хилое}	P11-P14115
+D/buildru	невысокий и коренастый, хотя и с некоторыми следами мышц или жира	{невысокий|невысокая|невысокое} и {коренастый|коренастая|коренастое}, хотя ни мышц, ни жира почти не видно	P11-P14120
+D/buildru	невероятно коренастый и почти совсем без жира	невероятно {коренастый|коренастая|коренастое}, почти без жира	P11-P14124
+D/buildru	мускулист и чрезвычайно коренаст	{мускулист|мускулиста|мускулисто} и чрезвычайно {коренаст|коренаста|коренасто}	P11-P14131
+D/buildru	имеет огромные мышцы и невероятно коренаст	невероятно {коренастый|коренастая|коренастое}, с крупными мышцами	P11-P14132
+D/buildru	невероятно коренастый, но довольно слабый и с малым количеством жира	невероятно {коренастый|коренастая|коренастое}, но довольно {слабый|слабая|слабое}, с тонким слоем жира	P11-P14134
+D/buildru	чрезвычайно коренастый, с некоторыми следами мышц или жира	чрезвычайно {коренастый|коренастая|коренастое}, хотя ни мышц, ни жира почти не видно	P11-P14135
+D/buildru	невероятно коренастый с небольшим количеством мышц и жира	невероятно {коренастый|коренастая|коренастое}, с умеренно развитой мускулатурой и небольшим слоем жира	P11-P14136
+D/buildru	массивный и коренастый, очень мускулистый, со свисающими складками сала	{массивный|массивная|массивное} и {коренастый|коренастая|коренастое}, с мощной мускулатурой и толстыми свисающими складками жира	P11-P14137
+D/buildru	имел бы худое телосложение, но заплыл огромным слоем жира	{был|была|было} бы очень {худым|худой|худым}, если бы не огромные жировые отложения	P11-P14138
+D/buildru	довольно тощий и имеет худое телосложение	довольно {щуплый|щуплая|щуплое} и очень {худой|худая|худое}	P11-P14139
+D/buildru	очень слабый и очень худого телосложения	очень {худой|худая|худое} и {слабый|слабая|слабое}	P11-P14141
+D/buildru	мускулистый и имеет худое телосложение	{мускулистый|мускулистая|мускулистое} и очень {худой|худая|худое}	P11-P14142
+D/buildru	очень мускулистый и тонкий	очень {мускулистый|мускулистая|мускулистое} и {худой|худая|худое}	P11-P14143
+D/buildru	невероятно мускулистый и очень тонкий	невероятно {мускулистый|мускулистая|мускулистое} и очень {худой|худая|худое}	P11-P14144
+D/buildru	слабый и имеет очень тонкое тело с очень небольшим количеством жира	{слабый|слабая|слабое} и очень {худой|худая|худое}, с очень тонким слоем жира	P11-P14145
+D/buildru	был бы очень тонким, но покрыт мышцами и жиром	{был|была|было} бы очень {худым|худой|худым}, но {предпочёл|предпочла|предпочло} нарастить немного мышц и жира	P11-P14147
+D/buildru	имеет очень тонкое сложение, но покрыт невероятными мышцами и жиром	очень худощавого сложения, скрытого под огромной массой мышц и жира	P11-P14148
+D/buildru	невероятно тонкий	невероятно худощавого телосложения	P11-P14149
+D/buildru	имеет невероятно тонкое тело с малым количеством жира	невероятно худощавого телосложения, с небольшим запасом жира	P11-P14150
+D/buildru	имеет чрезвычайно тонкое тело, покрытое очень малым количеством жира	чрезвычайно худощавого телосложения, с очень тонкой жировой прослойкой	P11-P14151
+D/buildru	имеет чрезвычайно тонкое тело, почти совсем без жира	чрезвычайно худощавого телосложения, почти без жира	P11-P14152
+D/buildru	невероятно худого сложения, но покрыт некоторым количеством жира	невероятно тонкого сложения, но у {него|неё|него} есть небольшая жировая прослойка	P11-P14153
+D/buildru	тонкий и худой	{тощий|тощая|тощее}, тонкого сложения	P11-P14154
+D/buildru	тонкий и слабый	{худощавый|худощавая|худощавое} и {слабый|слабая|слабое}	P11-P14155
+D/buildru	тонкий и очень мускулистый	{худощавый|худощавая|худощавое} и очень {мускулистый|мускулистая|мускулистое}	P11-P14158
+D/buildru	тонкий, но с невероятными мышцами	{худощавый|худощавая|худощавое}, но с невероятно развитыми мышцами	P11-P14159
+D/buildru	тонкий, тощий и слабый	тонкого сложения, {тощий|тощая|тощее} и {слабый|слабая|слабое}	P11-P14160
+D/buildru	имеет довольно тонкое сложение с некоторым количеством мышц и жира	в целом тонкого сложения, с умеренно развитыми мышцами и небольшим запасом жира	P11-P14162
+D/buildru	имеет худое телосложение, но очень мускулист и жирен	тонкого сложения, но у {него|неё|него} мощные мышцы и толстые слои жира	P11-P14163
+D/buildru	имеет худое телосложение	очень худощавого телосложения	P11-P14164
+D/buildru	имеет очень тонкое тело с небольшим количеством жира	очень худощавого телосложения, с небольшим запасом жира	P11-P14165
+D/buildru	очень худого сложения с очень небольшим количеством жира	очень худощавого телосложения, с едва заметной жировой прослойкой	P11-P14166
+D/buildru	имеет очень тонкое тело почти совсем без жира	очень худощавого телосложения, почти без жира	P11-P14167
+D/buildru	имеет очень худое телосложение с небольшим количеством жира	очень тонкого сложения, с небольшой жировой прослойкой	P11-P14168
+D/buildru	под большим количеством жира имеет худое телосложение	очень тонкого сложения, но у {него|неё|него} толстый слой жира	P11-P14169
+D/buildru	имеет длинное тонкое тело с некоторым количеством жира	имеет длинное тонкое тело с небольшой жировой прослойкой	P11-P14170
+D/buildru	имеет длинное тонкое тело с большим количеством жира	имеет длинное тонкое тело с толстым слоем жира	P11-P14171
+D/buildru	высокий и худого сложения, но покрыт складками сала	имеет длинное тонкое тело, скрытое под многочисленными складками жира	P11-P14172
+D/buildru	длинный и тонкий с сильными мышцами	{длинный|длинная|длинное} и {тонкий|тонкая|тонкое}, с мощной мускулатурой	P11-P14177
+D/buildru	высокий и худого сложения, но перетянут невероятными мышцами	{длиннотелый|длиннотелая|длиннотелое}, тонкого сложения, но с невероятно развитыми мышцами	P11-P14178
+D/buildru	обладает высоким, узким и довольно слабым телом почти без жира	{слабоватый|слабоватая|слабоватое}, с длинным тонким телом и небольшим запасом жира	P11-P14179
+D/buildru	обладает высоким, узким, хилым телом почти без жира	{хилый|хилая|хилое}, с длинным тонким телом и едва заметной жировой прослойкой	P11-P14180
+D/buildru	имеет длинное тонкое тело, расширенное мышцами и жиром	имеет длинное тонкое тело, которому мышцы и жир придают объём	P11-P14181
+D/buildru	имеет длинное тело, которое могло бы быть стройным, если бы не было покрыто слоями сала и гигантскими мышцами	{длиннотелый|длиннотелая|длиннотелое} и {мог|могла|могло} бы быть {стройным|стройной|стройным}, если бы не огромные пласты жира поверх столь же огромных мышц	P11-P14182
+D/buildru	имеет коренастое тело с малым количеством жира	имеет широкое тело с небольшим запасом жира	P11-P14184
+D/buildru	имеет коренастое тело с очень малым количеством жира	имеет широкое тело с едва заметной жировой прослойкой	P11-P14185
+D/buildru	чрезвычайно худого сложения, но покрыт большим количеством жира	чрезвычайно тонкого сложения, но у {него|неё|него} толстый слой жира	P11-P14186
+D/buildru	чрезвычайно худого сложения под своим массивным слоем сала	чрезвычайно тонкого сложения, но за громадными пластами жира этого не видно	P11-P14187
+D/buildru	чрезвычайно тонкий с плохо обозначенными мышцами	чрезвычайно {худощавый|худощавая|худощавое}, со слабо выраженными мышцами	P11-P14188
+D/buildru	очень слабый и чрезвычайно тонкий	очень {слабый|слабая|слабое} и чрезвычайно {худощавый|худощавая|худощавое}	P11-P14189
+D/buildru	мускулистый и чрезвычайно тонкий	{мускулистый|мускулистая|мускулистое} и чрезвычайно {худощавый|худощавая|худощавое}	P11-P14191
+D/buildru	очень мускулистый и невероятно тонкий	очень {мускулистый|мускулистая|мускулистое} и невероятно {худощавый|худощавая|худощавое}	P11-P14192
+D/buildru	имеет чрезвычайно тонкое тело, покрытое огромными мускулами	чрезвычайно тонкого сложения, с огромными мышцами	P11-P14193
+D/buildru	слабый, с малым количеством жира и просто невероятно тощий	{слабый|слабая|слабое} и невероятно {худощавый|худощавая|худощавое}, с небольшим запасом жира	P11-P14194
+D/buildru	чрезвычайно худого сложения, но с заметными мышцами под слоем жира	чрезвычайно тонкого сложения, но всё же {сумел|сумела|сумело} набрать немного мышечной массы и жира	P11-P14196
+D/buildru	мог бы быть невероятно тонким, если бы не массивные складки жира и огромные мышцы	{мог|могла|могло} бы быть невероятно {худым|худой|худым}, если бы не массивные складки жира и огромные мышцы	P11-P14197
+D/buildru	длинный и тонкий	{длиннотелый|длиннотелая|длиннотелое} и {стройный|стройная|стройное}	P11-P14198
+D/buildru	высокий и худого сложения, с небольшим количеством жира	{длиннотелый|длиннотелая|длиннотелое}, тонкого сложения, с небольшим запасом жира	P11-P14199
+D/buildru	имеет длинное тонкое тело с очень малым количеством жира	имеет длинное тонкое тело с едва заметной жировой прослойкой	P11-P14200
+D/buildru	имеет длинное тонкое тело почти совсем без жира	имеет длинное тонкое тело почти без жира	P11-P14201
+D/buildru	высокий, тощий и хилый	{высокий|высокая|высокое}, {слабый|слабая|слабое} и {худой|худая|худое}	P11-P14205
+D/buildru	очень мускулистый, высокий и жирный	очень {мускулистый|мускулистая|мускулистое}, {высокий|высокая|высокое} и {тучный|тучная|тучное}	P11-P14208
+D/buildru	очень высокий с висячим фартуком сала	очень {высокий|высокая|высокое}, со свисающей на животе складкой жира	P11-P14215
+D/buildru	очень мускулистый и невероятно высокий	очень {мускулистый|мускулистая|мускулистое}, с невероятно длинным телом	P11-P14218
+D/buildru	невероятно высокий, но слабый и худой	невероятно {длинный|длинная|длинное}, но {слабый|слабая|слабое} и {худой|худая|худое}	P11-P14220
+D/buildru	хилый и очень тощий, но и чрезвычайно высокий	{хилый|хилая|хилое} и очень {тощий|тощая|тощее}, но тело у {него|неё|него} чрезвычайно длинное	P11-P14221
+D/buildru	чрезвычайно высокий, мускулистый и жирный	чрезвычайно {длинный|длинная|длинное}, а мышц и жира у {него|неё|него} поровну	P11-P14222
+D/buildru	невероятно высокий с впечатляющими мышцами и большими складками сала	невероятно {длинный|длинная|длинное}, с мощными мышцами и большими складками жира	P11-P14223
+D/buildru	высокий, покрытый огромными складками жира	{высокий|высокая|высокое}, с огромными свисающими складками жира	P11-P14230
+D/buildru	невероятно высокий и немного худой, с плохо обозначенными мышцами	невероятно {высокий|высокая|высокое} и немного {худой|худая|худое}, со слабо выраженными мышцами	P11-P14237
+D/buildru	невероятно высокий с сильными мышцами и слегка жирный	невероятно {высокий|высокая|высокое}, с мощными мышцами и небольшим запасом жира	P11-P14239
+D/buildru	невероятно высокий, покрыт массивными мускулами и свисающими складками сала	невероятно {высокий|высокая|высокое}, с массивными мышцами и свисающими складками жира	P11-P14240
+D/buildru	имеет тонкое тело с небольшим количеством жира	худощавого телосложения, с небольшим запасом жира	P11-P14242
+D/buildru	имеет тонкое тело с очень небольшим количеством жира	худощавого телосложения, с едва заметной жировой прослойкой	P11-P14243
+D/buildru	имеет тонкое тело почти совсем без жира	худощавого телосложения, почти без жира	P11-P14244
+D/buildru	худого сложения, с некоторым количеством жира	тонкого сложения, с небольшой жировой прослойкой	P11-P14245
+D/buildru	когда-то имел худое телосложение, но сейчас разжирел	прежде {был|была|было} худощавого телосложения, но теперь {разжирел|разжирела|разжирело}	P11-P14246
+D/buildru	когда-то имел худое телосложение, но сейчас заплыл огромным слоем жира	прежде {был|была|было} худощавого телосложения, но теперь у {него|неё|него} огромные пласты жира	P11-P14247
+D/buildru	очень высокий с большим количеством мышц и жирный	очень {высокий|высокая|высокое}, с развитой мускулатурой и толстым слоем жира	P11-P14254
+D/buildru	очень худой и в ещё большей степени - высокий	очень {худой|худая|худое}, но ещё больше выделяется своим высоким ростом	P11-P14258
+D/buildru	чрезвычайно низкий, слабый и тонкий	чрезвычайно {низкий|низкая|низкое}, {слабый|слабая|слабое} и {худощавый|худощавая|худощавое}	P11-P14264
+D/buildru	мускулистый, жирный и, в то же время, очень низкий	{мускулистый|мускулистая|мускулистое} и {толстый|толстая|толстое}, но при этом невероятно {низкий|низкая|низкое}	P11-P14265
+D/buildru	толстый и высокий	{толстый|толстая|толстое} и {длинный|длинная|длинное}	P11-P14267
+D/buildru	высокий и невероятно толстый	{длинный|длинная|длинное} и невероятно {толстый|толстая|толстое}	P11-P14268
+D/buildru	высокий и хилый	{длинный|длинная|длинное} и {хилый|хилая|хилое}	P11-P14270
+D/buildru	имеет невероятно мускулистое, длинное тело	невероятно {мускулистый|мускулистая|мускулистое}, с длинным телом	P11-P14273
+D/buildru	очень низкий, но покрыт большим количеством сала и с огромными мускулами	очень {низкий|низкая|низкое}, но с толстым слоем жира и огромными мышцами	P11-P14275
+D/buildru	невероятно низкий, но как будто упакован в огромное количество жира	невероятно {низкий|низкая|низкое}, но каким-то образом {накопил|накопила|накопило} огромное количество жира	P11-P14282
+D/buildru	чрезвычайно низкий с небольшим количеством мышц	чрезвычайно {низкий|низкая|низкое}, со слабо развитой мускулатурой	P11-P14283
+D/buildru	мускулистый и чрезвычайно незкорослый	{мускулистый|мускулистая|мускулистое} и чрезвычайно {низкорослый|низкорослая|низкорослое}	P11-P14286
+D/buildru	имеет невероятное количество мышц, особенно для такого небольшого роста	{нарастил|нарастила|нарастило} невероятную мышечную массу, особенно для столь малого роста	P11-P14288
+D/buildru	слабый, тощий и очень низкий	{слабый|слабая|слабое}, {тощий|тощая|тощее} и невероятно {низкий|низкая|низкое}	P11-P14289
+D/buildru	очень высокий и невероятно мускулистый	очень {длинный|длинная|длинное} и невероятно {мускулистый|мускулистая|мускулистое}	P11-P14290
+D/buildru	имеет очень длинное тело, хилый и худой	{хилый|хилая|хилое} и {худой|худая|худое}, с очень длинным телом	P11-P14292
+D/buildru	очень высокий, мускулистый и жирный	очень {длинный|длинная|длинное}, {мускулистый|мускулистая|мускулистое} и {толстый|толстая|толстое}	P11-P14293
+D/buildru	чрезвычайно мускулистый, жирный и очень высокий	очень {длинный|длинная|длинное} и чрезвычайно {мускулистый|мускулистая|мускулистое}, с толстым слоем жира	P11-P14294
+D/buildru	тощий и невероятно высокий	{худой|худая|худое} и невероятно {длинный|длинная|длинное}	P11-P14295
+D/buildru	очень тощий и чрезвычайно высокий	очень {худой|худая|худое} и чрезвычайно {длинный|длинная|длинное}	P11-P14296
+D/buildru	невероятно высокий и худой	невероятно {длинный|длинная|длинное} и {худой|худая|худое}	P11-P14297
+D/buildru	толстый и невероятно высокий	{толстый|толстая|толстое} и невероятно {длинный|длинная|длинное}	P11-P14298
+D/buildru	чрезвычайно высокий и очень толстый	чрезвычайно {длинный|длинная|длинное} и очень {толстый|толстая|толстое}	P11-P14299
+D/buildru	невероятно высокий, покрытый массивными слоями сала	невероятно {длинный|длинная|длинное}, с очень толстым слоем жира	P11-P14300
+D/buildru	довольно слабый и чрезвычайно высокий	довольно {слабый|слабая|слабое} и чрезвычайно {длинный|длинная|длинное}	P11-P14301
+D/buildru	слабый и чрезвычайно высокий	{слабый|слабая|слабое} и чрезвычайно {длинный|длинная|длинное}	P11-P14302
+D/buildru	очень хилый и невероятно высокий	очень {хилый|хилая|хилое} и невероятно {длинный|длинная|длинное}	P11-P14303
+D/buildru	мускулистый и чрезвычайно высокий	{мускулистый|мускулистая|мускулистое} и чрезвычайно {длинный|длинная|длинное}	P11-P14304
+D/buildru	высокий, тощий и слабый	{длинный|длинная|длинное}, {слабый|слабая|слабое} и {худой|худая|худое}	P11-P14305
+D/buildru	хилый, высокий и невероятно тощий	{хилый|хилая|хилое}, {длинный|длинная|длинное} и невероятно {худой|худая|худое}	P11-P14306
+D/buildru	длинный, мускулистый и жирный	{длинный|длинная|длинное}, {мускулистый|мускулистая|мускулистое} и {толстый|толстая|толстое}	P11-P14307
+D/buildru	чрезвычайно мускулистый, жирный и высокий	чрезвычайно {мускулистый|мускулистая|мускулистое}, {тучный|тучная|тучное} и {длинный|длинная|длинное}	P11-P14308
+D/buildru	имеет очень большое тело, страдает от болезненной тучности	имеет очень длинное тело и страдает от болезненной тучности	P11-P14309
+D/buildru	довольно слабый и очень высокий	довольно {слабый|слабая|слабое} и очень {длинный|длинная|длинное}	P11-P14310
+D/buildru	слабый и очень высокий	{слабый|слабая|слабое} и очень {длинный|длинная|длинное}	P11-P14311
+D/buildru	очень высокий и хилый	очень {длинный|длинная|длинное} и {хилый|хилая|хилое}	P11-P14312
+D/buildru	мускулистый, очень высокий	{мускулистый|мускулистая|мускулистое} и очень {длинный|длинная|длинное}	P11-P14313
+D/buildru	имеет невероятно короткое тело, но при этом умудряется быть очень толстым	при невероятно коротком теле умудряется быть очень {толстым|толстой|толстым}	P11-P14318
+D/buildru	невероятно низкий, покрытый массивными слоями сала	невероятно {низкий|низкая|низкое}, с огромными складками жира	P11-P14319
+D/buildru	имеет чрезвычайно низкое мускулистое тело	имеет чрезвычайно короткое и невероятно мускулистое тело	P11-P14324
+D/buildru	невероятно низкий, мускулистый и жирный	невероятно {низкий|низкая|низкое}, хотя {мускулистый|мускулистая|мускулистое} и {толстый|толстая|толстое}	P11-P14327
+D/buildru	такой низкий, насколько это вообще возможно, но с большими мускулами, покрытыми складками сала	на редкость {низкий|низкая|низкое}, но с мощными мышцами и складками жира	P11-P14328
+D/buildru	очень мускулистый, но невысокий	очень {мускулистый|мускулистая|мускулистое}, с коротким телом	P11-P14332
+D/buildru	невероятно мускулистый, хотя довольно низкий	невероятно {мускулистый|мускулистая|мускулистое}, хотя чуть ниже среднего роста	P11-P14333
+D/buildru	невысокий, но мускулистый и жирный	{короткий|короткая|короткое}, но {мускулистый|мускулистая|мускулистое} и {толстый|толстая|толстое}	P11-P14335
+D/buildru	короткий с большими мышцами и большим количеством сала	{короткий|короткая|короткое}, с мощными мышцами и толстым слоем жира	P11-P14336
+D/buildru	имеет очень короткое тело, подбитое складками жира	имеет очень короткое тело со складками жира	P11-P14337
+D/buildru	очень короткий с плохо выраженными мышцами	очень {короткий|короткая|короткое}, со слабо выраженной мускулатурой	P11-P14338
+D/buildru	очень короткий и слабый	очень {короткий|короткая|короткое} и довольно {слабый|слабая|слабое}	P11-P14339
+D/buildru	имеет очень короткое тело, покрытое большими мышцами	имеет очень короткое тело и мощные мышцы	P11-P14343
+D/buildru	низкий, но покрытый в равной мере гигантскими мышцами и слоем жира	невысокого роста, но с мощной мускулатурой и столь же внушительным слоем жира	P11-P14345
+D/buildru	толстый и низкий	{толстый|толстая|толстое} и очень {низкий|низкая|низкое}	P11-P14350
+D/buildru	покрыт невероятным количеством жира, особенно для такого маленького	необычайно {тучен|тучна|тучно} для такого малого роста	P11-P14352
+D/buildru	очень низкий с чётко выраженными мускулами	очень {низкий|низкая|низкое}, с чётко выраженными мышцами	P11-P14356
+D/buildru	имеет очень низкое тело, упакованное в огромные мышцы	имеет очень короткое тело и огромные мышцы	P11-P14358
+D/buildru	невысокий и жирный	{невысокий|невысокая|невысокое} и {тучный|тучная|тучное}	P11-P14364
+D/buildru	не высокий, но имеет невероятные мышцы	невысокого роста, но с необычайно развитой мускулатурой	P11-P14371
+D/buildru	короткий, очень слабый и невероятно тощий	{невысокий|невысокая|невысокое}, очень {слабый|слабая|слабое} и невероятно {худой|худая|худое}	P11-P14373
+D/buildru	не очень высокий, но это не уменьшает его мускулов и жира	не очень высокого роста, но это компенсируют мышцы и жир	P11-P14374
+D/buildru	очень маленький и жирный	очень {маленький|маленькая|маленькое} и {толстый|толстая|толстое}	P11-P14377
+D/buildru	очень маленький с плохо выраженными мышцами	очень {маленький|маленькая|маленькое}, со слабо выраженной мускулатурой	P11-P14379
+D/buildru	невероятно мускулистый для такого небольшого роста	невероятно {мускулистый|мускулистая|мускулистое} для своих небольших размеров	P11-P14383
+D/buildru	мускулистый и жирный, но очень некрупного телосложения	{мускулистый|мускулистая|мускулистое} и {толстый|толстая|толстое}, но совсем небольшого размера	P11-P14386
+D/buildru	очень маленький, но покрыт огромными слоями сала и мощными мышцами	очень {маленький|маленькая|маленькое}, но с огромными мышцами и толстым слоем жира	P11-P14387
+D/buildru	покрыт огромным количество жира для такого крошечного существа	при крошечных размерах отличается необычайной тучностью	P11-P14393
+D/buildru	крошечный со слабо обозначенными мышцами	{крошечный|крошечная|крошечное}, со слабо выраженной мускулатурой	P11-P14394
+D/buildru	крошечной и совсем слабый	{крошечный|крошечная|крошечное} и совсем {слабый|слабая|слабое}	P11-P14395
+D/buildru	имеет незначительной пучок мышц	— крошечный комок мышц	P11-P14398
+D/buildru	крошечной, тощий и слабый	{крошечный|крошечная|крошечное}, {худой|худая|худое} и {слабый|слабая|слабое}	P11-P14399
+D/buildru	мускулистый, жирный и очень-очень маленький	{мускулистый|мускулистая|мускулистое}, {толстый|толстая|толстое} и очень-очень {маленький|маленькая|маленькое}	P11-P14401
+D/buildru	очень мал	очень {мал|мала|мало}	P11-P14403
+D/buildru	очень маленький и тощий	очень {маленький|маленькая|маленькое} и {худой|худая|худое}	P11-P14405
+D/buildru	мускулистый и жирный	{мускулистый|мускулистая|мускулистое} и {толстый|толстая|толстое}	P11-P14419
+D/buildru	покрыт огромным количеством мышц и сала	обладает мощной мускулатурой и толстым слоем жира	P11-P14420
+D/buildru	невероятно тощий,  некрупного телосложения	невероятно {тощий|тощая|тощее}, некрупного телосложения	P11-P14422
+D/buildru	носит огромное количество жира на небольшом теле	при некрупном телосложении отличается необычайной тучностью	P11-P14425
+D/buildru	обладает невероятными мышцами для такого некрупного телосложения	при некрупном телосложении обладает необычайно развитой мускулатурой	P11-P14430
+D/buildru	имеет некрупное телосложение, слабый и тощий	некрупного телосложения, {слабый|слабая|слабое} и {худой|худая|худое}	P11-P14431
+D/buildru	имеет некрупное телосложение, очень слабый и невероятно тощий	некрупного телосложения, очень {слабый|слабая|слабое} и невероятно {худой|худая|худое}	P11-P14432
+D/buildru	имеет некрупное телосложение, но мускулистый и жирный	некрупного телосложения, но {мускулистый|мускулистая|мускулистое} и {толстый|толстая|толстое}	P11-P14433
+D/buildru	имеет некрупное телосложение, но покрыт огромным количеством мышц и сала	при некрупном телосложении обладает мощной мускулатурой и толстым слоем жира	P11-P14434
+D/buildru	невероятно длинный и мускулистый	невероятно {длинный|длинная|длинное} и {мускулистый|мускулистая|мускулистое}	P11-E11390
+D/buildru	худой	{худой|худая|худое}	P11-E11414
+D/buildru	длинный	{длинный|длинная|длинное}	P11-E11440
+D/buildru	длинный и худой	{длинный|длинная|длинное} и {худой|худая|худое}	P11-E11441
+D/buildru	длинный и очень худой	{длинный|длинная|длинное} и очень {худой|худая|худое}	P11-E11442
+D/buildru	длинный и невероятно худой	{длинный|длинная|длинное} и невероятно {худой|худая|худое}	P11-E11443
+D/buildru	длинный и очень толстый	{длинный|длинная|длинное} и очень {толстый|толстая|толстое}	P11-E11445
+D/buildru	длинный и тощий	{длинный|длинная|длинное} и {тощий|тощая|тощее}	P11-E11447
+D/buildru	мускулистый и очень низкого роста	{мускулистый|мускулистая|мускулистое} и очень низкого роста	P11-E11465
+D/buildru	невероятно длинный	невероятно {длинный|длинная|длинное}	P11-E11474
+D/buildru	очень длинный	очень {длинный|длинная|длинное}	P11-E11489
+D/buildru	худой и очень длинный	{худой|худая|худое} и очень {длинный|длинная|длинное}	P11-E11490
+D/buildru	очень длинный и худой	очень {длинный|длинная|длинное} и {худой|худая|худое}	P11-E11491
+D/buildru	очень длинный и невероятно худой	очень {длинный|длинная|длинное} и невероятно {худой|худая|худое}	P11-E11492
+D/buildru	толстый и очень длинный	{толстый|толстая|толстое} и очень {длинный|длинная|длинное}	P11-E11493
+D/buildru	очень длинный и толстый	очень {длинный|длинная|длинное} и {толстый|толстая|толстое}	P11-E11494
+D/buildru	очень длинный и мускулистый	очень {длинный|длинная|длинное} и {мускулистый|мускулистая|мускулистое}	P11-E11500
+D/buildru	очень короткий, но мускулистый и толстый	очень {короткий|короткая|короткое}, но {мускулистый|мускулистая|мускулистое} и {толстый|толстая|толстое}	P11-E11502
+D/buildru	невероятно тощий, некрупного телосложения	невероятно {тощий|тощая|тощее}, некрупного телосложения	P11-P14422-space
+RAW/NAME_PLURAL	spelt	спельта	P12-P15665
+RAW/SEED	spelt seed:spelt seeds	зерно спельты:зёрна спельты	P12-P15666
+RAW/GROWTH_NAME	spelt leaf:spelt leaves	лист спельты:листья спельты	P12-P15667
+RAW/NAME_PLURAL	elephant-head amaranths	трёхцветные амаранты	P12-P15724
+RAW/SEED	elephant-head amaranth seed:elephant-head amaranth seeds	зерно трёхцветного амаранта:зёрна трёхцветного амаранта	P12-P15725
+RAW/GROWTH_NAME	elephant-head amaranth leaf:elephant-head amaranth leaves	лист трёхцветного амаранта:листья трёхцветного амаранта	P12-P15726
+RAW/GROWTH_NAME	elephant-head amaranth inflorescence:STP	соцветие трёхцветного амаранта:соцветия трёхцветного амаранта	P12-P15727
+RAW/NAME_PLURAL	bambara groundnut plants	бамбарские земляные орехи	P12-P15782
+RAW/SEED	bambara groundnut:bambara groundnuts	бамбарский земляной орех:бамбарские земляные орехи	P12-P15783
+RAW/GROWTH_NAME	bambara groundnut leaf:bambara groundnut leaves	лист бамбарского земляного ореха:листья бамбарского земляного ореха	P12-P15784
+RAW/GROWTH_NAME	bambara groundnut flower:STP	цветок бамбарского земляного ореха:цветки бамбарского земляного ореха	P12-P15785
+RAW/GROWTH_NAME	bambara groundnut pod:STP	стручок бамбарского земляного ореха:стручки бамбарского земляного ореха	P12-P15786
+RAW/GROWTH_NAME	beet flower spike:STP	колосовидное соцветие свёклы:колосовидные соцветия свёклы	P12-P15800
+RAW/SEED	caper seed:caper seeds	семя каперсника:семена каперсника	P12-P15811
+RAW/NAME_PLURAL	cowpea plants	коровий горох	P12-P15837
+RAW/SEED	cowpea:cowpeas	коровий горох:коровий горох	P12-P15838
+RAW/GROWTH_NAME	cowpea leaf:cowpea leaves	лист коровьего гороха:листья коровьего гороха	P12-P15839
+RAW/GROWTH_NAME	cowpea flower:STP	цветок коровьего гороха:цветки коровьего гороха	P12-P15840
+RAW/GROWTH_NAME	cowpea pod:STP	стручок коровьего гороха:стручки коровьего гороха	P12-P15841
+RAW/NAME_PLURAL	onion plants	репчатый лук	P12-P15889
+RAW/SEED	onion seed:onion seeds	семя репчатого лука:семена репчатого лука	P12-P15890
+RAW/GROWTH_NAME	onion leaf:onion leaves	лист репчатого лука:листья репчатого лука	P12-P15891
+RAW/GROWTH_NAME	onion umbel:STP	зонтик репчатого лука:зонтики репчатого лука	P12-P15892
+RAW/GROWTH_NAME	onion:STP	репчатый лук:репчатый лук	P12-P15893
+RAW/NAME_PLURAL	red bean vines	фасоль адзуки	P12-P15921
+RAW/SEED	red bean:red beans	фасоль адзуки:фасоль адзуки	P12-P15922
+RAW/GROWTH_NAME	red bean leaf:red bean leaves	лист фасоли адзуки:листья фасоли адзуки	P12-P15923
+RAW/GROWTH_NAME	red bean flower:STP	цветок фасоли адзуки:цветки фасоли адзуки	P12-P15924
+RAW/GROWTH_NAME	red bean pod:STP	стручок фасоли адзуки:стручки фасоли адзуки	P12-P15925
+RAW/NAME_PLURAL	wormy tendrils	червеобразные усики	P12-P16084
+RAW/GROWTH_NAME	cashew apple:STP	яблоко кешью:яблоки кешью	P12-P16112
+RAW/GROWTH_NAME	date palm frond blade:date palm frond blades	пластинка листа финиковой пальмы:пластинки листа финиковой пальмы	P12-P16205
+RAW/SEED	bayberry seed:bayberry seeds	семя восковницы:семена восковницы	P12-P16244
+RAW/GROWTH_NAME	coconut palm frond blade:coconut palm frond blades	пластинка листа кокосовой пальмы:пластинки листа кокосовой пальмы	P12-P16440
+RAW/ADJ	spelt	спельта	P12-plant_crops.txt-189
+RAW/STATE_NAME_ADJ:ALL_SOLID	frozen spelt beer	замёрзшее пиво из спельты	P12-plant_crops.txt-197
+RAW/STATE_NAME_ADJ:LIQUID	spelt beer	пиво из спельты	P12-plant_crops.txt-198
+RAW/STATE_NAME_ADJ:GAS	boiling spelt beer	кипящее пиво из спельты	P12-plant_crops.txt-199
+RAW/STATE_NAME_ADJ:ALL_SOLID	spelt flour	мука из спельты	P12-plant_crops.txt-208
+RAW/ADJ	elephant-head amaranth	трёхцветный амарант	P12-plant_crops.txt-997
+RAW/ADJ	bambara groundnut plant	бамбарский земляной орех	P12-plant_garden.txt-109
+RAW/ADJ	cowpea plant	коровий горох	P12-plant_garden.txt-651
+RAW/ADJ	red bean vine	фасоль адзуки	P12-plant_garden.txt-1480
+RAW/ADJ	wormy tendril	червеобразный усик	P12-plant_grasses.txt-512
+agree/C/gender	киноа	n	P12-A2763
+D/natural/gender	киноа	n	P12-P23406
+agree/M/gender	рами	n	P12-A4788
+D/natural/gender	рами	n	P12-P23724
+agree/C/gender	гинкго	m	P12-A2858
+RAW/BP	back:backs	задняя часть повозки:задние части повозок	P13-L002
+RAW/BP/one	fifth left front toe	пятый палец левой передней ноги	P13-L022
+RAW/BP/one	fifth left rear toe	пятый палец левой задней ноги	P13-L023
+RAW/BP/one	fifth left toe	пятый палец левой ноги	P13-L024
+RAW/BP/one	fifth right front toe	пятый палец правой передней ноги	P13-L027
+RAW/BP/one	fifth right rear toe	пятый палец правой задней ноги	P13-L028
+RAW/BP/one	fifth right toe	пятый палец правой ноги	P13-L029
+RAW/BP/one	first left front toe	первый палец левой передней ноги	P13-L038
+RAW/BP/one	first left rear toe	первый палец левой задней ноги	P13-L041
+RAW/BP/one	first left toe	первый палец левой ноги	P13-L042
+RAW/BP/one	first right front toe	первый палец правой передней ноги	P13-L046
+RAW/BP/one	first right rear toe	первый палец правой задней ноги	P13-L049
+RAW/BP/one	first right toe	первый палец правой ноги	P13-L050
+RAW/BP/one	fourth left front toe	четвёртый палец левой передней ноги	P13-L060
+RAW/BP/one	fourth left rear toe	четвёртый палец левой задней ноги	P13-L061
+RAW/BP/one	fourth left toe	четвёртый палец левой ноги	P13-L062
+RAW/BP/one	fourth right front toe	четвёртый палец правой передней ноги	P13-L065
+RAW/BP/one	fourth right rear toe	четвёртый палец правой задней ноги	P13-L066
+RAW/BP/one	fourth right toe	четвёртый палец правой ноги	P13-L067
+RAW/BP	front:fronts	передняя часть повозки:передние части повозок	P13-L069
+RAW/BP	left frontal appendage:left frontal appendages	левый передний придаток:левые передние придатки	P13-L110
+RAW/BP	left frontal endite:left frontal endites	левый передний эндит:левые передние эндиты	P13-L111
+RAW/BP	left hip:left hips	левый тазобедренный сустав:левые тазобедренные суставы	P13-L114
+RAW/BP	left lower claw:left lower claws	коготь левого нижнего щупальца:когти левых нижних щупалец	P13-L121
+RAW/BP	left lower foreleg:left lower forelegs	нижняя часть левой передней ноги:нижние части левых передних ног	P13-L122
+RAW/BP	left middle claw:left middle claws	коготь левого среднего щупальца:когти левых средних щупалец	P13-L129
+RAW/BP/one	left tentacle club	булава левого щупальца	P13-L145
+RAW/BP	left upper claw:left upper claws	коготь левого верхнего щупальца:когти левых верхних щупалец	P13-L152
+RAW/BP	left upper foreleg:left upper forelegs	верхняя часть левой передней ноги:верхние части левых передних ног	P13-L153
+RAW/BP	lower body:lower bodies	нижняя часть тела:нижние части тел	P13-L161
+RAW/BP	right frontal appendage:right frontal appendages	правый передний придаток:правые передние придатки	P13-L206
+RAW/BP	right frontal endite:right frontal endites	правый передний эндит:правые передние эндиты	P13-L207
+RAW/BP	right hip:right hips	правый тазобедренный сустав:правые тазобедренные суставы	P13-L210
+RAW/BP	right lower claw:right lower claws	коготь правого нижнего щупальца:когти правых нижних щупалец	P13-L217
+RAW/BP	right lower foreleg:right lower forelegs	нижняя часть правой передней ноги:нижние части правых передних ног	P13-L218
+RAW/BP	right middle claw:right middle claws	коготь правого среднего щупальца:когти правых средних щупалец	P13-L225
+RAW/BP/one	right tentacle club	булава правого щупальца	P13-L241
+RAW/BP	right upper claw:right upper claws	коготь правого верхнего щупальца:когти правых верхних щупалец	P13-L248
+RAW/BP	right upper foreleg:right upper forelegs	верхняя часть правой передней ноги:верхние части правых передних ног	P13-L249
+RAW/BP/one	second left front toe	второй палец левой передней ноги	P13-L263
+RAW/BP/one	second left rear toe	второй палец левой задней ноги	P13-L266
+RAW/BP/one	second left toe	второй палец левой ноги	P13-L267
+RAW/BP/one	second right front toe	второй палец правой передней ноги	P13-L271
+RAW/BP/one	second right rear toe	второй палец правой задней ноги	P13-L274
+RAW/BP/one	second right toe	второй палец правой ноги	P13-L275
+RAW/BP/one	third left front toe	третий палец левой передней ноги	P13-L299
+RAW/BP/one	third left rear toe	третий палец левой задней ноги	P13-L302
+RAW/BP/one	third left toe	третий палец левой ноги	P13-L303
+RAW/BP/one	third right front toe	третий палец правой передней ноги	P13-L307
+RAW/BP/one	third right rear toe	третий палец правой задней ноги	P13-L310
+RAW/BP/one	third right toe	третий палец правой ноги	P13-L311
+RAW/BP	upper body:upper bodies	верхняя часть тела:верхние части тел	P13-L322
+C/gent	второе левое плечо	второго левого плеча	P13-P443-gent
+C/datv	второе левое плечо	второму левому плечу	P13-P443-datv
+C/ablt	второе левое плечо	вторым левым плечом	P13-P443-ablt
+C/loct	второе левое плечо	втором левом плече	P13-P443-loct
+C/gent	второе левое предплечье	второго левого предплечья	P13-P444-gent
+C/datv	второе левое предплечье	второму левому предплечью	P13-P444-datv
+C/ablt	второе левое предплечье	вторым левым предплечьем	P13-P444-ablt
+C/loct	второе левое предплечье	втором левом предплечье	P13-P444-loct
+C/gent	второе правое плечо	второго правого плеча	P13-P445-gent
+C/datv	второе правое плечо	второму правому плечу	P13-P445-datv
+C/ablt	второе правое плечо	вторым правым плечом	P13-P445-ablt
+C/loct	второе правое плечо	втором правом плече	P13-P445-loct
+C/gent	второе правое предплечье	второго правого предплечья	P13-P446-gent
+C/datv	второе правое предплечье	второму правому предплечью	P13-P446-datv
+C/ablt	второе правое предплечье	вторым правым предплечьем	P13-P446-ablt
+C/loct	второе правое предплечье	втором правом предплечье	P13-P446-loct
+C/accs	левый лобный эндит	левый лобный эндит	P13-P3325-accs
+C/accs	правый лобный эндит	правый лобный эндит	P13-P4741-accs
+C/accs	тагомайзер	тагомайзер	P13-P5553-accs
+nouns/gent	колени	коленей	P13-knees-gent
+nouns/datv	колени	коленям	P13-knees-datv
+nouns/ablt	колени	коленями	P13-knees-ablt
+nouns/loct	колени	коленях	P13-knees-loct

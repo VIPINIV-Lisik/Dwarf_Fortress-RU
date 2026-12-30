@@ -1,9 +1,9 @@
 In Existential Crisis	Экзистенциальный кризис
 In existential crisis	Экзистенциальный кризис
-Righteous Indignation	Негодование
-Righteous indignation	Негодование
+Righteous Indignation	Праведное негодование
+Righteous indignation	Праведное негодование
 in existential crisis	Экзистенциальный кризис
-righteous indignation	Негодование
+righteous indignation	Праведное негодование
 Existential Crisis	Экзистенциальный кризис
 Existential crisis	Экзистенциальный кризис
 existential crisis	Экзистенциальный кризис
@@ -13,14 +13,14 @@ grim satisfaction	Мрачное удовлетворение
 Grimly Satisfied	Мрачное удовлетворение
 Grimly satisfied	Мрачное удовлетворение
 grimly satisfied	Мрачное удовлетворение
-Disillusionment	Крушение надежд
-disillusionment	Крушение надежд
+Disillusionment	Утрата иллюзий
+disillusionment	Утрата иллюзий
 Disappointment	Разочарование
 disappointment	Разочарование
-Disillusioned	Крушение надежд
+Disillusioned	Утрата иллюзий
 Embarrassment	Смущение
 Mortification	Жгучий стыд
-disillusioned	Крушение надежд
+disillusioned	Утрата иллюзий
 embarrassment	Смущение
 mortification	Жгучий стыд
 Affectionate	Привязанность
@@ -28,7 +28,7 @@ Astonishment	Удивление
 Contemptuous	Презрение
 Disappointed	Разочарование
 Enthusiastic	Энтузиазм
-Exasperation	Досада
+Exasperation	Сильная досада
 Exhilaration	Душевный подъём
 Hopelessness	Безнадёжность
 Indifference	Безразличие
@@ -40,7 +40,7 @@ astonishment	Удивление
 contemptuous	Презрение
 disappointed	Разочарование
 enthusiastic	Энтузиазм
-exasperation	Досада
+exasperation	Сильная досада
 exhilaration	Душевный подъём
 hopelessness	Безнадёжность
 indifference	Безразличие
@@ -52,33 +52,33 @@ Ambivalence	Смешанные чувства
 Contentment	Довольство
 Displeasure	Неудовольствие
 Embarrassed	Смущение
-Exasperated	Досада
+Exasperated	Сильная досада
 Exhilarated	Душевный подъём
 Expectation	Ожидание
 Frustration	Досада
-Grouchiness	Ворчливость
+Grouchiness	Дурное настроение
 Humiliation	Унижение
 Indifferent	Безразличие
 Indignation	Негодование
 Nervousness	Нервозность
 Pessimistic	Пессимизм
-Unhappiness	Несчастье
+Unhappiness	Огорчение
 aggravation	Раздражение
 ambivalence	Смешанные чувства
 contentment	Довольство
 displeasure	Неудовольствие
 embarrassed	Смущение
-exasperated	Досада
+exasperated	Сильная досада
 exhilarated	Душевный подъём
 expectation	Ожидание
 frustration	Досада
-grouchiness	Ворчливость
+grouchiness	Дурное настроение
 humiliation	Унижение
 indifferent	Безразличие
 indignation	Негодование
 nervousness	Нервозность
 pessimistic	Пессимизм
-unhappiness	Несчастье
+unhappiness	Огорчение
 Acceptance	Принятие
 Admiration	Восхищение
 Aggravated	Раздражение
@@ -91,10 +91,10 @@ Empathetic	Сопереживание
 Enraptured	Упоение
 Enthusiasm	Энтузиазм
 Excitement	Волнение
-Expectancy	Ожидание
+Expectancy	Предвкушение
 Frightened	Испуг
 Frustrated	Досада
-Grumpiness	Недовольство
+Grumpiness	Ворчливость
 Humiliated	Унижение
 In Anguish	Мучение
 In Despair	Отчаяние
@@ -104,13 +104,13 @@ Interested	Интерес
 Irritation	Раздражение
 Jubilation	Ликование
 Loneliness	Одиночество
-Neutrality	Безразличие
+Neutrality	Нейтральное отношение
 Optimistic	Оптимизм
 Passionate	Страсть
 Remorseful	Угрызения совести
 Repentance	Раскаяние
 Resentment	Обида
-Suspicious	Подозрительность
+Suspicious	Подозрения
 Tenderness	Нежность
 Triumphant	Торжество
 Uneasiness	Беспокойство
@@ -126,10 +126,10 @@ empathetic	Сопереживание
 enraptured	Упоение
 enthusiasm	Энтузиазм
 excitement	Волнение
-expectancy	Ожидание
+expectancy	Предвкушение
 frightened	Испуг
 frustrated	Досада
-grumpiness	Недовольство
+grumpiness	Ворчливость
 humiliated	Унижение
 in anguish	Мучение
 in despair	Отчаяние
@@ -137,13 +137,13 @@ interested	Интерес
 irritation	Раздражение
 jubilation	Ликование
 loneliness	Одиночество
-neutrality	Безразличие
+neutrality	Нейтральное отношение
 optimistic	Оптимизм
 passionate	Страсть
 remorseful	Угрызения совести
 repentance	Раскаяние
 resentment	Обида
-suspicious	Подозрительность
+suspicious	Подозрения
 tenderness	Нежность
 triumphant	Торжество
 uneasiness	Беспокойство
@@ -164,7 +164,7 @@ Disgusted	Отвращение
 Eagerness	Нетерпение
 Emptiness	Опустошённость
 Enjoyment	Наслаждение
-Expectant	Ожидание
+Expectant	Предвкушение
 Ferocious	Свирепость
 Gratitude	Благодарность
 Happiness	Счастье
@@ -189,8 +189,8 @@ Self pity	Жалость к себе
 Self-Pity	Жалость к себе
 Self-pity	Жалость к себе
 Servility	Раболепие
-Suspicion	Подозрительность
-Terrified	Ужас
+Suspicion	Подозрения
+Terrified	Панический страх
 accepting	Принятие
 adoration	Обожание
 affection	Привязанность
@@ -208,7 +208,7 @@ disgusted	Отвращение
 eagerness	Нетерпение
 emptiness	Опустошённость
 enjoyment	Наслаждение
-expectant	Ожидание
+expectant	Предвкушение
 ferocious	Свирепость
 gratitude	Благодарность
 happiness	Счастье
@@ -231,8 +231,8 @@ satisfied	Удовлетворение
 self pity	Жалость к себе
 self-pity	Жалость к себе
 servility	Раболепие
-suspicion	Подозрительность
-terrified	Ужас
+suspicion	Подозрения
+terrified	Панический страх
 Agitated	Волнение
 Animated	Оживление
 Aversion	Неприятие
@@ -332,13 +332,13 @@ Enraged	Ярость
 Excited	Волнение
 Freedom	Чувство свободы
 Gleeful	Восторг
-Grouchy	Ворчливость
+Grouchy	Дурное настроение
 Hateful	Ненависть
 Hopeful	Надежда
 Lustful	Вожделение
 Nervous	Нервозность
-Neutral	Безразличие
-Nothing	Безразличие
+Neutral	Нейтральное отношение
+Nothing	Отсутствие эмоций
 Outrage	Возмущение
 Passion	Страсть
 Patient	Терпение
@@ -348,8 +348,8 @@ Sadness	Печаль
 Servile	Раболепие
 Shocked	Потрясение
 Triumph	Торжество
-Unhappy	Несчастье
-Worried	Тревога
+Unhappy	Огорчение
+Worried	Обеспокоенность
 Zealous	Рвение
 adoring	Обожание
 alarmed	Тревога
@@ -372,13 +372,13 @@ enraged	Ярость
 excited	Волнение
 freedom	Чувство свободы
 gleeful	Восторг
-grouchy	Ворчливость
+grouchy	Дурное настроение
 hateful	Ненависть
 hopeful	Надежда
 lustful	Вожделение
 nervous	Нервозность
-neutral	Безразличие
-nothing	Безразличие
+neutral	Нейтральное отношение
+nothing	Отсутствие эмоций
 outrage	Возмущение
 passion	Страсть
 patient	Терпение
@@ -388,8 +388,8 @@ sadness	Печаль
 servile	Раболепие
 shocked	Потрясение
 triumph	Торжество
-unhappy	Несчастье
-worried	Тревога
+unhappy	Огорчение
+worried	Обеспокоенность
 zealous	Рвение
 Afraid	Страх
 Amazed	Изумление
@@ -404,7 +404,7 @@ Elated	Воодушевление
 Fright	Испуг
 Gaiety	Беззаботная радость
 Gloomy	Мрачность
-Grumpy	Недовольство
+Grumpy	Ворчливость
 Guilty	Чувство вины
 Hatred	Ненависть
 Horror	Ужас
@@ -419,7 +419,7 @@ Misery	Горе
 Regret	Сожаление
 Relief	Облегчение
 Shaken	Потрясение
-Terror	Ужас
+Terror	Панический страх
 Thrill	Восторг
 Uneasy	Беспокойство
 Wonder	Изумление
@@ -436,7 +436,7 @@ elated	Воодушевление
 fright	Испуг
 gaiety	Беззаботная радость
 gloomy	Мрачность
-grumpy	Недовольство
+grumpy	Ворчливость
 guilty	Чувство вины
 hatred	Ненависть
 horror	Ужас
@@ -450,7 +450,7 @@ misery	Горе
 regret	Сожаление
 relief	Облегчение
 shaken	Потрясение
-terror	Ужас
+terror	Панический страх
 thrill	Восторг
 uneasy	Беспокойство
 wonder	Изумление
@@ -474,7 +474,7 @@ Pride	Гордость
 Proud	Гордость
 Shame	Стыд
 Shock	Потрясение
-Worry	Тревога
+Worry	Обеспокоенность
 Wrath	Гнев
 agony	Мучительная боль
 alarm	Тревога
@@ -496,7 +496,7 @@ pride	Гордость
 proud	Гордость
 shame	Стыд
 shock	Потрясение
-worry	Тревога
+worry	Обеспокоенность
 wrath	Гнев
 Fear	Страх
 Fond	Симпатия

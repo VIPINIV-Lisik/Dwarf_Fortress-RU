@@ -1,0 +1,66 @@
+id	file	object	previous
+P12-P15665	plant_crops.txt	PLANT:SPELT	полба
+P12-P15666	plant_crops.txt	PLANT:SPELT	зерно полбы:зёрна полбы
+P12-P15667	plant_crops.txt	PLANT:SPELT	лист полбы:листья полбы
+P12-P15724	plant_crops.txt	PLANT:ELEPHANT-HEAD_AMARANTH	слоновьи амаранты
+P12-P15725	plant_crops.txt	PLANT:ELEPHANT-HEAD_AMARANTH	зерно слоновьего амаранта:зёрна слоновьего амаранта
+P12-P15726	plant_crops.txt	PLANT:ELEPHANT-HEAD_AMARANTH	лист слоновьего амаранта:листья слоновьего амаранта
+P12-P15727	plant_crops.txt	PLANT:ELEPHANT-HEAD_AMARANTH	соцветие слоновьего амаранта:соцветия слоновьего амаранта
+P12-P15782	plant_garden.txt	PLANT:BAMBARA_GROUNDNUT	бамбарский арахис
+P12-P15783	plant_garden.txt	PLANT:BAMBARA_GROUNDNUT	бамбарский арахис:бамбарский арахис
+P12-P15784	plant_garden.txt	PLANT:BAMBARA_GROUNDNUT	лист бамбарского арахиса:листья бамбарского арахиса
+P12-P15785	plant_garden.txt	PLANT:BAMBARA_GROUNDNUT	цветок бамбарского арахиса:цветки бамбарского арахиса
+P12-P15786	plant_garden.txt	PLANT:BAMBARA_GROUNDNUT	стручок бамбарского арахиса:стручки бамбарского арахиса
+P12-P15800	plant_garden.txt	PLANT:BEET	соцветие свёклы:соцветия свёклы
+P12-P15811	plant_garden.txt	PLANT:CAPER	семя каперса:семена каперса
+P12-P15837	plant_garden.txt	PLANT:COWPEA	вигна
+P12-P15838	plant_garden.txt	PLANT:COWPEA	вигна:вигна
+P12-P15839	plant_garden.txt	PLANT:COWPEA	лист вигны:листья вигны
+P12-P15840	plant_garden.txt	PLANT:COWPEA	цветок вигны:цветки вигны
+P12-P15841	plant_garden.txt	PLANT:COWPEA	стручок вигны:стручки вигны
+P12-P15889	plant_garden.txt	PLANT:ONION	лук
+P12-P15890	plant_garden.txt	PLANT:ONION	семя лука:семена лука
+P12-P15891	plant_garden.txt	PLANT:ONION	лист лука:листья лука
+P12-P15892	plant_garden.txt	PLANT:ONION	зонтик лука:зонтики лука
+P12-P15893	plant_garden.txt	PLANT:ONION	лук:лук
+P12-P15921	plant_garden.txt	PLANT:RED_BEAN	красная фасоль
+P12-P15922	plant_garden.txt	PLANT:RED_BEAN	красная фасоль:красная фасоль
+P12-P15923	plant_garden.txt	PLANT:RED_BEAN	лист красной фасоли:листья красной фасоли
+P12-P15924	plant_garden.txt	PLANT:RED_BEAN	цветок красной фасоли:цветки красной фасоли
+P12-P15925	plant_garden.txt	PLANT:RED_BEAN	стручок красной фасоли:стручки красной фасоли
+P12-P16084	plant_grasses.txt	PLANT:WORMY TENDRILS	червистые усики
+P12-P16112	plant_new_trees.txt	PLANT:CASHEW	кешью-яблоко:кешью-яблоки
+P12-P16205	plant_new_trees.txt	PLANT:DATE_PALM	лист финиковой пальмы:листья финиковой пальмы
+P12-P16244	plant_new_trees.txt	PLANT:BAYBERRY	семя ягоды восковницы:семена ягоды восковницы
+P12-P16440	plant_standard.txt	PLANT:PALM	лист кокосовой пальмы:листья кокосовой пальмы
+P12-plant_crops.txt-189	plant_crops.txt	PLANT:SPELT	полба
+P12-plant_crops.txt-197	plant_crops.txt	PLANT:SPELT	замёрзшее пиво из полбы
+P12-plant_crops.txt-198	plant_crops.txt	PLANT:SPELT	пиво из полбы
+P12-plant_crops.txt-199	plant_crops.txt	PLANT:SPELT	кипящее пиво из полбы
+P12-plant_crops.txt-208	plant_crops.txt	PLANT:SPELT	мука из полбы
+P12-plant_crops.txt-997	plant_crops.txt	PLANT:ELEPHANT-HEAD_AMARANTH	слоновий амарант
+P12-plant_garden.txt-109	plant_garden.txt	PLANT:BAMBARA_GROUNDNUT	бамбарский арахис
+P12-plant_garden.txt-651	plant_garden.txt	PLANT:COWPEA	вигна
+P12-plant_garden.txt-1480	plant_garden.txt	PLANT:RED_BEAN	красная фасоль
+P12-plant_grasses.txt-512	plant_grasses.txt	PLANT:WORMY TENDRILS	червистый усик
+P01-COLOR:CERULEAN	descriptor_color_standard.txt	COLOR:CERULEAN	небесно-голубой
+P01-COLOR:CHARTREUSE	descriptor_color_standard.txt	COLOR:CHARTREUSE	жёлто-зелёный
+P01-COLOR:CRIMSON	descriptor_color_standard.txt	COLOR:CRIMSON	малиновый
+P01-COLOR:DARK_TAN	descriptor_color_standard.txt	COLOR:DARK_TAN	тёмно-бронзовый
+P01-COLOR:FLAX	descriptor_color_standard.txt	COLOR:FLAX	льняной
+P01-COLOR:RAW_UMBER	descriptor_color_standard.txt	COLOR:RAW_UMBER	умбровый
+P01-COLOR:ROSE	descriptor_color_standard.txt	COLOR:ROSE	розовый
+P01-COLOR:RUST	descriptor_color_standard.txt	COLOR:RUST	ржавый
+P01-COLOR:SILVER	descriptor_color_standard.txt	COLOR:SILVER	серебряный
+P01-SHAPE:SMOOTH_PEBBLE	descriptor_shape_standard.txt	SHAPE:SMOOTH_PEBBLE	галька:гальки
+P01-PLANT:SPELT	plant_crops.txt	PLANT:SPELT	полба
+P01-PLANT:ELEPHANT-HEAD_AMARANTH	plant_crops.txt	PLANT:ELEPHANT-HEAD_AMARANTH	слоновий амарант
+P01-PLANT:BAMBARA_GROUNDNUT	plant_garden.txt	PLANT:BAMBARA_GROUNDNUT	бамбарский арахис
+P01-PLANT:COWPEA	plant_garden.txt	PLANT:COWPEA	вигна
+P01-PLANT:ONION	plant_garden.txt	PLANT:ONION	лук
+P01-PLANT:RED_BEAN	plant_garden.txt	PLANT:RED_BEAN	красная фасоль
+P01-PLANT:WORMY TENDRILS	plant_grasses.txt	PLANT:WORMY TENDRILS	червистый усик
+P01-INORGANIC:PEWTER_FINE	inorganic_metal.txt	INORGANIC:PEWTER_FINE	чистый пьютер
+P01-INORGANIC:PEWTER_TRIFLE	inorganic_metal.txt	INORGANIC:PEWTER_TRIFLE	средний пьютер
+P01-INORGANIC:PEWTER_LAY	inorganic_metal.txt	INORGANIC:PEWTER_LAY	простой пьютер
+P01-INORGANIC:NICKEL_SILVER	inorganic_metal.txt	INORGANIC:NICKEL_SILVER	мельхиор

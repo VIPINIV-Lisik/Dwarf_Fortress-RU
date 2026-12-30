@@ -1,4 +1,5 @@
 """Trace the movement of named artifacts, including each building's local ID."""
+from history_rows import open_rows
 from collections import Counter, defaultdict
 import json
 import re
@@ -42,7 +43,7 @@ DESTINATIONS={
 
 def controls(key):
     wanted=defaultdict(dict)
-    with (REP/CASES[key][0]/'all.tsv').open('rb') as source:
+    with open_rows(REP/CASES[key][0], binary=True) as source:
         for line in source:
             raw=line.rsplit(b'\t',1)[-1]
             m=ENTRY.search(raw)

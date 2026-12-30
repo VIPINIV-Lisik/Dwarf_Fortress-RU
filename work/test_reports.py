@@ -1,4 +1,35 @@
 from test_grammar import *
+
+
+def archived_revisions(tag):
+    """Pin each changed recording to its exact English input and both Russian texts."""
+    if tag in ('tryAlert3','tryReports7'):
+        return {(idx,prefix+'рисен is stricken by melancholy!'):
+                ('Рисен впадает в глубокое уныние!', 'Рисен впадает в тоску!', 1)
+                for idx,prefix in [('63','The '),('64','')]}
+    if tag=='flora114ReportsA':
+        start='Шахтёр Урист отменяет задание «Сгладить стену». '
+        return {('80','Урист, Miner cancels Smooth wall: Oblivious.'):
+                (start+'Безразличие.', start+'Отрешённость.', 2)}
+    if tag in ('playGoodsJ1','playGoodsWideJ1'):
+        start='Шахтёр Урист отменяет задание «Перенести предмет на склад». Нужны '
+        return {('10','Урист, Miner cancels Store item in stockpile: Needs nickel silver bars.'):
+                (start+'мельхиоровые слитки.', start+'нейзильберовые слитки.', 2)}
+    if tag in ('floraUINat3','floraUINat4'):
+        plants='Фермер Урист отменяет задание «Обработать растения». Нужно 2 растения '
+        meal='Повар Урист отменяет задание «Приготовить еду». Нужно 5 листьев '
+        seeds='Фермер Урист отменяет задание «Посеять семена». Нужно 3 боба '
+        return {
+            ('35','Урист, Farmer cancels Process plants: Needs 2 onion plants.'):
+                (plants+'лука.', plants+'репчатого лука.', 1),
+            ('37','Урист, Cook cancels Prepare meal: Needs 5 onion leaves.'):
+                (meal+'лука.', meal+'репчатого лука.', 1),
+            ('44','Урист, Farmer cancels Plant seeds: Needs 3 red beans.'):
+                (seeds+'красной фасоли.', seeds+'фасоли адзуки.', 1),
+        }
+    return {}
+
+
 def check():
     L,m,G,tr=lua_init()
     rows=[r.split('\t') for r in read(BUILD/'df-ru/adaptation/reports.tsv').splitlines() if '\t' in r]
@@ -62,8 +93,19 @@ def trial(tag):
             expected=dec(tr[b'translate_report'](enc(inp)) or b'')
             actual=shown[i] if i<len(shown) else ''
             result.append((idx,inp,expected,actual))
-    failures=[x for x in result if x[-2]!=x[-1]]
-    print(tag,'actual',len(result),'mismatch',len(failures),'latin',sum(bool(re.search('[a-zA-Z]',x[-1])) for x in result))
+    revisions=archived_revisions(tag)
+    seen=collections.Counter()
+    failures=[]
+    for row in result:
+        idx,source,current,recorded=row
+        key=idx,source
+        if key in revisions:
+            old,new,_=revisions[key]
+            seen[key]+=1
+            if recorded!=old or current!=new:failures.append(row)
+        elif current!=recorded:failures.append(row)
+    assert seen=={key:value[2] for key,value in revisions.items()},(tag,seen,revisions)
+    print(tag,'actual',len(result),'revised',sum(seen.values()),'mismatch',len(failures),'latin',sum(bool(re.search('[a-zA-Z]',x[-1])) for x in result))
     (REP/(tag+'-qa.tsv')).write_text(to_tsv(result),'utf8')
     (REP/(tag+'-bad.tsv')).write_text(to_tsv(failures),'utf8')
     for k,i,j,l in failures[:14]:print(k,l[:90])

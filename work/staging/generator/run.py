@@ -27,9 +27,14 @@ def main(n,world,limit,menu=None,*,subjects=False):
         saved=screens.menu_save(menu) if menu else None
         qa=W/(f'leanqa_menu_{menu}_ru_inspect' if menu else f'leanqa{world}')
     screens.QA=qa
-    assert qa.is_dir() and qa.resolve()==qa and (qa/'prefs/portable.txt').is_file()
+    assert qa.resolve()==qa
     if (generated or subjects) and (qa/'qa/status.txt').exists():
         assert read(qa/'qa/status.txt').strip().endswith('test finished'),'QA bench is busy'
+    if qa.is_dir() and (qa/'Dwarf Fortress.exe').exists():
+        assert (qa/'prefs/portable.txt').is_file()
+    # The disposable runtime and copied worlds may have been cleaned up.
+    screens.prep('build',world,True,True,saved)
+    assert (qa/'prefs/portable.txt').is_file()
     if saved:assert digest(qa/'save'/saved.name/'world.dat')==digest(saved/'world.dat')
     def savedata():return {s.relative_to(qa).as_posix():digest(s) for region in (qa/'save').glob('region*') for s in region.rglob('*') if s.is_file() and s.name != 'events-dfhack.log'}
     before=savedata()
@@ -38,7 +43,6 @@ def main(n,world,limit,menu=None,*,subjects=False):
     plan=(HERE/f'plan{script}.txt').read_text('ascii').strip()+'\n'
     assert plan.endswith('quit\n') and 'inspector ' in plan
     assert not any(re.search('save|export',r.lower()) for r in plan.splitlines())
-    screens.prep('build',world,True,True,saved)
     init=qa/'prefs/init.txt'
     old=init.read_bytes()
     source=qa/'hack/scripts/ru-screen-test.lua'

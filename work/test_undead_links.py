@@ -1,4 +1,5 @@
 """Named and unnamed undead on figure, site and battle pages of the same world."""
+from history_rows import glob_pages
 from common import *
 from leg_corpus import verify
 
@@ -8,7 +9,7 @@ def check(tag):
     figures=[3492,5377,5894,9116,9794,10657,*range(12406,12416),12489,12616,12617,
              13023,13024,13025,13403,14220,15684,15686,15948,16410,17667]
     pages={f'lex1p{n}' for n in figures}|{'lex2p258','lex2p316','lex5p47'}
-    assert {f.stem for f in root.glob('lex*p*.txt')}==pages
+    assert {f.stem for f in glob_pages(root)}==pages
     totals=collections.Counter()
     results={}
     def compare(key,page,control):

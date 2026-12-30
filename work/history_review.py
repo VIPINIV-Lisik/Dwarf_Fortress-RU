@@ -63,7 +63,8 @@ def collect(trial):
     previous=set(state.read_text('ascii').splitlines()) if state.exists() else set()
     new=sorted(after.keys()&before.keys()-previous)
     stats=collections.Counter()
-    with (folder/'samples.jsonl').open('a',encoding='utf8',newline='') as out, state.open('a',encoding='ascii') as done:
+    with ((folder/'samples.jsonl').open('a',encoding='utf8',newline='') as out,
+          state.open('a',encoding='ascii') as done):
         for name in new:
             file=name+'.txt'
             dest=Page(local/file)

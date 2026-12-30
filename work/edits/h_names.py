@@ -1,5 +1,6 @@
 from common import *
 def apply(t):
+    # The Russian word table has infinitives and participles of both tenses.
     t.lines("""
 First Adjective|1-е прилагательное
 Second Adjective|2-е прилагательное
@@ -8,9 +9,9 @@ Rear Compound|Вторая часть
 Hyphen Compound|Через дефис
 The X|Главное слово
 Of X|Род. падеж
-Present (1st)|Глагол
+Present (1st)|Инфинитив
 Present (3rd)|Глагол, 3-е лицо
-Past Participle|Причастие прош. вр.
+Past Participle|Причастие
 Present Participle|Название действия
 Plural Noun|Сущ. во мн. числе
 Singular Noun|Сущ. в ед. числе

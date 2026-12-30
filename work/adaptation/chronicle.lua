@@ -171,6 +171,23 @@ local function writing(e)
     if (title=='' and text.title~='') or title:find('[a-zA-Z]') then return end
     add(e,'work',e.histfig,e.site,nil,nil,{title=title,mood=mood,praise=praise})
 end
+-- The mood number and reason come from CHANGE_HF_MOOD. A failed
+-- attempt is a separate event, sometimes in the very same year.
+local moods={
+    [0]={'нисходит таинственное вдохновение.','снизошло таинственное вдохновение.'},
+    {'удаляется от общества и живёт в уединении в','уединился','уединилась'},
+    {'вселяется неведомая сила.','вселилась неведомая сила.'},
+    {'начинает прятаться от окружающих и предаётся мрачным мыслям.',
+     'начал прятаться от окружающих и предался мрачным мыслям.',
+     'начала прятаться от окружающих и предалась мрачным мыслям.'},
+    {'охватывает зловещее вдохновение.','охватило зловещее вдохновение.'},
+    {'впадает в тоску в','впал в тоску','впала в тоску'},
+    {'теряет рассудок в','потерял рассудок','потеряла рассудок'},
+    {'впадает в буйство в','впал в буйство','впала в буйство'},
+}
+local failure=' после неудачной попытки создать артефакт'
+local mood_by_clause={['впадает в уныние в']=5}
+for k,v in pairs(moods) do mood_by_clause[v[1]]=k end
 local function record(e,events,i)
     local kind=df.history_event_type[e:getType()]
     if kind=='ADD_HF_HF_LINK' or kind=='REMOVE_HF_HF_LINK' then
@@ -196,6 +213,7 @@ local function record(e,events,i)
             add(e,'became the master of',v,u)
         else
             t[v]=nil
+            if not next(t) then teachers[u]=nil end
             if kind=='ADD_HF_HF_LINK' then
                 add(e,'ceased being the apprentice of',u,v)
                 add(e,'ceased being the master of',v,u)
@@ -203,6 +221,8 @@ local function record(e,events,i)
         end
     elseif kind=='HIST_FIGURE_SIMPLE_BATTLE_EVENT' then
         G.duels.record(e,add)
+    elseif kind=='WAR_ATTACKED_SITE' then
+        G.battles.record_attack(e,add)
     elseif G.disguises and G.disguises.kinds[kind] then
         G.disguises.record(disguises,e,kind,dates)
     elseif kind=='HIST_FIGURE_WOUNDED' or kind=='HIST_FIGURE_NEW_PET' or kind=='ITEM_STOLEN'
@@ -249,6 +269,13 @@ local function record(e,events,i)
         if e.site==-1 and e.new_job==df.profession.BEAST_HUNTER and e.old_job==df.profession.STANDARD
            and e.region>=0 and e.layer==-1 then add(e,'hunt',e.hfid,e.region)
         else change_job(e) end
+    elseif kind=='CHANGE_HF_MOOD' and moods[e.mood] and e.site>=0 and e.seconds==-1
+        and e.layer==-1 and e.region==-1 then
+        local reason=df.history_event_reason
+        if e.reason==(e.mood>=5 and reason.failed_mood or reason.none) then
+            local fact=add(e,'mood/'..e.mood,e.histfig,e.site)
+            if fact then fact.mood=e.mood end
+        end
     elseif kind=='HF_RELATIONSHIP_DENIED' and e.type==40 and e.reason and e.reason.type==df.history_event_reason.prefers_working_alone then
         add(e,'refusal',e.seeker_hf,e.target_hf,e.site)
     elseif kind=='WRITTEN_CONTENT_COMPOSED' then
@@ -263,7 +290,7 @@ local function scan()
     for i=cursor,stop-1 do record(events[i],events,i) end
     cursor=stop
     local complete=G.bonds.scan(df.global.world.history,add)
-    if stop==#events and complete then ready=true teachers=nil end
+    if stop==#events and complete then ready=true end
 end
 function C.step()
     if disabled then return end
@@ -431,6 +458,7 @@ local function compose(e,at_site,parts)
     if G.communities.known(e.kind) then return G.communities.compose(e,parts,w,find,actor,report) end
     if G.construction.known(e.kind) then return G.construction.compose(e,parts,w,find,proper,figure,report) end
     if G.journeys.known(e.kind) then return G.journeys.compose(e,parts,w,find,proper,figure,report) end
+    if e.attack then return G.battles.compose_attack(e,parts,w,find,proper,named_actor) end
     local who,female=person(figures,e.actor,at_site)
     if not who then return end
     local k=e.kind
@@ -463,6 +491,19 @@ local function compose(e,at_site,parts)
     local name=proper(site)
     local where=G.location(site,k=='study' or k=='science' or k=='flee')
     if not name or not where then return end
+    if e.mood then
+        local m=e.mood
+        local verbs=moods[m]
+        local verb=female and verbs[3] or verbs[2]
+        if m==1 or m>=5 then
+            return {e.date..(m>=5 and failure or ''),who,verb..' '..where,name..'.'}
+        end
+        if m==3 then return {e.date..' '..where,name,who,verb} end
+        local object=participant(figures,e.actor,4,parts[m==4 and 3 or 4].new)
+        if not object then return end
+        if m==4 then return {e.date..' '..where,name,object,verb} end
+        return {e.date..' '..where,name,parts[3].new,object,verb}
+    end
     if k=='mercenary' or k=='thief' or k=='baby-snatcher' then
         local verb=report(female,'decided to become a '..k..', operating out of')
         local origin=G.origin(site)
@@ -587,6 +628,28 @@ local function row(p,actor)
     if s=='переезжает учиться в' and p[5].new=='чтобы быть рядом с наставником.' then return key('study',stamp,p[4].id) end
     if s=='переезжает в' and p[5].new=='чтобы заняться наукой.' then return key('science',stamp,p[4].id) end
 end
+local function mood_row(page,p)
+    if (#p~=4 and #p~=5) or p[1].link>=0 then return end
+    local clause=p[2].kind==1 and p[#p] or p[3]
+    local m=mood_by_clause[clause.new]
+    if not m or clause.link>=0 then return end
+    local subject,place,suffix
+    if m==1 or m>=5 then
+        if #p~=4 then return end
+        subject,place,suffix=p[2],p[4],m==1 and '' or failure
+    else
+        if m==0 or m==2 then
+            if #p~=5 or p[3].link>=0 or p[3].new~=(m==0 and 'на' or 'в') then return end
+        elseif #p~=4 then return end
+        subject,place,suffix=p[#p-1],p[2],' в'
+    end
+    if subject.kind~=0 or place.kind~=1 or not subject.id or not place.id
+        or page.id~=subject.id and page.site~=place.id
+        or not place.new:match('^[А-ЯЁ][^.,!?«»"0-9]*%.?$') then return end
+    local stamp,tail=p[1].new:match('^(В %d+ году)(.*)$')
+    local facts=tail==suffix and by_person[subject.id]
+    return facts and facts[key('mood/'..m,stamp,place.id)]
+end
 local methods={}
 -- Long site histories can be delivered without the native event templates.
 -- Keep display facts local to this one page. No DF object is cached.
@@ -604,6 +667,12 @@ function methods:linked_person(p,index)
     local item=lookup(self,p)
     if not item or not item[3] then return end
     return G.linked_name(item[1],p.new,item[2],index,item[3]),item[2]
+end
+-- A figure labelled "master" can also be an owner. Only a recorded
+-- apprenticeship in this direction makes the label unambiguous.
+function methods:is_mentor(id)
+    local t=teachers[self.id]
+    return ready and t and t[id] and not (teachers[id] and teachers[id][self.id])
 end
 -- A fixed verb and a real site link supply the case and the place. Do not
 -- attempt to undo the inflection of a translated compound name.
@@ -737,6 +806,23 @@ function methods:observe(parts)
     if parts[6] and (parts[2].kind==2 or parts[2].kind==3 or parts[2].kind==0 and
         (parts[3].kind==0 or parts[3].new=='побеждает' or parts[3].new=='вывозит'))
         and G.incidents.trophy(parts,self,df.global.world,find,proper,named_actor) then return end
+    -- On a weapon page both figures are third parties. Check the linked
+    -- weapon and the same dated casualty as on the wielder's biography.
+    if self.mode==3 and (self.weapon_list or #parts==1 and parts[1].link<0
+        and parts[1].new:match('^Убийств[ао]: %d+$')) then
+        self.weapon_list=self.weapon_list or {}
+        self.weapon_list[#self.weapon_list+1]=parts
+    end
+    if self.mode==3 and parts[8] and parts[8].kind==2 then
+        local event,target,location=G.deaths.match(parts,self)
+        local facts=event and by_person[parts[2].id]
+        local fact=facts and facts[key(event,parts[1].new,target,location)]
+        if fact and fact.loss=='struck down' then
+            parts.weapon_actor=named_actor
+            remember(self,fact,parts)
+            return
+        end
+    end
     if parts[3] and ((parts[2].kind==0 and parts[3].new:find('^похищает'))
         or (self.site and (parts[3].raw=='was stolen from' or parts[1].stolen)))
         and G.incidents.theft(parts,self,df.global.world,find,proper,named_actor,report) then return end
@@ -752,9 +838,14 @@ function methods:observe(parts)
     if parts[4] and parts[2].kind==0 and G.disguises
         and G.disguises.apply(disguises,parts,self,df.global.world,find,proper,named_actor) then return end
     unscathed(parts)
-    local event,target,location,structure,appointee
+    if self.id or self.site then
+        local mood=mood_row(self,parts)
+        if mood then return remember(self,mood,parts) end
+    end
+    local event,target,location,structure,linked_actor
     if parts[2] and parts[2].kind==6 then
-        event,target,location,structure=G.construction.match(parts,self)
+        event,target,location,linked_actor=G.battles.match_attack(parts,self)
+        if not event then event,target,location,structure=G.construction.match(parts,self) end
     elseif parts[2] and parts[2].kind==0 then
         if parts[3] and parts[3].new:find('участвует в сражении',1,true)
             and G.battles.apply(parts,self.id,df.global.world,find,proper,figure,report) then return end
@@ -762,7 +853,7 @@ function methods:observe(parts)
         if parts[4] and parts[4].kind==7 then
             event,target,location,structure=G.construction.occupied(parts,self)
         elseif parts[4] and (parts[4].kind==6 or G.offices.promise_shape(parts)) then
-            event,target,location,appointee=G.offices.match(parts,self)
+            event,target,location,linked_actor=G.offices.match(parts,self)
         end
         if not event then
             event,target,location=G.journeys.match(parts,self)
@@ -770,7 +861,7 @@ function methods:observe(parts)
         end
     end
     if event then
-        local t=by_person[appointee or parts[2].id]
+        local t=by_person[linked_actor or parts[2].id]
         local fact=t and t[key(event,parts[1].new,target,location,structure)]
         if fact and fact.appointer and fact.appointer~=parts[2].id then fact=nil end
         if fact and (not fact.loss or self.mode~=5 or self.region==fact.region) then remember(self,fact,parts) end
@@ -823,6 +914,7 @@ function methods:observe(parts)
 end
 function methods:finish(box,substitute)
     local changed=false
+    local confirmed=self.weapon_list and {}
     for fact,p in pairs(self.seen) do
         if p and fact.copies then
             if #p==fact.copies then
@@ -845,9 +937,13 @@ function methods:finish(box,substitute)
             local ok,text=pcall(compose,fact,self.site,p)
             if ok and text and #text==#p then
                 for i,s in ipairs(text) do substitute(box,p[i],s) end
+                if confirmed and p.weapon_actor then confirmed[#confirmed+1]=fact end
                 changed=true
             end
         end
+    end
+    if confirmed then
+        G.deaths.labels(self.weapon_list,confirmed,df.global.world,find,proper,box,substitute)
     end
     return changed
 end

@@ -1,4 +1,5 @@
 """Verify appointments at a building, journeys, returns and hunts in all their views."""
+from history_rows import glob_pages, page_file
 from test_places_live import captions,TRIALS,load,source_date,dates,pieces,FORMS,title
 from leg_corpus import *
 
@@ -93,9 +94,9 @@ def check(n,trial):
     counts=collections.Counter()
     errors=[]
     hits=collections.defaultdict(list)
-    for f in src.glob('lex[125678]p*.txt'):
+    for f in glob_pages(src, 'lex[125678]p*.txt'):
         if f.stem not in headers:continue
-        data=f.read_bytes()
+        data=page_file(f).read_bytes()
         if not any(w in data for w in (b'ruled',b'ruling',b'working',b'residence',b'moved',b'journey',b'returned',b'hunting')):continue
         targets=[(i,k) for i,p in enumerate(Page(f).paras) if (k:=identify(p,f.stem,links))]
         if not targets:continue

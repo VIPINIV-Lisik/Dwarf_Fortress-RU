@@ -1793,7 +1793,7 @@ def growing_plants(event, call, show):
     event('You see a cotton plant.', 'Вы видите хлопчатник.')
     event('You see a flax plant and a hemp plant.', 'Вы видите лён и коноплю.')
     event('You see a snow-covered quarry bush.', 'Вы видите заснеженный карьерный куст.')
-    event('You see an onion plant.', 'Вы видите лук.')
+    event('You see an onion plant.', 'Вы видите репчатый лук.')
     event('You walk through the quarry bushes.', 'Вы пробираетесь сквозь карьерные кусты.')
     event('You walk through the snow-covered quarry bushes.', 'Вы пробираетесь сквозь заснеженные карьерные кусты.')
     event('You walk through the grape vines.', 'Вы пробираетесь сквозь виноградные лозы.')
@@ -4018,6 +4018,10 @@ def group_catalogue(g, call, show, check_bare):
     # the original singular path unless their number can be established.
     entries = read(BUILD/'df-ru/adaptation/names-en.tsv').split('\n')
     group_name = g[b'encounters'][b'group_name']
+    # The historic names file calls both elk and moose «лось». Only these
+    # English plural slots unambiguously identify ELK, GIANT_ELK or ELK_MAN.
+    elk = {'elk men': 'люди-вапити', 'elk women': 'женщины-вапити',
+           'elk fawns': 'оленята вапити', 'giant elk fawns': 'оленята гигантского вапити'}
     for raw in ('the wolf', 'wolf 3', 'the wolves 2', 'a wolves', 'The Wolves of Dusk',
                 'the wolves (Urist)', 'The oak trees', 'deer', 'The goblin 1', '+weapons+', 'They'):
         assert group_name(enc(raw)) is None, raw
@@ -4026,6 +4030,7 @@ def group_catalogue(g, call, show, check_bare):
         if '\t' not in entry:
             continue
         key, noun = entry.rstrip('\r').split('\t', 1)
+        noun = elk.get(key, noun)
         cloud = call('field_event', 'The ' + key + ' are caught in a cloud of dust!')
         if not cloud:
             continue
@@ -4048,6 +4053,8 @@ def group_catalogue(g, call, show, check_bare):
         check_bare('You see the ' + key + '.', 'Вы видите ' + gen + '.')
         groups[key] = noun
     assert len(groups) >= 1565 and len(set(groups.values())) >= 1558
+    assert elk.items() <= groups.items()
+    assert groups['moose men'] == 'люди-лоси' and groups['moose women'] == 'женщины-лоси'
     print(len(groups), 'plural species labels with separate actor and track forms checked')
 
 

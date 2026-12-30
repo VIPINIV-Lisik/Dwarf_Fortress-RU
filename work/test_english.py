@@ -3,6 +3,7 @@
 The inputs are the 1.0.0 display strings after the native hook. A replay is
 not a fresh in-game run, nor does it test names fetched from a live artifact.
 """
+from history_rows import glob_pages, page_file
 from leg_corpus import *
 from test_grammar import lua_init
 from test_legoffline import page_renderer
@@ -17,10 +18,10 @@ def check():
     misses=[]
     all_text={}
     for sub in ('b-ours-long','c-ours-sample'):
-        for path in sorted((sample/sub).glob('lex1p*.txt')):
+        for path in sorted(glob_pages(sample/sub, 'lex1p*.txt')):
             before=Page(path)
             output=dest/path.name
-            output.write_bytes(render(path.read_bytes().replace(b'\r',b''),T[b'translate']))
+            output.write_bytes(render(page_file(path).read_bytes().replace(b'\r',b''),T[b'translate']))
             after=Page(output)
             stats['pages']+=1
             for i,(a,b) in enumerate(zip(before.paras,after.paras,strict=True)):

@@ -4,6 +4,7 @@ from test_botany import plant_names
 from test_grammar import lua_init
 from screens import verify_finished, verify_overlay
 from harvest_plan import BAGS, CARDS, HEIGHTS, plan
+from raw120_fixtures import crop_capture, recorded_title, recorded_description
 
 
 COUNTS=(1,2,5,11,21,22)
@@ -14,9 +15,9 @@ EXAMPLES="""
 P|голубика|куст голубики|кусты голубики|куст голубики|куста голубики|кустов голубики
 G|голубика|ягода голубики|ягоды голубики|ягода голубики|ягоды голубики|ягод голубики
 S|семена голубики|семя голубики|семена голубики|семя голубики|семени голубики|семян голубики
-P|лук|растение лука|растения лука|растение лука|растения лука|растений лука
+P|лук|растение репчатого лука|растения репчатого лука|растение репчатого лука|растения репчатого лука|растений репчатого лука
 G|лук|луковица|луковицы|луковица|луковицы|луковиц
-S|семена лука|семя лука|семена лука|семя лука|семени лука|семян лука
+S|семена лука|семя репчатого лука|семена репчатого лука|семя репчатого лука|семени репчатого лука|семян репчатого лука
 P|гречиха|гречиха|гречиха|растение гречихи|растения гречихи|растений гречихи
 G|лист гречихи|лист гречихи|листья гречихи|лист гречихи|листа гречихи|листьев гречихи
 S|зёрна гречихи|зерно гречихи|зёрна гречихи|зерно гречихи|зерна гречихи|зёрен гречихи
@@ -133,7 +134,7 @@ def check(trials):
         raw[key]=(kind,one,many,values)
     assert len(raw)==790
     assert collections.Counter(x[0] for x in raw.values())=={'PLANT':225,'SEEDS':165,'PLANT_GROWTH':400}
-    assert sum(o!=m for k,(kind,o,m,_) in raw.items() if k.startswith('S/'))==134
+    assert sum(o!=m for k,(kind,o,m,_) in raw.items() if k.startswith('S/'))==135
     assert sum(o!=m for k,(kind,o,m,_) in raw.items() if k.startswith('G/') and kind=='SEEDS')==7
     print('Plant records',len(raw),'typed labels and descriptions',len(raw)*len(COUNTS),'revised',dict(changes))
 
@@ -168,6 +169,7 @@ def check(trials):
                     indent,src,idx=positions[y+off]
                     actual=lines[y][x:w-52].rstrip()
                     want=title(kind,src,indent==0)
+                    want=recorded_title(folder.name,kind,src,want,indent==0)
                     assert want and actual==' '*indent+want,(folder.name,idx,kind,off,y,src,actual,want)
                     if y+off not in seen and want!=src:changed+=1
                     seen.add(y+off)
@@ -211,6 +213,7 @@ def check(trials):
             _,_,kind,n,plain,decorated,_=stock[idx]
             w,grid=frame(folder,page,'Stocks')
             want=title(kind,decorated)
+            want=recorded_title(folder.name,kind,decorated,want)
             assert want==grid[int(row)][w//3+2:w-52].strip(),(page,key,want)
             w,view=frame(folder,card,'ViewSheets/ITEM')
             x=w-91
@@ -218,7 +221,8 @@ def check(trials):
             assert caption==want and caption and len(caption)<=40,(card,key,caption,want)
             shown=' '.join(' '.join(line[x-5:x+51] for line in view[10:16]).split())
             rendered=body(kind,src,int(n))
-            assert describe(kind,src,int(n))==rendered==shown and shown,(card,key,src,shown,rendered)
+            assert describe(kind,src,int(n))==rendered
+            assert recorded_description(folder.name,key,rendered)==shown and shown,(card,key,src,shown,rendered)
             assert not re.search(r'[a-zA-Z]|\.\.\.|\(\d+ ед\.',caption+shown)
             if int(n)==1:assert shown=='Это '+caption.strip('()')+'.'
             if case=='bags':
@@ -252,9 +256,14 @@ def check(trials):
         stock={r[1]:r for r in records(folder,'contentsItems') if r[2] in HEIGHTS}
         assert len(stock)==826
         ids={}
+        captured=crop_capture(trial,plants)
         for row in records(folder,'things'):
             key,kind,idx,sub,mt,mi,one,many,n,*values=row
-            assert key not in ids and (kind,one,many,values)==raw[key],key
+            original=KINDS[key[0]]+key[1:]
+            x,y=captured[original]
+            assert key not in ids and (kind,one,many)==(raw[key][0],x,y),key
+            first=y if kind=='SEEDS' else x
+            assert values==[first if c==1 else f'{y} [{c}]' for c in COUNTS],key
             assert int(sub)==(int(key.rsplit('/',1)[1]) if kind=='PLANT_GROWTH' else -1)
             ids[key]=idx
             assert stock[idx][2:5]==[kind,n,values[COUNTS.index(int(n))]],key

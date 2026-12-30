@@ -1,4 +1,5 @@
 """Reconstruct the candidates available to a Legends page in an English save."""
+from history_rows import glob_pages, page_file
 from test_subjects import lua_init,records,name
 from common import *
 from leg_corpus import Page
@@ -36,8 +37,8 @@ def check():
     assert prose(expect)==expect
     data=W/'screens/classicPeopleDetail1'
     texts={}
-    for file in data.glob('lex1p*.txt'):
-        if b'created' not in file.read_bytes():continue
+    for file in glob_pages(data, 'lex1p*.txt'):
+        if b'created' not in page_file(file).read_bytes():continue
         result=Page(file).paras[0].text
         parts=re.findall(r'This (?:ночное создание|night creature) was first created[^.]+\.',result)
         if not parts:continue

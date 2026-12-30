@@ -76,12 +76,13 @@ def contents():
     cards=list(coin_samples())
     assert len(cards)==45 and len(set(cards))==44
     shapes={dec(k):dec(v) for k,v in (g[b'd'][b'coin_shape'] or {}).items()}
-    assert len(shapes)==460,len(shapes)
+    assert len(shapes)==466,len(shapes)
     for old,new in (('многоконечный звёзды','многоконечные звёзды'),
                     ('many-pointed звезда','многоконечная звезда'),('кубический куб','куб'),
                     ('сияющий солнце','сияющее солнце'),('длинный шестигранный шестигранные призмы','длинные шестигранные призмы'),
                     ('огранки «пойнт» самоцветы','самоцветы огранки «пойнт»'),
-                    ('oval cut gems','самоцветы овальной огранки'),('full moons','полные луны')):
+                    ('oval cut gems','самоцветы овальной огранки'),('full moons','полные луны'),
+                    ('галька','камешек'),('smooth гальки','гладкие камешки')):
         assert shapes[old]==new,(old,shapes.get(old))
     for old,new in shapes.items():
         raw='This is a Кирарлимул 30 серебро монета. Это серебро валюта Кирарлимул с года 30. '

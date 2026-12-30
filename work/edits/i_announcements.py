@@ -79,7 +79,7 @@ You have entered a trance!|Вы впадаете в транс!
 You break free!|Вы вырываетесь!
 {X} has gone stark raving mad!|{X} совершенно теряет рассудок!
 {X} has gone berserk!|{X} впадает в буйство!
-{X} is stricken by melancholy!|{X} впадает в глубокое уныние!
+{X} is stricken by melancholy!|{X} впадает в тоску!
 {X} is unable to break the grip of the {A}!|{X} не может вырваться. Захват удерживает {A}!
 {X} is unable to break the grip!|{X} не может вырваться из захвата!
 {X} was spotted sneaking around!|{X} пытается пробраться незаметно. Тревога!

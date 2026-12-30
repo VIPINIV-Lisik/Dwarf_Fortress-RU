@@ -42,6 +42,7 @@ local function plate(req,raws,w,h,text,paint)
     local x=w-76
     if text(x+4,14,7)=='Вагонет' then
         local label=text(x+4,14,9)
+        -- The last two native letters can lie over the next switch.
         paint(x+4,14,label=='Вагонетка' and label or 'Вагонет','Вагон.')
     end
     if flags.track and text(x+4,15,5)=='Масса' and text(x+24,15,2)=='to' then
@@ -357,7 +358,9 @@ end
 local function recenter_labels(w,h,text,paint)
     if w<84 then return end
     local x=w-78
-    for y=14,h-15,6 do
+    -- At 68 rows the eighth slot has its position at 56 and key at 57.
+    -- Leave the native footer alone and keep the user name above each pair.
+    for y=14,h-12,6 do
         local row=text(x,y,43):gsub(' +$','')
         local z,loc=row:match('^Recenter to elevation (%-?%d+), (.+)$')
         if z then

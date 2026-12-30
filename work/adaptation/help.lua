@@ -93,8 +93,41 @@ local function vault(s)
     if site:sub(1,1)~='«' then site='«'..site..'»' end
     return 'В легендах упоминается сокровищница '..site..'. Там '..who..' обретает силу Преисподней, произнеся своё истинное имя.'
 end
+-- DF can translate each of the four fixed fragments separately. The
+-- town and the leader's personal name are literal inserts, not items.
+local function bandit_opening(s,box)
+    local body=s:match('^Жители поселения (.+)$') or s:match('^The citizens of (.+)$')
+    if not body then return end
+    local site,gang=body:match('^(.+) страдают от набегов разбойников%. +Шайка (.+)$')
+    if not site then site,gang=body:match('^(.+) are plagued by bandits%. +The gang (.+)$') end
+    if not site or site:find('[.?!]') then return end
+    local leader=gang:match('^led by (.+)$') or gang:match('^под предводительством (.+)$')
+    if not leader then return end
+    local who,rest=leader:match('^(.-) даже прислала сюда своих людей, чтобы те не давали горожанам покоя%.(.*)$')
+    if not who then
+        who,rest=leader:match('^(.-) has even sent some troublemakers to harass people right here in town%.(.*)$')
+    end
+    if not who or rest~='' and not rest:find('^ +') then return end
+    local raw,article=who:gsub('^the ','')
+    local kind,name=raw:match('^([^ ]+) (.+)$')
+    if not kind or name:find('[.?!]') or G.uncap(name)==name then return end
+    if not people[kind] and G.report_actor and G.lower(kind)==kind then kind=G.report_actor(kind) end
+    if not people[kind] then return end
+    local intro='Жители поселения '..site..' страдают от набегов разбойников. '
+    -- Without the English article a preallocated box has one fewer word.
+    local sent=box and article==0 and 'людей' or 'своих людей'
+    return intro..'Их главарь — '..kind..' '..name..'. Шайка даже прислала сюда '..sent
+        ..', чтобы те не давали горожанам покоя.',rest
+end
 function G.journey_intro(s)
-    if s:find('^В легендах говорится о ') or s:find('^Legends speak of ') then
+    if s:find('^Жители поселения ') or s:find('^The citizens of ') then
+        local label,rest=bandit_opening(s)
+        if label then
+            local gap,opening=rest:match("^( +)(You've finally got your equipment together.*)$")
+            if opening then rest=gap..(G.journey_intro(opening) or opening) end
+            return label..rest
+        end
+    elseif s:find('^В легендах говорится о ') or s:find('^Legends speak of ') then
         local prefix,rest=s:match('^(.- истинное имя%.)(.*)$')
         if not prefix then prefix,rest=s:match('^(.- true name%.)(.*)$') end
         if not prefix then return end
@@ -125,7 +158,8 @@ local function replace_prefix(box,ctx)
     if #box.word==0 then return end
     local first=box.word[0].str
     local legend=first=='В' or first=='Legends' or first:find('^В легендах')
-    if not legend and first~='Мирный' and first~='Мирный город' and first~='The' and first~='Game' and first~='game' and first~='Игра' and first~='Important' and first~='The game' then return end
+    local town=first=='Жители' or first=='Жители поселения' or first=='The' or first=='The citizens of'
+    if not legend and not town and first~='Мирный' and first~='Мирный город' and first~='Game' and first~='game' and first~='Игра' and first~='Important' and first~='The game' then return end
     local source={}
     for i=0,math.min(40,#box.word-1) do
         local word=box.word[i]
@@ -135,6 +169,8 @@ local function replace_prefix(box,ctx)
         local dest
         if legend and (s:find(' истинное имя%.$') or s:find(' true name%.$')) then
             dest=vault(s)
+        elseif town and (s:find(' горожанам покоя%.$') or s:find(' here in town%.$')) then
+            dest=bandit_opening(s,true)
         elseif s:find('^Мирный город ') and s:find(', они$') then
             dest=siege_opening(s)
         elseif s:find('open-ended',1,true) and s:find('Mountainhome.',1,true) then

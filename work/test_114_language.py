@@ -434,9 +434,9 @@ def traits(f):
         'He порой ворчит, and he is bothered by this since he values friendship.':
             'Он бывает сварлив, и его это беспокоит, ведь он ценит дружбу.',
         'She имеет чувство долга, though she is conflicted by this for more than one reason.':
-            'Она знает, что такое долг, хотя по разным причинам это вызывает у неё противоречивые чувства.',
+            'Она обладает чувством долга, хотя по разным причинам это вызывает у неё противоречивые чувства.',
         'He часто действует с состраданием.': 'Он часто проявляет сострадание.',
-        'She из тех, кому заметно не хватает упорства.': 'Она не отличается упорством.',
+        'She из тех, кому заметно не хватает упорства.': 'Она явно недостаточно упорна.',
         'It is немного сварливый.': 'Оно бывает сварливо.',
         'She не ищет острых ощущений.': 'Она не ищет острых ощущений.',
     }
@@ -497,7 +497,7 @@ def mixed_predicates(f):
         'She is bashful, хотя её это беспокоит, ведь она ценит дружбу.':
             'Она легко смущается, хотя её это беспокоит, ведь она ценит дружбу.',
         'Он has a sense of duty, и его это беспокоит, ведь он ценит дружбу.':
-            'Он знает, что такое долг, и его это беспокоит, ведь он ценит дружбу.',
+            'Он обладает чувством долга, и его это беспокоит, ведь он ценит дружбу.',
         'She мечтает обзавестись семьёй и вырастить детей, and this dream was realized.':
             'Она мечтала обзавестись семьёй и вырастить детей, и её мечта сбылась.',
         'Он dreams of making a great discovery, and this dream was realized.':
@@ -2820,30 +2820,30 @@ def chosen_members(f):
 
 def pewter_and_rings(f):
     cards(f, {
-        'This is a fine pewter ring.': 'Это кольцо из чистого пьютера.',
+        'This is a fine pewter ring.': 'Это кольцо из пьютера высшего сорта.',
         'This is a fine pewter ring created by Urist.':
-            'Это кольцо из чистого пьютера. Создатель — Urist.',
-        'This is a fine pewter ring named "Mary".': 'Это кольцо из чистого пьютера "Mary".',
-        'This is a fine pewter coin.': 'Это монета из чистого пьютера.',
-        'This is a fine pewter bar.': 'Это слиток из чистого пьютера.',
-        'This is a fine pewter spear.': 'Это копьё из чистого пьютера.',
-        'This is a fine pewter flask.': 'Это фляга из чистого пьютера.',
-        'This is a fine pewter wedding ring.': 'Это обручальное кольцо из чистого пьютера.',
-        'This is a fine pewter.': 'Это чистый пьютер.',
-        'This is a finely-crafted fine pewter ring.': 'Это кольцо из чистого пьютера тонкой работы.',
+            'Это кольцо из пьютера высшего сорта. Создатель — Urist.',
+        'This is a fine pewter ring named "Mary".': 'Это кольцо из пьютера высшего сорта "Mary".',
+        'This is a fine pewter coin.': 'Это монета из пьютера высшего сорта.',
+        'This is a fine pewter bar.': 'Это слиток из пьютера высшего сорта.',
+        'This is a fine pewter spear.': 'Это копьё из пьютера высшего сорта.',
+        'This is a fine pewter flask.': 'Это фляга из пьютера высшего сорта.',
+        'This is a fine pewter wedding ring.': 'Это обручальное кольцо из пьютера высшего сорта.',
+        'This is a fine pewter.': 'Это пьютер высшего сорта.',
+        'This is a finely-crafted fine pewter ring.': 'Это кольцо из пьютера высшего сорта тонкой работы.',
         'This is a fine silver ring named "Fine Pewter".': 'Это серебряное кольцо "Fine Pewter" тонкой работы.',
-        'This is a stack of 3 fine pewter rings.': 'Кольца из чистого пьютера. В стопке 3 шт.',
-        'These are fine pewter rings.': 'Это кольца из чистого пьютера.',
-        'This is a lay pewter ring.': 'Это кольцо из простого пьютера.',
-        'This is a trifle pewter ring.': 'Это кольцо из среднего пьютера.',
+        'This is a stack of 3 fine pewter rings.': 'Кольца из пьютера высшего сорта. В стопке 3 шт.',
+        'These are fine pewter rings.': 'Это кольца из пьютера высшего сорта.',
+        'This is a lay pewter ring.': 'Это кольцо из пьютера низшего сорта.',
+        'This is a trifle pewter ring.': 'Это кольцо из пьютера среднего сорта.',
     })
     events(f, {
-        'You take one of her fine pewter rings.': 'Вы берёте одно из её колец из чистого пьютера.',
-        'You take both fine pewter rings.': 'Вы берёте оба кольца из чистого пьютера.',
-        'You take 2 fine pewter rings.': 'Вы берёте 2 кольца из чистого пьютера.',
+        'You take one of her fine pewter rings.': 'Вы берёте одно из её колец из пьютера высшего сорта.',
+        'You take both fine pewter rings.': 'Вы берёте оба кольца из пьютера высшего сорта.',
+        'You take 2 fine pewter rings.': 'Вы берёте 2 кольца из пьютера высшего сорта.',
         'You take 5 fine pewter flasks and fill one with water.':
-            'Вы берёте 5 фляг из чистого пьютера и наполняете одну водой.',
-        'You take 12 +fine pewter bolts+.': 'Вы берёте 12 +болтов из чистого пьютера+.',
+            'Вы берёте 5 фляг из пьютера высшего сорта и наполняете одну водой.',
+        'You take 12 +fine pewter bolts+.': 'Вы берёте 12 +болтов из пьютера высшего сорта+.',
         'You take 2 wedding rings.': 'Вы берёте 2 обручальных кольца.',
         'You take 3 wedding rings.': 'Вы берёте 3 обручальных кольца.',
         'You take 22 wedding rings.': 'Вы берёте 22 обручальных кольца.',
@@ -2852,7 +2852,7 @@ def pewter_and_rings(f):
         'You take 2 gold wedding rings.': 'Вы берёте 2 золотых обручальных кольца.',
         'You take a fine silver ring.': 'Вы берёте серебряное кольцо тонкой работы.',
         'You take a fine pewter flask and fill it with water.':
-            'Вы берёте флягу из чистого пьютера и наполняете её водой.',
+            'Вы берёте флягу из пьютера высшего сорта и наполняете её водой.',
     })
 
 
@@ -4030,17 +4030,17 @@ def ash_and_alloys(g, f):
         'You take the bag containing ash bars.': 'Вы берёте мешок с брусками золы.',
         'You take your ash logs.': 'Вы берёте свои брёвна из ясеня.',
         'You take a branch of ash.': 'Вы берёте ветку ясеня.',
-        'You take your nickel silver.': 'Вы берёте свой мельхиор.',
+        'You take your nickel silver.': 'Вы берёте свой нейзильбер.',
         'You take the nickel silver ring and nickel silver coin.':
-            'Вы берёте мельхиоровое кольцо и мельхиоровую монету.',
-        'You take a bar of nickel silver.': 'Вы берёте мельхиоровый слиток.',
+            'Вы берёте нейзильберовое кольцо и нейзильберовую монету.',
+        'You take a bar of nickel silver.': 'Вы берёте нейзильберовый слиток.',
         'You take your нейзильбер.': 'Вы берёте свой нейзильбер.',
     })
     cards(f, {
         'This is ash.': 'Это зола.',
         'This is an ash tree.': 'Это ясень.',
         'This is ash wood.': 'Это древесина ясеня.',
-        'This is a nickel silver ring.': 'Это мельхиоровое кольцо.',
+        'This is a nickel silver ring.': 'Это нейзильберовое кольцо.',
         'This is a bag containing ash and potash.': 'Это мешок с золой и поташом.',
     })
     assert dec(g[b'natural_item'](b'ash')[0]) == 'ясень'

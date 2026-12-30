@@ -97,6 +97,8 @@ You cannot jump while prone.|Чтобы прыгнуть, нужно встат�
 You have nothing left to fire.|Боеприпасы закончились.
 It's too much!  You feel even more sick.|Слишком много! Вас тошнит ещё сильнее.
 It's too much!  You might not be able to keep it down.|Слишком много! Вас вот-вот стошнит.
+They look sick suddenly.|Похоже, внезапно стало плохо.
+It makes them look even more sick.|Похоже, от этого стало ещё хуже.
 No.  That's disgusting.|Нет. Какая гадость.
 You just can't fit any more.|Больше в вас не влезет.
 You lie on the ground.|Вы лежите на земле.

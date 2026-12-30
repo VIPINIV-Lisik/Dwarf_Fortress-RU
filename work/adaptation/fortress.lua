@@ -243,7 +243,7 @@ local function suspension(s)
         target=last or G.thing(tail)
     end
     who=who:gsub(' have$',''):gsub(' has$','')
-    local actor=G.report_actor(who)
+    local actor=G.conversation_descriptor and G.conversation_descriptor(who,1) or G.report_actor(who)
     local verb=collective[G.lower(actor)] and ' приостанавливают ' or ' приостанавливает '
     local prefix=G.cap(actor)..verb
     if source and building then

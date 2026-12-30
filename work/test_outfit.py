@@ -1,6 +1,14 @@
 from evidence import *
 from test_grammar import lua_init
 
+# Each of the two historical catalogues contains one renamed plant growth.
+# Verify the current caption and its layout separately from the captured row.
+ARCHIVED_GROWTH={
+    'playCargo110S':('PLANT_MAT:ONION:BULB','лук','репчатый лук'),
+    'playCargo110W':('PLANT_MAT:ELEPHANT-HEAD_AMARANTH:LEAF',
+                     'листья слоновьего амаранта','листья трёхцветного амаранта'),
+}
+
 def split(s):
     # Male and female symbols in item descriptions use codes 11 and 12,
     # neither of which terminates a DF line.
@@ -57,6 +65,13 @@ def check(tag,tr):
         x=w//2+37
         cost=w-(25 if len(cat[k])>(h-24)//3+1 else 23)
         output=fit(word,cost-x-1,cost+8-x)
+        if tag in ARCHIVED_GROWTH and (k,i)==(33,8):
+            material,old,new=ARCHIVED_GROWTH[tag]
+            ok(r[3]=='PLANT_GROWTH' and r[9]==material,'growth ID',r)
+            ok(word==new and output==('',new,''),'updated growth',word,output)
+            word=old
+            output=fit(word,cost-x-1,cost+8-x)
+            stats['renamed growth']+=1
         ok(bool(word) and output==tuple(row[9:12]),'label',k,i,word,row[9:12],output)
         full=' '.join(s for s in row[9:12] if s)
         base=' '.join(s for s in src[9:12] if s)
@@ -68,6 +83,7 @@ def check(tag,tr):
         translated[k,i]=word
     stats['catalog']=len(goods)
     stats['rows']=len(translated)
+    if tag in ARCHIVED_GROWTH:ok(stats['renamed growth']==1,'missing archived growth')
     ok(len(goods)==len(translated)>7000,'coverage',len(goods),len(translated))
     search=collections.defaultdict(list)
     pages={}

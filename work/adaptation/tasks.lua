@@ -24,7 +24,8 @@ end
 local function countable(one,many,g,pair,gen)
     if one==many then return end
     local a,b=G.cases[one],G.cases[many]
-    pair,gen=pair or a and a[2],gen or b and b[2]
+    -- A workshop requests пика (weapon), never пик (mountain peak).
+    pair,gen=pair or a and a[2],gen or b and G.gear_case(many,2)
     if not pair or not gen then return end
     if one:find(' ',1,true) or many:find(' ',1,true) then
         if one:find(' или ',1,true) or one:find(' и ',1,true) then return end
@@ -384,6 +385,7 @@ local natural_units={
     ['клочок']={'клочок','клочка','клочков',1},
 }
 local unit_names=G.d.natural_unit or {}
+local old_plant_names={}
 local function natural_item(lower,amount,request,measure)
     local bag=lower:match('^(.+) in a bag$') or lower:match('^(.+) в мешке$')
     local label=bag or lower
@@ -393,7 +395,7 @@ local function natural_item(lower,amount,request,measure)
         local n=amount and ' ('..amount..' ед.)' or ''
         return 'зола'..ending..n,2
     end
-    local value=terms[label] or label
+    local value=terms[label] or old_plant_names[label] or label
     -- «Лук» also names a weapon. Keep its existing item/count parser
     -- unless the input explicitly identifies the vegetable.
     local unit=natural_units[measure or unit_names[label]]
@@ -434,7 +436,7 @@ end
 -- the English request prefix. Do not treat free text as a material.
 G.natural_item=natural_item
 function G.counted_natural(name,amount)
-    if natural[name] and amount:match('^%d+$') then return (natural_item(name,amount)) end
+    if (natural[name] or old_plant_names[name]) and amount:match('^%d+$') then return (natural_item(name,amount)) end
 end
 -- Physical items have a known category. A plant, a seed and a fruit can
 -- all be rendered with the same Russian word by the native executable.
@@ -453,8 +455,83 @@ local plural_units={
     ['дерево']='деревья',['куст']='кусты',['кочан']='кочаны',['плод']='плоды',
     ['орех']='орехи',['зерно']='зёрна',['боб']='бобы',['семя']='семена',['клочок']='клочки',
 }
+-- The item type distinguishes a whole plant from its harvested parts.
+local former_crops={
+    ['PLANT/бамбарский арахис']='бамбарский земляной орех',
+    ['PLANT/вигна']='коровий горох',
+    ['PLANT/красная фасоль']='фасоль адзуки',
+    ['PLANT/лук']='репчатый лук',
+    ['PLANT/полба']='спельта',
+    ['PLANT/слоновий амарант']='трёхцветный амарант',
+    ['PLANT/слоновьи амаранты']='трёхцветные амаранты',
+    ['PLANT/червистые усики']='червеобразные усики',
+    ['PLANT/червистый усик']='червеобразный усик',
+    ['PLANT_GROWTH/зонтик лука']='зонтик репчатого лука',
+    ['PLANT_GROWTH/зонтики лука']='зонтики репчатого лука',
+    ['PLANT_GROWTH/кешью-яблоки']='яблоки кешью',
+    ['PLANT_GROWTH/кешью-яблоко']='яблоко кешью',
+    ['PLANT_GROWTH/лист бамбарского арахиса']='лист бамбарского земляного ореха',
+    ['PLANT_GROWTH/лист вигны']='лист коровьего гороха',
+    ['PLANT_GROWTH/лист кокосовой пальмы']='пластинка листа кокосовой пальмы',
+    ['PLANT_GROWTH/лист красной фасоли']='лист фасоли адзуки',
+    ['PLANT_GROWTH/лист лука']='лист репчатого лука',
+    ['PLANT_GROWTH/лист полбы']='лист спельты',
+    ['PLANT_GROWTH/лист слоновьего амаранта']='лист трёхцветного амаранта',
+    ['PLANT_GROWTH/лист финиковой пальмы']='пластинка листа финиковой пальмы',
+    ['PLANT_GROWTH/листья бамбарского арахиса']='листья бамбарского земляного ореха',
+    ['PLANT_GROWTH/листья вигны']='листья коровьего гороха',
+    ['PLANT_GROWTH/листья кокосовой пальмы']='пластинки листа кокосовой пальмы',
+    ['PLANT_GROWTH/листья красной фасоли']='листья фасоли адзуки',
+    ['PLANT_GROWTH/листья лука']='листья репчатого лука',
+    ['PLANT_GROWTH/листья полбы']='листья спельты',
+    ['PLANT_GROWTH/листья слоновьего амаранта']='листья трёхцветного амаранта',
+    ['PLANT_GROWTH/листья финиковой пальмы']='пластинки листа финиковой пальмы',
+    ['PLANT_GROWTH/лук']='репчатый лук',
+    ['PLANT_GROWTH/соцветие свёклы']='колосовидное соцветие свёклы',
+    ['PLANT_GROWTH/соцветие слоновьего амаранта']='соцветие трёхцветного амаранта',
+    ['PLANT_GROWTH/соцветия свёклы']='колосовидные соцветия свёклы',
+    ['PLANT_GROWTH/соцветия слоновьего амаранта']='соцветия трёхцветного амаранта',
+    ['PLANT_GROWTH/стручки бамбарского арахиса']='стручки бамбарского земляного ореха',
+    ['PLANT_GROWTH/стручки вигны']='стручки коровьего гороха',
+    ['PLANT_GROWTH/стручки красной фасоли']='стручки фасоли адзуки',
+    ['PLANT_GROWTH/стручок бамбарского арахиса']='стручок бамбарского земляного ореха',
+    ['PLANT_GROWTH/стручок вигны']='стручок коровьего гороха',
+    ['PLANT_GROWTH/стручок красной фасоли']='стручок фасоли адзуки',
+    ['PLANT_GROWTH/цветки бамбарского арахиса']='цветки бамбарского земляного ореха',
+    ['PLANT_GROWTH/цветки вигны']='цветки коровьего гороха',
+    ['PLANT_GROWTH/цветки красной фасоли']='цветки фасоли адзуки',
+    ['PLANT_GROWTH/цветок бамбарского арахиса']='цветок бамбарского земляного ореха',
+    ['PLANT_GROWTH/цветок вигны']='цветок коровьего гороха',
+    ['PLANT_GROWTH/цветок красной фасоли']='цветок фасоли адзуки',
+    ['SEEDS/бамбарский арахис']='бамбарский земляной орех',
+    ['SEEDS/вигна']='коровий горох',
+    ['SEEDS/зерно полбы']='зерно спельты',
+    ['SEEDS/зерно слоновьего амаранта']='зерно трёхцветного амаранта',
+    ['SEEDS/зёрна полбы']='зёрна спельты',
+    ['SEEDS/зёрна слоновьего амаранта']='зёрна трёхцветного амаранта',
+    ['SEEDS/красная фасоль']='фасоль адзуки',
+    ['SEEDS/семена каперса']='семена каперсника',
+    ['SEEDS/семена лука']='семена репчатого лука',
+    ['SEEDS/семена ягоды восковницы']='семена восковницы',
+    ['SEEDS/семя каперса']='семя каперсника',
+    ['SEEDS/семя лука']='семя репчатого лука',
+    ['SEEDS/семя ягоды восковницы']='семя восковницы',
+}
+-- Old inventory reports have no item type. Reuse whole Russian labels
+-- whose new meaning is unambiguous. «Лук» can still be a weapon.
+for typed,name in pairs(former_crops) do
+    local old=typed:match('^[^/]+/(.+)$')
+    if old~='лук' and not natural[old] then
+        assert(not old_plant_names[old] or old_plant_names[old]==name,old)
+        old_plant_names[old]=name
+    end
+end
 function G.harvest_form(kind,raw,n,caption)
-    if raw:find('[a-zA-Z]') then raw=terms[raw] or raw end
+    if raw:find('[a-zA-Z]') then
+        raw=terms[raw] or raw
+    elseif kind then
+        raw=former_crops[kind..'/'..raw] or raw
+    end
     local pair=crop_names[kind] and crop_names[kind][raw]
     if not pair or not n or n<1 or n%1~=0 then return end
     local measure=measures[kind..'/'..pair.many]
@@ -521,6 +598,12 @@ local function resolve(src,request)
     end
     if request and supplies[lower] then val,g=supplies[lower][1],supplies[lower][2]
     elseif not base:find('[a-zA-Z]') then
+        -- A complete equipment label can have a multiword plural head
+        -- followed by an already declined material. Count only the head.
+        if amount and request and lower:find(' из ',1,true) then
+            val,g=G.counted_gear(s,1)
+            if val then return val,g==4 and 3 or g end
+        end
         -- DF can already have translated the two halves independently.
         -- Leave unrelated names and phrases in their original case.
         val,g=G.item_name(base)
@@ -785,6 +868,7 @@ local bulk={
 local units={'единица','единицы','единиц',2}
 local pieces={'предмет','предмета','предметов',1}
 local portions={'порция','порции','порций',2}
+local pair_units={'пара','пары','пар',2}
 local explicit_measure={
     furniture={pieces,'мебели'},armor={pieces,'доспехов'},footwear={pieces,'обуви'},
     handwear={pieces,'одежды для рук'},legwear={pieces,'одежды для ног'},
@@ -792,7 +876,7 @@ local explicit_measure={
     ['catapult parts']={sets,'деталей катапульты'},['ballista parts']={sets,'деталей баллисты'},
     ['bolt thrower parts']={sets,'деталей болтомёта'},
 }
-for _,name in ipairs({'fuel','coke','refined coal','charcoal','coal','yarn','metal','weapon','weapons',
+for _,name in ipairs({'fuel','coke','refined coal','charcoal','coal','yarn','cloth','metal','weapon','weapons',
                        'raw green glass','raw clear glass','raw crystal glass'}) do
     explicit_measure[name]={units,bulk[name]}
 end
@@ -801,13 +885,37 @@ end
 local harvest={
     leaf={'лист','листа','листьев'},fruit={'плод','плода','плодов'},seeds={'семя','семени','семян'},
     ['leaf or fruit']={'лист или плод','листа или плода','листьев или плодов'},
-    ['leaves and fruit']={'предмет из категории «Листья и плоды»','листа и плода','листьев и плодов'},
+    ['leaves and fruit']={'предмет из категории «Листья и плоды»','предмета из категории «Листья и плоды»','листьев и плодов'},
 }
 harvest.leaves,harvest.fruits=harvest.leaf,harvest.fruit
 harvest['leaves or fruit']=harvest['leaf or fruit']
+-- Only complete labels with a known unit can stand in for an English
+-- supply. Other entries may have a different sense (e.g. труба, лист).
+local measured_labels={
+    [harvest.seeds[1]]='seeds',
+    [G.lower(harvest['leaves and fruit'][1])]='leaves and fruit',
+    [G.lower(harvest['leaves and fruit'][2])]='leaves and fruit',
+}
+for name,noun in pairs(nouns) do
+    if explicit_measure[name] or name=='seeds' or harvest[name] and name:find(' ',1,true)
+       or name:match('^cut .+ glass gems?$') then
+        measured_labels[noun[1]]=name
+    end
+end
+-- DF can include the unit itself as part of the nominative label.
+for name,entry in pairs(explicit_measure) do
+    measured_labels[entry[1][1]..' '..entry[2]]=name
+end
 local function measured(src)
     local s=G.lower(src)
     local amount,rest=s:match('^(%d+) (.+)$')
+    -- DF may supply a complete Russian catalogue label in either number.
+    -- Resolve only the exact nominative pair, never a partial match.
+    if amount and phrases[rest] then return counted(amount,rest) end
+    if amount and measured_labels[rest] then
+        rest=measured_labels[rest]
+        if rest:match('^cut ') then return G.gem_request(rest,terms,amount) end
+    end
     if not amount then
         rest=s:gsub('^a ','')
         if not rest:find('^pair of ') then return end
@@ -817,22 +925,25 @@ local function measured(src)
         local form=count_index(amount)
         return amount..' '..product[form],form==1 and rest~='seeds' and 1 or 3
     end
+    local paired=amount and src:match('^%d+ [Пп]ара (.+)$')
     local pairs=rest:match('^pairs? of (.+)$')
     local unit=rest:match('^units? of (.+)$') or rest:match('^bars? of (fuel)$')
     local tail,nouns
     local measure=explicit_measure[rest]
     if measure then
         nouns,tail=measure[1],measure[2]
+    elseif paired then
+        nouns,tail=pair_units,paired
     elseif pairs then
         local item=thing(pairs)
         if not item:find('[a-zA-Z]') then
             tail=G.inflect(item,2):gsub('носок','носков')
             if not amount then return 'пара '..tail,2 end
-            nouns={'пара','пары','пар'}
+            nouns=pair_units
         end
     elseif unit and bulk[unit] then
         tail,nouns=bulk[unit],units
-    elseif rest:match(' cloth$') or rest=='cloth' then
+    elseif rest:match(' cloth$') then
         local cloth=thing(rest)
         if cloth:match('^ткань ') or cloth=='ткань' then
             tail=cloth:gsub('^ткань','ткани')
@@ -845,6 +956,14 @@ local function measured(src)
     if not tail then return end
     local i=count_index(amount)
     return amount..' '..nouns[i]..' '..tail,i==1 and (nouns[4] or 2) or 3
+end
+local function separator(list,pos)
+    local i,j=list:find(', ',pos,true)
+    for _,sep in ipairs({' и ',' или '}) do
+        local a,b=list:find(sep,pos,true)
+        if a and (not i or a<i) then i,j=a,b end
+    end
+    return i,j
 end
 local function need(src,linked)
     -- Translate a bill of materials atomically. If one ingredient is
@@ -861,10 +980,13 @@ local function need(src,linked)
     repeat
         local i,j
         if not whole then
-            i,j=list:find(', ',pos,true)
-            for _,sep in ipairs({' и ',' или '}) do
-                local a,b=list:find(sep,pos,true)
-                if a and (not i or a<i) then i,j=a,b end
+            i,j=separator(list,pos)
+            -- In «2 листья или плоды и 1 слиток» only the second
+            -- conjunction separates ingredients. Check the full label.
+            if i and list:sub(i,j)~=', ' then
+                local a,b=separator(list,j+1)
+                local both=list:sub(pos,a and a-1 or -1):match('^%d+ (.+)$')
+                if both and harvest[measured_labels[G.lower(both)]] then i,j=a,b end
             end
         end
         local part=list:sub(pos,i and i-1 or -1)
@@ -891,8 +1013,17 @@ local function reason(src)
     if t then return G.uncap(t) end
     local suffix=src:match('^%(([^()]+)%)$')
     if suffix then return status_text(suffix) end
-    local thing1=src:match('^[Ii]nterrupted by (.+)$')
-    if thing1 then return 'помеха — '..thing(thing1) end
+    local cause=src:match('^[Ii]nterrupted by (.+)$')
+    if cause then
+        -- A numbered creature is an individual, not a material and a
+        -- quantity. Keep non-actor interruptions on the normal item path.
+        local unit=cause:gsub('^[Tt]he ',''):gsub('^[Aa]n? ','')
+        if G.lower(unit):gsub(' %d+$','')=='snow goat' then
+            unit='mountain goat'..(unit:match(' %d+$') or '')
+        end
+        local who=G.combat_fighter(unit) and G.combat_actor(unit,1)
+        return 'помеха — '..(who or thing(cause))
+    end
     local arg=src:match('^[Nn]eeds? (.+) in linked stockpiles?$')
         or src:match('^[Nn]eeds? (.+) in a linked stockpile$')
         or src:match('^[Nn]eeds? (.+) на связанном складе$')

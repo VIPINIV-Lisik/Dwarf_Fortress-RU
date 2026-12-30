@@ -2362,6 +2362,81 @@ local motifs={
     ['длинный четырёхгранный четырёхгранные призмы']='длинные четырёхгранные призмы',
     ['квадратной бриллиантовой огранки самоцвет']='самоцвет квадратной бриллиантовой огранки',
 }
+local depicted_groups={
+    ['дварф']='дварфы',['эльф']='эльфы',['человек']='люди',
+    ['гоблин']='гоблины',['человек-кабан']='люди-кабаны',
+}
+local function companions(race,group)
+    return (depicted_groups[race]==group and 'и другие ' or 'и ')..group..'.'
+end
+local function image_date(raw)
+    local year=raw:match('^в (%d+) году$')
+    if year then return 'в '..year..'-м году' end
+    local season,number=raw:match('^(.+) (%d+) года$')
+    if season then
+        for _,name in pairs(G.d.whenl) do
+            if name==season then return season..' '..number..'-го года' end
+        end
+    end
+end
+-- The native formatter can translate the whole scene but leave the
+-- original apposition and a bare year. Match its linked participants
+-- before changing the description. Keep each name inside its own link.
+local function depicted_event(p,journal)
+    for _,word in ipairs(p) do
+        if word.link>=0 and (not word.id or word.id<0) then return end
+    end
+    if shape(p,-1,1,-1,6,-1,6,-1) and G.trim(p[1].new):find('%. Сюжет — основание поселения$')
+        and p[3].new=='Его основывает община' and p[5].new=='из сообщества' then
+        p[7].new=p[7].new:gsub('^в (%d+) году%.$','в %1-м году.')
+        return
+    end
+    if not p[1].new:find('%. На нём$') or p[2].kind~=0 or p[4].kind~=0 or p[2].id~=p[4].id then return end
+    local name,race=G.trim(p[2].new):match('^([А-ЯЁ][^,«»%.]+), ([^ ]+)$')
+    local group,tail=G.trim(p[3].new):match('^и ([^%.]+)%.(.*)$')
+    if not depicted_groups[race] or not group then return end
+    group=group:gsub('^другие ','')
+    if not G.cases[group] then return end
+    local subject=race..' '..name
+    local crowd='окружают '..group..'. '
+    local topic='Работа посвящена тому, как '
+    if shape(p,-1,0,-1,0,0,-1,0,-1,6) then
+        if p[2].id~=p[5].id or p[2].id~=p[7].id or G.trim(p[7].new)~=subject
+            or G.trim(p[4].new)~=name..'.' or G.trim(p[5].new)~=name
+            or tail~=' '..G.cap(group)..' отвергают' or not p[8].new:find('^оставляет должность «') then return end
+        local lead='выглядит удручённо. '..topic
+        local date=image_date(G.trim(p[6].new):match('^выглядит удручённо%. Работа посвящена тому, как (.+)$') or '')
+        local who=person_case(p[4],4,journal)
+        if not date or not who then return end
+        p[4].new=who..'.'
+        p[6].new=lead..date
+        p[8].new=p[8].new:gsub('^оставляет должность ','лишается должности ')
+    elseif tail~='' then return
+    elseif shape(p,-1,0,-1,0,-1,6,-1) then
+        if G.trim(p[5].new)~=crowd..'Изображено похищение, которое совершает сообщество' then return end
+        local year,place,who=G.trim(p[7].new):match('^в (%d+) году в поселении («[^»]+»)%. Жертва — (.+)%.$')
+        if who~=subject then return end
+        p[7].new='в '..year..'-м году в поселении '..place..'. Жертва — '..who..'.'
+    elseif p[2].id~=p[6].id or G.trim(p[6].new)~=subject then return
+    elseif shape(p,-1,0,-1,0,-1,0,-1,6,-1) then
+        if G.trim(p[5].new)~=crowd..'На изображении показано, как' or G.trim(p[7].new)~='вступает в сообщество'
+            or not p[9].new:match('^в %d+ году%.$') then return end
+        p[9].new=p[9].new:gsub('^в (%d+) году%.$','в %1-м году.')
+    elseif shape(p,-1,0,-1,0,-1,0,-1,6) then
+        local line=G.trim(p[5].new)
+        local office=p[7].new
+        if line:sub(1,#crowd+#topic)~=crowd..topic or not (office:find('^получает должность «')
+            or office:find('^по итогам выборов занимает должность «') or office:find('^вступает в должность «')) then return end
+        local date=image_date(line:sub(#crowd+#topic+1))
+        if not date then return end
+        -- Long epithets may be left in the nominative even when the
+        -- shorter names in this template are already in the accusative.
+        if G.trim(p[4].new)==name then crowd='в окружении '..G.inflect(group,2)..'. ' end
+        p[5].new=crowd..topic..date
+    else return end
+    p[2].new=subject
+    p[3].new=companions(race,group)..tail
+end
 local function carving(p,journal)
     if p[1].link>=0 or not p[1].new:find('^На предмете ') then return end
     local head='На предмете — изображение из '
@@ -2423,11 +2498,12 @@ local function carving(p,journal)
         local who=person_case(p[4],4,journal)
         p[1].new=head..material..'. На нём'
         p[2].new=race..' '..name
-        p[3].new='и другие '..others..'. '..G.cap(others)..' отвергают'..(who and '' or ' персонажа по имени')
+        p[3].new=companions(race,others)..' '..G.cap(others)..' отвергают'..(who and '' or ' персонажа по имени')
         if who then p[4].new=who..'.' end
         p[6].new='выглядит удручённо. Изображено, как'
         p[8].new='лишается должности «'..job..'» в сообществе'
         quote(p[9])
+        p[10].new=p[10].new:gsub(' (%d+) года%.$',' %1-го года.')
     elseif shape(p,-1,0,-1,0,-1,0,-1,6,-1) and p[1].new=='На предмете изображение of'
         and p[2].id==p[4].id and p[4].id==p[6].id then
         local name,race=p[2].new:match('^(.+), ([^ ]+)$')
@@ -2445,11 +2521,12 @@ local function carving(p,journal)
         else return end
         p[1].new=head..material..'. На нём'
         p[2].new=race..' '..name
-        p[3].new='и другие '..others..'.'
+        p[3].new=companions(race,others)
         p[5].new='в окружении '..G.inflect(others,2)..'. Изображено, как'
         p[7].new=verb..' в сообществе'
         quote(p[8])
-        if year then p[9].new='в '..year..' году.' end
+        if year then p[9].new='в '..year..'-м году.'
+        else p[9].new=p[9].new:gsub(' (%d+) года%.$',' %1-го года.') end
     end
 end
 local function engraving(p,journal)
@@ -2466,18 +2543,18 @@ local function engraving(p,journal)
                 quote(d)
                 e.new='из сообщества'
                 quote(f)
-                tail.new=tail.new:gsub('^in (%d+)%.','в %1 году.')
+                tail.new=tail.new:gsub('^in (%d+)%.','в %1-м году.')
             elseif s:find('Работа относится к the acceptance of$') and e and b.kind==0 and c.new=='as a member of' and d.kind==6 then
                 word.new=s:gsub('Работа относится к the acceptance of$','На изображении показано, как')
                 c.new='вступает в сообщество'
                 quote(d)
-                e.new=e.new:gsub('^in (%d+)%.','в %1 году.')
+                e.new=e.new:gsub('^in (%d+)%.','в %1-м году.')
             elseif s:find('Работа относится к by$') and c and b.kind==6 and c.link<0 then
                 local year,victim,site=c.new:match('^in (%d+) в течение The Похищение of the (.-) at (.-)%.$')
                 if year and not (victim..site):find('[a-zA-Z]') then
                     word.new=s:gsub('Работа относится к by$','Изображено похищение, которое совершает сообщество')
                     quote(b)
-                    c.new='в '..year..' году в поселении «'..site..'». Жертва — '..victim..'.'
+                    c.new='в '..year..'-м году в поселении «'..site..'». Жертва — '..victim..'.'
                 end
             end
         end
@@ -2757,7 +2834,38 @@ local function blackmail(p,journal)
         end
     end
 end
+
+-- In the biography's list of related figures the label describes the
+-- linked person. The page owner and the spelling of a name cannot tell
+-- us the sex of that figure. Keep the native label if its id is unknown.
+local related_labels={
+    ['любовник']={'возлюбленный','возлюбленная'},
+    ['бывший супруг/супруга']={'бывший супруг','бывшая супруга'},
+    ['умерший супруг/супруга']={'умерший супруг','умершая супруга'},
+    ['бывший ученик']={'бывший ученик','бывшая ученица'},
+    ['бывший наставник']={'бывший наставник','бывшая наставница'},
+    ['ученичество']={'ученик','ученица'},
+    ['хозяин']={'наставник','наставница'},
+}
+local function related_figure(who,detail,journal)
+    if not journal or not journal.id or not journal.linked_person or who.id==journal.id
+        or not who.id or who.id<0 or not who.new:find(', *$') then return end
+    local label,tail=G.trim(detail.new):match('^([^,]+)(.*)$')
+    local forms=related_labels[label]
+    if not forms then return end
+    if tail~='' and not tail:match('^, род%. %d+$') and not tail:match('^, ум%. %d+$')
+        and not tail:match('^, род%. %d+ ум%. %d+$') then return end
+    if label=='хозяин' and not (journal.is_mentor and journal:is_mentor(who.id)) then return end
+    local _,female=journal:linked_person(who,1)
+    if female==nil then return end
+    detail.new=forms[female and 2 or 1]..tail
+    return true
+end
 function G.annals(parts,journal)
+    if #parts>=7 and #parts<=9 and parts[1].link<0 and parts[1].new:find('^На предмете — изображение из ') then
+        depicted_event(parts,journal)
+    end
+    if #parts==2 and parts[1].kind==0 and parts[2].link<0 and related_figure(parts[1],parts[2],journal) then return end
     if #parts==3 and parts[2].kind==11 and dated_events[parts[3].new] then
         if parts[2].new:find('[a-zA-Z]') then persecution(parts) end
         return age_of_powers(parts)
@@ -2771,6 +2879,7 @@ function G.annals(parts,journal)
         return
     end
     local needed=#parts>=6 and parts[2].kind==0 and parts[3].link<0 and parts[3].new:find('коррумпир',1,true)
+        or #parts==8 and parts[3].new=='подчинялся' and shape(parts,-1,0,-1,0,-1,6,-1,1)
     if not needed then
         for _,a in ipairs(parts) do
             if a.new:find('[a-zA-Z]') then needed=true break end

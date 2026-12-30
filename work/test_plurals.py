@@ -1,4 +1,5 @@
 from evidence import *
+from raw120_fixtures import after_plurals, plural_capture, records
 
 # Verify the fully written files against the unmodified Russian data, including
 # non-text fields and all original positions of the display-name parameters.
@@ -33,7 +34,7 @@ def offline():
                 token=f'[GROWTH_NAME:плод {name}:плод {name}]'
                 assert expected.count(token)==1
                 expected=expected.replace(token,f'[GROWTH_NAME:плод {name}:плоды {name}]')
-        assert enc(expected)==(BUILD/rel).read_bytes(),rel
+        assert enc(after_plurals(path.name,expected))==(BUILD/rel).read_bytes(),rel
     assert len(paths)==9
     assert data['рот']=='ротовые отверстия'
     assert data['четвёртый глаз'].replace(data['рот'],'пасти')=='четвёртые глаза'
@@ -47,11 +48,16 @@ def offline():
         ('синий алмаз','синие алмазы'),('кружевной агат','кружевные агаты'),('манго','манго')):
         assert data[singular]==plural,(singular,data[singular])
     old={r[2]:r[3] for r in rows('phrases',BUILD) if r[:2]==['D','food']}
-    assert all(old[s+'s']==p for s,p in words['GROWTH_NAME'].items())
+    mixed={s+'s':p for s,p in words['GROWTH_NAME'].items()}
+    for previous,key,value in records('raw120-food.tsv'):
+        assert previous in mixed
+        mixed[previous]=mixed[key]=value
+    assert all(old[key]==p for key,p in mixed.items())
     print('Plural fields',counts,'verified against unmodified data in',len(paths),'files')
     return words
 
 def runtime(tag,words):
+    words=plural_capture(tag,words)
     t=Evidence(tag)
     seen=collections.defaultdict(set)
     empty=collections.defaultdict(set)

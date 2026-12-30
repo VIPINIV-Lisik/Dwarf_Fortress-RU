@@ -1,3 +1,4 @@
+from history_rows import glob_pages, write_rows
 from common import *
 import argparse
 class Paragraph:
@@ -42,21 +43,20 @@ class Page:
                 self.n+=1
         if a:self.paras.append(Paragraph(a))
 def files(trial,folder=None):
-    f=folder if folder else W/'screens'/trial
-    for p in sorted(f.glob('lex*p*.txt')):
+    for p in sorted(glob_pages(folder or W/'screens'/trial),key=lambda path:path.name):
         yield p.stem,Page(p)
 def verify(trial,plain=None,visit=None):
     # A long history can contain millions of phrases. Write rows as they are
     # checked so that the source, translations and TSV need not coexist in RAM.
     dest=REP/trial
     dest.mkdir(parents=True,exist_ok=True)
-    with (dest/'all.tsv').open('w',encoding='utf8',newline='') as stream:
-        return _verify(trial,plain,visit,stream)
+    with write_rows(dest) as stream:
+        return _verify(trial,W/'screens'/plain if plain else None,visit,stream)
 
 def _verify(trial,plain,visit,stream):
     # Large generated worlds have thousands of entries. Keep reference
     # paths, not all the words and links for every page, resident at once.
-    baseline={p.stem:p for p in (W/'screens'/plain).glob('lex*p*.txt')} if plain else {}
+    baseline={p.stem:p for p in glob_pages(plain)} if plain else {}
     folder=W/'screens'/trial
     home=folder/'homeL.txt'
     grid=int(read(home).split()[0]) if home.is_file() else 160

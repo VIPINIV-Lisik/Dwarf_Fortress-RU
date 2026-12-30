@@ -81,6 +81,12 @@ def apply(t):
                         assert solid.setdefault(name, value) == value, name
     for file in sorted(BASE.glob('data/vanilla/vanilla_bodies/objects/body*.txt')):
         for _, name, value in pairs(file, anatomy):
+            # The WAGON body in this version is the only raw provider of these
+            # labels. The same English input can still refer to a person's back.
+            if value in ('передняя часть повозки','передние части повозок',
+                         'задняя часть повозки','задние части повозок'):
+                value={'front':'перед','fronts':'передние части тела',
+                       'back':'спина','backs':'спины'}[name]
             assert limbs.setdefault(name, value) == value, name
     fish = {1: {}, 2: {}}
     for file in sorted(BASE.glob('data/vanilla/*/objects/creature*.txt')):

@@ -8,7 +8,7 @@ role	savanna titan	титан саванны
 role	glacier titan	ледниковый титан
 role	plains titan	равнинный титан
 role	mountain titan	горный титан
-role	marsh titan	болотный титан
+role	marsh titan	титан топей
 role	grassland titan	степной титан
 role	hills titan	титан холмов
 role	ocean titan	океанский титан
@@ -290,7 +290,7 @@ occupation	ambassador	посол
 occupation	sheriff	шериф
 occupation	militia captain	капитан ополчения
 occupation	chief medical dwarf	главный врач
-occupation	broker	посредник
+occupation	broker	торговый посредник
 occupation	tax collector	сборщик налогов
 occupation	architect	архитектор
 occupation	administrator	администратор
@@ -404,7 +404,7 @@ shape	dolphin	дельфин
 shape	rhinoceros	носорог
 shape	horse	лошадь
 shape	bull	бык
-shape	ox	бык
+shape	ox	вол
 shape	duck	утка
 shape	raven	ворон
 shape	falcon	сокол
@@ -463,7 +463,7 @@ shade	light blue-colored	светло-голубой
 shade	lilac-colored	сиреневый
 shade	lime-colored	лаймовый
 shade	mauve-colored	бледно-лиловый
-shade	midnight blue-colored	тёмно-синий
+shade	midnight blue-colored	полуночно-синий
 shade	mint green-colored	мятно-зелёный
 shade	pale chestnut-colored	светло-каштановый
 shade	pale taupe-colored	светло-серо-коричневый
@@ -481,24 +481,24 @@ shade	sea green-colored	синевато-зелёный
 shade	silver-colored	серебристый
 shade	sky blue-colored	небесно-голубой
 shade	slate gray-colored	аспидно-серый
-shade	spring green-colored	ярко-зелёный
+shade	spring green-colored	весенне-зелёный
 shade	tan-colored	рыжевато-коричневый
 shade	taupe gray-colored	серо-коричневый
 shade	teal-colored	сине-зелёный
 shade	ultramarine-colored	ультрамариновый
 shade	vermilion-colored	киноварный
 shade	white-colored	белый
-shade	woodland green-colored	насыщенно-зелёный
+shade	woodland green-colored	цвета лесной зелени
 shade	yellow-colored	жёлтый
 shade	bronze-colored	бронзовый
 shade	dark scarlet-colored	тёмно-алый
 shade	emerald-colored	изумрудный
 shade	goldenrod-colored	золотисто-охристый
 shade	grass green-colored	травянисто-зелёный
-shade	sepia-colored	светло-коричневый
+shade	sepia-colored	цвета сепии
 shade	amber-colored	янтарный
-shade	aqua-colored	бирюзовый
-shade	chartreuse-colored	жёлто-зелёный
+shade	aqua-colored	цвета морской волны
+shade	chartreuse-colored	салатовый
 shade	green-colored	зелёный
 shade	lemon-colored	лимонный
 shade	mahogany-colored	красно-коричневый
@@ -519,7 +519,7 @@ shade	pale blue-colored	бледно-голубой
 shade	scarlet-colored	алый
 shade	crimson-colored	багряный
 shade	indigo-colored	сине-фиолетовый
-shade	ivory-colored	кремовый
+shade	ivory-colored	цвета слоновой кости
 shade	chestnut-colored	каштановый
 shade	rust-colored	ржаво-рыжий
 shade	olive-colored	оливковый
@@ -530,7 +530,7 @@ shade	cobalt-colored	кобальтовый
 shade	amethyst-colored	аметистовый
 shade	plum-colored	сливовый
 shade	jade-colored	нефритовый
-shade	rose-colored	розовый
+shade	rose-colored	цвета чайной розы
 shade	cinnamon-colored	коричный
 shade	tangerine-colored	мандариновый
 shade	orchid-colored	лиловый
@@ -687,7 +687,7 @@ occupation	alderperson	старейшина
 occupation	lord consort	супруг леди
 occupation	lady consort	супруга лорда
 occupation	recordkeeper	архивариус
-occupation	road official	смотритель дорог
+occupation	road official	чиновник по делам дорог
 occupation	doyen	старейшина
 occupation	doyenne	старейшина
 occupation	abbot	аббат
@@ -697,13 +697,13 @@ occupation	sacred stance	священная стойка
 occupation	sacred grove	священная роща
 occupation	sacred healing	священное исцеление
 occupation	sacred seed	священное семя
-occupation	head priest	главный жрец
+occupation	head priest	старший жрец
 occupation	head priestess	главная жрица
 occupation	seneschal	сенешаль
 occupation	steward	управитель
 occupation	royal guard	королевский стражник
 occupation	administrator of trade	управляющий торговлей
-occupation	trade official	смотритель торговли
+occupation	trade official	чиновник по делам торговли
 occupation	marshal	маршал
 occupation	guildmaster	глава гильдии
 occupation	guild master	глава гильдии
@@ -809,9 +809,9 @@ occupation	sewer commissioner	распорядитель канализации
 occupation	road administrator	управляющий дорогами
 occupation	road commissioner	распорядитель дорожных работ
 occupation	fire official	смотритель пожарной охраны
-occupation	harvest official	смотритель урожая
-occupation	high doctor	верховный лекарь
-occupation	head chef	главный повар
+occupation	harvest official	чиновник по делам сбора урожая
+occupation	high doctor	верховный врач
+occupation	head chef	старший повар
 occupation	high chef	верховный повар
 occupation	justiciar	юстициар
 occupation	chamberlain	камергер
@@ -847,9 +847,9 @@ wound	slashed out by	вырезает
 wound	slashed off by	отсекает
 wound	stabbed by	пронзает
 wound	smashed by	раздробляет
-mood	was taken by a fey mood in	впадает в странное настроение
-mood	was possessed in	впадает в одержимость
-mood	went berserk in	впадает в неистовство
+mood	was taken by a fey mood in	испытывает прилив таинственного вдохновения
+mood	was possessed in	оказывается во власти неведомой силы
+mood	went berserk in	впадает в буйство
 mood	became crazed in	теряет рассудок
 mood	was striken by melancholy in	впадает в тоску
 mood	withdrew from society in	уходит в затворничество
@@ -870,7 +870,7 @@ clause	after dreaming of	после сна о божестве по имени
 dispute	grazing rights	права на выпас скота
 dispute	fishing rights	права на рыбную ловлю
 occupation	high abyss	верховная бездна
-mood	began to skulk and brood in	становится мрачнее и начинает сторониться других
+mood	began to skulk and brood in	начинает прятаться и предаваться мрачным мыслям
 mood	leapt from a great height in	прыгает с большой высоты
 mood	was taken by a strange mood in	впадает в странное настроение
 event	purchased exceptional equipment.	покупает снаряжение исключительного качества.
@@ -974,7 +974,7 @@ topic	Animals and the Climate	Животные и климат
 topic	Maps and the Economy	Карты и экономика
 topic	Staff	Посох
 topic	Water Cycle	Круговорот воды
-topic	Surveying Staff	Мерная рейка
+topic	Surveying Staff	Геодезическая рейка
 topic	Trade Maps	Карты торговых путей
 topic	Diseases of Animals	Болезни животных
 topic	Animal Diseases	Болезни животных
@@ -1041,7 +1041,7 @@ topic	Processes	Процессы
 topic	Economics	Экономика
 topic	Flask	Колба
 topic	Screw	Винт
-topic	Animal Remedies	Средства для лечения животных
+topic	Animal Remedies	Лекарства животного происхождения
 topic	Ignorance	Невежество
 topic	Dictionary	Словарь
 topic	Grammar	Грамматика
@@ -1055,7 +1055,7 @@ topic	Relations	Отношения
 topic	Individual	Личность
 topic	Toil	Труд
 topic	Fidelity	Верность
-topic	Beaker	Мензурка
+topic	Beaker	Лабораторный стакан
 topic	Study	Исследование
 topic	Proof	Доказательство
 topic	Treating Injuries	Лечение травм
@@ -1090,7 +1090,7 @@ topic	Happenings	Происшествия
 topic	Animal Survival	Выживание животных
 topic	Tides	Приливы
 topic	Fouled Water	Загрязнённая вода
-topic	Balancing	Равновесие
+topic	Balancing	Уравнивание
 topic	Believer	Верующий
 topic	Ores	Руды
 topic	Medical Ethics	Врачебная этика
@@ -1250,7 +1250,7 @@ titledatv	A Course on {1}	Курс по {1}
 titlenomn	{1} Within Reason	{1} в разумных пределах
 titlenomn	{1} Uncovered	{1} без прикрас
 titlenomn	{1}: Natural or Supernatural?	{1} — явление природы или чудо?
-titlegent	{1}: A Quandary	Загадка {1}
+titlenomn	{1}: A Quandary	{1}. Непростой вопрос
 titleloct	Dreams of {1}	Мечты о {1}
 titlenomn	{1} For Everyone	{1} для всех
 titleloct	{1} The Easy Way	Просто о {1}
@@ -1325,7 +1325,7 @@ topic	Hamlet	Селение
 topic	Object	Предмет
 topic	Combustion	Горение
 topic	Hardness	Твёрдость
-topic	Fluids	Жидкости
+topic	Fluids	Жидкости организма
 topic	Merriment	Веселье
 topic	Elements	Элементы
 topic	Injury	Травма
@@ -1359,7 +1359,7 @@ topic	Troupe	Труппа
 topic	Grains of Sand	Песчинки
 topic	Burning	Горение
 topic	Training	Обучение
-topic	Herbal Remedies	Лечебные травы
+topic	Herbal Remedies	Растительные лекарства
 topic	Disease and Water	Болезни и вода
 topic	Prosperity	Процветание
 topic	Windlass	Лебёдка
@@ -1416,7 +1416,7 @@ topic	Breathing	Дыхание
 topic	Vials	Склянки
 topic	Performance	Выступление
 topic	Sums	Суммы
-topic	Beakers	Мензурки
+topic	Beakers	Лабораторные стаканы
 topic	Intrigue	Интрига
 topic	Summaries	Краткие изложения
 topic	Assumption	Предположение
@@ -1451,7 +1451,7 @@ titlenomn	{1} In The Age of Legends	{1} в эпоху легенд
 mood	after appearing not to age and a murder.	после убийства и из-за того, что с виду не стареет.
 topic	Floating Bodies	Плавающие тела
 topic	Examination of the Patient	Осмотр больного
-topic	Balancing and Completion	Уравновешивание и восполнение
+topic	Balancing and Completion	Восполнение и уравнивание
 topic	Blast Furnace	Доменная печь
 topic	Forgotten Beast Parchment	Пергамент из шкуры забытого чудовища
 topic	Kelenken Woman	Женщина-келенкен
@@ -1841,7 +1841,7 @@ shade	buff-colored	палевый
 shade	burnt sienna-colored	цвета жжёной сиены
 shade	burnt umber-colored	цвета жжёной умбры
 shade	cardinal-colored	насыщенно-красный
-shade	cerulean-colored	небесно-голубой
+shade	cerulean-colored	насыщенно-голубой
 shade	chocolate-colored	шоколадный
 shade	cream-colored	кремовый
 shade	dark brown-colored	тёмно-коричневый
@@ -1850,7 +1850,7 @@ shade	dark olive-colored	тёмно-оливковый
 shade	dark peach-colored	тёмно-персиковый
 shade	dark pink-colored	тёмно-розовый
 shade	dark violet-colored	тёмно-фиолетовый
-shade	flax-colored	льняной
+shade	flax-colored	цвета льна
 shade	fuchsia-colored	фуксиевый
 shade	green-yellow-colored	зеленовато-жёлтый
 shade	heliotrope-colored	гелиотроповый
@@ -1863,7 +1863,7 @@ shade	pale brown-colored	бледно-коричневый
 shade	pale pink-colored	бледно-розовый
 shade	peach-colored	персиковый
 shade	puce-colored	красновато-бурый
-shade	raw umber-colored	умбровый
+shade	raw umber-colored	цвета натуральной умбры
 shade	russet-colored	красновато-коричневый
 shade	dark taupe-colored	тёмно-серо-коричневый
 shade	taupe-colored	серо-бурый
@@ -1881,3 +1881,260 @@ shade	crocus purple-colored	крокусово-фиолетовый
 shade	foxglove-colored	наперстянковый
 shade	orchid pink-colored	орхидейно-розовый
 shade	raspberry pink-colored	малиново-розовый
+topic	Those in Need	Нуждающиеся
+topic	Generalization	Обобщение
+topic	Social Welfare	Общественное благосостояние
+topic	Poor	Бедные
+topic	Shape	Фигура
+topic	Place Holders	Знаки пустых разрядов
+topic	Congruence	Равенство фигур
+topic	Similarity	Подобие
+topic	Triangles and Circles	Треугольники и окружности
+topic	Hypotenuse	Гипотенуза
+topic	Isoceles Triangles	Равнобедренные треугольники
+topic	Inscribed Triangle	Вписанный треугольник
+topic	Perpendicularity	Перпендикулярность
+topic	Angles	Углы
+topic	Altitude	Высота
+topic	Right Triangles	Прямоугольные треугольники
+topic	Primes	Простые числа
+topic	Assumptions	Предположения
+topic	Sum of Squares	Сумма квадратов
+topic	Incommensurable Ratios	Несоизмеримые величины
+topic	Right Triangle	Прямоугольный треугольник
+topic	Sides and Hypotenuse	Катеты и гипотенуза
+topic	Cone	Конус
+topic	Sphere	Сфера
+topic	Pyramid	Пирамида
+topic	Volume	Объём
+topic	Greatest Common Divisor	Наибольший общий делитель
+topic	Prime Divisors	Простые делители
+topic	Uniqueness	Единственность
+topic	Area	Площадь
+topic	Table	Таблица
+topic	Chords	Хорды
+topic	Circumference	Длина окружности
+topic	Ratio	Отношение величин
+topic	Reasoning	Рассуждение
+topic	Analogy	Аналогия
+topic	Inference	Умозаключение
+topic	Thought	Мысль
+topic	Cause	Причина
+topic	Effect from Cause	Зависимость следствия от причины
+topic	Rule	Правило
+topic	Etymology	Этимология
+topic	Technology	Технология
+topic	Techniques	Приёмы
+topic	Methods	Методы
+topic	Eclipse	Затмение
+topic	Eclipses	Затмения
+topic	Shape of the World	Форма мира
+topic	Equinoxes	Равноденствия
+topic	Star Brightness	Яркость звёзд
+topic	World's Shape	Форма мира
+topic	Star Color	Цвет звёзд
+topic	Brightness of Stars	Яркость звёзд
+topic	Star Catalogues	Звёздные каталоги
+topic	Color of Stars	Цвет звёзд
+topic	Precession	Прецессия
+topic	Parabola	Парабола
+topic	Diagonal	Диагональ
+topic	Conic Sections	Конические сечения
+topic	Remainders	Остатки
+topic	Area and Circumference	Площадь круга и длина окружности
+topic	Area and Sides	Площадь и стороны
+topic	Simultaneous Solutions	Решение систем уравнений
+topic	Linear Equations	Линейные уравнения
+topic	Surface Area	Площадь поверхности
+topic	Incommensurable	Несоизмеримость
+topic	Quadratic Equation	Квадратное уравнение
+topic	Quadratic Formula	Формула решения квадратных уравнений
+topic	Quadratics	Квадратные уравнения
+topic	Completing the Square	Выделение полного квадрата
+topic	Completion	Восполнение
+topic	Powers of Sums	Степени сумм
+topic	Angle Sums	Суммы углов
+topic	Sums and Differences	Суммы и разности
+topic	Chord and Diameter	Хорда и диаметр
+topic	Ratios	Отношения величин
+topic	Chords and Sides	Хорды и стороны
+topic	Bias	Предвзятость
+topic	Circle and Angle	Окружность и угол
+topic	Sum	Сумма
+topic	Chord	Хорда
+topic	Coefficients	Коэффициенты
+topic	Historical Cycles	Исторические циклы
+topic	Bonds	Общественные связи
+topic	Cycles	Циклы
+topic	Repetition	Повторение
+topic	Systemic Bias	Системние искажения
+topic	Propaganda	Пропаганда
+topic	Your Own Story	Ваша собственная история
+topic	Biographies	Биографии
+topic	Comparison	Сравнение
+topic	Disputes	Споры
+topic	Outcomes	Исходы событий
+topic	Histories	Истории
+topic	Another History	Другая история
+topic	Cultural Differences	Культурные различия
+topic	Collection	Коллекция
+topic	River Mouth	Устье реки
+topic	Delta	Дельта
+topic	Atlas	Атлас
+topic	Mountains and Valleys	Горы и долины
+topic	Climate Zones	Климатические зоны
+topic	Maps and the World	Карты и мир
+topic	Examination of the Dead	Осмотр тел умерших
+topic	Autopsy	Вскрытие
+topic	Adjusting Maps	Уточнение карт
+topic	Wound Wrapping	Перевязка ран
+topic	Mineral Remedies	Лекарства минерального происхождения
+topic	Bandages	Повязки
+topic	Epidemic Diseases	Эпидемические заболевания
+topic	Acute and Chronic Diseases	Острые и хронические заболевания
+topic	Convalescence	Выздоровление
+topic	Sudden Attacks	Внезапные приступы
+topic	Relapse	Рецидив
+topic	Exacerbation	Обострение
+topic	Paroxysm	Приступ болезни
+topic	Contagion	Заражение
+topic	Fractures	Переломы
+topic	Different Fractures	Виды переломов
+topic	Breaks	Переломы
+topic	Fracture Treatment	Лечение переломов
+topic	Hernia	Грыжа
+topic	Tracheotomy	Трахеотомия
+topic	Immobilization	Обездвиживание
+topic	Cast	Гипсовая повязка
+topic	Traction	Вытяжение
+topic	Traction Bench	Вытяжной стол
+topic	Alloys	Сплавы
+topic	Solutions	Растворы
+topic	Alembic	Перегонный куб
+topic	Alembics	Перегонные кубы
+topic	Alkalis and Acids	Щёлочи и кислоты
+topic	Acids and Alkalis	Кислоты и щёлочи
+topic	Spirit of Niter	Азотная кислота
+topic	Vial	Склянка
+topic	Laboratory Ovens	Лабораторные печи
+topic	Retorts	Реторты
+topic	Laboratory Oven	Лабораторная печь
+topic	Ampoules	Ампулы
+topic	Retort	Реторта
+topic	Aqua Regia	Царская водка
+topic	Ampoule	Ампула
+topic	Triangulation	Триангуляция
+topic	Allocation	Межевание земель
+topic	Making Maps	Составление карт
+topic	Mapmaking	Картография
+topic	Map	Карта
+topic	Maps and Distances	Карты и расстояния
+topic	Height Measurement	Измерение высоты
+topic	Map Grids	Координатные сетки на картах
+topic	Distance Scale	Масштабная линейка
+topic	Minerals and Maps	Минералы и карты
+topic	Grid	Координатная сетка
+topic	Surveying and War	Геодезия и война
+topic	Straight Road	Прямая дорога
+topic	Crankshaft	Коленчатый вал
+topic	Crankshafts	Коленчатые валы
+topic	Camshaft	Распределительный вал
+topic	Camshafts	Распределительные валы
+topic	Mechanical Compass	Механический компас
+topic	Mechanical Compasses	Механические компасы
+topic	Chain Drive	Цепная передача
+topic	Chain Drives	Цепные передачи
+topic	Odometer	Одометр
+topic	Odometers	Одометры
+topic	Sawmill	Лесопилка
+topic	Sawmills	Лесопилки
+topic	Balance Wheel	Балансовое колесо
+topic	Balance Wheels	Балансовые колёса
+topic	Verge Escapement	Шпиндельный спуск
+topic	Verge Escapements	Шпиндельные спуски
+topic	Parabolic Mirror	Параболическое зеркало
+topic	Burning Glass	Зажигательная линза
+topic	Camera Obscura	Камера-обскура
+topic	Force Pump	Нагнетательный насос
+topic	Force Pumps	Нагнетательные насосы
+topic	Models	Модели
+topic	Templates	Шаблоны
+topic	Refraction	Преломление света
+topic	Law of Refraction	Закон преломления света
+topic	Rainbows	Радуги
+topic	Origin of Rainbows	Происхождение радуг
+topic	Burning Mirror	Зажигательное зеркало
+topic	Light and Color	Свет и цвет
+topic	Astrolabe	Астролябия
+topic	Astrolabes	Астролябии
+topic	Dioptra	Диоптра
+topic	Dioptras	Диоптры
+topic	Template	Шаблон
+topic	Lamination	Послойное соединение материалов
+topic	Models and Templates	Модели и шаблоны
+topic	Orrery	Механическая модель планетной системы
+topic	Orreries	Механические модели планетной системы
+topic	Mural Instrument	Настенный астрономический инструмент
+topic	Mural Instruments	Настенные астрономические инструменты
+topic	Spherical Astrolabe	Сферическая астролябия
+topic	Spherical Astrolabes	Сферические астролябии
+topic	Armillary Sphere	Армиллярная сфера
+topic	Armillary Spheres	Армиллярные сферы
+topic	Sky and Refraction	Небо и преломление света
+topic	Buoyancy	Плавучесть
+topic	Water Displacement	Вытеснение воды
+topic	Trip Hammer	Падающий молот
+topic	Trip Hammers	Падающие молоты
+topic	Practicing Surgery	Хирургическая практика
+topic	Surgery Models	Учебные модели в хирургии
+topic	Ligature	Лигатура
+topic	Draining	Хирургическое дренирование
+topic	Removing Stones	Удаление камней
+topic	Surgical Needle	Хирургическая игла
+topic	Surgical Needles	Хирургические иглы
+topic	Scalpels	Скальпели
+topic	Surgical Scissors	Хирургические ножницы
+topic	Forceps	Хирургические щипцы
+topic	Scalpel	Скальпель
+topic	Anatomy of the Eye	Анатомия глаза
+topic	Cauterization	Прижигание
+topic	Cataracts	Катаракты
+topic	Cataract Surgery	Хирургическое лечение катаракты
+topic	Blood and Breath	Кровь и дыхание
+topic	Comparative Anatomy	Сравнительная анатомия
+topic	Blood Vessels	Кровеносные сосуды
+topic	Circulation	Кровообращение
+topic	Reaction Time	Время реакции
+topic	Veins and Arteries	Вены и артерии
+topic	Nerves	Нервы
+topic	Types of Nerves	Типы нервов
+topic	School of Medicine	Врачебная школа
+topic	Asylum	Лечебница для душевнобольных
+topic	Hospital	Больница
+topic	Medical School	Медицинская школа
+topic	Mental Illness	Душевная болезнь
+topic	Hospitals	Больницы
+topic	Types of Muscles	Типы мышц
+topic	Astrarium	Астрариум
+topic	Astrariums	Астрариумы
+topic	Water Clock	Водяные часы
+topic	Water Clocks	Водяные часы
+topic	Sundials	Солнечные часы
+topic	Shadow Clocks	Теневые часы
+topic	Sundial	Солнечные часы
+topic	Shadow Clock	Теневые часы
+topic	Mechanical Clock	Механические часы
+topic	Mechanical Clocks	Механические часы
+topic	Hourglass	Песочные часы
+topic	Hourglasses	Песочные часы
+topic	Straight-Beam Balance	Весы с прямым коромыслом
+topic	Straight-Beam Balances	Весы с прямым коромыслом
+topic	Cranks	Кривошипы
+topic	Water Wheel	Водяное колесо
+topic	Pistons	Поршни
+topic	Crank	Кривошип
+topic	Height of the Sky	Высота неба
+topic	Piston	Поршень
+topic	Cause of Twilight	Причина сумерек
+topic	Water Wheels	Водяные колёса
+topic	Stars	Звёзды

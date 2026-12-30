@@ -1,4 +1,5 @@
 """Verify the physical histories of books, scrolls, slabs and inherited artifacts."""
+from history_rows import open_rows
 from collections import Counter, defaultdict
 import json
 import re
@@ -25,7 +26,7 @@ DATE=re.compile(r'^.+? \d+(?:-го|-м)? (?:года|году)\b')
 
 def controls(key):
     wanted=defaultdict(dict)
-    with (REP/WORLDS[key][0]/'all.tsv').open('rb') as source:
+    with open_rows(REP/WORLDS[key][0], binary=True) as source:
         for line in source:
             raw=line.rsplit(b'\t',1)[-1]
             m=ENTRY.search(raw)

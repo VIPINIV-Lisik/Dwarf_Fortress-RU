@@ -73,6 +73,10 @@ Stockpiles can be placed using the stockpile menu at the bottom of the screen.|�
 Workshops are placed using the building menu at the bottom of the screen.|Мастерскую можно построить через меню строительства внизу экрана.
 Farm plots are placed using the building menu at the bottom of the screen.|Разбить грядку можно через меню строительства внизу экрана.
 Siege engines are placed using the building menu at the bottom of the screen.|Осадные машины размещают через меню строительства внизу экрана.
+Automatically weave all thread|Автоматически ткать из всех нитей
+Automatically weave dyed thread|Автоматически ткать только из крашеных нитей
+Automatically collect webs|Автоматически собирать паутину
+Slaughter any marked animal|Автоматически забивать помеченных животных
 Automatically clean fish|Автоматически чистить рыбу
 No automatic fish cleaning|Чистить рыбу только по заказу
 Automatically butcher carcasses|Автоматически разделывать туши

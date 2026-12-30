@@ -1,4 +1,5 @@
 """Verify actual Legends word slots against a second capture and DF's event vectors."""
+from history_rows import open_rows, glob_pages, page_file
 from argparse import ArgumentParser
 from collections import Counter, defaultdict
 from itertools import groupby
@@ -20,7 +21,7 @@ REPORTS = {
 
 def focus_pages(key):
     pages = defaultdict(set)
-    with (REP / REPORTS[key] / 'all.tsv').open(encoding='utf8') as src:
+    with open_rows(REP / REPORTS[key]) as src:
         for record in src:
             page, _, _, _, raw = record.rstrip('\n').split('\t', 4)
             if raw.startswith('In ') and ((' held ' in raw and ' as part of ' in raw)
@@ -41,7 +42,7 @@ def stamp(year, ticks):
 
 
 def slots(path):
-    for line in path.read_bytes().split(b'\n')[1:]:
+    for line in page_file(path).read_bytes().split(b'\n')[1:]:
         if line.count(b'\t') >= 8:
             yield line.split(b'\t', 8)[2:8]
 
@@ -276,12 +277,12 @@ def check(trial, previous, partial=False, inspect=False):
             for ident in e[9].split(','):
                 by_page['1', ident].append(e)
     stats, counts, missed, unique = Counter(), Counter(), Counter(), set()
-    pages = {f.stem: f for f in folder.glob('lex*p*.txt')}
+    pages = {f.stem: f for f in glob_pages(folder)}
     sites = {ident: title(pages[name]) for name, (section, ident) in owners.items()
              if section == '2' and name in pages}
     assert pages
     if not partial:
-        assert pages.keys() == {f.stem for f in original.glob('lex*p*.txt')}
+        assert pages.keys() == {f.stem for f in glob_pages(original)}
         sections = {name[3:name.index('p')] for name in pages}
         assert {k for k in by_page if k[0] in sections} <= {owners.get(name) for name in pages}
     for name, f in sorted(pages.items()):

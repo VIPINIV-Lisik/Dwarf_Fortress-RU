@@ -1,6 +1,44 @@
 -- Procedural descriptions already stored in an English save. Assemble only
 -- recognised combinations. An unfamiliar shape, colour or clause is left intact.
 return function(G)
+-- The old Russian raws give elk and moose the same names. A journal
+-- row points into the current world's combined caste index, independent
+-- of both the sorted screen and the order in a different save.
+local wapiti={
+    ELK={'лось','вапити','A large hooved animal found roaming wild in temperate forests. The males have long antlers.'},
+    GIANT_ELK={'гигантский лось','гигантский вапити','A huge monster in the form of an elk.',
+        'Огромное чудовище в облике вапити.'},
+    ELK_MAN={'человек-лось','человек-вапити','A person with the head of an elk.',
+        'Человек с головой оленя вапити.'},
+}
+function G.bestiary_wapiti(item,source)
+    local id=item.ck and item.ck.combined_caste_id
+    if not id or id<0 or not item.list_name or not item.p_list_name then return end
+    local creatures=df.global.world.raws.creatures
+    local races,castes=creatures.list_creature,creatures.list_caste
+    if not races or not castes or #races~=#castes or #races~=creatures.num_caste or id>=#races then return end
+    local r,c=races[id],castes[id]
+    if not r or r<0 or r>=#creatures.all or not c or c<0 then return end
+    local raw=creatures.all[r]
+    local row=raw and wapiti[raw.creature_id]
+    if not row or raw.name[0]~=row[1] or c>=#raw.caste then return end
+    local caste=raw.caste[c]
+    if not caste or (caste.sex~=0 and caste.sex~=1) then return end
+    local old,new=row[1],row[2]
+    if raw.creature_id=='ELK_MAN' and caste.sex==0 then old,new='женщина-лось','женщина-вапити' end
+    if caste.caste_name[0]~=old then return end
+    local glyph=', '..string.char(12-caste.sex)
+    if item.list_name~=G.cap(old)..glyph then return end
+    local caption=G.cap(new)..glyph
+    if item.p_list_name~=item.list_name and item.p_list_name~=caption then return end
+    local current=G.clean(caste.description or '')
+    local old_intro=G.d.species_intro[row[3]]
+    if current~=row[3] and current~=old_intro and current~=row[4] then return end
+    if source~=row[3] and source~=old_intro and source~=row[4] then return end
+    if item.p_list_name~=caption then item.p_list_name=caption end
+    return row[4]
+end
+
 local size={
     small={'Маленький','Маленькая','Маленькое'},
     great={'Огромный','Огромная','Огромное'},

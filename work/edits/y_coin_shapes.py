@@ -52,7 +52,10 @@ def vocabulary(english,russian):
                 value=phrase(key,ru,adj,many)
                 assert not re.search('[a-zA-Z]',value)
                 for source in (src,adj):
-                    for name in (en,ru):
+                    labels=[en,ru]
+                    if key=='SMOOTH_PEBBLE':
+                        labels.append('гальки' if many else 'галька')
+                    for name in labels:
                         label=(source+' '+name).strip()
                         assert entries.setdefault(label,value)==value,(label,value)
     return entries

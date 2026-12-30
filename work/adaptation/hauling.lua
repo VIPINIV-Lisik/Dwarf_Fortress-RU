@@ -40,8 +40,16 @@ local function draw(mi,scr,w,h,text,paint)
     -- when the full hint cannot fit between columns 62 and w-48.
     local hint='Для отправления хватит одного условия.'
     local short='Достаточно одного.'
-    if 62+#hint<=w-47 and text(62,7,#short)==short then
-        paint(62,7,short,hint)
+    if 62+#hint<=w-47 then
+        -- DF centres the short hint in some layouts. The current QHD
+        -- layout starts it at 81, while the panel still starts at 62.
+        local slot=text(62,7,w-47-62)
+        if G.trim(slot)==short then
+            local start=slot:find(short,1,true)
+            if start then
+                paint(62,7,slot:sub(1,start+#short-1),hint,61+start,7)
+            end
+        end
     end
     local route=find(df.global.plotinfo.hauling.routes,a.route_id)
     local stop=route and find(route.stops,a.stop_id)
@@ -71,19 +79,15 @@ local function draw(mi,scr,w,h,text,paint)
         if c and p==c.load_percent and n and n*1200==c.timeout and G.trim(original)~='' then
             local line,load,number=description(c.mode,c.direction,c.timeout,p,c.flags.desired,c.flags.at_most)
             if line and #line<=59 and #load<=59 and #number<=8 then
-                local pen=dfhack.screen.readTile(62,y,false)
-                local ink={fg=pen.fg,bg=pen.bg,bold=pen.bold}
+                paint(62,y+1,text(62,y+1,#load),load,62,y)
                 paint(62,y,original,line)
-                dfhack.screen.paintString(ink,62,y+1,load,false)
                 -- The day picker is eight cells wide. Preserve the button's
                 -- colour even when centering a shorter translated number.
                 local at=62+(area:find('%d') or 4)
-                local pday=dfhack.screen.readTile(at,y+3,false)
-                if pday and pday.ch and pday.ch>=48 and pday.ch<=57 then ink={fg=pday.fg,bg=pday.bg,bold=pday.bold} end
-                local left=math.floor((8-#number)/2)
-                if at<66 then dfhack.screen.paintString(ink,at,y+3,string.rep(' ',66-at),false) end
-                if at+#before>74 then dfhack.screen.paintString(ink,74,y+3,string.rep(' ',at+#before-74),false) end
-                dfhack.screen.paintString(ink,66,y+3,string.rep(' ',left)..number..string.rep(' ',8-#number-left),false)
+                local left,right=math.min(at,66),math.max(at+#before,74)
+                local padding=66-left+(8-#number)//2
+                local value=string.rep(' ',padding)..number
+                paint(left,y+3,text(left,y+3,right-left),value,at,y+3)
             end
         end
     end

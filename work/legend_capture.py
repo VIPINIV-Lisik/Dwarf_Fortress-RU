@@ -1,4 +1,5 @@
 """Capture Legends evidence using the project's private SDL harness."""
+from history_rows import glob_pages, open_rows
 import argparse
 from pathlib import Path
 import re
@@ -41,8 +42,7 @@ def focus(key,topic):
         return focus_pages(key)
     from test_disguises_live import SPOKEN, WORLDS as HISTORIES
     pages={}
-    baseline=REP/HISTORIES[key][0]/'all.tsv'
-    with baseline.open(encoding='utf8') as records:
+    with open_rows(REP/HISTORIES[key][0]) as records:
         for line in records:
             name,_,_,english,_=line.split('\t',4)
             if not SPOKEN.search(english):continue
@@ -113,7 +113,7 @@ def capture(key,topic,trial,wide=False,follow=None):
     screens.verify_overlay(dest)
     screens.verify_finished(dest)
     assert (dest/(topic+'.txt')).is_file()
-    assert {p.stem for p in dest.glob('lex*p*.txt')}=={f'lex{k}p{i}' for k,ids in pages.items() for i in ids}
+    assert {p.stem for p in glob_pages(dest)}=={f'lex{k}p{i}' for k,ids in pages.items() for i in ids}
     print('Verified',trial,len(before),'save files unchanged')
 
 

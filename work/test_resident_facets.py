@@ -5,6 +5,21 @@ from test_grammar import lua_init
 from test_sheets import readpanels
 
 
+def resources(handlers, sex, pronoun, who):
+    # liveIntro1F/sampleChar omits the pronoun before the mild wastefulness
+    # clause. Keep the contrast with habitual waste and mild frugality.
+    for source, clause in (
+            ('is not careful with resources when working on projects and often spends unnecessary effort',
+             'не бережёт материалы и часто тратит лишние силы.'),
+            ('tends to be a little wasteful when working on projects',
+             'порой тратит на работу лишние силы и материалы.'),
+            ('tends to be a little tight with resources when working on projects',
+             'в работе слегка скупится на материалы.')):
+        src = f'{pronoun.capitalize()} {source}.'
+        result = dec(handlers[b'personality_text'](enc(src+' '+src), sex))
+        assert result == f'{who} {clause} {clause.capitalize()}', (src, result)
+
+
 def examples():
     _, _, _, handlers = lua_init()
     for sex, p, obj, pos, who, pron in (
@@ -12,6 +27,13 @@ def examples():
         (1, 'he', 'him', 'his', 'Он', 'него'),
         (-1, 'it', 'it', 'its', 'Оно', 'него'),
     ):
+        resources(handlers, sex, p, who)
+        # A facet can be the first sentence or follow an omitted pronoun
+        # in the same paragraph (hdHero2F, sampleChar, row 23).
+        src = f'{p.capitalize()} is generally quite confident of {pos} abilities when undertaking specific ventures.'
+        result = dec(handlers[b'personality_text'](enc(src+' '+src), sex))
+        clause = 'обычно верит в свои силы, когда берётся за дело.'
+        assert result == f'{who} {clause} {clause.capitalize()}', (src, result)
         for end in (obj, pos + ' life'):
             src = (f'{p.capitalize()} hates vows, obligations, promises and other binding elements that could '
                    f'restrict {end}, though {p} is conflicted by this for more than one reason.')

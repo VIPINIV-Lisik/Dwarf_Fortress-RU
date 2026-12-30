@@ -348,15 +348,15 @@ local function topic(s,short)
     end
     a,b,c=s:match('^(.-) mood of (.-) in (.+)$')
     if a then
-        local mood=({fey='Творческий порыв',secretive='Загадочное настроение',possessed='Одержимость',
-            fell='Мрачное наваждение',macabre='Зловещий замысел',strange='Странное настроение'})[a]
+        local mood=({fey='Таинственное вдохновение',secretive='Скрытность',possessed='Одержимость',
+            fell='Зловещее вдохновение',macabre='Мрачное вдохновение',strange='Странное настроение'})[a]
         if mood then return mood..'. '..lead(b)..' '..loc(c) end
     end
     a,b=s:match('^rampage of (.-) after failing to create an artifact in (.+)$')
     if a then return lead(a)..' впадает в буйство после неудачи с артефактом '..loc(b) end
     a,b,c=s:match('^(.-) of (.-) after failing to create an artifact in (.+)$')
     if a then
-        local how=({insanity='теряет рассудок',melancholy='впадает в уныние',starkmad='сходит с ума'})[a]
+        local how=({insanity='теряет рассудок',melancholy='впадает в тоску',starkmad='сходит с ума'})[a]
         if how then return lead(b)..' '..how..' после неудачи с артефактом '..loc(c) end
     end
     a,b=s:match('^withdrawal from society of (.-) in (.+)$')
@@ -963,6 +963,14 @@ local function narrow_topic(s,n)
             return candidate(first:sub(1,1)..'. '..last) or candidate(first..' '..last:sub(1,1)..'.') or candidate(first)
         end
     end
+    local kind,who=event:match('^(.-) mood of (.-) in ')
+    local caption=({fey='Таинственное вдохновение',fell='Зловещее вдохновение',macabre='Мрачное вдохновение'})[kind]
+    if caption then
+        local first=named_line(who,caption..'. ','')
+        if first then return first end
+        local short=({fey='Вдохновение',fell='Зловещий порыв',macabre='Мрачный порыв'})[kind]
+        return named_line(who,short..'. ','')
+    end
     local a,b,c=event:match('^scuffle between (.-) and (.+)$')
     if a and (winner=='former' or winner=='latter') then
         if winner=='latter' then a,b=b,a end
@@ -1070,7 +1078,7 @@ local function narrow_topic(s,n)
     if a then return named_line(b,'',' вызывает из преисподней '..quote(a),' вызывает '..quote(a)) end
     a,b=event:match('^(.-) of (.-) after failing to create an artifact in ')
     if a then
-        local mood=({rampage='впадает в буйство',insanity='теряет рассудок',melancholy='впадает в уныние',
+        local mood=({rampage='впадает в буйство',insanity='теряет рассудок',melancholy='впадает в тоску',
             starkmad='сходит с ума'})[a]
         if mood then return named_line(b,'',' '..mood..' после неудачи с артефактом',' '..mood..' после неудачи') end
     end

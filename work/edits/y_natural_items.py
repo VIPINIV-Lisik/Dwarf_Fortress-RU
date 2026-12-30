@@ -23,15 +23,15 @@ def gender(one,many):
     # Three gems use an explicit unit only in the plural.
     if one==many or many.startswith(('образцы ','кристаллы ')):
         noun=one.split()[-1]
-        if one.startswith('грибница '):return 'f'
+        if one=='фасоль адзуки' or one.startswith('грибница '):return 'f'
         if one.startswith('пух '):return 'm'
     else:
         a,b=one.split(),many.split()
         assert len(a)==len(b),(one,many)
         noun=next(x for x,y in reversed(list(zip(a,b))) if x!=y)
-    if noun in ('семя','манго','авокадо','помело','сорго','фонио','таро'):return 'n'
+    if noun in ('семя','манго','авокадо','помело','сорго','фонио','таро','рами','киноа'):return 'n'
     if noun in ('фасоль','рожь','морковь','кисть','шпинель'):return 'f'
-    if noun in ('гинкго','сагуаро','томатильо','кешью','личи','рами'):return 'm'
+    if noun in ('гинкго','сагуаро','томатильо','кешью','личи'):return 'm'
     if noun.endswith(('а','я')):return 'f'
     if noun.endswith(('е','о')):return 'n'
     return 'm'
@@ -128,7 +128,7 @@ def apply(t):
     t.meta['natural_labels']=len(labels)
     units={}
     for ident,((a,b),(x,y)) in items.items():
-        if x!=y or a==b:continue
+        if a==b or (x!=y and ident!=('PLANT','BAMBARA_GROUNDNUT')):continue
         name=unit(ident[0],a)
         if name:
             for label in (a,b):
