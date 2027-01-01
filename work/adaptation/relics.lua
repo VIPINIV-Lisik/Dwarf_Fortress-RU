@@ -143,6 +143,17 @@ local function inscription(s)
     end
     return s
 end
+local function book_sentence(s)
+    local topic=s:match('^Произведение связано с (.+)$')
+    if topic then return subject(topic) end
+    local count=G.d.num[s:match('^Работа состоит из ([a-z -]+) глав[ыи]?$')]
+    if count then return 'Число глав — '..count end
+    local ord,event=s:match('^The ([^ ]+) глава охватывает (.+)$')
+    if ord then
+        local order=G.d.ordf[ord] or G.agree(ord,2)
+        return G.cap(order)..' глава. '..G.cap(turn(event))
+    end
+end
 local function describe(s)
     if not s or s=='' then return end
     local a=G.clean(s)
@@ -154,23 +165,16 @@ local function describe(s)
     end)
     a=a:gsub('Все ремесленникство высшего качества%.','Работа безупречна.')
     a=a:gsub('Валки сделаны из ([^%.]+)%.',function(x) return 'Стержни сделаны из '..part(x,true)..'.' end)
-    a=a:gsub('Текстовая часть состоит из an? (%d+) page (.-), озаглавленный как (.-)за авторством ',function(n,kind,title)
-        return G.cap(kind)..' '..wraptitle(title)..' ('..n..' стр.). Автор — '
-    end)
-    a=a:gsub('На предмете написано безымянный письмоза авторством ','На свитке — письмо без названия. Автор — ')
-    a=a:gsub('На предмете написано an? (.-), озаглавленный как (.-)за авторством ',function(kind,title)
-        return 'На свитке — '..kind..' '..wraptitle(title)..'. Автор — '
-    end)
-    a=a:gsub('Произведение связано с ([^%.]+)%.',function(x) return subject(x)..'.' end)
-    a=a:gsub('Произведение не имеет конкретной темы%.','У произведения нет определённой темы.')
-    a=a:gsub('Работа состоит из ([a-z -]+) глав[ыи]?%.',function(n)
-        local count=G.d.num[n]
-        if count then return 'Число глав — '..count..'.' end
-    end)
-    a=a:gsub('The ([^ ]+) глава охватывает ([^%.]+)%.',function(ord,event)
-        local order=G.d.ordf[ord] or G.agree(ord,2)
-        return G.cap(order)..' глава. '..G.cap(turn(event))..'.'
-    end)
+    a=a:gsub('На предмете написано безымянный письмо *за авторством ','На свитке — письмо без названия. Автор — ')
+    for _,sep in ipairs({' под названием ',' *, озаглавленный как ',' entitled '}) do
+        a=a:gsub('Текстовая часть состоит из an? (%d+) page (.-)'..sep..'(.-) *за авторством ',function(n,kind,name)
+            return G.cap(kind)..' '..wraptitle(name)..' ('..n..' стр.). Автор — '
+        end)
+        a=a:gsub('На предмете написано an? (.-)'..sep..'(.-) *за авторством ',function(kind,name)
+            return 'На свитке — '..kind..' '..wraptitle(name)..'. Автор — '
+        end)
+    end
+    a=G.work_details(a,book_sentence)
     a=a:gsub('На плите начертано: "([^"]+)"%.',function(x)
         local y=inscription(x)
         return 'Надпись на плите — «'..y:gsub('%.$','')..'».'

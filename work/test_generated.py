@@ -1,6 +1,11 @@
 """Independent expectations for titles assembled from the game's noun forms."""
+
+import collections
+import re
+
+from common import BUILD, REP, dec, enc, read, to_tsv, write
 from test_grammar import lua_init
-from common import *
+
 
 def check():
     _,_,G,T=lua_init()
@@ -15,7 +20,8 @@ def check():
     errors=[]
     def expect(section,src,found,answer):
         stats[section]+=1
-        if found!=answer:errors.append((section,src,found,answer))
+        if found!=answer:
+            errors.append((section,src,found,answer))
     def rank(s):return dec(G[b'legend_office'](enc(s)))
     ranks={
         'sacred':'священный священная священное священные',
@@ -50,11 +56,13 @@ def check():
         ('first law','первый закон'),('high ward','высший оберег'),('sacred helm','священный шлем'),
         ('most holy steel','святейшая сталь'),('exalted boulder','возвышенный валун'),
         ('first Unlisted','first Unlisted'),('High Personal Name','High Personal Name'),
-    ]:expect('roles',k,rank(k),v)
+    ]:
+        expect('roles',k,rank(k),v)
     verbs={'You':'вы пели','I':'я пою','She':'она пела','He':'он пел',
            'It':'оно пело','We':'мы пели','They':'они пели'}
     for _,name,n,gen,gender in records:
-        if not re.fullmatch('[A-Za-z]+',name):continue
+        if not re.fullmatch('[A-Za-z]+',name):
+            continue
         for pronoun in verbs:
             open_,close_=('«','»') if stats['songs']%2==0 else ('"','"')
             src=f'пишет сочинение «И {pronoun} пели: {open_}{name}!{close_}» в'
@@ -63,6 +71,8 @@ def check():
             expect('songs',src,result,f'пишет сочинение «И {verbs[pronoun]}: "{label}!"» в')
     write(REP/'generated-miss.tsv',to_tsv(errors))
     print('Generated forms',dict(stats),'failures',len(errors))
-    for line in errors[:5]:print(str(line)[:212])
+    for line in errors[:5]:
+        print(str(line)[:212])
     assert len(records)==3227 and stats['songs']==22561 and not errors
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

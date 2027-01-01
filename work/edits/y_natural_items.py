@@ -1,6 +1,11 @@
 """Exact names from English plant and gemstone raws for task messages."""
-from common import BASE, collections, re, to_tsv
+
+import collections
+import re
+
+from common import BASE, to_tsv
 from edits.y_botany import write_cases
+
 
 def pairs(raw):
     for token,body in re.findall(r'\[PLANT:([^:\]\r\n]+)\](.*?)(?=\[PLANT:|\Z)',raw,re.S):
@@ -16,45 +21,63 @@ def pairs(raw):
             yield ('PLANT_GROWTH',token,j),re.search(r'\[GROWTH_NAME:([^:\]]+):([^:\]]+)\]',g).groups()
     for token,body in re.findall(r'\[INORGANIC:([^:\]\r\n]+)\](.*?)(?=\[INORGANIC:|\Z)',raw,re.S):
         match=re.search(r'\[IS_GEM:([^:\]]+):([^:\]]+)',body)
-        if match:yield ('IS_GEM',token),match.groups()
+        if match:
+            yield ('IS_GEM',token),match.groups()
 
 def gender(one,many):
     # The last changing word is the head in e.g. «семя белого ямса».
     # Three gems use an explicit unit only in the plural.
     if one==many or many.startswith(('образцы ','кристаллы ')):
         noun=one.split()[-1]
-        if one=='фасоль адзуки' or one.startswith('грибница '):return 'f'
-        if one.startswith('пух '):return 'm'
+        if one=='фасоль адзуки' or one.startswith('грибница '):
+            return 'f'
+        if one.startswith('пух '):
+            return 'm'
     else:
         a,b=one.split(),many.split()
         assert len(a)==len(b),(one,many)
         noun=next(x for x,y in reversed(list(zip(a,b))) if x!=y)
-    if noun in ('семя','манго','авокадо','помело','сорго','фонио','таро','рами','киноа'):return 'n'
-    if noun in ('фасоль','рожь','морковь','кисть','шпинель'):return 'f'
-    if noun in ('гинкго','сагуаро','томатильо','кешью','личи'):return 'm'
-    if noun.endswith(('а','я')):return 'f'
-    if noun.endswith(('е','о')):return 'n'
+    if noun in ('семя','манго','авокадо','помело','сорго','фонио','таро','рами','киноа'):
+        return 'n'
+    if noun in ('фасоль','рожь','морковь','кисть','шпинель'):
+        return 'f'
+    if noun in ('гинкго','сагуаро','томатильо','кешью','личи'):
+        return 'm'
+    if noun.endswith(('а','я')):
+        return 'f'
+    if noun.endswith(('е','о')):
+        return 'n'
     return 'm'
 
 def unit(kind,label):
     # A plural in English may denote plants, fruit or seeds even when
     # their Russian mass names are identical. Use the actual raw type.
     if kind=='PLANT':
-        if label.endswith(' bush'):return 'куст'
-        if label.endswith(' tree'):return 'дерево'
-        if label=='cabbage':return 'кочан'
-        if label=='saguaro':return None
+        if label.endswith(' bush'):
+            return 'куст'
+        if label.endswith(' tree'):
+            return 'дерево'
+        if label=='cabbage':
+            return 'кочан'
+        if label=='saguaro':
+            return None
         return 'растение'
     if kind=='PLANT_GROWTH':
-        if label.endswith('berry'):return 'ягода'
+        if label.endswith('berry'):
+            return 'ягода'
         return {'onion':'луковица','grape':'виноградина',
                 'almond':'орех','persimmon':'плод'}.get(label)
     if kind=='SEEDS':
-        if label in ('peanut','cashew','almond'):return 'орех'
-        if label=='pea':return 'горошина'
-        if label=='chickpea':return 'горошина нута'
-        if label=='string bean':return 'фасолина'
-        if label=='lentil':return 'зерно'
+        if label in ('peanut','cashew','almond'):
+            return 'орех'
+        if label=='pea':
+            return 'горошина'
+        if label=='chickpea':
+            return 'горошина нута'
+        if label=='string bean':
+            return 'фасолина'
+        if label=='lentil':
+            return 'зерно'
         return 'боб'
 
 def stock_units(items):
@@ -63,21 +86,31 @@ def stock_units(items):
     result={}
     for ident,((a,b),(one,many)) in items.items():
         kind=ident[0]
-        if kind=='IS_GEM':continue
+        if kind=='IS_GEM':
+            continue
         if kind=='PLANT':
-            if one!=many and shared[one]==1:continue
+            if one!=many and shared[one]==1:
+                continue
             u=unit(kind,a)
-            if a in ('chestnut','candlenut'):u='дерево'
-        elif one!=many:continue
+            if a in ('chestnut','candlenut'):
+                u='дерево'
+        elif one!=many:
+            continue
         elif kind=='SEEDS':
-            if a.endswith(' spawn'):u='порция'
-            elif a==b:u='зерно'
-            elif a=='string bean':u='семя'
-            else:u=unit(kind,a)
+            if a.endswith(' spawn'):
+                u='порция'
+            elif a==b:
+                u='зерно'
+            elif a=='string bean':
+                u='семя'
+            else:
+                u=unit(kind,a)
         else:
             u=unit(kind,a)
-            if a=='feather tree down':u='клочок'
-            elif not u:u='плод'
+            if a=='feather tree down':
+                u='клочок'
+            elif not u:
+                u='плод'
         if u:
             key=kind+'/'+many
             assert result.setdefault(key,u)==u,key
@@ -128,7 +161,8 @@ def apply(t):
     t.meta['natural_labels']=len(labels)
     units={}
     for ident,((a,b),(x,y)) in items.items():
-        if a==b or (x!=y and ident!=('PLANT','BAMBARA_GROUNDNUT')):continue
+        if a==b or (x!=y and ident!=('PLANT','BAMBARA_GROUNDNUT')):
+            continue
         name=unit(ident[0],a)
         if name:
             for label in (a,b):

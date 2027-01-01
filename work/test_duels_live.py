@@ -1,6 +1,14 @@
 """Verify the Russian account of an encounter in each biography and at its site."""
-from leg_corpus import *
-from test_relations_live import TRIALS,load,dates,source_date,form,pieces
+
+import collections
+import re
+import sys
+
+from common import REP, W, read, savejson, to_tsv, write
+from leg_corpus import Page
+from staging.generator.survey import TRIALS, load
+from test_chronicle_live import dates
+from test_relations_live import form, pieces, source_date
 
 BEFORE={3:'tryWorldBook43',6:'tryWorldBook44',8:'tryWorldBook45',9:'tryBook50'}
 EXPECTED={3:(2146,1970,157,4),6:(2556,2440,171,0),8:(521,507,59,0),9:(456,454,26,0)}
@@ -24,7 +32,8 @@ VERBS={
 
 
 def species(s,base,kind):
-    if kind==8:return s+' '+base
+    if kind==8:
+        return s+' '+base
     oblique={
         'забытый зверь':('забытого зверя','забытым зверем'),
         'бронзовый колосс':('бронзового колосса','бронзовым колоссом'),
@@ -40,30 +49,41 @@ def species(s,base,kind):
 
 
 def name_case(name,female,kind):
-    if kind==8:return name
-    if kind in (0,6,7,10):return form(name,female,kind!=7)
+    if kind==8:
+        return name
+    if kind in (0,6,7,10):
+        return form(name,female,kind!=7)
     def acc(w):
-        if w.endswith('а') and w[-2:-1] in 'бвгджзклмнпрстфхцчшщ':return w[:-1]+'у'
-        if w.endswith('я'):return w[:-1]+'ю'
+        if w.endswith('а') and w[-2:-1] in 'бвгджзклмнпрстфхцчшщ':
+            return w[:-1]+'у'
+        if w.endswith('я'):
+            return w[:-1]+'ю'
         if not female:
-            if w[-1] in 'бвгджзклмнпрстфхцчшщ':return w+'а'
-            if w[-1] in 'ьй':return w[:-1]+'я'
+            if w[-1] in 'бвгджзклмнпрстфхцчшщ':
+                return w+'а'
+            if w[-1] in 'ьй':
+                return w[:-1]+'я'
         return w
     return ' '.join(acc(w) for w in name.split())
 
 
 def account(date,kind,first,female,last,other):
     verb=VERBS[kind][female]
-    if verb.endswith(' с') and re.match('[сзшж][бвгджзйклмнпрстфхцчшщ]',last,re.I):verb+='о'
+    if verb.endswith(' с') and re.match('[сзшж][бвгджзйклмнпрстфхцчшщ]',last,re.I):
+        verb+='о'
     story=f'{date} {first} {verb} {last}'
     if kind==0:
         story+='. '+('Её' if female else 'Его')
         story+=(' противница потерпела поражение, но ушла невредимой' if other else
                 ' противник потерпел поражение, но ушёл невредимым')
-    if kind==2:story+=' врасплох'
-    if kind==5:story+=' в угол'
-    if kind==8:story+=(' была ранена' if other else ' был ранен')
-    if kind==10:story+=(' и одержала верх' if female else ' и одержал верх')
+    if kind==2:
+        story+=' врасплох'
+    if kind==5:
+        story+=' в угол'
+    if kind==8:
+        story+=(' была ранена' if other else ' был ранен')
+    if kind==10:
+        story+=(' и одержала верх' if female else ' и одержал верх')
     return story+'.'
 
 
@@ -82,24 +102,30 @@ def check(n,trial):
     seen=collections.defaultdict(set)
     errors=[]
     for e in events:
-        if e['kind']!='HIST_FIGURE_SIMPLE_BATTLE_EVENT':continue
+        if e['kind']!='HIST_FIGURE_SIMPLE_BATTLE_EVENT':
+            continue
         kind=int(e['subtype'])
         first,last=e['group1'],e['group2']
-        if kind in (7,8):first,last=last,first
+        if kind in (7,8):
+            first,last=last,first
         raw=source_date(e)+' '+SOURCE[kind]
         k=(raw,first,last)
         ids[k].append(e['id'])
-        for who in (first,last):wanted['lex1p'+pos['hf'][who]].append((k,e))
-        if e['site'] in pos['site']:wanted['lex2p'+pos['site'][e['site']]].append((k,e))
+        for who in (first,last):
+            wanted['lex1p'+pos['hf'][who]].append((k,e))
+        if e['site'] in pos['site']:
+            wanted['lex2p'+pos['site'][e['site']]].append((k,e))
     for tag,expect in wanted.items():
         f=tag+'.txt'
         src,before,out=Page(ref/f),Page(older/f),Page(folder/f)
         assert len(src.paras)==len(before.paras)==len(out.paras)
         mapping=collections.defaultdict(list)
         for i,p in enumerate(src.paras):
-            if len(p.links)!=2 or '{0}' not in p.raw:continue
+            if len(p.links)!=2 or '{0}' not in p.raw:
+                continue
             members=[r[1] for r in pieces(p) if r[0]=='0']
-            if len(members)==2:mapping[p.raw,*members].append(i)
+            if len(members) == 2:
+                mapping[p.raw, members[0], members[1]].append(i)
         for k,e in expect:
             raw,u,v=k
             possible=mapping[k]
@@ -112,19 +138,22 @@ def check(n,trial):
             if len(possible)!=1:
                 counts['ambiguous']+=1
                 for i in possible:
-                    if out.paras[i].text.startswith(date+' '):errors.append(('unsafe',tag,i,e['id']))
+                    if out.paras[i].text.startswith(date+' '):
+                        errors.append(('unsafe',tag,i,e['id']))
                 continue
             i=possible[0]
             prev,now=pieces(before.paras[i]),pieces(out.paras[i])
             # English puts "'s onslaught" in a separate unlinked slot,
             # Russian needs it before the second link. Check both orders
             # of linked IDs and the translated slot boundaries.
-            linked=lambda p:[r[:2] for r in p if r[0]!='-1']
+            def linked(p):
+                return [r[:2] for r in p if r[0]!='-1']
             assert linked(pieces(src.paras[i]))==linked(now) and [r[:2] for r in prev]==[r[:2] for r in now],(tag,i)
             female,other=(g=='0' for g in gender)
             def actor(base,shown,case=1):
                 role=re.match('^([а-яё -]+) [А-ЯЁ]',shown)
-                if not role:return base
+                if not role:
+                    return base
                 counts['roles']+=1
                 value=role[1].replace('спутницой ','спутницей ')
                 if case==2:
@@ -142,12 +171,14 @@ def check(n,trial):
             phrase=account(date,kind,first,female,last,other)
             if out.paras[i].text!=phrase:
                 errors.append(('text',tag,i,e['id'],kind,phrase,out.paras[i].text))
-            if tag.startswith('lex2'):counts['sites']+=1
+            if tag.startswith('lex2'):
+                counts['sites']+=1
             else:
                 counts['bios']+=1
                 seen[e['id']].add(tag)
             counts['type '+str(kind)]+=1
-            if kind in (7,8):counts['reversed']+=1
+            if kind in (7,8):
+                counts['reversed']+=1
     counts['both bios']=sum(len(s)==2 for s in seen.values())
     counts['unique']=len(seen)
     counts['ambiguous events']=sum(len(k) for k in ids.values() if len(k)>1)
@@ -157,7 +188,8 @@ def check(n,trial):
     print(trial,dict(counts),'failures',len(errors))
     write(REP/f'duels-{trial}.tsv',to_tsv(errors))
     savejson(REP/f'duels-{trial}.json',counts)
-    for problem in errors[:2]:print(problem)
+    for problem in errors[:2]:
+        print(problem)
     return not errors
 
 

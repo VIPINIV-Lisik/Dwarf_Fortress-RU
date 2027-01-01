@@ -8,7 +8,6 @@ using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 using Microsoft.Win32;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,8 +17,6 @@ using Path=System.IO.Path;
 [assembly: AssemblyTitle("Dwarf Fortress · Русская локализация")]
 [assembly: AssemblyDescription("Установка русской локализации в Dwarf Fortress для Steam")]
 [assembly: AssemblyProduct("DF-RU для Steam")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace FortressRu {
     internal sealed class View {
@@ -31,10 +28,6 @@ namespace FortressRu {
         private Action confirm;
         private IInputElement lastFocus;
         private static readonly Visibility Visible=Visibility.Visible, Hidden=Visibility.Collapsed;
-        private const string Download="M8,0 H14 V10 H20 L11,19 L2,10 H8 Z M0,17 H3 V21 H19 V17 H22 V24 H0 Z";
-        private const string Play="M3,0 L22,12 L3,24 Z";
-        private const string Folder="M0,4 L0,1 H7 L10,4 H20 V7 H4 L1,16 H0 Z M5,9 H23 L20,17 H2 Z";
-        private const string Restore="M1,1 H5 V5 A10,10 0 1,1 0,15 H4 A6,6 0 1,0 8,8 H12 V12 H1 Z";
         private T At<T>(string name) where T:class {
             var c=Root.FindName(name) as T;
             if(c==null) throw new InvalidDataException("Нет элемента интерфейса "+name);
@@ -42,7 +35,6 @@ namespace FortressRu {
         }
         private Button Btn(string name) {return At<Button>(name);}
         private TextBlock Text(string name) {return At<TextBlock>(name);}
-        private static Brush Ink(string code) {return (Brush)new BrushConverter().ConvertFromString(code);}
         private static BitmapImage ImageFrom(string key) {
             using(var src=Check.Resource(key)) {
                 var image=new BitmapImage();
@@ -56,7 +48,7 @@ namespace FortressRu {
             using(var xaml=Check.Resource("layout")) Root=(Grid)XamlReader.Load(xaml);
             At<Image>("Gate").Source=ImageFrom("art");
             At<Image>("Sigil").Source=ImageFrom("mark");
-            Text("AppVersion").Text="DF-RU   "+Package.Release;
+            Text("AppVersion").Text="DF-RU "+Package.Release;
             Btn("Browse").Click+=delegate { Browse(); };
             Btn("Verify").Click+=delegate { Scan(current==null?null:current.Path,true); };
             Btn("Primary").Click+=delegate { Primary(); };
@@ -77,10 +69,9 @@ namespace FortressRu {
                 };
             }
         }
-        private void ActionButton(string caption,string icon,bool enabled) {
-            Btn("Primary").IsEnabled=enabled;
+        private void ActionButton(string caption,string icon) {
             Text("PrimaryText").Text=caption;
-            At<System.Windows.Shapes.Path>("PrimaryIcon").Data=Geometry.Parse(icon);
+            At<System.Windows.Shapes.Path>("PrimaryIcon").Data=(Geometry)Root.FindResource(icon);
             System.Windows.Automation.AutomationProperties.SetName(Btn("Primary"),caption);
         }
         private void Busy(bool on) {
@@ -95,67 +86,66 @@ namespace FortressRu {
                 return;
             }
             if(!busy) return;
-            At<Rectangle>("Bar").Width=292.0*pct/100;
+            At<ProgressBar>("Bar").Value=pct;
             Text("Percentage").Text=pct+" %";
             Text("StateTitle").Text=text;
         }
         private void SetStatus(string title,string hint) {
             Text("StateTitle").Text=title;
             Text("Hint").Text=hint;
-            Text("Hint").ToolTip=hint;
         }
         internal void ShowState(Report r) {
             current=r; Busy(false);
             string location=r.Path??"Найдите Dwarf Fortress.exe в библиотеке Steam";
             Text("Location").Text=location;
-            Text("Location").ToolTip=location;
             At<StackPanel>("RemoveArea").Visibility=(r.Managed && r.Mode!=Mode.Interrupted)?Visible:Hidden;
-            Text("Version").Text=r.Compatible ? "Steam   ·   "+Package.Version+"   ·   x64" :
+            Text("Version").Text=r.Compatible ? "Steam · "+Package.Version+" · x64" :
                 r.Mode==Mode.Missing?"Игра не найдена":r.Mode==Mode.Interrupted?"Установка прервана":"Требуется проверка";
-            Text("Version").Foreground=Ink(r.Compatible?"#93DABC":"#EBB277");
+            Text("Version").Foreground=(Brush)Root.FindResource(r.Compatible?"Good":"Warning");
             At<System.Windows.Shapes.Path>("Health").Visibility=r.Compatible?Visible:Hidden;
             switch(r.Mode) {
                 case Mode.Missing:
-                    SetStatus("Укажите папку игры","Выберите Dwarf Fortress.exe из установленной Steam-версии 53.18 для Windows x64.");
-                    ActionButton("Найти игру",Folder,true);
+                    SetStatus("Укажите папку игры","Выберите "+Package.Game+" из Steam-версии "+Package.Version+" для Windows x64.");
+                    ActionButton("Найти игру","Folder");
                     break;
                 case Mode.Unsupported:
                     SetStatus("Версия не поддерживается",r.Reason);
-                    ActionButton("Выбрать игру",Folder,true);
+                    ActionButton("Выбрать игру","Folder");
                     break;
                 case Mode.Conflict:
                     SetStatus("Установка приостановлена",r.Reason);
-                    ActionButton("Как исправить",Restore,true);
+                    ActionButton("Как исправить","Restore");
                     break;
                 case Mode.Clean:
                     SetStatus("Готово к установке",r.Dfint?
                         "В папке игры уже есть DFINT. Лаунчер отключит его\nи восстановит после удаления DF-RU.":
                         "Перевод установится прямо в папку игры.\nСохранения и настройки останутся на месте.");
-                    ActionButton("Установить перевод",Download,true);
+                    ActionButton("Установить перевод","Download");
                     break;
                 case Mode.Interrupted:
                     SetStatus("Установка прервана",r.Reason);
-                    ActionButton("Восстановить",Restore,true);
+                    ActionButton("Восстановить","Restore");
                     break;
                 case Mode.Repair:
                     SetStatus("Файлы изменились","Найдены отличия в файлах перевода. Можно восстановить их из комплекта лаунчера.");
-                    ActionButton("Восстановить",Restore,true);
+                    ActionButton("Восстановить","Restore");
                     break;
                 case Mode.Update:
                     SetStatus("Доступна другая сборка","Вы можете заменить установленный перевод комплектом из этого лаунчера.");
-                    ActionButton("Обновить перевод",Download,true);
+                    ActionButton("Обновить перевод","Download");
                     break;
                 default:
                     SetStatus("Русский перевод установлен","Теперь игру можно запускать из библиотеки Steam.\nДля русских названий с самого начала создайте новый мир.");
-                    ActionButton(File.Exists(Steam.Acf(r.Path))?"Играть через Steam":"Запустить игру",Play,true);
+                    ActionButton(File.Exists(Steam.Acf(r.Path))?"Играть через Steam":"Запустить игру","Play");
                     break;
             }
         }
-        private void Modal(string title,string content,string label,Action action) {
+        private void Modal(string title,string content,string label,Action action,bool destructive=false) {
             confirm=action;
             lastFocus=Keyboard.FocusedElement;
             Text("DialogTitle").Text=title;Text("DialogText").Text=content;
             Btn("Confirm").Content=label;
+            Btn("Confirm").Style=(Style)Root.FindResource(destructive?"Danger":"Accept");
             Btn("Cancel").Visibility=action==null?Hidden:Visible;
             At<Grid>("Controls").IsEnabled=false;
             At<Grid>("Header").IsEnabled=false;
@@ -174,7 +164,7 @@ namespace FortressRu {
         }
         private void About() {
             Modal("О русском переводе",
-                "Dwarf Fortress 53.18  ·  Steam 27449225  ·  Windows x64\n\n"+
+                "Dwarf Fortress "+Package.Version+"  ·  Steam "+Package.Build+"  ·  Windows x64\n\n"+
                 "Неофициальная локализация интерфейса, описаний, диалогов и «Легенд». Часть текста может остаться на английском.\n\n"+
                 "Оригиналы заменяемых файлов хранятся в "+Files.Storage+". Не удаляйте эту папку вручную.\n\n"+
                 "Для обновления откройте новую версию лаунчера. Старые названия, уже записанные в мир, могут сохраниться.\n\n"+
@@ -244,7 +234,7 @@ namespace FortressRu {
             var r=current;
             if(r.Mode==Mode.Missing || r.Mode==Mode.Unsupported) { Browse();return; }
             if(r.Mode==Mode.Conflict) {
-                Modal("Проверка установки",r.Reason+"\n\nПосле устранения причины нажмите «Проверить файлы». Если недавно обновилась игра, сверьте поддерживаемую версию.","Понятно",null);return;
+                Modal("Проверка установки",r.Reason+"\n\n"+r.Advice+"\n\nЗатем нажмите «Проверить файлы».","Понятно",null);return;
             }
             if(Steam.InGame()) {Modal("Игра запущена",Installer.Relaunch,"Закрыть",null);return;}
             if(r.Mode==Mode.Installed) {
@@ -262,7 +252,7 @@ namespace FortressRu {
         private void Remove() {
             if(busy || current==null || !current.Managed) return;
             Modal("Удалить перевод?","Лаунчер уберёт файлы русификатора и вернёт сохранённые оригиналы. Файлы, которые изменили Steam или другие моды, останутся на месте.\n\n"+
-                current.Path+"\n\nСохранения и настройки игры не затрагиваются.","Удалить перевод",()=>Change(true));
+                current.Path+"\n\nСохранения и настройки игры не затрагиваются.","Удалить перевод",()=>Change(true),destructive:true);
         }
 #if TESTING
         internal void Render(string path,Report report,string dialog) {
@@ -304,7 +294,7 @@ namespace FortressRu {
                     var owner=new Window{Title="Dwarf Fortress · Русская локализация",
                         Width=960*factor,Height=662*factor,WindowStyle=WindowStyle.None,
                         WindowStartupLocation=WindowStartupLocation.CenterScreen,ResizeMode=ResizeMode.CanMinimize,
-                        Background=new SolidColorBrush(Color.FromRgb(11,19,25)),UseLayoutRounding=true};
+                        Background=new SolidColorBrush(Color.FromRgb(28,28,28)),UseLayoutRounding=true};
                     using(var s=Check.Resource("icon")) owner.Icon=BitmapFrame.Create(s,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
                     var view=new View(pkg,owner);
                     owner.Content=new Viewbox {Child=view.Root,Stretch=Stretch.Uniform};

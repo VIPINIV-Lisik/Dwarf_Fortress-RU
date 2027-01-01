@@ -1,6 +1,10 @@
-from common import *
+import collections
+import re
+import sys
+
+from common import REP, to_tsv, write
 from evidence import Evidence
-from test_adv_ui_mind import clean,valid,load
+from test_adv_ui_mind import clean, load, valid
 
 
 def study(trial,convert):
@@ -13,15 +17,19 @@ def study(trial,convert):
     seen=set()
     profiles=0
     for role,sex,source in t.table('stories'):
-        if role=='appearance_text':profiles+=1
-        if role not in kinds:continue
+        if role=='appearance_text':
+            profiles+=1
+        if role not in kinds:
+            continue
         original=clean(source)
-        if role=='personality_text':seen.add(original)
+        if role=='personality_text':
+            seen.add(original)
         result=convert(original,sex)
         t.stats[role]+=1
         if not valid(result):
             for part in re.split(r'(?<=[.!?]) ',result):
-                if re.search(r'[a-zA-Z]',part):missed[part]+=1
+                if re.search(r'[a-zA-Z]',part):
+                    missed[part]+=1
             examples.append([profiles-1,sex,role,original,result])
     t.stats.update(profiles=profiles,distinct=len(seen),unknown=len(missed))
     if 'snap mind640' in plan:

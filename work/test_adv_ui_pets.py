@@ -1,6 +1,11 @@
 """Adventure companions. Check individual choices, selected pets and the remaining budget."""
+
+import collections
 import hashlib
-from common import *
+import re
+import sys
+
+from common import to_tsv
 from evidence import Evidence
 
 

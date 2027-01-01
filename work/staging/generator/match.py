@@ -1,4 +1,9 @@
-from survey import *
+from collections import Counter, defaultdict
+
+from survey import HERE, TRIALS, load
+from common import to_tsv, write
+
+
 def pages(n):
  with (HERE/f'rows{n}.tsv').open('r',encoding='utf-8') as f:
     for line in f:
@@ -22,7 +27,8 @@ def audit(n,world,base):
     idx,hf,pi,y,refs,s=li
     keys[hf,y,refs].append(li)
     for k,v in kinds.items():
-        if v in s:truth[k]+=1
+        if v in s:
+            truth[k]+=1
  out=[]
  cols=['id','kind','hf','year','sec','refs','candidates','correct','exact_date','correct_date','match_idx','match_para']
  def test(e,ty,hf,refs):
@@ -35,10 +41,14 @@ def audit(n,world,base):
     both=[r for r in same if r in ok]
     compare[ty,'total']+=1
     compare[ty,'unique' if len(cand)==1 else 'ambiguous' if len(cand)>1 else 'missing']+=1
-    if ok:compare[ty,'ok']+=1
-    if both:compare[ty,'same_ok']+=1
-    if len(cand)==1 and ok:compare[ty,'unique_ok']+=1
-    if len(same)==1 and both:compare[ty,'dated_ok']+=1
+    if ok:
+       compare[ty,'ok']+=1
+    if both:
+       compare[ty,'same_ok']+=1
+    if len(cand)==1 and ok:
+       compare[ty,'unique_ok']+=1
+    if len(same)==1 and both:
+       compare[ty,'dated_ok']+=1
     one=both[0] if len(both)==1 else None
     out.append([e['id'],ty,hf,y,sec,refs,len(cand),len(ok),len(same),len(both),one[0] if one else '-',one[2] if one else '-'])
  for e in ev:
@@ -51,7 +61,8 @@ def audit(n,world,base):
         test(e,'refusal',e['seeker_hf'],'0_'+e['seeker_hf']+'/0_'+e['target_hf']+'/1_'+e['site'])
     if t=='ADD_HF_HF_LINK' and e['type'] in ('8','9'):
         h,r=e['hf'],e['hf_target']
-        if e['type']=='9':h,r=r,h
+        if e['type']=='9':
+            h,r=r,h
         test(e,'student',h,'0_'+h+'/0_'+r)
     if t=='WRITTEN_CONTENT_COMPOSED' and e['site']!='-1':
         test(e,'book',e['histfig'],'0_'+e['histfig']+'/1_'+e['site'])

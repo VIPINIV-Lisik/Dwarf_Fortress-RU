@@ -5,3 +5,7 @@
 *.exe binary
 *.dll binary
 *.patchbin binary
+# A trailing space can separate an interface label from its dynamic value.
+work/edits/terms/*.tsv whitespace=-blank-at-eol
+work/edits/inputs/*.tsv whitespace=-blank-at-eol
+work/edits/revised_words.tsv whitespace=-blank-at-eol

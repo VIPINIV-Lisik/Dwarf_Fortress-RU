@@ -5,7 +5,10 @@ local function bare(s)
     return (G.trim(s):gsub('^[Tt]he ',''):gsub('^[Aa]n? ',''))
 end
 local function quote(s)
-    return '«'..bare(s)..'»'
+    -- A capitalised article may be part of an authored title.
+    local name=G.trim(s):gsub('^the ',''):gsub('^an? ','')
+    if name:find('^«.+»$') then return name end
+    return '«'..name..'»'
 end
 local metals={}
 for _,m in ipairs({
@@ -19,7 +22,22 @@ for _,m in ipairs({
 }) do
     for _,token in ipairs(m) do metals[token]=m[1] end
 end
+-- In a minted coin label only the issuing settlement may remain in
+-- Latin script. Neither an unrecognised metal nor a second item is a name.
+local function mint(place)
+    return place and G.uncap(place)~=place and not place:find('[%[%](),«»"]')
+        and not place:find(' coins? ') and not place:find(' монет[аы]s? ')
+end
+function G.minted_label(label)
+    local head,place=label:match('^(.- монет[ауы]?) %(([^()]+), %d+%)$')
+    return head and not G.gear_latin(head) and mint(place)
+end
 local function coin(s,stacked)
+    if s:find(' coins?$') then
+        local where,metal=s:match('^(.+) %d+ ([^ ]+) coins?$')
+        if not mint(where) or not metals[metal] then return end
+        s=s:gsub(' coins$',' монеты'):gsub(' coin$',' монета')
+    end
     s=s:gsub(' монетаs$',' монеты')
     local place,num,mat=s:match('^(.+) (%d+) (.+) монет[аы]$')
     if not mat then mat,place,num=s:match('^(.+) монет[аы] [(](.+), (%d+)[)]$') end
@@ -27,7 +45,8 @@ local function coin(s,stacked)
         local origin,metal=s:match('^(.+) ([^ ]+) монет[аы]$')
         if origin and metals[metal] then place,mat=origin,metals[metal] end
     end
-    if not mat then return end
+    if not mat or (mat:find('[a-zA-Z]') and not metals[mat]) then return end
+    if place:find('[a-zA-Z]') and not mint(place) then return end
     local many=stacked or s:find(' монеты$') or s:find(' монеты (',1,true)
     local g=many and 4 or 2
     local unit=many and 'монеты' or 'монета'
@@ -74,7 +93,12 @@ local function subject(raw)
     local s=bare(raw)
     local shape=G.d.coin_shape and G.d.coin_shape[s]
     if shape then return shape,shape_form(shape,2) end
+    if G.report_actor and s:find('^[a-z]') and not s:find(' and ',1,true) then
+        local translated=G.report_actor(s)
+        if translated and not translated:find('[a-zA-Z]') then s=translated end
+    end
     local name,race=s:match('^(.+) the (.+)$')
+    if race and G.report_actor and race:find('^[a-z]') then race=G.report_actor(race) or race end
     if name and not race:find('[a-zA-Z]') then
         local artifact=G.item_name(race)
         if artifact then return artifact..' «'..name..'»' end
@@ -113,6 +137,8 @@ end
 local function surround(s)
     local actor,others=s:match('^(.+) is окружены (.+)$')
     if not actor then actor,others=s:match('^(.+) are окружены (.+)$') end
+    if not actor then actor,others=s:match('^(.+) is surrounded by (.+)$') end
+    if not actor then actor,others=s:match('^(.+) are surrounded by (.+)$') end
     return actor,others
 end
 local function action(s)
@@ -171,24 +197,39 @@ local function scene(who,following)
             end
         end
     end
-    local laughing=following:match('^(.+) are смеются$')
+    local laughing=following:match('^(.+) are смеются$') or following:match('^(.+) are laughing$')
     if laughing and bare(laughing)==bare(who) then return 'смеющиеся '..figures(who) end
-    local travelling=following:match('^(.+) are путешествуют$')
+    local travelling=following:match('^(.+) are путешествуют$') or following:match('^(.+) are traveling$')
     if travelling and bare(travelling)==bare(who) then return figures(who)..' в пути' end
     local line,actor_name,object=action(following)
     if line and figures(who)==figures(actor_name)..(object and ' и '..figures(object) or '') then
         return line,true
     end
 end
+local english_quality={
+    ['well-designed']='хорошего исполнения',['finely-designed']='замечательного исполнения',
+    ['superiorly designed']='превосходного исполнения',
+    ['exceptionally designed']='необыкновенного исполнения',
+    ['masterfully designed']='шедеврального исполнения',
+}
 local function side(s,following)
+    s=s:gsub('^On the front of the coin ','На лицевой стороне монеты ')
+        :gsub("^On the coin's back ",'На оборотной стороне монеты ')
+        :gsub('^(На [^ ]+ стороне монеты )is an? ','%1это ')
     local on,rest=s:match('^На (.-) стороне монеты этоn?[ \t\r\n]*(.+)$')
     if not on then return end
     local face='На '..on..' стороне'
+    rest=rest:gsub('^rendition of ','исполнение ')
     local title,art=rest:match('^исполнение (.+), an? (.+)$')
     art=art or rest
     local q,who=art:match('^(.-)изображение of (.+)$')
+    if not who then q,who=art:match('^(.-)image of (.+)$') end
     if not who then return end
     q=G.trim(q)
+    if q:find('[a-zA-Z]') then
+        q=english_quality[q]
+        if not q then return end
+    end
     local about,active=scene(who,following)
     local combined=about~=nil
     local object,genitive=counted(who)
@@ -206,11 +247,24 @@ local function side(s,following)
     return label,combined
 end
 local function symbol(s)
-    local who,kind=s:match('^Изображение %- символ (.+), an? (.+)$')
+    s=s:gsub('^The image ','Изображение '):gsub('^Изображение is the symbol of ','Изображение — символ ')
+    local who,kind=s:match('^Изображение [%-—] символ (.+), an? (.+)$')
     if who then
+        if G.report_actor and kind:find('[a-zA-Z]') then
+            local translated=G.report_actor(kind)
+            if translated and not translated:find('[a-zA-Z]') then kind=translated end
+        end
         local adj=kind:match('^(.+) цивилизация$')
         if adj then return 'Это символ '..G.inflect(G.agree(adj,2)..' цивилизация',2)..' '..quote(who) end
         return 'Это символ объединения '..quote(who)..' ('..kind..')'
+    end
+    local patron=s:match('^Изображение was commissioned by (.+)$')
+        or s:match('^Изображение был введён в эксплуатацию (.+)$')
+        or s:match('^Изображение создали по заказу (.+)$')
+    if patron then
+        local person=G.encounters.actor(patron,2)
+        if person then return 'Изображение создали по заказу '..person end
+        if mint(patron) then return 'Заказчик изображения — '..patron end
     end
 end
 local offices={
@@ -226,9 +280,10 @@ local function coronation(scene)
     end
 end
 local function event(s)
-    local scene=s:match('^Работа относится к (.+)$')
+    local scene=s:match('^Работа относится к (.+)$') or s:match('^The artwork relates to (.+)$')
     if not scene then return end
     local base,tail=scene:match('^(.-) в течение (.+)$')
+    if not tail then base,tail=scene:match('^(.-) during (.+)$') end
     local title=coronation(base or scene) or G.event_title(base or scene,false)
     if not title then return end
     local extra=''
@@ -270,11 +325,59 @@ local function issue(metal,count)
     local unit=n==1 and G.material_name(metal,'монета',2) or n>=2 and n<=4 and many or G.inflect(many,2)
     return 'В стопке '..count..' '..unit
 end
-local function description(s)
-    local first,issued,place,year,art=G.clean(s):match('^([^%.]+)%. Это ([^%.]-) валюта (.-) с года (%d+)%. ?(.*)$')
-    if not year or not (first:find(' монет[аы]s?$') or first:find(' coins?$')) then return end
+-- The date and the ruler are independent parts of the currency line
+-- (L12807-14). An unknown year never implies a year zero.
+local era_text={
+    [' from a period of no rule']='Во время чеканки правителя не было',
+    [' периода без правителя']='Во время чеканки правителя не было',
+    [' under an obscure ruler']='Имя правителя неизвестно',
+    [' при неизвестном правителе']='Имя правителя неизвестно',
+}
+local function date_clause(raw)
+    local place,year=raw:match('^(.+) from the year (%d+)$')
+    if not place then place,year=raw:match('^(.+) с года (%d+)$') end
+    if place then return place,'Год чеканки — '..year end
+    place=raw:match('^(.+) from an unknown year$') or raw:match('^(.+) с неизвестного года$')
+    if place then return place,'Год чеканки неизвестен' end
+end
+local function era_clause(raw)
+    for ending,label in pairs(era_text) do
+        if raw:sub(-#ending)==ending then return raw:sub(1,-#ending-1),label end
+    end
+    local place,ruler=raw:match('^(.+) under (.+)$')
+    if not place then place,ruler=raw:match('^(.+) при (.+)$') end
+    if ruler and (mint(ruler) or ruler:find('^the ')) then
+        local known=G.encounters.actor(ruler,1)
+        if known or mint(ruler) then return place,'Правитель — '..(known or ruler) end
+    end
+end
+local function coin_header(s)
+    local first,info,art=G.clean(s):match('^([^%.]+)%. ([^%.]+)%. ?(.*)$')
+    if not first or not (first:find(' монет[аы]s?$') or first:find(' coins?$')) then return end
+    local entry=info:match('^Это (.+)$') or info:match('^This is the (.+)$') or info:match('^This is (.+)$')
+    if not entry then return end
+    local metal,raw=entry:match('^(.-) валюта (.+)$')
+    if not metal then metal,raw=entry:match('^(.-) currency of (.+)$') end
+    if not metal or (metal:find('[a-zA-Z]') and not metals[metal]) then return end
+    local place,year=date_clause(raw)
+    local origin,era=era_clause(place or raw)
+    if era then
+        place=origin
+        if not year then
+            local earlier,date=date_clause(origin)
+            if date then place,year=earlier,date end
+        end
+    end
+    if not place or place=='' or not (year or era) then return end
     local count=first:match('^Это пачка (%d+) ') or first:match('^This is a stack of (%d+) ')
-    local out={issue(issued,count),'Валюта '..quote(place),'Год чеканки — '..year}
+    local out={issue(metal,count),'Валюта '..quote(place)}
+    if year then out[#out+1]=year end
+    if era then out[#out+1]=era end
+    return out,art
+end
+local function description(s)
+    local out,art=coin_header(s)
+    if not out then return end
     local parts={}
     for part in art:gmatch('[^%.]+') do
         part=G.trim(part)

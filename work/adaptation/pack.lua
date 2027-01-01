@@ -242,6 +242,8 @@ for _,name in ipairs(G.words('фляга бурдюк ведро бутылка 
     local many=G.item_plurals[name]
     if many then vessels[many]=true end
 end
+-- The same container can be the source in a «take out» report.
+G.gear_containers=vessels
 local function container_at(s,start)
     local a,b=s:find(' containing ',start,true)
     local c,d=s:find(' filled with ',start,true)
@@ -267,6 +269,20 @@ local function list_head(s)
     end
 end
 function G.item_series(s,resolve)
+    -- A translated coin label contains a comma before the year. A mint
+    -- name can also contain «и». Neither starts another item in the list.
+    if s:find(' монет[аы]? %(') and not s:find('\7',1,true) then
+        local issues,original={},resolve
+        s=s:gsub('( монет[аы]? )(%([^()]+, %d+%))',function(unit,issue)
+            issues[#issues+1]=issue
+            return unit..'\7'..#issues..'\7'
+        end)
+        if #issues>0 then
+            resolve=function(part)
+                return original((part:gsub('\7(%d+)\7',function(k) return issues[tonumber(k)] end)))
+            end
+        end
+    end
     -- In a list the comma before a sex glyph belongs to the catch.
     -- Restore both bytes before handing each complete item to its parser.
     if s:find(', [\11\12]') and not s:find('[\5\6]') then
@@ -466,6 +482,9 @@ local function label(s,decorated,kind,def,token,adjective,depth,subject)
         end
     end
     if not name then name,g=uncommon(s,kind,stack~='') end
+    if kind=='COIN' and name and G.minted_label(name) then
+        return before..name..right..stack..after,g
+    end
     if not name then name,g=product(s,stack~='') end
     if not name then name,g=G.item_name(s) end
     if not name and not kind then name,g=G.item_component(s) end
@@ -534,7 +553,8 @@ G.owned_supply=owned
 G.supply_parts=function(s,subject,depth)
     local raw=s:gsub(' %[%d+%]$','')
     local kind
-    if raw:find(' монет[аы]s?$') then kind='COIN'
+    if raw:find(' монет[аы]s?$') or raw:find(' монет[аы] %([^()]+, %d+%)$')
+        or raw:find(' %d+ [^ ]+ coins?$') then kind='COIN'
     elseif raw:find(' eggs?$') or raw:find(' яйцо$') then kind='EGG'
     elseif raw:find('лист бумаги$') then kind='SHEET'
     elseif raw:find('огранки',1,true) or raw:find(' кабошон$') then
@@ -576,7 +596,7 @@ G.describe_supply=function(s,grade)
     elseif what:find(' eggs?$') or what:find(' яйцо$') then kind='EGG'
     elseif what:find('лист бумаги$') then kind='SHEET'
     elseif what:find('огранки',1,true) or what:find(' кабошон$') then kind=what:find('^large ') and 'GEM' or 'SMALLGEM'
-    elseif what:find(' монет[аы]$') then kind='COIN'
+    elseif what:find(' монет[аы]s?$') or what:find(' %d+ [^ ]+ coins?$') then kind='COIN'
     elseif what:find('^приготовленный ') or what:find('^рубленый ') or what:find(' мясо$')
         or what:find(' поджелудочн') or (count and meat(what)) then kind='MEAT' end
     if count and not kind then
@@ -602,7 +622,7 @@ G.describe_supply=function(s,grade)
     local n=tonumber(count)
     if kind=='LIQUID_MISC' or kind=='MEAT' then
         local unit=portions(n)
-        if kind=='LIQUID_MISC' then return 'Здесь '..count..' '..unit..' '..G.gear_case(title,2)..grade end
+        if kind=='LIQUID_MISC' then return 'Здесь '..count..' '..unit..' '..G.gear_case(title,2)..grade,g end
         return G.cap(title)..grade..'. Здесь '..count..' '..unit
     end
     -- The item sentence renderer retains the original full stop.
@@ -705,6 +725,7 @@ local function draw(scr,w,h,text,paint)
         local list=a.s_item[k]
         local n=#list
         if n>0 then
+            if y>=17 and y+1<=h-8 then G.draw_supply_group(0,y,text,paint,true) end
             y=y+2
             if a.item_expander_on[k] then
                 local first=math.max(0,math.ceil((17-y)/3))

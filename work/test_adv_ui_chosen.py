@@ -1,5 +1,8 @@
 """Verify the Chosen path in the temple town of the 65-year test world."""
-from common import *
+
+import re
+import sys
+
 from evidence import Evidence
 
 DEGREE={

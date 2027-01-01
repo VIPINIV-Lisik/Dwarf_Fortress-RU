@@ -1,0 +1,62 @@
+{X} has assumed the position of {A}.	{X} вступает в должность «{A}».
+{X} has assumed the position of {A}!	{X} вступает в должность «{A}»!
+{X} has adopted {A}.	{X} берёт под опеку {A:acc}.
+{X} has adopted {A}!	{X} берёт под опеку {A:acc}!
+{X} has been adopted by {A}.	Теперь у {A:gen} есть питомец — {X}.
+{X} has become a {A}.	{X} теперь {A}.
+{X} has become an {A}.	{X} теперь {A}.
+{X} has become a {A}!	{X} теперь {A}!
+{X} has become an {A}!	{X} теперь {A}!
+{X} now know a few facts about {A} training.	{X} осваивают азы дрессировки. Животное — {A}.
+{X} have attained a general familiarity with {A} training methods.	{X} освоили основные приёмы дрессировки. Животное — {A}.
+{X} are now quite knowledgeable {A} trainers.	{X} теперь опытные дрессировщики. Животное — {A}.
+{X} are now expert {A} trainers.	{X} стали мастерами дрессировки. Животное — {A}.
+Tribute Report: {A}	Отчёт о дани — {A}
+Jobs removed from unpowered {A}.	Задания отменены. Нет питания у механизма «{A}».
+Jobs removed from unpowered {A}!	Задания отменены. Нет питания у механизма «{A}»!
+{X} were unable to complete the {A}.	{X} не смогли закончить работу «{A}».
+{X} was unable to complete the {A}.	Участнику по имени {X} не удалось завершить работу «{A}».
+{X} is caught in a cloud of flames!	{X} оказывается в облаке пламени!
+{X} was caught in a cloud of flames!	{X} оказывается в облаке пламени!
+{X} is caught in a burst of {A}!	{X} попадает под струю вещества «{A}»!
+{X} was caught in a burst of {A}!	{X} попадает под струю вещества «{A}»!
+You are caught in a cloud of flames!	Вы оказываетесь в облаке пламени!
+You are caught in a burst of {A}!	Вы попадаете под струю вещества «{A}»!
+{X} claims it as an heirloom in the name of the family ancestor {A}.	{X} объявляет это семейной реликвией в честь предка по имени {A}.
+{X} claims it as a personal treasure.	{X} объявляет это сокровище своим.
+{X} offers it to {A}.	{X} предлагает дар. Получатель — {A}.
+A thief has stolen {A}!	Вор похитил предмет «{A}»!
+A thief has stolen {A}.	Вор похитил предмет «{A}».
+A kidnapper has made off with {A}!	Похититель скрылся! Жертва — {A}.
+{X} has stolen {A}!	{X} крадёт предмет «{A}»!
+{X} has stolen {A}.	{X} крадёт предмет «{A}».
+{X} has created {A}!	{X} создаёт предмет «{A}»!
+{X} has created {A}.	{X} создаёт предмет «{A}».
+{X} has created {A}, a {B}!	{X} создаёт артефакт «{A}» ({B})!
+{X} has created {A}, an {B}!	{X} создаёт артефакт «{A}» ({B})!
+{X} has created a masterpiece {A}!	{X} создаёт шедевр — {A}!
+{X} has created a masterpiece {A}.	{X} создаёт шедевр — {A}.
+{X} has improved a {A} masterfully!	{X} мастерски улучшает предмет «{A}»!
+{X} has improved an {A} masterfully!	{X} мастерски улучшает предмет «{A}»!
+{X} has improved the {A} masterfully!	{X} мастерски улучшает предмет «{A}»!
+You have created a masterpiece {A}!	Вы создаёте шедевр — {A}!
+You have improved the {A} masterfully!	Вы мастерски улучшаете предмет «{A}»!
+{X} has been possessed!	{X} во власти неведомой силы!
+{X} looses a roaring laughter, fell and terrible!	{X} разражается жутким, зловещим хохотом!
+{X} begins to stalk and brood...	{X} мрачно расхаживает из угла в угол...
+{X} is taken by a fey mood!	{X} в порыве таинственного вдохновения!
+{X} withdraws from society...	{X} сторонится всех вокруг...
+{X} has been disturbed.	Кто-то нарушил покой существа «{X}».
+{X} have been disturbed.	Потревожены обитатели этих мест — {X}.
+A swarm of {A} has been disturbed.	Кто-то потревожил рой. В нём — {A}.
+A group of {A} has been disturbed.	Потревожена целая группа. Это {A}.
+Many {A} have been disturbed.	Потревожено множество существ — {A}.
+{X} has gnawed its way out of confinement!	{X} прогрызает себе путь на волю!
+{X} has clawed its way out of confinement!	{X} когтями прокладывает себе путь на волю!
+{X} has broken its way out of confinement!	{X} вырывается на волю!
+{X} has been toppled by {A}!	{A} опрокидывает объект «{X}»!
+You have given a resident the name {A}.	Вы даёте жителю имя «{A}».
+{X} has been hidden away here.	Здесь спрятан предмет «{X}».
+{X} has been found, starved to death.	Найдена жертва голода — {X}.
+{X} has been found, starved to death!	Найдена жертва голода — {X}!
+{X} has been found dead, starved to death.	Найдена жертва голода — {X}.

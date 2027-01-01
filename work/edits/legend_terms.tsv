@@ -183,8 +183,8 @@ occupation	bard	бард
 occupation	dancer	танцор
 occupation	musician	музыкант
 occupation	scribe	писец
-occupation	priest	священник
-occupation	priestess	священнослужительница
+occupation	priest	жрец
+occupation	priestess	жрица
 occupation	monk	монах
 occupation	merchant	купец
 occupation	trader	торговец
@@ -289,7 +289,7 @@ occupation	diplomat	дипломат
 occupation	ambassador	посол
 occupation	sheriff	шериф
 occupation	militia captain	капитан ополчения
-occupation	chief medical dwarf	главный врач
+occupation	chief medical dwarf	главный лекарь
 occupation	broker	торговый посредник
 occupation	tax collector	сборщик налогов
 occupation	architect	архитектор
@@ -972,7 +972,7 @@ occupation	high death	верховная смерть
 topic	Dissection	Препарирование
 topic	Animals and the Climate	Животные и климат
 topic	Maps and the Economy	Карты и экономика
-topic	Staff	Посох
+topic	Staff	Мерная рейка
 topic	Water Cycle	Круговорот воды
 topic	Surveying Staff	Геодезическая рейка
 topic	Trade Maps	Карты торговых путей
@@ -1395,7 +1395,7 @@ topic	Chieftess	Предводительница
 topic	Approximation	Приближение
 topic	Lineage	Родословная
 topic	Siphon	Сифон
-topic	Exhaustion	Истощение
+topic	Exhaustion	Метод исчерпывания
 topic	Formula	Формула
 topic	Abbot	Настоятель
 topic	Cultures	Культуры
@@ -1967,7 +1967,7 @@ topic	Historical Cycles	Исторические циклы
 topic	Bonds	Общественные связи
 topic	Cycles	Циклы
 topic	Repetition	Повторение
-topic	Systemic Bias	Системние искажения
+topic	Systemic Bias	Системные искажения
 topic	Propaganda	Пропаганда
 topic	Your Own Story	Ваша собственная история
 topic	Biographies	Биографии

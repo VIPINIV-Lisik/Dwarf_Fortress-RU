@@ -1,9 +1,10 @@
-from common import *
+from edits._glossary import office
 from edits.f_legends import event
+
 
 def apply(t):
     first=len(t.tprep)
-    t.domain('office','captain','капитан')
+    office(t,'captain')
     for tense in ('is','was'):
         for label in ('счетный двор','счётный двор'):
             t.pattern('{A} '+tense+' '+label+' in {S}.','«{A}» — счётный двор в {S:pre}.')
@@ -26,5 +27,6 @@ def apply(t):
          '{B}, исполняя обещание, назначает {A:acc} на должность «{R}» в сообществе «{C}».'),
         ('{A} was convicted of attempted kidnapping by {B}.',
          'в сообществе «{B}» {A:acc} осуждают за попытку похищения.'),
-    ]:event(t,source,target)
+    ]:
+        event(t,source,target)
     t.tprep[:]=t.tprep[first:]+t.tprep[:first]

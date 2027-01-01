@@ -179,8 +179,84 @@ local function title(w,ref,find)
     return '«'..name..'»','артефакт','артефакт',false
 end
 M.title=title
+local sources={['плита']='из надписи на плите',['кодекс']='из кодекса',['свиток']='из свитка'}
+function M.citation(w,ref,find)
+    local name,nom,acc=title(w,ref,find)
+    if name then return {name=name,acc=acc,source=sources[nom]} end
+end
+-- A text fallback may have quoted a name or added a grammatical label.
+-- Recover the visible role without making that label part of the species.
+function M.participant(w,find,figure,ref,index)
+    local shown=G.trim(ref.caption or ref.new):gsub('^«([^«»]+)»[.,]?$','%1')
+    return G.participant_name(w,find,figure,{id=ref.id,new=shown},index)
+end
 local function past(stem,gender)
     return stem..(gender=='neuter' and 'о' or gender and 'а' or '')
+end
+-- DF may have already translated the whole event, reversing its links.
+-- Index *one complete set* of gaps at a time. Never combine a verb from
+-- one dated template with the closing words of another one.
+local wording,badges={},{}
+local function register(action,source,order)
+    for _,date in ipairs({'In {T@when} of {Y}', 'In {Y}', 'In a time before time'}) do
+        local text=G.quotes[date..', '..source]
+        if text then
+            local pieces,pos={},1
+            for i=1,#order do
+                local a,b,slot=text:find('{([A-Z])[^{}]*}',pos)
+                while a and (slot=='T' or slot=='Y') do
+                    a,b,slot=text:find('{([A-Z])[^{}]*}',b+1)
+                end
+                if not a or slot~=order:sub(i,i) then pos=nil break end
+                if i>1 then
+                    -- Quotation marks on a building belong to its link.
+                    local gap=text:sub(pos,a-1):gsub('^»',''):gsub('«$','')
+                    pieces[#pieces+1]=G.trim(gap)
+                end
+                pos=b+1
+            end
+            if pos then
+                local tail=G.trim(text:sub(pos))
+                if action=='badge' then
+                    local list=badges[pieces[1]] or {}
+                    list[tail]=true
+                    badges[pieces[1]]=list
+                else
+                    if action=='family' then pieces[#pieces+1]=tail end
+                    if action=='family' or tail=='' or tail:match('^[.!?]+$') then
+                        local index=wording[action] or {}
+                        index[table.concat(pieces,'\t')]=true
+                        wording[action]=index
+                    end
+                end
+            end
+        end
+    end
+end
+register('family','{A} was made a family heirloom by {B}.','BA')
+register('personal','{A} was claimed by {B}.','BA')
+register('afar','{A} was claimed by {B} from afar.','BA')
+register('gift','{A} was offered to {B} of {C} by {D}.','DABC')
+register('badge','{A} was made a symbol of the {R@office} by {B}.','BA')
+register('badge','{A} was made a symbol of the master by {B}.','BA')
+for _,role in ipairs({'{R}','{R@office}'}) do
+    register('badge','{A} was made a symbol of a '..role..', {C} by {B}.','BA')
+end
+register('deposit','{X} was stored in {H} in {S} by {A}.','AXHS')
+register('deposit','{X} was stored in {S} by {A}.','AXS')
+register('deposit','{A} was stored in {B} in {C} by {D}.','DABC')
+register('deposit','{A} was stored in {B} by {D}.','DAB')
+register('storage','{A} was stored in {B} in {S}.','ABS')
+register('storage','{A} was stored in {S}.','AS')
+local function translated(p,action)
+    local index=wording[action]
+    if not index then return end
+    local parts={}
+    for i=3,#p,2 do
+        if p[i].link>=0 then return end
+        parts[#parts+1]=G.trim(p[i].raw)
+    end
+    return index[table.concat(parts,'\t')]
 end
 local function claim(p,page,w,find,figure)
     local reverse=p[2].kind==2 or p[2].kind==3
@@ -188,22 +264,29 @@ local function claim(p,page,w,find,figure)
     if reverse then ref,actor=p[2],p[4] end
     local k
     if reverse then
-        if #p~=4 then return end
-        if p[3].raw=='was claimed by' then
-            if actor.kind==0 then k='personal' elseif actor.kind==6 then k='community' end
+        if #p==5 and actor.kind==0 and p[5].link<0 and
+             (p[3].raw=='was claimed by' and p[5].raw=='from afar.'
+                or verb=='заявляет права' and p[5].new=='находясь далеко от него.') then
+            k='afar'
+        elseif #p~=4 then return
+        elseif actor.kind==0 and (p[3].raw=='was claimed by' or verb=='заявляет права') then k='personal'
+        elseif actor.kind==6 and (p[3].raw=='was claimed by' or verb=='заявляет права сообщество') then k='community'
         elseif actor.kind==0 and p[3].raw=='was made a family heirloom by' then k='family' end
     elseif actor.kind==0 then
-        if #p==4 and verb=='издалека заявляет свои права на' then k='afar'
-        elseif #p==4 and verb=='присваивает' then k='personal'
-        elseif #p==5 and verb=='делает' and p[5].link<0 and p[5].new=='семейной реликвией.' then k='family' end
-    elseif #p==4 and actor.kind==6 and (verb=='присваивает' or verb=='присваивают') then
+        if #p==4 and (verb=='издалека заявляет свои права на' or translated(p,'afar')) then k='afar'
+        elseif #p==4 and (verb=='присваивает' or verb=='заявляет права на' or translated(p,'personal')) then k='personal'
+        elseif #p==5 and p[5].link<0 and (verb=='делает' and p[5].new=='семейной реликвией.'
+            or translated(p,'family')) then k='family' end
+    elseif #p==4 and actor.kind==6 and (verb=='присваивает' or verb=='присваивают'
+        or verb=='заявляет права на' or verb=='заявляют права на' or translated(p,'personal')) then
         k='community'
     end
     if not k then return end
     if page.artifact~=ref.id then
         if actor.kind==6 and page.entity~=actor.id or actor.kind==0 and page.id~=actor.id then return end
     end
-    local date=events[key(k,p[1].new,ref.id)..'/'..actor.id]
+    local stamp=reverse and p[1].new:gsub(' на артефакт$','') or p[1].new
+    local date=events[key(k,stamp,ref.id)..'/'..actor.id]
     if not date then return end
     local name,_,acc=title(w,ref,find)
     if not name then return end
@@ -223,9 +306,11 @@ local function claim(p,page,w,find,figure)
     if reverse then
         p[1].new,ref.new=date..(k=='family' and ' ' or ' на ')..acc,name
         p[3].new,actor.new=word..(k=='family' and ' семейной реликвией' or ''),who..'.'
+        if k=='afar' then p[5].new='' end
     else
         p[1].new,actor.new=date,who
         p[3].new,ref.new=word..(k=='family' and ' ' or ' на ')..acc,name..(k=='family' and '' or '.')
+        if k=='family' then p[5].new='семейной реликвией.' end
     end
     return true
 end
@@ -243,6 +328,30 @@ local function only(list,id)
     return match
 end
 local official={['глава']='главы',['главарь']='главаря',['вожак']='вожака'}
+local function badge_place(p)
+    local tails=badges[G.trim(p[3].raw)]
+    local text=G.trim(p[5].raw)
+    if tails then
+        for tail in pairs(tails) do
+            if tail==text then return '' end
+            local before,rest=tail:match('^(.-){R}(.*)$')
+            if before then
+                -- Only the office and the optional territory are variable.
+                local start='^'..G.literal(before)..'[^«»%.!?]+'
+                local join,ending=rest:match('^(.-){C[^{}]*}(.*)$')
+                if join then
+                    local place=text:match(start..G.literal(join)..'([^«»%.!?]+)'..G.literal(ending)..'$')
+                    if place then return ' в '..place end
+                elseif text:match(start..G.literal(rest)..'$') then return '' end
+            end
+        end
+    end
+    local verb,tail=p[3].new,p[5].new
+    if verb~='делает' and verb~='делают' and verb~='объявляет' and verb~='объявляют' then return end
+    if tail:match('^символом .+%.$') or tail:match('^знаком .+%.$') then
+        return tail:match('»( в .+)%.$') or ''
+    end
+end
 local function badge(p,page,w,find)
     local reverse=p[4].kind==6
     local ref,owner,where=p[4],p[2],''
@@ -251,10 +360,8 @@ local function badge(p,page,w,find)
         ref,owner=p[2],p[4]
     else
         if #p~=5 or owner.kind~=6 or p[5].link>=0 then return end
-        local verb,tail=p[3].new,p[5].new
-        if verb~='делает' and verb~='делают' and verb~='объявляет' and verb~='объявляют' then return end
-        if not tail:match('^символом .+%.$') and not tail:match('^знаком .+%.$') then return end
-        where=tail:match('»( в .+)%.$') or ''
+        where=badge_place(p)
+        if not where then return end
     end
     if page.artifact~=ref.id and page.entity~=owner.id then return end
     local e=events[key('badge',p[1].new,ref.id)..'/'..owner.id]
@@ -291,7 +398,8 @@ local function offer(p,page,w,find,figure)
     if n~=6 and n~=8 or p[5].link>=0 or n==8 and p[7].link>=0 then return end
     local ref,giver,recipient,group
     if p[2].kind==0 then
-        if n~=8 or p[3].new~='преподносит' or p[5].new~='в дар' or p[7].new~='из' then return end
+        if n~=8 or not (translated(p,'gift') or (p[3].new=='преподносит' or p[3].new=='предлагает')
+           and p[5].new=='в дар' and p[7].new=='из') then return end
         ref,giver,recipient,group=p[4],p[2],p[6],p[8]
     elseif p[3].raw=='was offered to' and p[n-1].raw=='by' then
         ref,giver=p[2],p[n]
@@ -301,13 +409,18 @@ local function offer(p,page,w,find,figure)
         elseif p[4].kind==6 then group=p[4]
         else recipient=p[4] end
     else return end
-    if giver.kind~=0 or recipient and recipient.kind~=0 or group and group.kind~=6 then return end
+    -- -1 means that a participant is absent from the source event. A
+    -- broken link must not turn a personal offer into one to the group.
+    if (ref.kind~=2 and ref.kind~=3) or not ref.id or ref.id<0
+        or giver.kind~=0 or not giver.id or giver.id<0
+        or recipient and (recipient.kind~=0 or not recipient.id or recipient.id<0)
+        or group and (group.kind~=6 or not group.id or group.id<0) then return end
     local person=recipient and recipient.id or -1
     local home=group and group.id or -1
-    if not giver.id or page.artifact~=ref.id and page.id~=giver.id and page.id~=person and page.entity~=home then return end
+    if page.artifact~=ref.id and page.id~=giver.id and not (recipient and page.id==person or group and page.entity==home) then return end
     local date=events[offer_key(p[1].new,ref.id,giver.id,person,home)]
     if not date then return end
-    local name,nom,acc=title(w,ref,find)
+    local name,_,acc=title(w,ref,find)
     local who,gender=G.participant_name(w,find,figure,giver,1)
     if not name or not who then return end
     local target,form,organization
@@ -324,7 +437,8 @@ local function offer(p,page,w,find,figure)
         p[1].new,giver.new,p[3].new,ref.new=date,who,verb..' '..acc,name
         p[5].new,recipient.new,p[7].new,group.new='в дар',target,'из '..form,organization..'.'
     else
-        p[1].new,ref.new,p[3].new=date..' '..nom,name,'в дар'
+        -- The object still takes the accusative before the giver (плиту ... предложил).
+        p[1].new,ref.new,p[3].new=date..' '..acc,name,'в дар'
         if recipient then recipient.new=target end
         if group then
             p[n-3].new=(recipient and 'из ' or 'в дар ')..form
@@ -347,20 +461,31 @@ local passive={['теряется в']='lose',['теряется в местно
     ['появляется в местности']='create',['остаётся на хранении в здании']='store',
     ['остаётся на хранении в местности']='store',['хранится в здании']='store',['хранится в']='store',
     ['возвращает']='recover'}
+-- Earlier histories called the creator of a physical codex its author.
+-- Only an ARTIFACT_CREATED event for this copy and this maker can replace
+-- that clause. An inscription's author is an independent link.
+local function creation_stamp(p)
+    if #p~=4 or p[4].kind~=0 then return end
+    local stamp=G.trim(p[1].new)
+    if p[3].raw=='was created by' then return (stamp:gsub(' артефакт$','')) end
+    if p[2].kind==3 and G.trim(p[3].new)=='Автор —' then
+        return stamp:match('^(.+) появляется произведение$')
+    end
+end
 local function layout(p,first,action)
     local n=#p
     if first then
         if action=='lose' and n==4 then return nil,4 end
-        if action=='find' and n==6 and p[5].new=='Находку делает' then return 6,4 end
-        if action=='receive' and n==6 and p[3].raw=='was acquired in' and p[5].raw=='by' then return 6,4 end
-        if action=='recover' and p[3].raw=='was recovered by' then
-            if n==6 and p[5].raw=='in' then return 4,6 end
-            if n==8 and p[5].raw=='from' and p[7].raw=='in' then return 4,8,6 end
+        if action=='find' and n==6 and p[5].raw=='by' then return 6,4 end
+        if action=='receive' and n==6 and (p[3].receipt or p[3].raw=='was acquired in' and p[5].raw=='by') then return 6,4 end
+        if action=='recover' then
+            if p[3].raw=='was recovered by' then
+                if n==6 and p[5].raw=='in' then return 4,6 end
+                if n==8 and p[5].raw=='from' and p[7].raw=='in' then return 4,8,6 end
+            elseif n==8 and p[5].new=='из здания' and p[7].new=='в поселении' then return 4,8,6
+            elseif n==6 and p[6].kind==1 then return 4,6 end -- verify the location wording below
         end
-        if action=='create' then
-            if n==6 and p[5].new=='Создатель —' then return 6,4 end
-            if n==4 and p[3].raw=='was created by' then return 4 end
-        end
+        if action=='create' and n==6 and p[5].new=='Создатель —' then return 6,4 end
         if action=='store' then
             if (n==6 or n==8) and p[n-1].new=='На хранение передаёт' then
                 if n==6 then return 6,4 end
@@ -395,6 +520,38 @@ local function location(e,ref,w,find,proper)
         if name then return 'в краю','«'..name..'»' end
     end
 end
+-- A copying entry names two different repositories. Each building ID is
+-- local to its own settlement. The work link stays on the original even
+-- when the next entry describes another community acquiring a copy.
+local function repository(building,town,source,w,find,proper)
+    if building.kind~=7 or town.kind~=1 or not town.id or town.id<0 or building.id~=town.id
+        or not building.structure or building.structure<0 then return end
+    local site=find(w.world_data.sites,town.id)
+    local name,where=proper(site),G.location(site,false)
+    local label,form=G.construction.description(site,building.structure,find)
+    if not name or not where or not label or not form or not form[source and 4 or 3] then return end
+    local market=form[1]=='рынок'
+    local prep=source and (market and 'с ' or 'из ') or (market and 'на ' or 'в ')
+    return prep..form[source and 4 or 3],'«'..label..'»',where,name
+end
+local function copy(p,page,w,find,proper)
+    if p[2].kind~=6 or p[4].kind~=3 or p[10].kind~=6 or not p[1].new:find(' сообщество$') then return end
+    for i=2,14,2 do if not p[i].id or p[i].id<0 then return end end
+    if p[3].new~=G.terms.clause['made a copy of the original'] and p[3].new~=G.terms.clause['acquired a copy of'] then return end
+    if p[5].new~='из здания' or p[7].new~='в поселении' or p[9].new~='сообщества'
+        or p[11].new~=G.terms.clause['keeping it within'] or p[13].new~='в поселении' then return end
+    for i=1,13,2 do if p[i].link>=0 then return end end
+    if page.artifact~=p[4].id and page.site~=p[8].id and page.site~=p[14].id
+        and page.entity~=p[2].id and page.entity~=p[10].id and page.mode~=9
+        and (page.building_site~=p[6].id or page.structure~=p[6].structure)
+        and (page.building_site~=p[12].id or page.structure~=p[12].structure) then return end
+    local from,source,at,origin=repository(p[6],p[8],true,w,find,proper)
+    local into,destination,where,town=repository(p[12],p[14],false,w,find,proper)
+    if not from or not into then return end
+    p[5].new,p[6].new,p[7].new,p[8].new=from,source,at,origin
+    p[11].new,p[12].new,p[13].new,p[14].new='Копия хранится '..into,destination,where,town..'.'
+    return true
+end
 -- Multiple inspections or deposits may share the same month. Check every
 -- visible participant and location, including the building's site-local ID.
 local function matches(e,p,u,s,b)
@@ -413,20 +570,24 @@ local function movement(action,gender,first,report)
     return report(gender,first and action=='store' and 'handed over' or actions[action])
 end
 -- A symbol of authority is linked to an entity. For an heirloom, the
--- previous owner is a link, but the family's name comes from a third ID.
+-- deceased is a link, but the family's name comes from a third ID.
 local function succession(p,page,w,find,proper,figure)
     if #p~=8 then return end
     local first=p[2].kind==2 or p[2].kind==3
     local item,actor,site,source,context
-    if first and p[3].raw=='was acquired in' and p[5].raw=='by' then
+    local heirloom=p[3].heirloom
+    if first and (heirloom or p[3].receipt or p[3].raw=='was acquired in' and p[5].raw=='by') then
         item,site,actor,source,context=p[2],p[4],p[6],p[8],p[7].raw
-    elseif not first and p[5].raw=='получает' and p[7].new=='в' then
+    elseif not first and (heirloom or p[5].raw=='получает' and p[7].new=='в') then
         actor,source,item,site,context=p[2],p[4],p[6],p[8],p[3].raw
     else return end
-    if site.kind~=1 or actor.kind~=0 or not item.id or not actor.id or not source.id or not site.id then return end
-    local symbol=source.kind==6 and context=='as a symbol of authority within'
-    if not symbol and (source.kind~=0 or not context:match('^as an heirloom of the .+ family after the death of$')) then return end
-    local e=events[succession_key(p[1].new,item.id,actor.id,site.id,source.kind,source.id)]
+    if site.kind~=1 or actor.kind~=0 or (item.kind~=2 and item.kind~=3)
+        or not item.id or not actor.id or not source.id or not site.id then return end
+    local symbol=source.kind==6 and (p[3].receipt or context=='as a symbol of authority within'
+        or context=='как символ власти в пределах' or context=='как знак власти в сообществе'
+        or not first and G.trim(context)=='в знак власти в сообществе')
+    if not symbol and (source.kind~=0 or not heirloom and not context:match('^as an heirloom of the .+ family after the death of$')) then return end
+    local e=events[succession_key(p[3].receipt or p[1].new,item.id,actor.id,site.id,source.kind,source.id)]
     if not e then return end
     if page.artifact~=item.id and page.id~=actor.id and page.site~=site.id and page.mode~=9
         and not (source.kind==0 and (page.id==source.id or page.id==e.family)
@@ -445,7 +606,7 @@ local function succession(p,page,w,find,proper,figure)
         detail,other='знак власти '..form,label
     else
         local family=figure(w.history.figures,e.family,2,'')
-        other=G.participant_name(w,find,figure,source,2)
+        other=M.participant(w,find,figure,source,2)
         if not family or not other then return end
         detail='реликвию семьи '..family
     end
@@ -480,7 +641,7 @@ local function theft_plan(p,page,w,find,figure)
     if not date then return end
     local label=title(w,p[4],find)
     local actor,gender=G.participant_name(w,find,figure,p[2],1)
-    local source=G.participant_name(w,find,figure,p[6],2)
+    local source=M.participant(w,find,figure,p[6],2)
     if not label or not actor or not source then return end
     local tail=request and 'Кражу можно было совершить лично или поручить другому.' or ''
     local middle
@@ -499,6 +660,17 @@ local function theft_plan(p,page,w,find,figure)
     return true
 end
 function M.apply(p,page,w,find,proper,figure,report)
+    if #p==14 then return copy(p,page,w,find,proper) end
+    if #p==4 and p[1].link<0 and p[2].kind==0 and p[3].link<0 and p[4].kind==3
+        and (p[3].new=='постигает тайны жизни и смерти благодаря'
+          or p[3].new=='постигает тайны жизни и смерти из сочинения'
+          or p[3].new=='постигает тайны жизни и смерти из текста на артефакте') then
+        if not p[2].id or p[2].id<0 or (page.artifact~=p[4].id and page.id~=p[2].id and page.mode~=9) then return end
+        local ref=M.citation(w,p[4],find)
+        if not ref or not ref.source then return end
+        p[3].new,p[4].new='постигает тайны жизни и смерти '..ref.source,ref.name..'.'
+        return true
+    end
     if p[3].raw=='plotted to steal' then return theft_plan(p,page,w,find,figure) end
     if ownership(p,page,w,find,figure) then return true end
     -- On the copy's page DF can put the closing parenthesis in a
@@ -512,19 +684,29 @@ function M.apply(p,page,w,find,proper,figure,report)
     for i=1,n,2 do if p[i].link>=0 then return end end
     if succession(p,page,w,find,proper,figure) then return true end
     local first=p[2].kind==3 or p[2].kind==2
-    local last=n==6 and p[6].kind==2 and p[5].new=='возвращает' and p[3].raw=='in'
+    local last=n==6 and (p[6].kind==2 or p[6].kind==3) and p[5].new=='возвращает' and p[3].raw=='in'
     local a=first and 2 or last and 6 or 4
     local id=p[a].id
     if p[a].kind~=3 and p[a].kind~=2 or not id or id<0 then return end
     local home=first and home_loss[p[3].new] or false
-    local maker=first and p[3].raw=='was created by' and p[1].new:match('^(.-) появляется произведение$')
-    local action=maker and 'create' or home and 'lose' or last and 'recover' or first and p[3].raw=='was found in' and 'find'
+    local maker=first and creation_stamp(p)
+    local stored=not last and translated(p,first and 'storage' or 'deposit')
+    local action=maker and 'create' or p[3].receipt and 'receive' or home and 'lose'
+        or last and 'recover' or first and p[3].raw=='was found in' and 'find'
+        or stored and 'store'
         or (first and passive or active)[p[3].new]
     if not action then return end
     if p[a].kind==3 and action=='view' then return end
-    local e=events[key(action,maker or p[1].new,id)]
+    local stamp=maker or p[3].receipt or p[1].new
+    if first and action=='recover' then stamp=stamp:gsub(' артефакт$','') end
+    local e=events[key(action,stamp,id)]
     if not e then return end
-    local u,s,b=layout(p,first,action)
+    local u,s,b
+    if stored then
+        if not first then u=2 end
+        s=n
+        if n==a+4 then b=n-2 end
+    elseif maker then u=4 else u,s,b=layout(p,first,action) end
     if not u and not s then return end
     local candidate=e
     e=nil
@@ -578,6 +760,7 @@ function M.apply(p,page,w,find,proper,figure,report)
     if s then
         local where,place,site=location(e,p[s],w,find,proper)
         if not where then return end
+        if first and action=='recover' and not b and p[5].raw~='in' and p[5].new~=where then return end
         local destination=first and action=='store'
         if destination and site and not b then
             where=G.location(site,true)

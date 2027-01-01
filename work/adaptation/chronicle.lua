@@ -53,6 +53,7 @@ function C.clear()
     G.battles.clear()
     G.incidents.clear()
     G.manuscripts.clear()
+    G.communities.territory.clear()
     G.festivals.clear()
     G.roads.clear()
 end
@@ -84,6 +85,15 @@ local function find(v,id)
         if a.id==id then return a end
         if a.id<id then lo=mid+1 else hi=mid-1 end
     end
+end
+-- Tense can be resolved from the linked figure before the event index
+-- is complete. A page index is not a historical figure ID.
+function C.actor_form(id)
+    local world=df and df.global and df.global.world
+    local figures=world and world.history and world.history.figures
+    local actor=figures and find(figures,id)
+    if actor and actor.sex==0 then return 2 end
+    if actor and actor.sex==1 then return 1 end
 end
 local function add(e,kind,actor,target,place,mentor,work,career,role)
     if actor<0 or target<0 or (place and place<0) then return end
@@ -221,8 +231,12 @@ local function record(e,events,i)
         end
     elseif kind=='HIST_FIGURE_SIMPLE_BATTLE_EVENT' then
         G.duels.record(e,add)
-    elseif kind=='WAR_ATTACKED_SITE' then
-        G.battles.record_attack(e,add)
+    elseif kind=='WAR_ATTACKED_SITE' or kind=='WAR_FIELD_BATTLE' then
+        G.battles.record_attack(e,add,kind=='WAR_FIELD_BATTLE')
+    elseif kind=='HF_ATTACKED_SITE' or kind=='HF_DESTROYED_SITE' then
+        G.battles.record_raid(e,kind,add)
+    elseif G.communities.territory.kinds[kind] then
+        G.communities.territory.record(e,kind,dates)
     elseif G.disguises and G.disguises.kinds[kind] then
         G.disguises.record(disguises,e,kind,dates)
     elseif kind=='HIST_FIGURE_WOUNDED' or kind=='HIST_FIGURE_NEW_PET' or kind=='ITEM_STOLEN'
@@ -234,7 +248,7 @@ local function record(e,events,i)
         G.deaths.record(e,kind,add)
     elseif kind=='ADD_HF_ENTITY_LINK' or kind=='REMOVE_HF_ENTITY_LINK' then
         G.communities.record(e,add,kind=='REMOVE_HF_ENTITY_LINK',find)
-    elseif kind=='CREATED_SITE' or kind=='CREATED_BUILDING' then
+    elseif kind=='CREATED_SITE' or kind=='CREATED_BUILDING' or kind=='RECLAIM_SITE' then
         G.construction.record(e,kind,add,find)
     elseif G.festivals.kinds[kind] then
         G.festivals.record(e,kind,i,dates)
@@ -450,22 +464,29 @@ end
 local function compose(e,at_site,parts)
     local w=df.global.world
     local figures=w.history.figures
-    if e.kind=='festival' or e.kind=='road' then return parts.civic end
+    if e.kind=='festival' or e.kind=='road' or e.kind=='territory' then return parts.civic end
     if e.loss then return G.deaths.compose(e,parts,w,find,proper,figure,report) end
     if e.office then return G.offices.compose(e,parts,w,find,figure,report) end
     if G.bonds.known(e.kind) then return G.bonds.compose(e,parts,figures,participant,report) end
     if G.duels.known(e.kind) then return G.duels.compose(e,parts,figures,actor) end
     if G.communities.known(e.kind) then return G.communities.compose(e,parts,w,find,actor,report) end
     if G.construction.known(e.kind) then return G.construction.compose(e,parts,w,find,proper,figure,report) end
-    if G.journeys.known(e.kind) then return G.journeys.compose(e,parts,w,find,proper,figure,report) end
+    if G.journeys.known(e.kind) then
+        local traveler=e.kind=='regional flight' and named_actor or figure
+        return G.journeys.compose(e,parts,w,find,proper,traveler,report)
+    end
     if e.attack then return G.battles.compose_attack(e,parts,w,find,proper,named_actor) end
+    if e.raid then return G.battles.compose_raid(e,parts,w,find,proper,named_actor) end
     local who,female=person(figures,e.actor,at_site)
     if not who then return end
     local k=e.kind
     if object_case[k] then
         if at_site then return end
         local verb=report(female,k)
-        local other=participant(figures,e.target,object_case[k],parts[4].new)
+        -- The text fallback may already have turned the linked name into
+        -- an accusative or added "по имени". Read its original descriptor.
+        local shown=parts[3].tutoring and parts[4].raw:gsub('^the ','') or parts[4].new
+        local other=participant(figures,e.target,object_case[k],shown)
         if not verb or not other then return end
         if other:find('^[СЗШЖсзшж][бвгджзйклмнпрстфхцчшщ]') then verb=verb:gsub(' с$',' со') end
         return {e.date,who,verb,other..'.'}
@@ -474,6 +495,10 @@ local function compose(e,at_site,parts)
         local other,woman=person(figures,e.target,at_site)
         if not other then return end
         if k=='student' then
+            if parts[3].tutoring then
+                local shown=parts[4].raw:gsub('^the ','')
+                other=participant(figures,e.target,1,shown) or other
+            end
             local first=female and 'начала обучение. Её ' or 'начал обучение. Его '
             return {e.date,who,first..(woman and 'наставницей стала' or 'наставником стал'),other..'.'}
         end
@@ -604,7 +629,7 @@ local function row(p,actor)
     if p[2].id~=actor then return end
     local s=p[3].new
     if #p==4 and p[4].kind==0 then
-        local action=relations[s] or (s=='поступает в ученики к' and 'student')
+        local action=p[3].tutoring or relations[s] or (s=='поступает в ученики к' and 'student')
         if action then return key(action,stamp,p[4].id) end
         return
     end
@@ -615,7 +640,7 @@ local function row(p,actor)
         if decisions[s] then return key(decisions[s],stamp,p[4].id) end
         if p[3].career then return key('job',stamp,p[4].id,p[3].career) end
         if s=='поселяется в' or s:find('^поселяется в ') then return key('settle',stamp,p[4].id) end
-        if s=='бежит в' or s:find('^бежит в ') then return key('flee',stamp,p[4].id) end
+        if s=='бежит в' or s:find('^бежит в ') or s=='прилетел' then return key('flee',stamp,p[4].id) end
         if s=='посещает' or s:find('^посещает поселение') then
             local date=stamp:match('^(.-) во время паломничества$')
             return key(date and 'pilgrimage' or 'visit',date or stamp,p[4].id)
@@ -667,6 +692,12 @@ function methods:linked_person(p,index)
     local item=lookup(self,p)
     if not item or not item[3] then return end
     return G.linked_name(item[1],p.new,item[2],index,item[3]),item[2]
+end
+function methods:book_reference(p)
+    return G.manuscripts.citation(df.global.world,p,find)
+end
+function methods:book_recipient(p)
+    if p.id and p.id>=0 then return G.manuscripts.participant(df.global.world,find,named_actor,p,3) end
 end
 -- A figure labelled "master" can also be an owner. Only a recorded
 -- apprenticeship in this direction makes the label unambiguous.
@@ -794,6 +825,7 @@ local civic_tools={find=find,proper=proper,actor=named_actor,dates=dates,report=
 local function civic(parts)
     if not parts[5] then return end
     local left,right=parts[2].kind,parts[4].kind
+    if left==6 and G.communities.territory.handles(parts) then return G.communities.territory end
     if left==6 and right==6 and #parts==8 then return G.roads end
     if left==6 and right==1 or left==1 and right==6 then return G.festivals end
 end
@@ -801,7 +833,7 @@ function methods:observe(parts)
     self.offset=(self.offset or 0)+1
     if parts[4] and (parts[2].kind==2 or parts[2].kind==3 or parts[4].kind==2 or parts[4].kind==3
         or parts[6] and (parts[6].kind==2 or parts[6].kind==3)
-           and (parts[5].new=='возвращает' or parts[5].raw=='получает'))
+           and (parts[5].new=='возвращает' or parts[5].raw=='получает' or parts[3].heirloom))
         and G.manuscripts.apply(parts,self,df.global.world,find,proper,named_actor,report) then return end
     if parts[6] and (parts[2].kind==2 or parts[2].kind==3 or parts[2].kind==0 and
         (parts[3].kind==0 or parts[3].new=='побеждает' or parts[3].new=='вывозит'))
@@ -824,7 +856,7 @@ function methods:observe(parts)
         end
     end
     if parts[3] and ((parts[2].kind==0 and parts[3].new:find('^похищает'))
-        or (self.site and (parts[3].raw=='was stolen from' or parts[1].stolen)))
+        or parts[3].raw=='was stolen from' or self.site and parts[1].stolen)
         and G.incidents.theft(parts,self,df.global.world,find,proper,named_actor,report) then return end
     if self.artifact then return end
     local handler=civic(parts)
@@ -842,10 +874,10 @@ function methods:observe(parts)
         local mood=mood_row(self,parts)
         if mood then return remember(self,mood,parts) end
     end
-    local event,target,location,structure,linked_actor
+    local event,target,location,structure,linked_actor,stamp
     if parts[2] and parts[2].kind==6 then
-        event,target,location,linked_actor=G.battles.match_attack(parts,self)
-        if not event then event,target,location,structure=G.construction.match(parts,self) end
+        event,target,location,linked_actor,stamp=G.battles.match_attack(parts,self)
+        if not event then event,target,location,structure,stamp=G.construction.match(parts,self) end
     elseif parts[2] and parts[2].kind==0 then
         if parts[3] and parts[3].new:find('участвует в сражении',1,true)
             and G.battles.apply(parts,self.id,df.global.world,find,proper,figure,report) then return end
@@ -854,6 +886,9 @@ function methods:observe(parts)
             event,target,location,structure=G.construction.occupied(parts,self)
         elseif parts[4] and (parts[4].kind==6 or G.offices.promise_shape(parts)) then
             event,target,location,linked_actor=G.offices.match(parts,self)
+            if not event and parts[4].kind==6 then
+                event,target,location,stamp=G.battles.match_raid(parts,self,df.global.world,find)
+            end
         end
         if not event then
             event,target,location=G.journeys.match(parts,self)
@@ -862,7 +897,7 @@ function methods:observe(parts)
     end
     if event then
         local t=by_person[linked_actor or parts[2].id]
-        local fact=t and t[key(event,parts[1].new,target,location,structure)]
+        local fact=t and t[key(event,stamp or parts[1].new,target,location,structure)]
         if fact and fact.appointer and fact.appointer~=parts[2].id then fact=nil end
         if fact and (not fact.loss or self.mode~=5 or self.region==fact.region) then remember(self,fact,parts) end
         self_names(self,parts)

@@ -6,7 +6,7 @@ import re
 
 from common import W, enc, read
 from leg_corpus import Page
-from legend_fixture import fixture, lua, plain, replay
+from legend_fixture import fixture, plain, replay, runtime
 from test_hd_artifacts import check, compare, links
 
 
@@ -69,7 +69,13 @@ def guards():
         run(f'page.mode={mode};page.index={index}')
         assert render(row) == expected, render(row)
     run('page.mode=1;page.index=0')
-    original = ' '.join(v for _, _, v in row)
+    # The dated predicate still agrees with the attacking group. Do not
+    # change commanders, dates or place names on an ambiguous event.
+    def fallback(parts):
+        text = ' '.join(value for _, _, value in parts)
+        return text.replace(' нападает на ', ' напала на ').replace(' заключает мир с ', ' заключила мир с ')
+
+    original = fallback(row)
     assert render(row, repeat=2) == original + ' ' + original
     for bad, reset in [
         ('raid.year=45', 'raid.year=46'), ('raid.seconds=0', 'raid.seconds=193200'),
@@ -97,7 +103,7 @@ def guards():
                     (8, plain('нападение —')), (2, plain('заключает мир с'))]:
         other = row.copy()
         other[i] = part
-        assert render(other) == ' '.join(v for _, _, v in other), part
+        assert render(other) == fallback(other), part
     for incomplete in (
         row[:7], row[:8], row[:9], row[:6] + row[8:],
         row[:7] + [plain(row[7][2])] + row[8:],
@@ -106,7 +112,7 @@ def guards():
         row + [plain('Вместе с ними'), (0, 119, 'дварф Моном Ритдодок.')],
         row[:9] + [(0, 119, 'дварф Моном Ритдодок. Другая запись.')],
     ):
-        assert render(incomplete) == ' '.join(v for _, _, v in incomplete), incomplete
+        assert render(incomplete) == fallback(incomplete), incomplete
     run('world.history.events=vector()')
     assert render(row) == original
 
@@ -152,6 +158,7 @@ def expected(event, parts, data, header):
 
 
 def create_world(event, data, names, site_title):
+    lua, _, _, _ = runtime()
     def commander(ident):
         if ident == '-1':
             return None
@@ -181,7 +188,7 @@ def create_world(event, data, names, site_title):
 
 
 def archive():
-    from test_chronicle_live import TRIALS, load
+    from staging.generator.survey import TRIALS, load
     from test_places_live import pieces, source_date
 
     run, _ = setup()

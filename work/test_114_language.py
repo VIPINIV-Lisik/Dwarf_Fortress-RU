@@ -1872,9 +1872,9 @@ def heating(g, f):
         'near magma': 'рядом с магмой', 'near lava': 'рядом с лавой',
         'near burning trunk': 'рядом с горящим стволом',
         'near campfire': 'возле костра', 'near fire': 'возле огня',
-        'near burning cap': 'рядом с горящей шляпкой',
+        'near burning cap': 'рядом с горящей шляпкой гриба',
         'near burning branches': 'рядом с горящими ветвями',
-        'near burning twigs': 'рядом с горящими ветками',
+        'near burning twigs': 'рядом с горящими веточками',
         'рядом горящий ствол': 'рядом с горящим стволом',
     }.items():
         expected = 'Нагреть +железную флягу+ ' + target
@@ -2474,7 +2474,8 @@ def instrument_forms(g):
 
 def archived_items(g, f):
     """Reconstruct visible names and separate glyph tiles, not material IDs."""
-    from test_adv_ui_gear import Evidence, data, fish_symbols, read_pages
+    from evidence import Evidence
+    from test_adv_ui_gear import data, fish_symbols, read_pages
     labels = None
     for trial in ('playGearFull110S', 'playGearFull110OW'):
         t = Evidence(trial)
@@ -3273,7 +3274,7 @@ def office_names(g, f):
     events(f, {
         'You give the key to the expedition leader.': 'Вы отдаёте главе экспедиции ключ.',
         'You talk to the priest and the priestess.':
-            'Вы говорите со священником и со священнослужительницей.',
+            'Вы говорите со жрецом и со жрицей.',
         'You show the book to the countess.': 'Вы показываете графине книгу.',
         'She talks to the baron consort.': 'Она говорит с супругом баронессы.',
         'You speak to the baroness consort.': 'Вы обращаетесь к супруге барона.',

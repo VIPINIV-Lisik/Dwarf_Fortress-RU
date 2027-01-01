@@ -32,9 +32,9 @@ JOURNAL = {
     "The goblin is unable to break the grip of the dwarf's right hand on the goblin's left wrist!":
         'Гоблин не может вырваться. Дварф правой рукой держит гоблина за левое запястье!',
     'The генерал Зулбан Кибурмим jumps away from The spinning железо боевой молот!':
-        'Генерал (Зулбан Кибурмим) отпрыгивает, уклоняясь от железного боевого молота!',
+        'Генерал (Зулбан Кибурмим) отпрыгивает от вращающегося железного боевого молота!',
     'The генерал Зулбан Кибурмим jumps away from The spinning железо копьё!':
-        'Генерал (Зулбан Кибурмим) отпрыгивает, уклоняясь от железного копья!',
+        'Генерал (Зулбан Кибурмим) отпрыгивает от вращающегося железного копья!',
     'You see a wolf to the north.': 'Вы видите волка на севере.',
     'You hear a noise to the north.': 'Вы слышите шум на севере.',
     'You climb up the oak tree.': 'Вы забираетесь на дуб.',
@@ -160,6 +160,18 @@ def live(tag):
         samples = impact_messages()
     else:
         samples = OBSERVATIONS if 'samples observe114 ' in plan else JOURNAL
+    # These archived screens predate the restoration of projectile spin.
+    # Only the screen comparison uses their original captions.
+    if tag in ('shared114CS', 'shared114CW', 'shared114DS', 'shared114DW', 'impact114AS', 'impact114AW'):
+        recorded = {
+            'The генерал Зулбан Кибурмим jumps away from The spinning железо боевой молот!':
+                'Генерал (Зулбан Кибурмим) отпрыгивает, уклоняясь от железного боевого молота!',
+            'The генерал Зулбан Кибурмим jumps away from The spinning железо копьё!':
+                'Генерал (Зулбан Кибурмим) отпрыгивает, уклоняясь от железного копья!',
+            'The goblin прыгает прочь от the spinning iron dagger!':
+                'Гоблин отпрыгивает, уклоняясь от железного кинжала!',
+        }
+        samples = {key: recorded.get(key, value) for key, value in samples.items()}
     expected = list(samples.items())
     if tag in ('shared114CS', 'shared114CW'):
         expected = expected[:20]
@@ -212,7 +224,9 @@ def pause_menu(folder):
     assert main[1:3] == ['Сохранить и выйти в главное меню', 'Сохранить и продолжить']
     assert main[-3:] == ['Выйти без сохранения', 'Настройки', 'Вернуться в игру']
     retire = (['Верните крепость под своё управление,', 'чтобы продолжить здесь игру.'] if fort
-              else ['Чтобы снова играть за этого героя,', 'верните его в строй или возьмите в отряд.'])
+              else ['Чтобы снова управлять этим героем,', 'верните его в игру или примите в отряд.'])
+    if not fort and folder.parent.name == 'screens' and panel('retire')[1:2] == ['Чтобы снова играть за этого героя,']:
+        retire = ['Чтобы снова играть за этого героя,', 'верните его в строй или возьмите в отряд.']
     cases = {
         'retire': ['Отойти от дел? Мир сохранится.', *retire],
         'leave': ['Выйти без сохранения?', 'Все изменения с момента последнего',
@@ -626,18 +640,26 @@ def shared_functions(folder):
     print('Shared Lua functions checked:', len(owners))
 
 
+def frozen_scripts():
+    """Require one complete build mode, including filenames and exact bytes."""
+    from localize import game_scripts
+    built = {p: p.read_bytes() for folder in (BUILD/'df-ru/adaptation', BUILD/'hack/scripts')
+             for p in folder.glob('*.lua')}
+    standard = game_scripts()
+    assert built and built.keys() == standard.keys(), built.keys() ^ standard.keys()
+    if built != standard:
+        compact = game_scripts(compact_lua=True)
+        stale = [p for p, data in built.items() if data not in (standard[p], compact[p])]
+        assert not stale, ('Lua files do not match the sources', stale)
+        assert built == compact, 'Mixed standard and compact Lua files'
+    print('Game-encoded modules match the source files:', len(built))
+
+
 def frozen_sources():
     # This check is for a coherent snapshot or the final build. Other chats
     # can continue to test individual rules against a work in progress.
     shared_functions(W/'adaptation')
-    built = {p.name: p for folder in (BUILD/'df-ru/adaptation', BUILD/'hack/scripts')
-             for p in folder.glob('*.lua')}
-    source = {'ru-local.lua' if p.name == 'entry.lua' else p.name: p
-              for p in (W/'adaptation').glob('*.lua')}
-    assert built and built.keys() == source.keys(), built.keys() ^ source.keys()
-    for name, path in source.items():
-        assert enc(path.read_text('utf8')) == built[name].read_bytes(), path
-    print('Game-encoded modules match the source files:', len(source))
+    frozen_scripts()
     for name in ('dictionary', 'exe_dict'):
         base = [key for key, _ in rows(name)]
         current = rows(name, BUILD)
@@ -707,7 +729,8 @@ def mod_messages(ui, exe):
 
 def save_identifiers():
     ui, exe = (dict(rows(name, BUILD)) for name in ('dictionary', 'exe_dict'))
-    subset = lambda table: {k: v for k, v in table.items() if k.startswith('Load Game: Invalid ')}
+    def subset(table):
+        return {k: v for k, v in table.items() if k.startswith('Load Game: Invalid ')}
     full = subset(ui)
     assert full == subset(exe) and len(full) == len(set(full.values())) == 39
     with_number = {k.split('Invalid ')[-1].partition(' ID Number')[0]
@@ -918,8 +941,8 @@ def pause_strings():
         retire = 'Really retire?  The world will be saved but'
         assert t['Dwarf Fortress Adventure'] == 'Dwarf Fortress — Приключения'
         assert lines(retire, 'you will need to unretire or recruit', 'this character to play them again.') == (
-            'Отойти от дел? Мир сохранится. Чтобы снова играть за этого героя, '
-            'верните его в строй или возьмите в отряд.')
+            'Отойти от дел? Мир сохранится. Чтобы снова управлять этим героем, '
+            'верните его в игру или примите в отряд.')
         assert lines(retire, 'you will need to unretire the fort to play', 'here again.') == (
             'Отойти от дел? Мир сохранится. Верните крепость под своё управление, '
             'чтобы продолжить здесь игру.')
@@ -1393,7 +1416,7 @@ def impact_messages():
         "Вы отбиваете the летящий iron arrow в воздухе!":
             "Вы отбиваете железную стрелу на лету!",
         "The goblin прыгает прочь от the spinning iron dagger!":
-            "Гоблин отпрыгивает, уклоняясь от железного кинжала!",
+            "Гоблин отпрыгивает от вращающегося железного кинжала!",
         "The goblin rolls прочь from the летящий *iron bolt*!":
             "Гоблин откатывается в сторону, уклоняясь от *железного болта*!",
         "You attack the goblin but he прыгает прочь!":
@@ -1456,7 +1479,7 @@ def report_participants(handlers):
         "The floating guts 2 is unable to break the grip!":
             "Парящие потроха 2 не могут вырваться из захвата!",
         "The floating guts 1 is partially paralyzed!":
-            "Парящие потроха 1 почти не могут двигаться!",
+            "У парящих потрохов 1 частичный паралич!",
         "Дварф 1 замерзаете на смерть!":
             "Дварф 1 замерзает насмерть!",
         "Гоблин 7 сгораете насмерть!":

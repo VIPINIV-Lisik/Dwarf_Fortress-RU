@@ -1,90 +1,14 @@
-from common import *
-def apply(t):
-    t.lines("""
-Perseverance|Упорство
-Tenacity|Стойкость
-Set your |Задайте 
-Full customization|Подробная настройка
-Change dream/goal (if possible)|Сменить мечту или цель
-Randomize personality|Случайный характер
-Accept personality|Принять характер
-Your personality facets might be restricted based on your creature type.|Некоторые черты характера зависят от вида существа.
- denotes the default cultural value.| — принятое в этой культуре значение.
-Slight Need|Слабая нужда
-Moderate Need|Умеренная нужда
-Strong Need|Сильная нужда
-Intense Need|Острая нужда
-Certain shapes and colors might not occur without full randomization.|Некоторые черты и цвета встречаются только при полностью случайном выборе.
-Note: This character's appearance is governed by local population information.|Внешность героя зависит от того, как выглядят местные жители.
-Fully randomize appearance, without respecting population information|Случайная внешность без учёта происхождения
-Randomize appearance, respecting local populations|Случайная внешность с учётом происхождения
-Randomize appearance|Случайная внешность
-Accept appearance|Принять внешность
-Appearance|Внешность
-You are a newly-minted |С недавних пор вы — 
- of the great | на службе у правителя по имени 
-""")
-    t.lines("""
-Set your values and personality here.  |Задайте ценности и характер героя.  
-Задайте ценности and личность here.  |Задайте ценности и характер героя.  
-Задайте ценности and личность here.|Задайте ценности и характер героя.
- here.  | здесь.  
- and | и 
- here.| здесь.
-""","ui")
-    compact="""Открытость — скрытность
-Небрежность — дотошность
-Уступчивость — упрямство
--> Терпимость к различиям
-Рассеянность — собранность
-Уныние — надежда — апломб
-Безразличие — любопытство
-Бесстыдство — робость
-Серьёзность — шутливость
--> Мстительность
-Самоуничижение — гордость
-Милосердие — суд — злость
--> Честолюбие
--> Благодарность
-Аскетизм — роскошь
--> Абстрактное мышление
--> Тяга к искусству
-Робость — властность
-Неспешность — суетливость
--> Жажда острых ощущений
-Реализм — мечтательность
-Раздумья — безрассудство
-Неряшливость — опрятность
-Недоверие — доверчивость
-Замкнутость — общительность
--> Зацикленность на чувстве
--> Влияние чужих чувств
--> Бескорыстие
--> Чувство долга
-Холодность — влюбчивость
-Незлобие — ненависть
-Независтливость — зависть
-Угрюмость — жизнерадостность
-Грубость — вежливость
-Внушаемость — своеволие
-Боязливость — бесстрашие
-Робость — самоуверенность
-Сдаётся легко — упорствует
-Скупость — расточительность
-Согласие — раздор
-Спорщик — льстец
--> Уязвимость к стрессу
--> Жадность
--> Невоздержанность
-Миролюбие — драчливость
-Беззаботность — грусть
-Спокойствие — вспыльчивость
-Беспечность — тревожность
-Бесстрастие — страстность""".splitlines()
-    a=rows('exe_dict')
-    labels=[a[i][0] for i in [*range(7770,7803),*range(7806,7822)]]
-    assert len(compact)==len(labels)
-    for k,v in zip(labels,compact):
-        assert len(v)<=28,(k,v)
-        t.term(k,v)
+from common import load_terms, rows
 
+
+def apply(t):
+    t.terms_tsv('character.tsv', layer='both')
+    t.terms_tsv('character-ui.tsv', layer='ui')
+    # Keep DF's leading padding. The first control starts at column 29.
+    axes = load_terms('personality.tsv')
+    base = rows('exe_dict')
+    labels = [base[i][0] for i in [*range(7770,7803), *range(7806,7822)]]
+    assert list(axes) == labels
+    for key, label in axes.items():
+        assert len(label) <= 28, (key, label)
+        t.term(key, label)

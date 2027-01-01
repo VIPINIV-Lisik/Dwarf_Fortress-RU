@@ -6,7 +6,7 @@ from common import W, dec, enc
 from history_review import formatter
 from history_rows import glob_pages
 from leg_corpus import Page
-from legend_fixture import handlers, lua, plain, process
+from legend_fixture import plain, runtime
 from test_cover_names import setup
 
 
@@ -21,6 +21,7 @@ EXAMPLE = [
 
 
 def wording():
+    lua, _, handlers, _ = runtime()
     render = formatter(lua, handlers)
     # Executable fragments 7530, 7552 and 7553 form a transitive
     # construction: the FIRST linked figure subordinated the SECOND.
@@ -84,6 +85,7 @@ def linked_figures():
 def archive():
     # Compare every original link with its rendered slot, including links
     # whose visible words are split differently on the two recorded pages.
+    lua, _, handlers, process = runtime()
     translate = lua.eval(b"""function(fn)
         return function(box)
             local words,links={},{}

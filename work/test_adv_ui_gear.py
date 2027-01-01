@@ -1,6 +1,21 @@
 """Verify the supply list against the selected adventure world and item catalog."""
-from common import *
+
+import collections
+import re
+import sys
+
+from common import BUILD, REP, W, dec, enc, read, to_tsv, write
 from evidence import Evidence
+
+
+def comparable_offer(row, text):
+    # Saved offers before the wording change contain only these three
+    # older labels. Keep prices, quality marks and every other item exact.
+    if row[3]=='ROUGH' and row[9] in ('GLASS_GREEN','GLASS_CLEAR','GLASS_CRYSTAL'):
+        return {'грубое зелёное стекло':'необработанное зелёное стекло',
+                'грубое прозрачное стекло':'необработанное прозрачное стекло',
+                'грубый хрусталь':'необработанный хрусталь'}.get(text,text)
+    return text
 
 
 def labels():
@@ -13,7 +28,7 @@ def labels():
         return lua.execute(src.replace(b"'df-ru/",b"'"+prefix))
     g=module('grammar')
     g[b'load'](prefix+b'phrases.txt')
-    for name in ('bestiary','english','names','winter','items','music'):
+    for name in ('bestiary','english','names','winter','gemstones','items','music'):
         module(name)(g)
     supplies=module('supplies')(g)
     packed=module('pack')(g)[b'pack_label']
@@ -42,14 +57,16 @@ def variants(render,article,packed,context):
     errors=[]
     for args,expected in examples:
         got=dec(render(args[0],*(enc(v) for v in args[1:])) or b'')
-        if got!=expected:errors.append((got,expected))
+        if got!=expected:
+            errors.append((got,expected))
     owned=0
     for mat,base,case in [('amber','янтарь','янтаря'),('coral','коралл','коралла')]:
         for key in (mat,base):
             for name in ('амулет','браслет','скипетр','корона','статуэтка','кольцо','серьга'):
                 actual=article(enc(key+' '+name))
                 result=dec(actual[0]) if actual else ''
-                if result!=name+' из '+case:errors.append((key,name,result))
+                if result!=name+' из '+case:
+                    errors.append((key,name,result))
                 owned+=1
     for kind,token,raw,target in [
         ('WOOD','ORANGE:WOOD','древесина апельсинового дерева брёвна','бревно апельсинового дерева'),
@@ -64,7 +81,8 @@ def variants(render,article,packed,context):
             'краситель из листьев красного шпината')]:
         for mark in ('','+'):
             got=packed(enc(raw),enc(mark+raw+mark),enc(kind),None,enc('PLANT_MAT:'+token))
-            if dec(got or b'')!=mark+target+mark:errors.append((raw,dec(got or b''),target))
+            if dec(got or b'')!=mark+target+mark:
+                errors.append((raw,dec(got or b''),target))
             owned+=1
     print('Equipment forms',len(examples),'owned',owned,'failures',len(errors))
     assert not errors,errors[:3]
@@ -98,14 +116,17 @@ def equipment_styles(lua,supplies,grammar):
     errors=[]
     for kind,sg,pl,adj,display,selected in cases:
         got=sample(supplies,grammar[b'owned_supply'],enc(kind),enc('железо'),enc(sg),enc(pl),enc(adj))
-        if not isinstance(got,tuple):got=(got,None)
+        if not isinstance(got,tuple):
+            got=(got,None)
         for actual,expected in zip(got,(display,selected)):
-            if dec(actual or b'')!=expected:errors.append((kind,dec(actual or b''),expected))
+            if dec(actual or b'')!=expected:
+                errors.append((kind,dec(actual or b''),expected))
     for adj,number in [('одногорбого',1),('двугорбого',2)]:
         label='молоко гигантского '+adj+' верблюда'
         got=supplies[b'supply_label'](28,b'LIQUID_MISC',enc(label),f'CREATURE_MAT:GIANT_CAMEL_{number}_HUMP:MILK'.encode(),
                                     b'',b'',b'',b'',b'')
-        if got!=enc(label):errors.append(('milk',dec(got or b''),label))
+        if got!=enc(label):
+            errors.append(('milk',dec(got or b''),label))
     print('Equipment styles',len(cases)*2,'long milk names',2,'failures',len(errors))
     assert not errors,errors[:5]
 
@@ -128,12 +149,14 @@ def animal_materials(render,packed):
             token='CREATURE_MAT:'+race+':'+mat
             args=(kind,'лось '+piece,token,'лось','','','','')
             actual=dec(render(k,*(enc(v) for v in args)) or b'')
-            if actual!=label+' '+species:errors.append((token,actual,label+' '+species))
+            if actual!=label+' '+species:
+                errors.append((token,actual,label+' '+species))
             n+=1
             for mark in ('','+'):
                 actual=dec(packed(enc(raw),enc(mark+raw+mark),enc(kind),None,enc(token)) or b'')
                 expected=mark+owned+' '+species+mark
-                if actual!=expected:errors.append((token,raw,actual,expected))
+                if actual!=expected:
+                    errors.append((token,raw,actual,expected))
                 n+=1
     bird=render(0,enc('SKIN_TANNED'),enc('лосептица кожа'),b'CREATURE_MAT:ELK_BIRD:LEATHER',
                 enc('лосептица'),b'',b'',b'',b'')
@@ -158,7 +181,8 @@ def wood_names(render):
         for entry in read(path).split('[PLANT:')[1:]:
             key=entry.partition(']')[0]
             mat=entry.partition('[USE_MATERIAL_TEMPLATE:WOOD:WOOD_TEMPLATE]')[2]
-            if not mat:continue
+            if not mat:
+                continue
             match=re.search(r'\[STATE_NAME(?:_ADJ)?:ALL_SOLID:([^\]]+)\]',mat)
             assert match,key
             name=match[1]
@@ -194,7 +218,7 @@ def read_pages(test,entries):
         for i in range(size):
             j=start+i
             y=22+i*3
-            lines=[l[x:col].rstrip() for l in page[y-1:y+2]]
+            lines=[line[x:col].rstrip() for line in page[y-1:y+2]]
             name=' '.join(s for s in lines if s)
             price=page[y][col:col+11].strip()
             if j>=n:
@@ -205,19 +229,23 @@ def read_pages(test,entries):
             test.expect(re.fullmatch(r'\d+ очк\.?',price) is not None,tag,j,'price',name,price)
             test.expect((k,j) not in shown,tag,'duplicate',k,j)
             shown[k,j]=name,price
-            if lines[0] or lines[2]:test.stats['wrapped']+=1
+            if lines[0] or lines[2]:
+                test.stats['wrapped']+=1
     route=re.search(r'^gearwalk (\w+)$',test.raw('plan').replace('gearwalk open',''),re.M)
     mode=route[1] if route else ''
     test.expect(mode in ('all','edges','targets') or mode.isdecimal(),'unknown coverage',mode)
     for k,options in entries.items():
         starts=list(range(0,len(options),size))
-        if mode=='edges':starts=sorted({starts[0],starts[-1]})
+        if mode=='edges':
+            starts=sorted({starts[0],starts[-1]})
         if mode=='targets':
             starts=sorted({i//size*size for i,r in enumerate(options)
                            if (k==3 and r[9] in ('AMBER','CORAL')) or
                            (k==20 and r[14].startswith('ITEM_PANTS_SKIRT'))})
-            if not starts:continue
-        if mode.isdecimal() and k!=int(mode):continue
+            if not starts:
+                continue
+        if mode.isdecimal() and k!=int(mode):
+            continue
         test.expect(pages[k]==starts,'missing pages',k,pages[k][:5],starts[:5])
     test.stats.update(categories=len(pages),rows=len(shown),catalog=sum(map(len,entries.values())))
     return shown
@@ -225,7 +253,8 @@ def read_pages(test,entries):
 
 def fish_symbols(test,entries,shown):
     expected={key for key in shown if entries[key[0]][key[1]][3]=='FISH'}
-    if not expected:return
+    if not expected:
+        return
     width,height=test.table('gearState')[0][-2:]
     x=int(width)//2+22
     size=(int(height)-28)//3
@@ -234,7 +263,8 @@ def fish_symbols(test,entries,shown):
         k,j,sex=map(int,(k,j,sex))
         key=k,j
         test.expect(key in expected and key not in recorded and race,tag,'fish record',key,race)
-        if key not in expected:continue
+        if key not in expected:
+            continue
         recorded.add(key)
         test.expect(tag==f'offer{k}_{j//size*size}',tag,'fish page',key)
         name=shown[key][0]
@@ -262,7 +292,8 @@ def searches(test,options,shown):
                       if k==3 and r[9]==tag.upper()]
         test.expect(len(expected)>0 and actual==expected,tag,'filter',len(actual),len(expected))
         test.expect(len(panels)==1 and panels[0][2]==q and panels[0][4]=='0',tag,'filter state',panels)
-        if not actual:continue
+        if not actual:
+            continue
         test.expect(int(panels[0][3])==actual[0][0],tag,'active category')
         w,h,page=test.snap(tag)
         x=w//2+22
@@ -303,7 +334,8 @@ def check(trial,render,reference=None):
     for (k,j),(name,price) in sorted(shown.items()):
         r=options[k][j]
         values=r[8:15]
-        if r[3]=='GOBLET' and r[9] in metals:values[-1]='metal'
+        if r[3]=='GOBLET' and r[9] in metals:
+            values[-1]='metal'
         v=render(k,enc(r[3]),*(enc(it) for it in values))
         want=dec(v) if v else ''
         test.expect(name and not re.search(r'[a-zA-Z]|\.\.\.|\s{2,}',name),'language',k,j,r[3],name)
@@ -317,9 +349,10 @@ def check(trial,render,reference=None):
             test.expect(name.endswith(end),'material',k,j,r[9],name)
             test.stats[r[9].lower()]+=1
         if want:
-            test.expect(name==want,'name',k,j,r[3],name,want)
+            test.expect(comparable_offer(r,name)==want,'name',k,j,r[3],name,want)
             test.stats['labels']+=1
-        else:test.stats['native']+=1
+        else:
+            test.stats['native']+=1
         key=tuple(r[1:7])
         if key in check_prices:
             test.expect(price==check_prices[key],'changed price',key,price,check_prices[key])
@@ -332,7 +365,8 @@ def check(trial,render,reference=None):
             test.expect(test.stats['prices']==len(shown)==len(old)==len(check_prices),'full price coverage')
         else:
             test.expect(test.stats['prices']>=len(shown)*.9,'price coverage')
-    if 'gearwalk matches ' in test.raw('plan'):searches(test,options,shown)
+    if 'gearwalk matches ' in test.raw('plan'):
+        searches(test,options,shown)
     write(REP/('adv-gear-'+trial+'.tsv'),to_tsv(output))
     return test.result('adv-gear')
 
@@ -373,7 +407,8 @@ def timber_search(test):
         actual=[tuple(map(int,r[2:4])) for r in panels if r[:2]==[tag,'I']]
         want=[(k,i) for k,options in catalog.items() for i,r in enumerate(options) if match(r)]
         test.expect(want and actual==want,tag,'filtered rows',len(actual),len(want))
-        if not want:continue
+        if not want:
+            continue
         test.expect(rows==[[tag,'P',q,str(want[0][0]),'0']],tag,'query',rows)
         w,h,page=test.snap(tag)
         count=sum(k==want[0][0] for k,i in want)
@@ -389,7 +424,8 @@ def timber_search(test):
 def cart(trial):
     test=Evidence(trial)
     timber='gearwalk matches allTimber' in test.raw('plan')
-    if timber:timber_search(test)
+    if timber:
+        timber_search(test)
     history=test.table('cart')
     items={r[9] for r in history if r[:2]==['initial','I']}
     start=int(dict(test.table('heroInitial'))['eqpet_points'])
@@ -420,7 +456,8 @@ def cart(trial):
         now={r[9]:r for r in history if r[:2]==[tag,'I']}
         extra=set(now)-items
         test.expect(items<set(now) and len(extra)==1,tag,'one item',len(extra))
-        if not extra:continue
+        if not extra:
+            continue
         code=next(iter(extra))
         test.expect(now[code][5]==kind,tag,'type',now[code][5])
         additions[code]=name
@@ -433,7 +470,8 @@ def cart(trial):
         left=' '.join(k[7:w//2-42].strip() for k in page[17:h-8])
         test.expect(not re.search(r'\b(?:amber|coral)\b',left),tag,'English material')
         for code,name in additions.items():
-            if name in left:seen.add(code)
+            if name in left:
+                seen.add(code)
     test.expect(len(seen)==len(orders),'missing items',[v for k,v in additions.items() if k not in seen])
     test.stats.update(items=len(seen),points_spent=start-int(state['eqpet_points']))
     return test.result('adv-gear-cart')
@@ -442,7 +480,8 @@ def cart(trial):
 if __name__=='__main__':
     args=sys.argv[1:]
     render,article,packed,context=labels()
-    if not args:variants(render,article,packed,context)
+    if not args:
+        variants(render,article,packed,context)
     elif args[0]=='--cart':
         assert len(args)>1 and all([cart(name) for name in args[1:]])
     elif args[0]=='--compare':

@@ -3,11 +3,20 @@
 Each case has its own empty save directory and private settings. Keep the
 logs, exports and generated world so the same world can be reopened in QA.
 """
+
 import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
 import socket
 import subprocess
+import sys
 import time
-from common import *
+import zipfile
+
+from common import BASE, BUILD, DF, GAMEHASH, W, digest, savejson
 from originals import prepare
 
 LAB = W/'staging/world-check'

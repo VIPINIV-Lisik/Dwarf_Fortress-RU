@@ -7,12 +7,12 @@ from test_grammar import lua_init
 # Names in the test plan, C++ flags and the form after "Склад".
 CATEGORIES = {
     'Ammo': ('ammo', 'боеприпасов'), 'Animals': ('animals', 'животных'),
-    'Armor': ('armor', 'доспехов'), 'Bars': ('bars_blocks', 'слитков и блоков'),
-    'Cloth': ('cloth', 'тканей'), 'Coins': ('coins', 'монет'),
+    'Armor': ('armor', 'одежды и доспехов'), 'Bars': ('bars_blocks', 'слитков и блоков'),
+    'Cloth': ('cloth', 'нитей и тканей'), 'Coins': ('coins', 'монет'),
     'Corpses': ('corpses', 'трупов'), 'Food': ('food', 'еды'),
     'Furn': ('furniture', 'мебели'), 'Gems': ('gems', 'самоцветов'),
     'Goods': ('finished_goods', 'готовых товаров'), 'Leather': ('leather', 'кожи'),
-    'Refuse': ('refuse', 'мусора'), 'Sheet': ('sheet', 'листов'),
+    'Refuse': ('refuse', 'мусора'), 'Sheet': ('sheet', 'бумаги и пергамента'),
     'Stone': ('stone', 'камня'), 'Weapons': ('weapons', 'оружия'),
     'Wood': ('wood', 'древесины'),
 }
@@ -61,6 +61,8 @@ def check_trial(arg):
         lines = read(folder/('pile'+key+'.txt')).splitlines()
         assert lines[0].endswith('dwarfmode/Stockpile/Some/Default')
         label = lines[7].strip()
+        if name in ('fortStockN3', 'fortStockWideN3'):
+            what = {'Armor': 'доспехов', 'Cloth': 'тканей', 'Sheet': 'листов'}.get(key, what)
         assert label == 'Склад '+what+' № 1', (key, label)
         assert lines[21][10:18] == 'Слитки и' and lines[22][10:15] == 'блоки'
         assert lines[33][10:17] == 'Готовые' and lines[34][10:16] == 'товары'

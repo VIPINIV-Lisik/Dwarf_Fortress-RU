@@ -1,5 +1,5 @@
 """Storytelling, contests and processions, including ambiguous and stale records."""
-from legend_fixture import fixture as scenario, grammar, plain
+from legend_fixture import fixture as scenario, plain, runtime
 
 
 def fixture():
@@ -66,7 +66,7 @@ def music():
 
 def guards():
     run, render = fixture()
-    before = 'В середине лета 5 года Праведное Золото устраивает исполнение «Праздничные Рифмы» в Потрясённой Приманке ' + occasion
+    before = 'В середине лета 5 года Праведное Золото устроило исполнение «Праздничные Рифмы» в Потрясённой Приманке ' + occasion
     assert render(performance, repeat=2) == before + ' ' + before
     for bad, restore in [
         ('event.entity=11', 'event.entity=9'), ('event.site=41', 'event.site=40'),
@@ -107,6 +107,7 @@ def guards():
 
 
 def partial_index():
+    _, grammar, _, _ = runtime()
     run, render = fixture()
     run("""local records={event}
         local ignored={kind=999,getType=event.getType}

@@ -1,33 +1,52 @@
 """Prepare just the original inputs needed by the dictionary builder and Lab.
 
-The Steam installation and its rollback store are read-only sources. The
-previously shipped package, not the current contents of Steam, pins the hashes
-of every English file we patch.
+The Steam installation and its rollback store are read-only sources.
+No previously built language package is needed.
 """
-from common import BASE, DF, GAMEHASH, ROOT, W, Path, digest, re, shutil, zipfile
+
+import re
+import shutil
+import zipfile
+from pathlib import Path
+
+from common import BASE, BASEHASH, DF, GAMEHASH, INPUTS, W, digest
 
 STAGE = W / 'staging' / 'english'
-PAYLOAD = ROOT / 'launcher' / 'resources' / 'ru.zip'
+
+
+def prepare_base():
+    """Unpack the known upstream release on a clean checkout, never over edits."""
+    src = W / 'DF-RU-1.3.0.zip'
+    if not src.is_file() or digest(src) != BASEHASH:
+        raise ValueError(f'Expected the original DF-RU 1.3.0 archive at {src} (SHA-256 {BASEHASH})')
+    if BASE.resolve() != BASE:
+        raise ValueError(f'Unexpected link at {BASE}')
+    with zipfile.ZipFile(src) as z:
+        if not BASE.exists():
+            BASE.mkdir()
+            z.extractall(BASE)
+        expected = set(z.namelist())
+        for name in sorted(expected):
+            path = BASE / name
+            if path.resolve() != path or not path.is_file() or path.read_bytes() != z.read(name):
+                raise ValueError(f'Unexpected or missing DF-RU 1.3.0 file: {path}. Preserve local edits and move work/base before rebuilding.')
+        extra = {p.relative_to(BASE).as_posix() for p in BASE.rglob('*') if p.is_file()} - expected
+        if extra:
+            raise ValueError(f'Unexpected file in DF-RU base: {min(extra)}')
 
 
 def original_hashes():
-    with zipfile.ZipFile(PAYLOAD) as archive:
-        rows = archive.read('manifest.tsv').decode('utf8').splitlines()
+    """Pinned English data, including the files requiring no patch in the release."""
     files = {'Dwarf Fortress.exe': GAMEHASH}
-    for row in rows:
-        kind, sha, _, _, name = row.split('\t')
-        if kind != 'patch':
-            continue
+    for line in (INPUTS / 'originals.tsv').read_text('utf8').splitlines():
+        sha, name = line.split('\t')
         if (not name.startswith('data/') or '\\' in name or ':' in name or
-                '..' in name.split('/') or not re.fullmatch('[a-f0-9]{64}', sha)):
+                any(part in ('', '.', '..') for part in name.split('/')) or
+                name in files or not re.fullmatch('[a-f0-9]{64}', sha)):
             raise ValueError(f'Bad original file entry: {name}')
         files[name] = sha
-    # A few files in the DF-RU base are identical to the English originals
-    # and thus have no entry in the patch manifest.
-    for path in (BASE/'data').rglob('*'):
-        name = path.relative_to(BASE).as_posix()
-        if path.is_file() and name not in files and path.name not in ('ru.lua', 'ru_data.lua'):
-            files[name] = digest(path)
+    if len(files) != 179:
+        raise ValueError('Incomplete original file list for DF 53.18')
     return files
 
 

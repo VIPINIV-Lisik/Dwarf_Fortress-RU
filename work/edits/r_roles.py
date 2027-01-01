@@ -1,11 +1,12 @@
-from common import *
+from edits._glossary import office
+
 
 def apply(t):
     first=len(t.tprep)
     for k,v in [('commander','командир'),('overlord','повелитель'),('leader','предводитель'),
                 ('boss','главарь'),('chief','вождь'),('chieftain','вожак'),('chieftess','предводительница'),
                 ('ringleader','главарь'),('soldier','солдат'),('sergeant','сержант'),('lieutenant','лейтенант')]:
-        t.domain('office',k,v)
+        office(t,k,v)
     for role,gen in [('оружейник','оружейников'),('изготовитель луков','лучных мастеров'),
                      ('оружейный мастер','оружейных мастеров'),('бронник','бронников'),
                      ('ювелир','ювелиров'),('огранщик','огранщиков'),('кузнец','кузнецов'),('ткач','ткачей'),('портной','портных'),
@@ -13,7 +14,8 @@ def apply(t):
                      ('стеклодув','стеклодувов'),('механик','механиков'),('гравёр','гравёров'),
                      ('кожевник','кожевников'),('кожевенный мастер','кожевенных мастеров'),
                      ('резчик по кости','резчиков по кости'),('косторез','косторезов')]:
-        for suffix in ('s',''):t.domain('craftspeople',role+suffix,gen)
+        for suffix in ('s',''):
+            t.domain('craftspeople',role+suffix,gen)
     for tense in ('is','was'):
         for prep in ('from','из'):
             t.pattern('{A} '+tense+' a {X@craftspeople} гильдия '+prep+' {W}.',

@@ -1,5 +1,8 @@
 """Use the names and part-of-speech indices of actual world objects in book tests."""
-from common import *
+
+import json
+
+from common import W, dec, enc, read
 from test_grammar import lua_init
 
 COLLECTIONS=('site','region','entity','building','poetic_forms','musical_forms','dance_forms','hf')
@@ -29,8 +32,10 @@ def populate(L,g,n):
     add=g[b'register_subject']
     assert add,'missing name handler'
     for row in entries:
-        if row[0] not in COLLECTIONS:continue
-        if row[0]=='hf' and row[3].partition(' ')[0] not in words:continue
+        if row[0] not in COLLECTIONS:
+            continue
+        if row[0]=='hf' and row[3].partition(' ')[0] not in words:
+            continue
         sex=int(row[8]) if row[8] in ('0','1') else -1
         add(enc(row[0]),name(L,row),enc(row[3]),enc(row[2]),sex)
     return {row[2] for row in entries if row[0]=='book'}
@@ -71,4 +76,5 @@ def check():
     print('Guarded, world-specific place, community and historical figure names OK')
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

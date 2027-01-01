@@ -1,5 +1,11 @@
+import re
+import sys
+
+from common import enc
+from test_grammar import lua_init
 from test_venues import fixture
-from test_grammar import *
+
+
 def wrapped_rows():
     lua,_,_,tr=lua_init()
     probe=lua.eval(enc("""function(draw,w,h)
@@ -57,15 +63,17 @@ def wrapped_rows():
         draw(mi,'dwarfmode/ViewSheets/UNIT/Relations',w,h,text,paint)
         assert(not calls[18] and not calls[20])
     end"""))
-    for w,h in ((192,67),(182,68)):probe(tr[b'roster_draw'],w,h)
+    for w,h in ((192,67),(182,68)):
+        probe(tr[b'roster_draw'],w,h)
     print('Roster continuation lines and colour sources passed at 192x67 and 182x68')
 def symbols(doc):
-    return {int(l.split('\t')[0]):[int(s) for s in l.split('\t')[1:] if s in ('11','12')] for l in doc.splitlines()}
+    return {int(line.split('\t')[0]):[int(s) for s in line.split('\t')[1:] if s in ('11','12')] for line in doc.splitlines()}
 def run(folder):
     prev,_=fixture('tryCritters2')
     txt,view=fixture(folder)
     errors=[s for s in txt('status').splitlines() if s.startswith('ERROR')]
-    if errors:print('QA script errors',errors[:2])
+    if errors:
+        print('QA script errors',errors[:2])
     for key,n in [('penHex',10),('petHex',10),('officeHex',6)]:
         old=symbols(prev(key))
         new=symbols(txt(key))
@@ -79,7 +87,8 @@ def run(folder):
             adj='ручной' if j in (5,8,9) else 'ручная'
             assert a[y][x:x+29].strip()==nm+'   ('+adj+')',(name,y,a[y][x:x+29])
             assert a[y+1][x:x+29].strip()==second,(name,y+1,a[y+1][x:x+29])
-            if name=='livestock':assert a[y][50:70].strip()==('Одомашненный' if j in (5,8,9) else 'Одомашненная')
+            if name=='livestock':
+                assert a[y][50:70].strip()==('Одомашненный' if j in (5,8,9) else 'Одомашненная')
     header=view('kidSheet','UNIT/Overview')
     assert 'Ручной козлёнок без хозяина' in header[6]
     assert 'Меньше года' in header[17],header[17]
@@ -101,7 +110,7 @@ def run(folder):
             line=lines[y+3*k][x:x+n].strip()
             assert line and not re.search(', [А-ЯЁ]|,$| По ',line),(key,k,line)
     def ids(s):
-        return sorted(tuple(l.split('\t')[:4]) for l in s.splitlines())
+        return sorted(tuple(line.split('\t')[:4]) for line in s.splitlines())
     assert ids(prev('rawCitizen'))==ids(txt('rawCitizen'))
     for tag,phrase in [('buOne','1 житель'),('buTwo','2 жителя'),('buFive','5 жителей')]:
         v=view(tag,'Burrow')
@@ -112,4 +121,5 @@ def run(folder):
     print(folder,'20 animal rows, 26 sex symbols, 7 citizens/3 lists, titles, assignments, 3 counts, route selection')
 if __name__=='__main__':
     wrapped_rows()
-    for s in sys.argv[1:]:run(s)
+    for s in sys.argv[1:]:
+        run(s)

@@ -11,6 +11,7 @@ namespace FortressRu {
     internal sealed class Report {
         internal Mode Mode;
         internal string Path, Reason, Token;
+        internal string Advice="Проверьте выбранную папку игры и доступ к ней.";
         internal bool Dfint, Compatible;
         internal int Changed;
         internal bool Managed { get {return !String.IsNullOrEmpty(Token) && Token!="-";} }
@@ -33,19 +34,21 @@ namespace FortressRu {
             if(pct!=last && progress!=null) progress(pct,message);
             last=pct;
         }
-        private string CheckHooks(bool installed) {
+        private string CheckHooks(bool installed, out string advice) {
+            advice="Отключите прежнюю установку через тот же лаунчер или менеджер модов. Сохраните настройки DFHack.";
             foreach(var path in Directory.EnumerateFiles(fs.Root,"dfhooks_*",SearchOption.TopDirectoryOnly)) {
                 string name=Path.GetFileName(path).ToLowerInvariant();
                 if(!name.EndsWith(".ini") && !name.EndsWith(".dll")) continue;
                 if(name=="dfhooks_dfint.dll" || name=="dfhooks_dfint.ini") continue;
                 if(name=="dfhooks_dfhack.ini" || name=="dfhooks_dfru.dll") {
                     if(installed) continue;
-                    return "Обнаружена другая установка DFHack или DF-RU. Отключите её перед установкой.";
+                    return "Найдена другая установка DFHack или DF-RU.\n"+name;
                 }
-                return "Обнаружен сторонний модуль "+name+". Сначала отключите его.";
+                advice="Отключите модуль в менеджере модов или по инструкции его автора.";
+                return "Обнаружен сторонний модуль "+name+".";
             }
             if(!installed && File.Exists(fs.Resolve("hack/dfhack.dll")))
-                return "В папке игры уже есть DFHack. Сначала отключите эту установку DFHack.";
+                return "В папке игры уже есть DFHack.\nhack/dfhack.dll";
             return "";
         }
         internal Report Inspect() {
@@ -61,16 +64,18 @@ namespace FortressRu {
             }
             if(!r.Compatible) {
                 r.Mode=Mode.Unsupported;
-                r.Reason="Нужна Dwarf Fortress 53.18 для Windows x64, сборка Steam 27449225.";
+                r.Reason="Выберите Dwarf Fortress "+Package.Version+" для Windows x64.\nНужна сборка Steam "+Package.Build+".";
                 return r;
             }
-            string conflict=CheckHooks(r.Managed);
-            if(conflict!="") {r.Mode=Mode.Conflict; r.Reason=conflict; return r;}
+            string advice;
+            string conflict=CheckHooks(r.Managed,out advice);
+            if(conflict!="") {r.Mode=Mode.Conflict; r.Reason=conflict; r.Advice=advice; return r;}
             if(!r.Managed) {
                 foreach(var e in pack.Entries.Values.Where(e=>e.Kind=="patch")) {
                     if(fs.Hash(e.Path)!=e.Source) {
                         r.Mode=Mode.Conflict;
-                        r.Reason="Исходный файл отличается от версии Steam. Проверьте целостность игры.\n"+e.Path;
+                        r.Reason="Файл игры отличается от оригинала.\n"+e.Path;
+                        r.Advice="Сохраните копии своих изменений. В Steam откройте свойства игры, выберите «Установленные файлы» и проверьте целостность файлов. Сверьте версию игры после проверки.";
                         break;
                     }
                 }
@@ -114,7 +119,8 @@ namespace FortressRu {
                             "Сначала проверьте установку.");
                         Check.Require(Steam.Matches(fs.Root) && fs.Hash(Package.Game)==Package.ExeSum,
                             "Игра обновилась. Установка остановлена.");
-                        string conflict=CheckHooks(seen.Managed);
+                        string advice;
+                        string conflict=CheckHooks(seen.Managed,out advice);
                         Check.Require(conflict=="",conflict);
                         Check.Require(seen.Dfint || (fs.Hash("dfhooks_dfint.dll")=="-" && fs.Hash("dfhooks_dfint.ini")=="-"),
                                       "Обнаружен другой русификатор. Повторите проверку.");

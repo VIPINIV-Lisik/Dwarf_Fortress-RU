@@ -5,9 +5,12 @@ reference table, pass one or more oldTrial=newTrial arguments. Each recording
 must include snap, Edge and Paint from the same frame. Coordinates are zero-
 based. Bounds are inclusive and y may list repeated occurrences in one frame.
 """
-from common import W, dec, enc, read, re, sys
-from screens import verify_finished, verify_overlay
 
+import re
+import sys
+
+from common import W, dec, enc, read
+from screens import verify_finished, verify_overlay
 
 PROFILES = {
     '1920×1080': (192, 67, '10x16'),

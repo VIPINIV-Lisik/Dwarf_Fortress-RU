@@ -91,6 +91,10 @@ local function assignment(e,p,w,find,proper,actor,report)
     return text
 end
 function B.record(e,kind,add,find)
+    if kind=='RECLAIM_SITE' then
+        if e.site_civ~=e.civ then add(e,'reclaim',e.site_civ,e.civ,e.site) end
+        return
+    end
     if e.builder_hf~=-1 or e.site_civ==e.civ or e.site<0 then return end
     if kind=='CREATED_SITE' then
         local site=find(df.global.world.world_data.sites,e.site)
@@ -113,21 +117,36 @@ function B.match(p,page)
     local single=n==6 and p[4].kind==7
     local other=single and actor or p[4].id
     if not actor or not other or not site then return end
-    if not single and (p[4].kind~=6 or p[3].new~='из') then return end
+    -- In a long history the generic caption introduces the first link
+    -- with "община". The event index is keyed by the date alone.
+    local stamp
+    if not single then
+        if p[4].kind~=6 then return end
+        if p[3].new=='из сообщества' or p[3].new=='из цивилизации' then
+            stamp=G.trim(p[1].new):match('^(.+) община$')
+            if not stamp then return end
+        elseif p[3].new~='из' then return end
+    end
     if n==6 and not single then
         if page.site~=site and page.entity~=actor and page.entity~=other and page.mode~=9 then return end
-        if p[5].new=='основывает поселение' or p[5].new=='основывают поселение' then return 'founded',other,site end
-        if verbs[p[5].new] then return 'fort',other,site end
+        local verb=G.trim(p[5].new)
+        if verb=='снаряжает поход, чтобы вернуть' or verb=='снаряжают поход, чтобы вернуть'
+            or stamp and verb=='снаряжает поход, чтобы вернуть поселение' then
+            return 'reclaim',other,site,nil,stamp
+        end
+        if p[5].new=='основывает поселение' or p[5].new=='основывают поселение' then return 'founded',other,site,nil,stamp end
+        if verbs[p[5].new] or stamp and p[5].new=='возводит поселение' then return 'fort',other,site,nil,stamp end
         return
     end
     local ref=p[n-2]
-    if ref.kind~=7 or ref.id~=site or not ref.structure or ref.structure<0 or not verbs[p[n-3].new]
-       or p[n-1].link>=0 or p[n-1].new~='в' then return end
+    if ref.kind~=7 or ref.id~=site or not ref.structure or ref.structure<0 or p[n-1].link>=0 then return end
+    local long=p[n-3].raw=='constructed' and p[n-1].raw=='in'
+    if not long and (not verbs[p[n-3].new] or p[n-1].new~='в') then return end
     if page.site~=site and page.entity~=actor and page.entity~=other
        and (page.building_site~=site or page.structure~=ref.structure) then return end
-    return single and 'independent' or 'constructed',other,site,ref.structure
+    return single and 'independent' or 'constructed',other,site,ref.structure,stamp
 end
-function B.known(k) return titles[k] or forms[k] end
+function B.known(k) return k=='reclaim' or titles[k] or forms[k] end
 function B.compose(e,p,w,find,proper,actor,report)
     if forms[e.kind] then return assignment(e,p,w,find,proper,actor,report) end
     local council=find(w.entities.all,e.actor)
@@ -136,6 +155,16 @@ function B.compose(e,p,w,find,proper,actor,report)
     if not council or not name then return end
     local a,what=G.entity_name(council.name),label[council.type]
     if not a or not what then return end
+    if e.kind=='reclaim' then
+        -- The record dates the expedition, not a successful reconquest.
+        local kind,sponsor=G.communities.caption(w,find,e.target,2)
+        local into=G.location(site,true)
+        if council.type~=1 or kind~='цивилизации' or not into then return end
+        local text={e.date..' община','«'..a..'»','из '..kind,sponsor,
+            'снарядила поход, чтобы вернуть '..into:gsub('^[^ ]+ ',''),name..'.'}
+        if #p==7 then text[7]='' end
+        return text
+    end
     local phrase=G.terms.construction[titles[e.kind]]
     if not phrase then return end
     local text={e.date..' '..what,'«'..a..'»'}

@@ -1,6 +1,15 @@
 """Paired Legends captures of entire worlds including every filtered index."""
-from test_book import Evidence, navigation
-from leg_corpus import *
+
+import collections
+import itertools
+import json
+import re
+import sys
+
+from common import REP
+from evidence import Evidence
+from leg_corpus import verify
+from test_book import navigation
 
 INDEX={
     # One 250-year English save split into three complete captures.
@@ -25,10 +34,15 @@ def tally(text):
     """Parse the original English tally independently of the game dictionary."""
     value=total=0
     for word in text.lower().replace('-',' ').split():
-        if word in WRITTEN:value+=WRITTEN[word]
-        elif word=='hundred':value*=100
-        elif word=='thousand':total+=value*1000;value=0
-        elif word!='and':break
+        if word in WRITTEN:
+            value+=WRITTEN[word]
+        elif word=='hundred':
+            value*=100
+        elif word=='thousand':
+            total+=value*1000
+            value=0
+        elif word!='and':
+            break
     return total+value
 
 def inspect(trial,reference):
@@ -43,7 +57,8 @@ def inspect(trial,reference):
         seen.add(key)
         ok(before and after.title==target.get(key) and before.title==source.get(key),
            'page title mismatch',key,after.title)
-        if not before:return
+        if not before:
+            return
         for i,(a,b) in enumerate(zip(after.paras,before.paras)):
             r,e=a.text,b.text
             ok(r and not re.search(r'\s[.](?: |$)|« | »',r),'spacing',key,i,r)
@@ -72,7 +87,8 @@ def inspect(trial,reference):
                 passive=(targets(a)==[victim,killer,weapon,where] and
                          re.search(r'погибает в бою. Убийца — .+. Орудие убийства — «.+». Это происходит в ',r))
                 ok((active or passive) and 'Орудие убийства — «' in r,'killer, victim, location and weapon',key,i,e,r)
-                if passive:ru.stats['retained passive order']+=1
+                if passive:
+                    ru.stats['retained passive order']+=1
                 ru.stats['passive cases']+=1
             ru.stats['numbers']+=len(d)
             ru.stats['sex']+=len(sex)
@@ -83,7 +99,8 @@ def inspect(trial,reference):
         ok(summary.get(k,0)==0,k,summary.get(k))
     ok(seen==set(source),'missing or extra pages',len(seen),len(source))
     for k,v in [('pages',sum(counts)),('paragraphs',paras),('links',links),('numbers',numbers),('sex',marks)]:
-        if v is not None:ok(ru.stats[k]==v,'coverage',k,v,ru.stats[k])
+        if v is not None:
+            ok(ru.stats[k]==v,'coverage',k,v,ru.stats[k])
     return ru.result('world')
 
 if __name__=='__main__':

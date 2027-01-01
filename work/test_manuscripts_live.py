@@ -1,9 +1,15 @@
 """Verify the type, title, direction and links of a physical written object."""
-from history_rows import open_rows
+
+import re
+import sys
 from collections import Counter
-from leg_corpus import *
-from test_chronicle_live import load,dates
-from test_incidents_live import PRIOR,links,records
+
+from common import REP, W, read, savejson, write
+from history_rows import open_rows
+from leg_corpus import Page
+from staging.generator.survey import load
+from test_chronicle_live import dates
+from test_incidents_live import PRIOR, links, records
 
 COVERAGE={3:(73,160,44,24,15),6:(90,233,41,30,12),8:(20,30,15,6,9),9:(4,6,6,0,0)}
 TAGS={'ARTIFACT_CREATED':'created','ARTIFACT_STORED':'stored','ARTIFACT_POSSESSED':'acquired','ARTIFACT_LOST':'lost'}
@@ -21,16 +27,20 @@ def check(n,tag):
     titles={r[0]:r[-1] for r in records(src,'pages')}
     types={}
     for row in records(dest,'artRows'):
-        if row[0]!='4':continue
+        if row[0]!='4':
+            continue
         pos,aid,kind=row[1],row[2],row[4]
         assert books[aid]=='lex4p'+pos
-        if kind=='TOOL':assert row[8]=='свиток',row
+        if kind=='TOOL':
+            assert row[8]=='свиток',row
         types[aid]=kind
     db={}
     for e in events:
-        if e['kind'] not in TAGS:continue
+        if e['kind'] not in TAGS:
+            continue
         aid=e.get('artifact_id',e.get('artifact'))
-        if aid not in books:continue
+        if aid not in books:
+            continue
         stamp,date=dates(e['y'],e['s'])
         key=TAGS[e['kind']],stamp,aid
         assert key not in db,key
@@ -43,7 +53,8 @@ def check(n,tag):
         for line in f:
             stem,pos,old,source,mask=line.rstrip('\n').split('\t')
             match=re.search(r'\{3\} was (created|stored|lost|acquired)(?: in| by) ',mask)
-            if not match:continue
+            if not match:
+                continue
             kind=match[1]
             if stem!=page:
                 page=stem
@@ -59,10 +70,14 @@ def check(n,tag):
             stats['passive' if first else 'active']+=1
             actor=e.get('creator_hfid',e.get('histfig','-1'))
             location=e['site']
-            if actor!='-1':assert ('0',actor) in ids
-            if location!='-1':assert ('1',location) in ids
-            if e.get('subregion_id','-1')!='-1':assert ('4',e['subregion_id']) in ids
-            if e.get('building','-1')!='-1':assert ('7',location) in ids
+            if actor!='-1':
+                assert ('0',actor) in ids
+            if location!='-1':
+                assert ('1',location) in ids
+            if e.get('subregion_id','-1')!='-1':
+                assert ('4',e['subregion_id']) in ids
+            if e.get('building','-1')!='-1':
+                assert ('7',location) in ids
             subject=types[aid]
             label=titles[books[aid]]
             nom,acc=NOUNS[subject]
@@ -74,7 +89,8 @@ def check(n,tag):
                 title=re.search('«.+»',label)[0]
             text=now.text
             def want(ok,why):
-                if not ok:errors.append((stem,pos,e['id'],why,label,text))
+                if not ok:
+                    errors.append((stem,pos,e['id'],why,label,text))
             want(text.startswith(date+' ') and text.endswith('.'),'date')
             want((nom if first else acc)+' '+title in text,'item')
             if first:
@@ -98,7 +114,8 @@ def check(n,tag):
     assert tuple(stats[k] for k in ('events','created','stored','lost','acquired'))==COVERAGE[n],stats
     savejson(REP/f'manuscripts-{tag}.json',{'coverage':stats,'failures':len(errors)})
     print(tag,dict(stats),'failures',len(errors))
-    for report in errors[:2]:print(report)
+    for report in errors[:2]:
+        print(report)
     return not errors
 
 

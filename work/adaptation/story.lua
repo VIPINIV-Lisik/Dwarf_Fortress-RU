@@ -8,7 +8,7 @@ local extra_offices={
     ['princess']='принцесса',['prince']='принц',['leader']='предводитель',['chief']='вождь',
     ['druid']='друид',['manager']='управляющий',['broker']='посредник',['bookkeeper']='счетовод',
     ['baron']='барон',['baroness']='баронесса',['mayor']='староста',['general']='полководец',
-    ['master of beasts']='повелитель зверей',['head advisor']='главный советник',
+    ['master of beasts']='повелитель зверей',['head advisor']='старший советник',['high advisor']='главный советник',
 }
 local function bare(s)
     return (G.trim(s):gsub('^[Tt]he ',''):gsub('^[Aa]n? ',''):gsub('^zombie ','зомби, '):gsub('^undead ','нежить, '))
@@ -377,8 +377,8 @@ local function topic(s,short)
     end
     a,b,c,d=s:match('^offering of (.-) by (.-) to (.-) of (.+)$')
     if a then
-        if short then return 'Подношение '..quote(a)..'. '..lead(b)..' и '..who(c) end
-        return lead(b)..' преподносит '..quote(a)..' в дар. Получатель — '..who(c)..' ('..country(d)..')'
+        local offer=lead(b)..' предлагает в дар '..quote(a)..'. Адресат — '..who(c)
+        return short and offer or offer..' ('..country(d)..')'
     end
     a,b,c=s:match('^making of (.-) into a symbol of (.-) by (.+)$')
     if a then
@@ -1218,8 +1218,21 @@ local function narrow_topic(s,n)
     end
     a,b,c=event:match('^offering of (.-) by (.-) to (.-) of ')
     if a then
+        local giver,recipient=given(actor(b,true)),given(person(c,true))
         local item_name=a:match('^(.-) — ') or a
-        return stamp..'Дар '..quote(item_name)..'. '..given(actor(b,true))..' и '..given(person(c,true))
+        local function offer(name)
+            return stamp..giver..' предлагает в дар '..quote(name)..'. Адресат — '..recipient
+        end
+        local label=offer(a)
+        if #label<=n then return label end
+        label=offer(item_name)
+        if #label<=n then return label end
+        local lead=stamp..giver..' предлагает '..quote(item_name)
+        label=lead..'. Адресат — '..recipient
+        if #label<=n then return label end
+        label=lead..'. Адр. '..recipient
+        if #label<=n then return label end
+        return stamp..giver..' предлагает дар. Адресат — '..recipient
     end
     a,b,c=event:match('^dispute between (.-) of .- and (.-) of .- over (.+)$')
     if a then
@@ -1285,6 +1298,12 @@ local function small(s,n,full)
     if #v<=n then return v end
     v=events(s,true)
     if #v<=n then return v end
+    -- Generic dash shortening would discard the recipient before the
+    -- menu had a chance to shorten the participants' names.
+    if s:find('offering of ',1,true) then
+        local offer=narrow_topic(s,n)
+        if offer and #offer<=n then return offer end
+    end
     if n<78 and v:find('Потасовка. ',1,true) and v:find('. Победа — ',1,true) then
         local result=narrow_topic(s,n)
         if result then return result end

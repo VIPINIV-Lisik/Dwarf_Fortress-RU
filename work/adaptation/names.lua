@@ -5,6 +5,13 @@ local forms={}
 local roots={}
 G.name_roots=roots
 local singular,plural={},{}
+local group_forms={}
+local numbers={m=1,f=2,n=3,p=4}
+local function group_form(head,form)
+    if not head or head=='' or not form then return end
+    local old=group_forms[head]
+    group_forms[head]=old and old~=form and 0 or form
+end
 local unusual={
  ['дитя']='дитяти',['дитё']='дитяти',['гарпия']='гарпии',['зверь']='зверя',
  ['титан']='титана',['чудище']='чудища',['чудовище']='чудовища',['громила']='громилы',
@@ -24,6 +31,7 @@ for l in f:lines() do
     roots[#roots+1]=x
     for _,i in ipairs({7,11}) do
         local base=x[i]
+        for n=1,4 do group_form(x[i+n-1],n) end
         if base and base~='больший' and (base:find('ся$') or base:find(' ',1,true) or base:match('[шщчж]ий$') or base=='большой') then
             G.register_modifier({x[i],x[i+1],x[i+2],x[i+3]})
         end
@@ -31,6 +39,8 @@ for l in f:lines() do
     if x[1] and x[1]~='' and x[2] and x[2]~='' then
         local v=x[1]
         forms[v]=x[2]
+        group_form(v,numbers[x[5]])
+        group_form(x[3],4)
         if x[5]=='p' then plural[v]=true else singular[v]=true end
         if x[3]~='' then plural[x[3]]=true end
         if x[3]~='' and x[4]~='' and not forms[x[3]] then forms[x[3]]=x[4] end
@@ -95,6 +105,26 @@ function G.plural_group(s)
     if head:find('ые$') or head:find('ие$') then return true end
     local second=head:match('.+%-([^%-]+)$')
     return second~=nil and plural[second]==true and not singular[second]
+end
+-- Use the nominative head of a generated name, never a following genitive.
+-- Ambiguous roots and player names need no guessed singular ending.
+function G.group_form(s)
+    local head=G.lower(s):match('^[«"]?([^ «»,%."]+)')
+    if not head then return end
+    if G.plural_group(s) then return 4 end
+    local special=G.special_adj[head]
+    local form=special and numbers[special[1]] or group_forms[head]
+    if form then return form>0 and form or nil end
+    local adjective=G.adj[head]
+    if adjective then
+        for i=1,4 do
+            if adjective[i]==head then
+                if form then return end
+                form=i
+            end
+        end
+        return form
+    end
 end
 function G.place(s,acc)
     local full=G.cases[s] or G.cases[G.lower(s)]

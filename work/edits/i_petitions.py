@@ -1,5 +1,9 @@
-from common import *
+import itertools
+
+
 def apply(t):
+    t.terms_tsv('petitions.tsv',layer='existing')
+    t.terms_tsv('audiences.tsv',layer='existing')
     t.add_indexed("i_petitions", r"""
 3810 оставили без ответа
 3813 решили больше не выполнять
@@ -12,15 +16,15 @@ def apply(t):
 Прошение о проживании от
 выполнено.
 Соглашение о зале гильдии с
-можно признать в меню локации храма. Тогда условия соглашения будут выполнены.
-Духовенство
+можно признать в меню храма. Так вы выполните условия соглашения.
+Жречество общины
 Прошение о гражданстве от
 осталось без ответа.
 Прошение о зале гильдии от
 Прошение о храме от
 -
 больше не действует.
-Верховный жрец
+Верховный жрец общины
 уже неделю числится среди пропавших.
 гильдии теперь основан.
 -
@@ -61,7 +65,7 @@ def apply(t):
         ('The guildhall agreement with {A} has been abandoned.','Соглашение о строительстве зала гильдии «{A}» расторгнуто.'),
         ('The temple agreement with {A} has been satisfied.','Соглашение о строительстве храма для «{A}» выполнено.'),
         ('The temple agreement with {A} has been abandoned.','Соглашение о строительстве храма для «{A}» расторгнуто.'),
-        ('The priesthood of {A} is ready to be recognized (from the temple\'s location menu.)  This will satisfy the agreement.','Духовенство «{A}» ждёт признания. Откройте меню храма и признайте его, чтобы выполнить соглашение.'),
+        ('The priesthood of {A} is ready to be recognized (from the temple\'s location menu.)  This will satisfy the agreement.','Чтобы выполнить соглашение, признайте жречество общины «{A}» в меню храма.'),
         ('{X} has been re-elected.','{X} вновь побеждает на выборах.'),
         ('{X} has been elected to the position of {Y}.','{X} по итогам выборов получает должность «{Y}».'),
         ('{X} has been elected {Y}.','По итогам выборов {X} занимает должность «{Y}».'),
@@ -69,14 +73,16 @@ def apply(t):
         ('{X} bids you farewell!','{X} прощается с вами!'),
         ('{X} has been missing for a week.','Уже неделю нет вестей о {X:pre}.'),
         ('Their eyes are alight with the anticipation of inspecting the splendid products of your industrious {X}.','Глаза торговцев горят. Им не терпится взглянуть на лучшие изделия ваших мастеров.'),
-    ]: t.pattern(x,y)
+    ]:
+        t.pattern(x,y)
     for k,y in [('residency petition of','о праве на проживание'),('citizenship petition of','о гражданстве'),('guildhall petition by','о зале гильдии'),('temple petition by','о храме')]:
         t.pattern('The '+k+' {X} has been ignored.','Прошение {X:gen} '+y+' осталось без ответа.')
     for structure,who in [('a guildhall','зала гильдии'),('a temple','храма')]:
         for src,ru in [
                 ('a petition for '+structure+' for {X} being ignored',', когда прошение о строительстве '+who+' для «{X}» оставили без ответа'),
                 ('an agreement to construct '+structure+' for {X} being abandoned',', когда от соглашения о строительстве '+who+' для «{X}» отказались')]:
-            for a in ('','after '):t.domain('circ',a+src,ru)
+            for a in ('','after '):
+                t.domain('circ',a+src,ru)
     for d in [('stressed','unstressed','ударный','безударный'),('even','uneven','ровный','неровный'),('short','long','краткий','долгий')]:
         for n in (2,3):
             for r in itertools.product((0,1),repeat=n):

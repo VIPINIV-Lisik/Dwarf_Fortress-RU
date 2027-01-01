@@ -1,6 +1,10 @@
 """Check the generated gloss separately from the native name and edited names."""
-from common import *
-from screens import verify_finished,verify_overlay
+
+import re
+import sys
+
+from common import W, dec, enc, read
+from screens import verify_finished, verify_overlay
 from test_grammar import lua_init
 
 
@@ -74,4 +78,5 @@ def live(tag):
 if __name__=='__main__':
     draw_checks()
     widths={live(t) for t in sys.argv[1:]}
-    if len(sys.argv)>2:assert widths=={160,192}
+    if len(sys.argv)>2:
+        assert widths=={160,192}

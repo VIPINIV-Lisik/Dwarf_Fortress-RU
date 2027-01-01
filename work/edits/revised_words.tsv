@@ -1,30 +1,18 @@
 Attempted to set world gen presets prior to dimensions	Сначала задайте размеры мира, затем выберите набор параметров
-Don't travel alone at night, or the bogeyman will get you.	Не ходите ночью в одиночку, а то вас схватит бугимен.
-State feelings of great outrage	Выразить крайнее возмущение
 State that you hate reflective poetry	Сказать, что вы терпеть не можете философскую лирику
 Maraude Target	Цель налётчиков
-The world generator is having trouble placing low-lying caves.	Не удаётся разместить пещеры в низинах.
-Make sure your parameters and presets allow as many mid-elevation squares as you are requiring low-lying caves.	Для каждой пещеры в низине нужна хотя бы одна клетка средней высоты. Проверьте параметры генерации.
- while saving unit chunk file 	 при сохранении блока данных о существах 
 Comparative biography	Сравнительная биография
-Legendary loyal soldier	Легендарный преданный воин
+Legendary loyal soldier	Легендарный верный солдат
 On display	Выставлено на обозрение
-DOOR USED BY INTRUDER	ЛАЗУТЧИК ВОСПОЛЬЗОВАЛСЯ ДВЕРЬЮ
-Don't click it unless you're sure you want to delete it.	Нажимайте только в том случае, если уверены, что хотите удалить.
+DOOR USED BY INTRUDER	@term access.tsv
+Don't click it unless you're sure you want to delete it.	Нажимайте «Удалить», только если уверены в своём выборе.
 was wildly successful beyond any expectations	превзошло все ожидания
 Abduct	Похищение
-the robbery	ограбление
 All siege engines	Все осадные машины
 performed in succession	исполняется последовательно
 Tower Treasury	Сокровищница башни
-Improves combat opportunities and ranged accuracy while mounted.	Верхом даёт больше возможностей в бою и повышает точность стрельбы.
 State that this is fantastic	Сказать, что это потрясающе
 Request suggestion for course of action	Спросить, как поступить дальше
-Fail the struggle against existential crisis	Не удалось преодолеть экзистенциальный кризис
-State feelings of great servility	Выразить крайнюю покорность
-State feelings of arousal	Выразить возбуждение
-State feelings of gaiety	Выразить веселье
-Acknowledge lack of jubilation	Признаться, что не испытываете ликования
 flooded	затопленное
 feeling dislike	чувство неприязни
 I love the light lyrics of the accompaniment.	Мне нравятся лёгкие стихи, которые звучат под эту музыку.
@@ -38,29 +26,19 @@ Start Medical Aid	Начать оказывать медицинскую пом�
 Grab Ammunition for Building	Принести боеприпасы к постройке
 "You are approaching your destination.  End your travels now and prepare yourself."	«Вы почти у цели. Завершите путешествие и приготовьтесь».
 Have faith and all shall be rejuvenated.	Верьте, и всё возродится.
-Pick up how many? (0-	Сколько подобрать? (0-
+Pick up how many? (0-	@term inventory.tsv
 Impossible throw	Невозможный бросок
 Unknown interaction	Неизвестное взаимодействие
-You cannot see the sky clearly from here, but the available sunlight indicates the dawn	Отсюда плохо видно небо, но, судя по свету, уже рассветает
 admire owned arranged building	любоваться своей обставленной комнатой
 eaten rotten food	съел испорченную еду
 cannot get punishment tool	не удаётся найти орудие наказания
-performed in incident	исполнено во время происшествия
-claimed artifact given away	артефакт, на который претендовали, отдали
 acquired artifact	получен артефакт
 , but they had nothing left to give	, но им больше нечего было отдать
 addition of masterful coloration	искусное окрашивание
 burned up in a magma mist	сгорел в облаке магмового тумана
 gregarious	общительный
 Animals, Assign Work Animal	Животные, назначить рабочее животное
-be delicate	быть деликатным
 heptatonic	гептатоника
-Alternatively, you can reduce the number of high, medium or low drainage squares required.	Можно также уменьшить требуемое число клеток с высоким, средним или низким дренажем.
-believes the truth is inviolable regardless of the cost	считает, что от правды нельзя отступать ни при каких обстоятельствах
-believes that those that take leisure time are evil and finds the whole idea disgusting	осуждает тех, кто позволяет себе отдыхать, и считает саму мысль о праздности отвратительной
-has a tendency to consider ideas and abstractions over practical applications	обычно отдаёт предпочтение отвлечённым идеям, а не их практическому применению
-more love-prone	более любвеобильный
-more prone to cheerfulness	более жизнерадостный
 being tormented in nightmares by the dead	страдать от кошмаров, в которых преследуют мертвецы
 being unable to find somebody in charge to cry on	не удалось найти никого из начальства, кому можно было бы выплакаться
 being able to rest and recuperate	появилась возможность отдохнуть и восстановить силы
@@ -73,7 +51,6 @@ octet	восьмистишие
 conical bore	конический канал
 , Pressed	, прессованный
 the preparation and use of adhesive materials	приготовление и применение клеящих веществ
-Systemic Bias	Систематическая ошибка
 Alternatives	Альтернативы
 Wedges	Клинья
 philosophy:ethics:applied interpersonal conduct	философия:этика:поведение в отношениях между людьми
@@ -82,7 +59,7 @@ cartographical surveying	картографическая съёмка
 boulder graphics	Изображения валунов
 axemen	топорщики
 pikemen	пикинёры
-Specialization button	Кнопка специализации
+Specialization button	@term administration.tsv
 didn't feel 	не чувствовал 
  steps in a triangle pattern	 шаги по треугольнику
 to the music's 	в музыкальном 
@@ -97,6 +74,45 @@ renderable 	для вытапливания
 Extract from 	Извлечь из 
 --- Logging Inorganic 	--- Запись данных о неорганическом материале 
 Card unrecognized: 	Карта не распознана: 
- throughout the form.  	 во всём произведении.  
 Statue shape adj not recognized: 	Не распознано прилагательное в описании формы статуи: 
-You are now in control of 	Теперь вы управляете персонажем 
+You are now in control of 	Теперь под вашим управлением — 
+known storyteller	известный рассказчик
+rumored storyteller	рассказчик, о котором ходят слухи
+famous storyteller	знаменитый рассказчик
+noted storyteller	признанный рассказчик
+speaker	чтец
+devotional form of music	духовная музыка
+, Etc.	и т. д.
+(etc)	(и т. д.)
+(etc.)	(и т. д.)
+Ambush Patrol	Патрулировать место засады
+Sieger Mill	Ожидать у места осады
+Wilderness Curious Wander	Из любопытства бродить по окрестностям
+Marauder Mill	Бродить в поисках добычи
+Wilderness Curious Steal Target	Присматривать добычу в дикой местности
+Inactive Marauder	Бездействующий налётчик
+Pattern Patrol	Патрулировать по маршруту
+Meeting Location Building	Здание для встреч
+Mill Anywhere	Бродить без цели
+Insane Mood	Приступ безумия
+Dungeon Commander	Командир подземелья
+Undead Hunt	Нежить на охоте
+Sieger Basepoint	Сборный пункт осаждающих
+Maraude Waypoint	Путевая точка налётчиков
+Thread (Silk)	Нити (шёлковые)
+Thread (Plant)	Нити (растительные)
+glorify hf	прославлять историческую личность
+dream about hf	видеть во сне историческую личность
+traction bench	вытяжной стол
+Place in traction	Уложить на вытяжной стол
+the construction and use of the traction bench	устройство и применение вытяжного стола
+the Traction Bench	Вытяжной стол
+the traction bench	вытяжной стол
+medicine:tool:traction bench	медицина:инструменты:вытяжной стол
+No available traction bench	Нет свободных вытяжных столов
+A manager is required to add work orders to the shop.	Для заказов в мастерской нужен управляющий.
+General work orders allowed: 	Лимит общих заказов — 
+Mix dye	Смешать красители
+Prepared meals	Готовые блюда
+You lie on the ground.	@term announcements.tsv
+suffering a minor injury	получил лёгкую травму

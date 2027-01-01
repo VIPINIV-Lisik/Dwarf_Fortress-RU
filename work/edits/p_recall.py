@@ -1,4 +1,7 @@
-from common import *
+import re
+
+from common import W
+
 
 def apply(t):
     for domain,filename in (('recall','recalled'),('memory','feelings')):

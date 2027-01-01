@@ -1,0 +1,6 @@
+SDL initialization failure	Не удалось запустить SDL
+SDL initialization failure, trying windowed mode	Не удалось запустить SDL. Пробуем оконный режим.
+Warning Modal	Предупреждение
+Crashed before main menu. Yikes!	Сбой при запуске игры, до появления главного меню.
+Error 1	Ошибка 1
+Error 2	Ошибка 2

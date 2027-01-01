@@ -250,9 +250,15 @@ local function voice(who,one,player,many)
     end
     return one
 end
+-- The menu and the log must also agree for a single numbered creature
+-- whose Russian name is grammatically plural.
+function G.combat_plural(who)
+    return voice(who,false,false,true)
+end
 local function foe(s,c,short,prep)
     local name=actor(s,c,prep)
-    if short then
+    -- A second pass over an already declined name must keep its title.
+    if short and name~=s then
         local title,person=name:match('^(.-) %(([^()]+)%)$')
         if person and (c~=3 or #name>32) then return person..(title:match(' %d+$') or '') end
     end
@@ -435,6 +441,19 @@ local function weapon_owner(s)
     end
     return owner,raw
 end
+-- Only split a localized "with" in a recognised tool slot, not inside
+-- the name of a target, a direction or an injury description.
+local function with_tool(s)
+    local action,tool=s:match('^(.-) with (.+)$')
+    if action then return action,tool end
+    action,tool=s:match('^(.+) со? (.+)$')
+    if tool then
+        local owner,item=weapon_owner(tool)
+        if owner or both[item] or G.combat_limb(item) or select(2,G.combat_gear(item,5)) then
+            return action,tool
+        end
+    end
+end
 local function weapon(s,who,target,short)
     if not s then return '' end
     -- Parse the striking surface before looking for an owner. In "the
@@ -462,6 +481,7 @@ local function weapon(s,who,target,short)
     return prefix..pron..(theirs and ' же ' or ' ')..label,theirs
 end
 local tissue_gender={['связка']=2,['сухожилие']=3,['нервы']=4,['артерия']=2,['крупная артерия']=2,
+    ['нерв']=1,['двигательный нерв']=1,['чувствительный нерв']=1,
     ['жировая ткань']=2,['нервная ткань']=2,['рана']=2}
 local function owned_part(owner,body,c,short,label)
     label=label or part(body,c)
@@ -476,14 +496,14 @@ local function owned_part(owner,body,c,short,label)
     return G.possessive(owner,gender,c)..' '..label
 end
 local function item_label(raw,c,subject,short)
-    local owner,item=owned(raw)
+    local owner,item=weapon_owner(raw)
     if not owner or implicit_owner(subject,owner) then return part(item,c) end
     return owned_part(owner,item,c,short)
 end
 -- DF can reuse a singular predicate for a whole stack. Use the noun's
 -- number, not the final digit, which can also be a creature identifier.
 local function item_verb(raw,one,many)
-    local _,item=owned(raw)
+    local _,item=weapon_owner(raw)
     local _,gender=G.combat_gear(item,1)
     return gender==4 and many or one
 end
@@ -676,18 +696,25 @@ local function equipment_event(s,short)
     local who=s:match("^(.+)'s attack is interrupted$")
     if not who then who=s:match("^(.+)'s не удаётся завершить атаку$") end
     if not who then
-        local pro=s:match('^([A-Za-z]+) attack is interrupted$')
-        who=pro and possessors[pro:lower()]
+        local pro=s:match('^([^ ]+) attack is interrupted$') or s:match('^([^ ]+) не удаётся завершить атаку$')
+        who=pro and possessors[arm_owner[G.uncap(pro)] or pro:lower()]
     end
     if who then return foe(who,3,short)..' не удаётся завершить атаку' end
     local stuck=s:match('^(.+) has lodged firmly in the wound$') or s:match('^(.+) have lodged firmly in the wound$')
         or s:match('^The (.+) крепко застревает в ране$')
+    if not stuck then
+        local label=s:match('^(.+) крепко застревает в ране$')
+        if label then
+            local _,item=weapon_owner(label)
+            if G.combat_gear(item,1) then stuck=label end
+        end
+    end
     if stuck then
         return item_label(stuck,1,nil,short)..' крепко '..item_verb(stuck,'застревает','застревают')..' в ране'
     end
-    local broken=s:match('^(.+) breaks?$') or s:match('^The (.+) ломается$')
+    local broken=s:match('^(.+) breaks?$') or s:match('^(.+) ломается$')
     if broken then
-        local _,item=owned(broken)
+        local _,item=weapon_owner(broken)
         if not G.personal(item,1) and G.gear_phrase((item:gsub('^an? ','')),1) then
             return item_label(broken,1,nil,short)..' '..item_verb(broken,'ломается','ломаются')
         end
@@ -733,8 +760,8 @@ local function event(forms,one,player,many,c,named_many,group)
     end
     return entry
 end
-local function symptom(forms,result)
-    event(forms,'У %s '..result,nil,nil,2)
+local function symptom(forms,result,named)
+    event(forms,'У %s '..result,nil,nil,2).named=named
 end
 -- Phrases like "looks better" can also describe objects. The general
 -- dialogue handler owns first-person replies.
@@ -743,11 +770,33 @@ local function fighter_event(...)
     entry.fighter=true
 end
 event({'has moved out of range'},'теперь вне досягаемости')
-event({'has been stunned','is stunned','has оглушены'},
-    'на время теряет ориентацию','оглушены','оглушены')
-event({'has been stunned again','is stunned again','has снова оглушены'},
-    'снова теряет ориентацию','снова оглушены','снова оглушены')
-event({'is no longer stunned'},'приходит в себя после оглушения','приходите в себя','приходят в себя после оглушения')
+do
+    -- Stun, dizziness and loss of consciousness have distinct status icons.
+    -- Match the displayed species or role, never infer sex from a name.
+    local forms={'оглушён','оглушена','оглушено','оглушены'}
+    local pronouns={['он']=1,['она']=2,['оно']=3,['они']=4,['вы']=4,['мы']=4}
+    local function stun(again)
+        return function(who)
+            local label=actor(who)
+            local g=pronouns[label] or G.combat_plural(who) and 4
+            local noun=label:gsub(' %b()$',''):gsub(' %d+$','')
+            if not g and G.lower(noun)==noun then
+                local _,species=G.report_animal(noun)
+                local first=noun:match('^[^ ]+')
+                local adj=G.modifier[first]
+                g=species or G.gender[noun] or adj and ({m=1,f=2,n=3,p=4})[adj[1]]
+                if not g and G.conversation_descriptor and G.conversation_descriptor(who,1) then
+                    if first:find('ая$') then g=2 elseif first:find('[иыо]й$') then g=1 end
+                end
+            end
+            if g then return label..' '..again..forms[g] end
+            return actor(who,4)..' '..again..'оглушило'
+        end
+    end
+    event({'has been stunned','is stunned','has оглушены'},stun(''))
+    event({'has been stunned again','is stunned again','has снова оглушены'},stun('снова '))
+end
+symptom({'is no longer stunned'},'прошло оглушение','приходит в себя после оглушения')
 event({'is stunned by divine power','is ошеломлен божественной силой','is ошеломлён божественной силой'},
     'Божественная сила оглушает %s',nil,nil,4)
 event({'has calmed down'},'успокаивается','успокаиваетесь','успокаиваются')
@@ -758,8 +807,10 @@ event({'is aware of his surroundings again','is aware of her surroundings again'
 event({'is aware of its surroundings again'},'снова реагирует на происходящее вокруг',
     'снова реагируете на происходящее вокруг','снова реагируют на происходящее вокруг')
 event({'has sprung from ambush'},'нападает из засады','нападаете из засады','нападают из засады')
-event({'was spotted sneaking around','were spotted sneaking around'},'пытается пробраться незаметно. Тревога',
-    'пытаетесь пробраться незаметно. Тревога','пытаются пробраться незаметно. Тревога')
+event({'was spotted sneaking around','were spotted sneaking around','has been spotted sneaking around',
+    'пытается пробраться незаметно. Тревога','пытаетесь пробраться незаметно. Тревога',
+    'пытаются пробраться незаметно. Тревога'},'%s заметили при попытке прокрасться',nil,nil,4).named=
+    'пытается прокрасться и попадается на глаза'
 event({'has become enraged','has впадаете в ярость'},'впадает в ярость','впадаете в ярость','впадают в ярость')
 event({'is enraged'},'в ярости')
 event({'is no longer enraged'},'%s больше не в ярости','Ярость отступает',nil,1)
@@ -769,10 +820,10 @@ event({'is unconscious'},'без сознания')
 event({'regain consciousness','regains consciousness','has regained consciousness'},
     'приходит в сознание','приходите в сознание','приходят в сознание')
 event({'passes out from exhaustion','pass out from exhaustion','теряет out from exhaustion','теряете out from exhaustion'},
-    'теряет сознание от истощения','теряете сознание от истощения','теряют сознание от истощения')
-event({'gives in to pain','give in to pain'},'теряет сознание от боли','не выдерживаете боли','теряют сознание от боли')
+    'теряет сознание от изнеможения','теряете сознание от изнеможения','теряют сознание от изнеможения')
+event({'gives in to pain','give in to pain'},'не выдерживает боли','не выдерживаете боли','не выдерживают боли')
 event({'collapse and fall to the ground from over-exertion','collapses and falls to the ground from over-exertion'},
-    'падает на землю без сил','падаете на землю без сил','падают на землю без сил')
+    'падает на землю от перенапряжения','падаете на землю от перенапряжения','падают на землю от перенапряжения')
 event({'is having trouble breathing','is с трудом дышит'},'тяжело дышит','тяжело дышите','тяжело дышат')
 event({'is having more trouble breathing','is дышит всё тяжелее'},'дышит всё тяжелее','дышите всё тяжелее','дышат всё тяжелее')
 event({'looks sick','looks тошнит','feel sick','feel тошнит'},
@@ -787,8 +838,8 @@ event({'is knocked over and tumbles forward','are knocked over and tumble forwar
     'падает и кувырком катится вперёд','падаете и кувырком катитесь вперёд','падают и кувырком катятся вперёд')
 event({'tangle together and tumble forward'},'сцепляется и падает вперёд',
     'сцепляетесь и падаете вперёд','сцепились и упали вперёд')
-event({'tangle together and fall over'},'сцепляется и падает навзничь',
-    'сцепляетесь и падаете навзничь','сцепились и упали навзничь')
+event({'tangle together and fall over'},
+    'сцепляется и падает','сцепляетесь и падаете','сцепились и упали')
 event({'is propelled away by the force of the blow','is отлетает в сторону от силы удара'},
     'От удара %s отлетает в сторону','От удара %s отлетаете в сторону','От удара %s отлетают в сторону',1)
 event({'is propelled away'},'отлетает в сторону','отлетаете в сторону','отлетают в сторону')
@@ -797,24 +848,26 @@ event({'отскакивает backward','отскакиваете backward','bo
     'отскакивает назад','отскакиваете назад','отскакивают назад')
 event({'latches on firmly','latch on firmly'},
     'мёртвой хваткой вцепляется в цель','мёртвой хваткой вцепляетесь в цель','мёртвой хваткой вцепляются в цель')
-event({'is partially paralyzed'},
-    '%s почти не может двигаться','Часть вашего тела парализована','%s почти не могут двигаться',1)
-event({'is completely paralyzed'},'не может пошевелиться','не можете пошевелиться','не могут пошевелиться')
+symptom({'is partially paralyzed'},'частичный паралич','страдает от частичного паралича')
+symptom({'is completely paralyzed'},'полный паралич','страдает от полного паралича')
+-- Recovery from paralysis alone says nothing about other injuries.
 event({'has fully overcome the paralysis','is no longer paralyzed'},
-    '%s снова свободно двигается','Паралич полностью прошёл','%s снова свободно двигаются',1)
-event({'has partially overcome the paralysis'},'понемногу обретает способность двигаться',
-    'понемногу обретаете способность двигаться','понемногу обретают способность двигаться')
+    'У %s полностью прошёл паралич','Паралич полностью прошёл',nil,2).named='полностью оправляется от паралича'
+symptom({'has partially overcome the paralysis'},'частично прошёл паралич','частично оправляется от паралича')
 event({'has entered a martial trance'},'впадает в боевой транс','впадаете в боевой транс','впадают в боевой транс')
 event({'is in a martial trance'},'в боевом трансе')
 event({'has left the martial trance'},'выходит из боевого транса','выходите из боевого транса','выходят из боевого транса')
 event({'breathes fire','breathe fire','breathes огонь','breathe огонь'},
     'изрыгает пламя','изрыгаете пламя','изрыгают пламя')
-event({'breathes dragonfire','breathe dragonfire','breathes драконье пламя','breathe драконье пламя'},
+event({'breathes dragonfire','breathe dragonfire','breathes драконье пламя','breathe драконье пламя',
+    'breathes драконьего','breathe драконьего','breathes драконий огонь','breathe драконий огонь'},
     'изрыгает драконье пламя','изрыгаете драконье пламя','изрыгают драконье пламя')
-event({'hurls a ball of fire','hurl a ball of fire'},'бросает огненный шар','бросаете огненный шар','бросают огненный шар')
+event({'hurls a ball of fire','hurl a ball of fire','hurls a ball of огонь','hurl a ball of огонь'},
+    'бросает огненный шар','бросаете огненный шар','бросают огненный шар')
 event({'is struck by a ball of flames','was struck by a ball of flames','were struck by a ball of flames',
     'has been struck by a ball of flames','is поражён огненным шаром','was поражён огненным шаром',
-    'were поражён огненным шаром','поражён огненным шаром'},'Огненный шар попадает в %s',nil,nil,4).prep=true
+    'were поражён огненным шаром','поражён огненным шаром','has been поражён огненным шаром'},
+    'Огненный шар попадает в %s',nil,nil,4).prep=true
 event({'shoots out thick strands of webbing','shoot out thick strands of webbing'},
     'выпускает толстые нити паутины','выпускаете толстые нити паутины','выпускают толстые нити паутины')
 event({'is caught up in the web','was caught up in the web','were caught up in the web'},
@@ -829,7 +882,7 @@ event({'is partially free of the web'},'частично выпутываетс�
 event({'is completely free of the web'},'полностью выпутывается из паутины',
     'выпутались из паутины','полностью выпутываются из паутины')
 event({'is feeling sluggish'},'%s двигается всё медленнее','Ваши движения замедляются','%s двигаются всё медленнее',1)
-event({'is numb'},'теряет чувствительность','ничего не чувствуете','теряют чувствительность')
+event({'is numb'},'теряет чувствительность','теряете чувствительность','теряют чувствительность')
 event({'has был сражён','has been struck down'},'погибает в бою','погибаете в бою','погибают в бою')
 event({'has истёк кровью','has bled to death'},'умирает от потери крови','умираете от потери крови','умирают от потери крови')
 event({'has задохнулся','has suffocated'},'задыхается и умирает','задыхаетесь и умираете','задыхаются и умирают')
@@ -930,6 +983,12 @@ local function temperature(raw,native,one,player,many)
     if native then
         forms[2],forms[3]='is '..native,native
         native_heat[native]=player
+        -- Old captures and current captions can both follow a third-person
+        -- subject. Only register a complete, known temperature predicate.
+        if player~=native then
+            forms[4],forms[5]='is '..player,player
+            native_heat[player]=player
+        end
     end
     fighter_event(forms,one,player,many)
 end
@@ -972,7 +1031,7 @@ for _,v in ipairs({'Okay','okay','Хорошо'}) do
     fighter_event({'looks '..v,'look '..v},'%s, похоже, в порядке',nil,nil,1)
 end
 fighter_event({'vomit','vomits'},'%s страдает от рвоты','Вас рвёт','Их рвёт',1,'%s страдают от рвоты')
-fighter_event({'retch','retches'},'%s испытывает рвотные позывы','Вас тошнит','Их тошнит',1,
+fighter_event({'retch','retches'},'%s испытывает рвотные позывы','У вас рвотные позывы','У них рвотные позывы',1,
     '%s испытывают рвотные позывы')
 event({'cough up blood','coughs up blood','cough кровью','coughs кровью'},
     'кашляет кровью','кашляете кровью','кашляют кровью')
@@ -995,6 +1054,25 @@ do
     mixed('feel sick',{'чувствуете sick','выглядит sick','чувствуете тошнит','выглядит тошнит'})
     mixed('feel even more sick',{'чувствуете even more sick','выглядит even more sick',
         'чувствуете тошнит ещё сильнее','выглядит тошнит ещё сильнее'})
+    -- Standalone combat fragments can arrive with a translated auxiliary
+    -- or none. Preserve a whole non-combat sentence with the same ending.
+    mixed('has become enraged',{'впадаете в ярость','имеет впадаете в ярость'})
+    mixed('was spotted sneaking around',{'был spotted sneaking around','были spotted sneaking around',
+        'имеет been spotted sneaking around'})
+    mixed('is struck by a ball of flames',{'был поражён огненным шаром','были поражён огненным шаром',
+        'являются поражён огненным шаром','был struck by a ball of flames','были struck by a ball of flames'})
+    mixed('is caught up in the web',{'был caught up in the web','были caught up in the web',
+        'являются caught up in the web','is caught up в web','are caught up в web'})
+    mixed('has been knocked unconscious',{'имеет без сознания'})
+    mixed('has been stunned',{'оглушены','имеет оглушены','на время теряет ориентацию'})
+    mixed('has been stunned again',{'снова оглушены','имеет снова оглушены','снова теряет ориентацию'})
+    mixed('is knocked over',{'is сбит с ног','are сбит с ног','сбит с ног','являются сбит с ног'})
+    mixed('bounces backward',{'bounces назад','bounce назад','отскакивает назад','отскакиваете назад'})
+    mixed('is having trouble breathing',{'с трудом дышит','являются с трудом дышит'})
+    mixed('is having more trouble breathing',{'дышит всё тяжелее','являются дышит всё тяжелее'})
+    mixed('latch on firmly',{'крепко вцепляется','крепко вцепляетесь'})
+    mixed('has moved out of range',{'теперь вне досягаемости'})
+    mixed('tangle together and fall over',{'сцепляетесь и падаете навзничь','сцепились и упали навзничь'})
 end
 -- 53.18 may repeat the species after a possessive ("Troll 1's troll
 -- blood"). Keep the fighter's name and number exactly once.
@@ -1060,6 +1138,7 @@ local spray_forms={
     smoke='дыма',mist='тумана',ash='пепла',steam='пара',vapor='пара',miasma='миазмов',
     sand='песка',flames='пламени',fire='огня',dragonfire='драконьего пламени',
     ['дым']='дыма',['туман']='тумана',['пепел']='пепла',['зола']='пепла',['пар']='пара',
+    ['дымка']='дымки',['песок']='песка',['миазмы']='миазмов',['огонь']='огня',['пламя']='пламени',
 }
 local function spray(raw)
     return spray_forms[G.lower(raw)] or G.encounters.substance(raw,true,false)
@@ -1069,6 +1148,16 @@ local hazards={
     ['a pool of lava']='в лужу лавы',['a pool of magma']='в лужу магмы',['a pool of water']='в лужу воды',
     ['the fire']='в огонь',['the flames']='в пламя',
 }
+-- X16840 used to supply only an adjective. Map both readings here,
+-- independently of the capitalised map label for the same effect.
+for _,name in ipairs({'драконьего','драконий огонь','драконье пламя'}) do
+    hazards[name],spray_forms[name]=hazards.dragonfire,spray_forms.dragonfire
+end
+for mixed,raw in pairs({
+    ['a pool of лава']='a pool of lava',['a pool of магма']='a pool of magma',
+    ['a pool of вода']='a pool of water',['a испарения лавы']='a lava mist',
+    ['огонь']='the fire',['the огонь']='the fire',['пламя']='the flames',['the пламя']='the flames',
+}) do hazards[mixed]=hazards[raw] end
 -- Creature events use the same destination after both "fall" and
 -- "vomit". Only the latter takes an accusative subject in Russian.
 local function sickness(ending,where)
@@ -1079,19 +1168,28 @@ local function sickness(ending,where)
     fighter_event({'vomit'..web,'vomits'..web},'%s рвёт'..where..', и часть брызг остаётся на паутине',nil,nil,4)
 end
 sickness('','')
-for raw,where in pairs({['ocean wave']='в океанскую волну',flames=hazards['the flames'],
-    ['lava mist']=hazards['a lava mist'],dragonfire='в драконье пламя',['sea foam']='в морскую пену'}) do
-    local ending=' into the '..raw
-    fighter_event({'fall'..ending,'falls'..ending},'падает '..where,'падаете '..where,'падают '..where)
-    sickness(ending,' '..where)
+for _,places in ipairs({
+    {'в океанскую волну','ocean wave'},{'в морскую пену','sea foam','морская пена'},
+    {hazards['the fire'],'fire','огонь'},{hazards['the flames'],'flames','пламя'},
+    {hazards['a lava mist'],'lava mist','испарения лавы'},
+    {'в драконье пламя','dragonfire','драконьего','драконий огонь','драконье пламя'},
+}) do
+    local where=places[1]
+    for i=2,#places do
+        local ending=' into the '..places[i]
+        fighter_event({'fall'..ending,'falls'..ending},'падает '..where,'падаете '..where,'падают '..where)
+        sickness(ending,' '..where)
+    end
 end
 local function cloud(s)
-    local who,be,source=s:match('^(.+) ([a-z]+) caught in (.+)$')
-    if who and (be=='is' or be=='are' or be=='was' or be=='were') then
+    local who,be,source=s:match('^(.+) ([^ ]+) caught in (.+)$')
+    if not who then who,be,source=s:match('^(.+) ([^ ]+) caught в (.+)$') end
+    if who and (be=='is' or be=='are' or be=='was' or be=='were'
+        or be=='являются' or be=='был' or be=='были') then
         local name=actor(who)..' '
         local hit=name..voice(who,'попадает','попадаете','попадают')
         if hazards[source] then return hit..' '..hazards[source] end
-        if source=='a cloud of flames' then
+        if source=='a cloud of flames' or source=='a cloud of пламя' then
             return name..voice(who,'оказывается','оказываетесь','оказываются')..' в облаке пламени'
         end
         local kind,raw=source:match('^a ([a-z]+) of (.+)$')
@@ -1109,20 +1207,58 @@ local function cloud(s)
     if substance then return actor(target)..' '..voice(target,'выдыхает','выдыхаете','выдыхают')..' облако '..substance end
 end
 -- DF can replace every word before the journal checks for Latin text.
--- Index just the native endings which can need a different subject.
+local native_move
+do
+    local verbs={
+        ['бросаетесь']='charge',['бросается']='charge',['прыгаете']='leap',['прыгает']='leap',
+        ['сталкиваетесь']='collide',['сталкивается']='collide',collide='collide',collides='collide',
+        ['промахиваетесь']='miss',['промахивается']='miss',
+        ['наносит']='strike',['наносите']='strike',
+    }
+    -- Jumping onto terrain is a travel command. A combat leap, charge
+    -- or collision needs two identifiable fighters.
+    function native_move(s)
+        for pos,verb in s:gmatch('() ([^ ]+)%f[ ]') do
+            local kind=verbs[verb]
+            if kind then
+                local rest=s:sub(pos+#verb+2)
+                local target
+                if kind=='collide' then target=rest:match('^со? (.+)$') or rest:match('^with (.+)$')
+                elseif kind=='miss' then target=rest:match('^мимо (.+)$')
+                elseif kind=='strike' then target=rest:match('^удар по (.+)$')
+                else target=rest:match('^на (.+)$') end
+                local who=s:sub(1,pos-1)
+                local name=target and (with_tool(target) or target)
+                if name and status_fighter(who) and (known_fighter(name)
+                    or name:find(' ',1,true) and personal_name(name)) then return who,kind,target end
+            end
+        end
+    end
+end
 local native_endings={}
-for form in pairs(events) do
-    if not form:find('[a-zA-Z]') and form~='в огне' then
-        -- Several inflected verbs can end in the same word («кровью»).
-        local last=form:match('[^ ]+$')
-        local forms=native_endings[last] or {}
-        forms[#forms+1]=' '..form
-        native_endings[last]=forms
+-- The game can translate the participle before it knows whether the
+-- injury concerns a tendon, a ligament, or several nerves.
+local native_injuries={'рассечено ударом','отсечены','ушиблена','растянуто','растянута','разорвана'}
+local function native_injury(s)
+    for _,term in ipairs(native_injuries) do
+        if s:find(' '..term,1,true) then return true end
     end
 end
 function G.combat_status_preview(s)
     if not s:find('[!.]$') then return end
-    if native_possession(s) or native_embedded(s) then return true end
+    if s:find('^Вы начинаете накладывать на тетиву ') or s:find('^Вы заканчиваете накладывать на тетиву ')
+        or s:find('^Вы прекращаете накладывать на тетиву ') or s:find('^Вы прекращаете заряжать ')
+        or s:find('^Вы начинаете бросок ') or s:find('^Не получилось ухватиться за ') then return true end
+    if native_possession(s) or native_embedded(s) or native_injury(s) then return true end
+    if s:find(' не удаётся завершить атаку[!.]$') or s:find(' крепко застревает в ране[!.]$')
+        or s:find(' ломается[!.]$') or s:find(' теряете захват ',1,true) then return true end
+    if s:find(' сминается[!.]$') or s:find(' раскалывается с кровавым хрустом[!.]$') then return true end
+    if s:find(' сбит с ног',1,true) or s:find(' застигнут врасплох яростью ',1,true) then return true end
+    if s:find(' но ',1,true) and (s:find(' атакует ',1,true) or s:find(' атакуете ',1,true)) then return true end
+    if s:find(' на ',1,true) or s:find(' мимо ',1,true) or s:find(' сталкива',1,true) or s:find(' удар по ',1,true) then
+        local lead=s:match('^(.-),? но .+$') or s:sub(1,-2)
+        if native_move(lead) then return true end
+    end
     local forms=native_endings[s:match(' ([^ ]+)[!.]$')]
     if not forms then return end
     for _,ending in ipairs(forms) do
@@ -1136,18 +1272,18 @@ local sudden={}
 local function inflicts(forms,one,player,many,c)
     for _,v in ipairs(forms) do sudden[' '..v..' ']={one,player,many,c} end
 end
-inflicts({'sucks the wind out of','suck the wind out of','выбивает почву из-под ног'},
+inflicts({'sucks the wind out of','suck the wind out of','выбивает почву из-под ног','сбивает дыхание у'},
     'сбивает %s дыхание','сбиваете %s дыхание','сбивают %s дыхание',3)
-inflicts({'raises a high fever in','raise a high fever in','вызывает жар в'},
+inflicts({'raises a high fever in','raise a high fever in','вызывает жар в','вызывает сильный жар у'},
     'вызывает у %s сильный жар','вызываете у %s сильный жар','вызывают у %s сильный жар',2)
-inflicts({'causes a spell of dizziness in','cause a spell of dizziness in','вызывает заклинание головокружения'},
+inflicts({'causes a spell of dizziness in','cause a spell of dizziness in','вызывает заклинание головокружения','вызывает приступ головокружения у'},
     'вызывает у %s приступ головокружения','вызываете у %s приступ головокружения','вызывают у %s приступ головокружения',2)
 inflicts({'paralyzes','paralyze','парализует'},'парализует %s','парализуете %s','парализуют %s',4)
-inflicts({'inflicts excruciating pain upon','inflict excruciating pain upon','причиняет мучительную боль'},
+inflicts({'inflicts excruciating pain upon','inflict excruciating pain upon','причиняет мучительную боль','причиняет невыносимую боль'},
     'причиняет %s невыносимую боль','причиняете %s невыносимую боль','причиняют %s невыносимую боль',3)
 inflicts({'stuns','stun','оглушает'},'оглушает %s','оглушаете %s','оглушают %s',4)
 inflicts({'batters','batter'},'с силой бьёт %s','с силой бьёте %s','с силой бьют %s',4)
-fighter_event({'convulse and retch','convulses and retches'},'У %s судороги и рвотные позывы',nil,nil,2)
+fighter_event({'convulse and retch','convulses and retches','судороги и рвотные позывы'},'У %s судороги и рвотные позывы',nil,nil,2)
 local function affected(raw,c)
     local ghost=raw:gsub('^[Tt]he ',''):gsub('^an? ','')
     local name=ghost:match('^[Gg]hostly (.+)$') or ghost:match('^[Gg]host of (.+)$')
@@ -1190,6 +1326,7 @@ end
 local function sudden_effect(s)
     if not s:find('[A-Za-z]') then return end
     local subject,object=s:match('^(.+) makes? (.+) convulse and retch$')
+    if not subject then subject,object=s:match('^(.+) makes? (.+) судороги и рвотные позывы$') end
     if not subject then subject,object=s:match('^(.+) makes? (.+) конвульсии и рвоту$') end
     if subject then
         local cause,target=affected(subject,1),affected(object,2)
@@ -1221,31 +1358,56 @@ local function status(s)
     end
     local spill=contact(s) or sudden_effect(s)
     if spill then return spill end
-    if s:find(' caught in ',1,true) or s:find(' a cloud of ',1,true) then
+    if s:find(' caught in ',1,true) or s:find(' caught в ',1,true) or s:find(' a cloud of ',1,true) then
         local result=cloud(s)
         if result then return result end
     end
-    local victim,charge=s:match('^(.+) is surprised by the ferocity of (.+) onslaught$')
-    if not victim then victim,charge=s:match('^(.+) are surprised by the ferocity of (.+) onslaught$') end
-    if not victim then victim,charge=s:match('^(.+) is застигнут врасплох яростью (.+) натиска$') end
-    if not victim then victim,charge=s:match('^(.+) are застигнут врасплох яростью (.+) натиска$') end
-    if victim then
+    local lead,assault=s:match('^(.+) surprised by the ferocity of (.+)$')
+    if not lead then lead,assault=s:match('^(.+) застигнут врасплох яростью (.+)$') end
+    local charge=assault and (assault:match('^(.+) onslaught$') or assault:match('^(.+) натиска$'))
+    local victim=lead and (lead:match('^(.+) is$') or lead:match('^(.+) are$')
+        or lead:match('^(.+) являются$') or status_fighter(lead) and lead)
+    if victim and charge then
         local assailant=charge:match("^(.+)'s$")
+        local owner=arm_owner[G.uncap(charge)] or charge:lower()
         local start
         if assailant then start='Яростный натиск '..actor(assailant,2)
-        elseif possessors[charge:lower()] then start=G.possessive(charge:lower(),1,1)..' яростный натиск' end
+        elseif possessors[owner] then start=G.possessive(owner,1,1)..' яростный натиск' end
         if start then return start..' застаёт '..actor(victim,4)..' врасплох' end
+    end
+    -- Knockdown, tumble and direction are three separate game strings.
+    -- Keep a plain fall distinct from a forward or backward tumble.
+    if s:find(' сбит с ног ',1,true) or s:find(' knocked over ',1,true) then
+        local who,ending=s:match('^(.-) сбит с ног (.+)$')
+        if not who then who,ending=s:match('^(.-) knocked over (.+)$') end
+        if who then
+            who=who:gsub(' is$',''):gsub(' are$',''):gsub(' являются$','')
+            local motion,dir=ending:match('^(.+) ([^ ]+)$')
+            if dir=='назад' then dir='backward' elseif dir=='вперёд' then dir='forward' end
+            if (dir=='backward' or dir=='forward') and (motion=='and tumble' or motion=='and tumbles'
+                or motion=='и падаете кувырком' or motion=='и падает кувырком') and status_fighter(who) then
+                s=who..' is knocked over and tumbles '..dir
+            end
+        end
     end
     for pos in s:gmatch('() ') do
         local entry=events[s:sub(pos+1)]
         if entry then
             local who=s:sub(1,pos-1)
             if entry.fighter and not status_fighter(who) then return end
+            if type(entry[1])=='function' then return entry[1](who) end
             if entry.they and G.personal(who,1)=='они' then return entry.they end
             if entry.group and group_name(who) then return entry.group:format(actor(who,2)) end
             local text=voice(who,entry[1],entry[2],entry[3])
             if entry.case then
                 local label=actor(who,entry.case,entry.prep or entry.case==2)
+                -- A bare name in a saved report does not supply gender or a
+                -- declension. Keep it as subject and leave known actors alone.
+                if entry.named and label:match('^[А-ЯЁа-нр-яёоп][А-ЯЁа-нр-яёоп %-]*$')
+                    and not G.personal(who,1) and not G.combat_plural(who)
+                    and label==actor(who,1) and not actor(who,entry.case,false,true) then
+                    return G.cap(label)..' '..entry.named
+                end
                 -- A translated arena label after a dash is already a
                 -- complete name, e.g. "Найдено тело — Гоблин 2".
                 if entry.case==1 and who:find(' %d+$') and text:find(' — %s',1,true)
@@ -1271,6 +1433,7 @@ local effects={
     ['fracturing']='ломая',['повреждая']='повреждая',['разрывая на куски']='разрывая на куски',
     ['вскрывая']='рассекая',['прокусывая']='прокусывая',['рассекая']='рассекая',
     ['вдавливая']='вдавливая',['пронзая']='пронзая',['пробивая']='пробивая',['denting']='сминая',
+    ['сминая']='сминая',['оставив вмятину']='сминая',
     ['перерезая']='перерезая',['перебивая']='перебивая',['оставляя вмятину в']='оставляя вмятину в',
 }
 local impact_end={
@@ -1298,7 +1461,7 @@ for native,key in pairs({
 local damage={
     collapses='разрушается',['is crushed']='сминается',['is torn apart']='разрывается на части',
     ['is cloven asunder']='раскалывается надвое',['is ripped to shreds']='разрывается в клочья',
-    ['is ripped into loose shreds']='разлетается на клочки',['splits in gore']='раскалывается с кровавым хрустом',
+    ['is ripped into loose shreds']='разлетается на клочки',['splits in gore']='раскалывается в брызгах крови',
     ['explodes into gore']='разлетается кровавыми брызгами',
     ['collapses into a lump of gore']='превращается в кровавую кашу',
     ['is smashed into the body, an unrecognizable mass']='вминается в тело, превращаясь в бесформенное месиво',
@@ -1315,6 +1478,10 @@ for key,text in pairs(damage) do
     if key:find('^is ') then damage_forms['are '..key:sub(4)]=form end
 end
 damage_forms['проваливается']=damage_forms.collapses
+damage_forms['раскалывается с кровавым хрустом']=damage_forms['splits in gore']
+-- Armour is dented or crushed out of shape. A crushed body part is an
+-- injury, even if the native translator used the same verb for both.
+damage_forms['is crushed'].injury={'раздавлен','раздавлена','раздавлено','раздавлены'}
 local function standalone_damage(s)
     if s=='The severed part sails off in an arc' then return impact_end[G.uncap(s)] end
     if s=='It is a gelding strike' or s=='It is a gelding blow' then return 'Это кастрирующий удар' end
@@ -1328,11 +1495,13 @@ local function standalone_damage(s)
             -- The preceding sentence is not an item or a plural subject.
             if raw:find(', и ',1,true) then return end
             local generic=damage_site[G.uncap(raw)]
-            if generic then return generic..' '..form[1] end
+            if generic then return generic..' '..(form.injury and form.injury[2] or form[1]) end
             local owner,object=owned(raw)
             local limb,gender=G.combat_limb(object)
-            gender=gender or tissue_gender[normalized[object]]
-            if not limb and not normalized[object] then
+            if not limb and normalized[object] then limb,gender=G.combat_limb(normalized[object]) end
+            local tissue=tissue_gender[normalized[object] or object]
+            gender=gender or tissue
+            if not limb and not tissue and not normalized[object] then
                 -- A bridge or floor can also collapse in fortress mode.
                 if form==damage_forms.collapses then return end
                 local name
@@ -1340,6 +1509,7 @@ local function standalone_damage(s)
                 if not name or not gender then return end
             end
             local label=owner and owned_part(owner,object,1) or part(object)
+            if form.injury and (limb or tissue) and gender then return label..' '..form.injury[gender] end
             return label..' '..form[gender==4 and 2 or 1]
         end
     end
@@ -1389,7 +1559,10 @@ local function effect(s)
     for source,label in pairs(damage_site) do
         if s:sub(1,#source+1)==source..' ' then
             local ending=damage_forms[s:sub(#source+2)]
-            if ending and s:find('[A-Za-z]') then return label..' '..ending[1] end
+            if ending and ending.injury then return label..' '..ending.injury[2] end
+            if ending and (s:find('[A-Za-z]') or ending==damage_forms['splits in gore']) then
+                return label..' '..ending[1]
+            end
         end
     end
     local deflector=s:match('^but it is deflected by (.+)$') or s:match('^but the attack is deflected by (.+)$')
@@ -1554,16 +1727,7 @@ local function native_deflection(s,short)
 end
 local function strike_site(rest)
     local loc,extra=split(rest)
-    local body,tool=loc:match('^(.-) with (.+)$')
-    if not body and loc:find(' с ',1,true) then
-        -- Only split the localized "with" in a recognised tool slot,
-        -- never in a name, direction or injury description.
-        local site,arm=loc:match('^(.+) с (.+)$')
-        if arm then
-            local owner,item=weapon_owner(arm)
-            if owner or G.combat_limb(item) or select(2,G.combat_gear(item,5)) then body,tool=site,arm end
-        end
-    end
+    local body,tool=with_tool(loc)
     body=body or loc
     for ending,dir in pairs(directions) do
         if body:sub(-#ending)==ending then
@@ -1585,6 +1749,7 @@ local function hit_parts(rest,biter)
         if not head then head,ending=rest:match('^(.+) и (.+)$') end
         if ending then
             local who,move=ending:match('^(.+) (latch.- on firmly)$')
+            if not who then who,move=ending:match('^(.+) (крепко [^ ]+)$') end
             if latch[ending] or (latch[move] and same(biter,who)) then
                 rest=head:gsub(',$','')
                 hold=voice(biter,'не отпускает','не отпускаете','не отпускают')
@@ -1692,22 +1857,76 @@ local function strike(s,short,player)
     local place=(style=='bite' or style=='snatch') and ' за '..part(body,4) or location(body)
     return first..' '..verb..' '..dest..(theirs and place..instrument or instrument..place)..last
 end
-local forces={bends='сгибает',twists='выкручивает',pulls='тянет',
-    ['сгибается']='сгибает',['скручивается']='выкручивает',['отрывается']='тянет',
-    ['сгибает']='сгибает',['выкручивает']='выкручивает',['тянет']='тянет'}
-local function force_effect(action,obj)
+-- The dictionary translates the opening of a report. A T template may
+-- supply a different opening and separator for the version with a wound.
+-- Select the mechanic by source key, including on a fully localised HUD.
+local details,force_head
+do
+local forces={bends='сгибает',twists='выкручивает',pulls='тянет'}
+local force_heads={}
+local function force_rule(kind,legacy)
+    local stem='The force '..kind..' '
+    local function register(lead,join)
+        if not lead or lead=='' then return end
+        local initial=lead:sub(1,1)
+        local index=force_heads[initial] or {}
+        force_heads[initial]=index
+        local entry=index[lead] or {kind=kind}
+        index[lead]=entry
+        -- Never assign a shared translation to an arbitrary action.
+        if entry.kind~=kind then entry.kind=false end
+        if join then entry.join=join else entry.simple=true end
+    end
+    local key=stem..'the '
+    for _,lead in ipairs(G.labels(key,{stem,'От удара '..legacy..' ','Сила удара '..forces[kind]..' '})) do
+        register(lead)
+    end
+    local plain=G.quotes[key..'{Q}!']
+    if plain then register(plain:match('^([^{}]+){Q[^{}]*}[!.]$')) end
+    local wound=G.quotes[key..'{Q}, {W@wound*}!']
+    if wound then register(wound:match('^([^{}]+){Q[^{}]*}([^{}]+){W}[!.]$')) end
+end
+force_rule('bends','сгибается')
+force_rule('twists','скручивается')
+force_rule('pulls','отрывается')
+function force_head(s)
+    local index=force_heads[s:sub(1,1)]
+    if not index then return end
+    local size,match=0,nil
+    for lead,rule in pairs(index) do
+        if #lead>size and #s>#lead and s:sub(1,#lead)==lead then size,match=#lead,rule end
+    end
+    if match and match.kind then return match,size end
+end
+function G.force_preview(s)
+    return force_head(s)~=nil
+end
+local away_from=G.labels(' away from ',{' прочь от '})
+local out_of=G.labels(' out of ',{' из '})
+local pulled_from=G.labels(' from ')
+local away_words=G.labels(' away',{' прочь'})
+local function pull_origin(s,link)
+    -- «из» also introduces a material, e.g. «меч из железа».
+    if link~=' из ' then return true end
+    local _,site=owned(s)
+    return site=='раны' or site=='wound' or site=='grasp' or known_site(site) or known_fighter(s)
+end
+local function force_effect(kind,obj)
+    local action=forces[kind]
     local place,why=split(obj)
     local origin,direction
-    if action=='тянет' then
-        local what,where=place:match('^(.-) away from (.+)$')
-        if not what then what,where=place:match('^(.-) прочь от (.+)$') end
-        if not what then what,where=place:match('^(.-) out of (.+)$') end
-        if not what then what,where=place:match('^(.-) from (.+)$') end
-        if not what then what,where=place:match('^(.-) из (раны)$') end
+    if kind=='pulls' then
+        local what,where=G.split_label(place,away_from)
+        if not what then what,where=G.split_label(place,out_of,pull_origin) end
+        if not what then what,where=G.split_label(place,pulled_from,pull_origin) end
         origin=where
         place=what or place
-        local away=place:match('^(.+) away$') or place:match('^(.+) прочь$')
-        if away then place,direction=away,' в сторону' end
+        for _,away in ipairs(away_words) do
+            if #place>#away and place:sub(-#away)==away then
+                place,direction=place:sub(1,-#away-1),' в сторону'
+                break
+            end
+        end
     end
     local owner,body=owned(place)
     local label=owner and owned_part(owner,body,4) or part(body,4)
@@ -1724,10 +1943,11 @@ local function force_effect(action,obj)
             action='выбивает'
             direction=(fighter and ' у '..actor(fighter,2,true) or '')..' из рук'
         else
+            if site=='тела' then site='тело' end
             local limb=known_site(site)
             action=gear and limb and 'выбивает' or 'оттягивает'
             local target=limb and (other and owned_part(other,site,2) or part(site,2)) or actor(origin,2,true)
-            if action=='выбивает' then
+            if gear and limb then
                 -- A held weapon leaves the hand. Keep «кисть» for the injury itself.
                 if (G.combat_limb(site) or ''):find('кисть$') then target=target:gsub('кисти','руки',1) end
                 direction=' из '..target
@@ -1736,14 +1956,22 @@ local function force_effect(action,obj)
     end
     return 'Сила удара '..action..' '..label..(direction or '')..tail(why)
 end
-local function details(s)
+function details(s)
     local blocked=native_deflection(s)
     if blocked then return blocked end
-    local force,obj=s:match('^Сила удара ([^ ]+) (.+)$')
-    if not force then force,obj=s:match('^The force ([a-z]+) (.+)$') end
-    if not force then force,obj=s:match('^От удара ([^ ]+) (.+)$') end
-    if forces[force] then return force_effect(forces[force],obj) end
+    local rule,n=force_head(s)
+    if rule then
+        local obj=s:sub(n+1)
+        if rule.join then
+            local a,b=obj:find(rule.join,1,true)
+            if a and a>1 and b<#obj then
+                obj=obj:sub(1,a-1)..', '..obj:sub(b+1)
+            elseif not rule.simple then return end
+        end
+        return force_effect(rule.kind,obj)
+    end
     return strike(s)
+end
 end
 local evasion={['отпрыгивает']='отпрыгивает',['уклоняется']='уклоняется',['отскакивает']='отскакивает',
     dodges='уклоняется',['jumps away']='отпрыгивает',['jumps aside']='отпрыгивает в сторону',
@@ -1775,6 +2003,27 @@ local function evasion_key(move)
     if side=='прочь' then side='away' end
     if side=='в сторону' then side='aside' end
     return (step_forms[step] or step)..' '..side
+end
+for verb,step in pairs(step_forms) do
+    for direction,side in pairs({['прочь']='away',['в сторону']='aside'}) do
+        local entry=events[step..' '..side]
+        if entry then
+            events[verb..' '..direction]=entry
+            events[step..' '..direction]=entry
+            events[verb..' '..side]=entry
+        end
+    end
+end
+-- Build the preview index after the last event has been registered,
+-- including evasions and "convulse and retch".
+for form in pairs(events) do
+    if not form:find('[a-zA-Z]') and form~='в огне' then
+        -- Several inflected verbs can end in the same word («кровью»).
+        local last=form:match('[^ ]+$')
+        local forms=native_endings[last] or {}
+        forms[#forms+1]=' '..form
+        native_endings[last]=forms
+    end
 end
 -- A report can mention three different people: the one acting, the one
 -- holding, and the one whose limb is held. Only the last two own a limb.
@@ -2033,15 +2282,23 @@ local function wound_site(raw,c)
     if not label and normalized[key] then label,g=G.combat_limb(normalized[key],c) end
     if label then return label,g==4,g end
 end
+-- A finger can be followed by its hand. Only the last comma starts
+-- the tissue name. Already painted rows have a dash instead.
+function G.combat_wound_heading(s)
+    local site,material=s:match('^(.+) — (.+)$')
+    if not site then site,material=s:match('^(.+), (.+)$') end
+    if not site then return end
+    return wound_site(site),tissue_aliases[G.uncap(material)] or material,material
+end
 local tissues={
     broken='перелом',['сломан']='перелом',['сломано']='перелом',['сломаны']='перелом',
     ['ушиблен']='ушиб',['ушиблено']='ушиб',['ушиблены']='ушиб',['разорваны']='разрыв',
     ['ушиблена']='ушиб',['разорвана']='разрыв',['разорвано']='разрыв',['разорван']='разрыв',
     ['надорвана']='надрыв',['сломана']='перелом',['перебита']='разрыв',
     ['bruised']='ушиб',['torn']='разрыв',['severed']='рассечение',['fractured']='трещина',
-    ['opened by the attack']='повреждение',['раздроблена']='раздробление',
+    ['opened by the attack']='разрыв',['раздроблена']='раздробление',
     strained='растяжение',sprained='растяжение',['растянуто']='растяжение',['растянута']='растяжение',
-    ['отсечены']='рассечение',['рассечено ударом']='повреждение',
+    ['отсечены']='рассечение',['рассечено ударом']='разрыв',
 }
 local function injury_name(name)
     local owner,body=wound_owner(name)
@@ -2057,6 +2314,7 @@ local function injury_name(name)
 end
 local function injury_detail(name)
     local body,where=name:match('^(.-) in (.+)$')
+    if not body then body,where=name:match('^(.-) в (.+)$') end
     body=body or name
     local key=G.uncap(body)
     local label,many,tissue=injury_name(body)
@@ -2072,6 +2330,7 @@ end
 local function injury_group(name,what)
     local label,many,tissue=injury_detail(name)
     if not label then
+        name=name:gsub(',? и ',' and '):gsub(', and ',' and ')
         if not name:find(' and ',1,true) then return end
         local group={}
         for _,raw in ipairs(G.words(name,' and ')) do
@@ -2083,19 +2342,19 @@ local function injury_group(name,what)
         if #group<2 then return end
         label,many=G.list(group),true
     end
-    if label:find('^множества нервов') then what='повреждение'
-    elseif what=='рассечение' and not tissue then what='отсечение'
+    if what=='рассечение' and not tissue then what='отсечение'
     elseif many and what=='перелом' then what='переломы'
     elseif many and what=='трещина' then what='трещины' end
     return what..' '..label
 end
 -- When only the participle is translated "has"/"have" survives without
 -- "been". In the artery message the entire predicate can be replaced.
-local injury_markers={
-    [' has been ']='',[' have been ']='',[' имеет been ']='',
-    [' has отсечены']='отсечены',[' have отсечены']='отсечены',[' имеет отсечены']='отсечены',
-    [' рассечено ударом']='рассечено ударом',
-}
+local injury_markers={[' has been ']='',[' have been ']='',[' имеет been ']=''}
+for _,term in ipairs(native_injuries) do
+    for _,prefix in ipairs({' ',' has ',' have ',' имеет '}) do
+        injury_markers[prefix..term]=term
+    end
+end
 local function diagnosis(s)
     local cut,rest
     for marker,prefix in pairs(injury_markers) do
@@ -2129,7 +2388,7 @@ local function hurt(s)
         local label=owner and owned_part(owner,site,1) or part(site)
         return label..' отрывается и остаётся у '..foe(possessors[holder] or holder,2,false,true)..place
     end
-    if not s:find(' been ',1,true) and not s:find(' отсечены',1,true) and not s:find(' рассечено ударом',1,true) then return end
+    if not s:find(' been ',1,true) and not native_injury(s) then return end
     local lines={}
     while s do
         local name,what,next_one=diagnosis(s)
@@ -2642,16 +2901,36 @@ local function flight_path(s,short)
     end
     if personal_name(source) then return start..'Мимо пролетает '..source end
 end
+local in_flight={
+    flying={[2]={'летящего','летящей','летящего','летящих'},
+            [4]={'летящий','летящую','летящее','летящие'}},
+    spinning={[2]={'вращающегося','вращающейся','вращающегося','вращающихся'},
+              [4]={'вращающийся','вращающуюся','вращающееся','вращающиеся'}},
+}
+local function missile_label(kind,item,c)
+    local owner,object=owned(item)
+    local _,gender=G.combat_gear(object,c)
+    gender=gender or G.gender[thrown(object,1)]
+    local adj=in_flight[kind][c][gender]
+    if adj and possessors[owner] then
+        return G.possessive(owner,gender,c)..' '..adj..' '..thrown(object,c)
+    end
+    return (adj and adj..' ' or '')..thrown(item,c)
+end
 local function projectile(s)
     local action,source=s:match('^(.-) from (.+)$')
     if not action then action,source=s:match('^(.-) от (.+)$') end
-    local missile=source and select(2,moving_item(source))
-    if missile then
+    local motion,item
+    if source then motion,item=moving_item(source) end
+    if item then
         for pos in action:gmatch('() ') do
             local who,move=action:sub(1,pos-1),evasion_key(action:sub(pos+1))
             local evade=voice(who,evasions[move],evade_self[move],evade_many[move])
             if evade then
-                local label=thrown(missile,2)
+                if motion=='spinning' then
+                    return foe(who,1)..' '..evade..' от '..missile_label(motion,item,2)
+                end
+                local label=thrown(item,2)
                 if move:find('^dodge') then return foe(who,1)..' '..evade..' от '..label end
                 return foe(who,1)..' '..evade..', уклоняясь от '..label
             end
@@ -2696,7 +2975,8 @@ local function projectile(s)
     end
 end
 local ranged_verbs={
-    begin='begin',begins='begin',['начинаете']='begin',finish='finish',finishes='finish',['заканчиваете']='finish',
+    begin='begin',begins='begin',['начинаете']='begin',['начинает']='begin',
+    finish='finish',finishes='finish',['заканчиваете']='finish',
     cease='cease',ceases='cease',['прекращаете']='cease',prepare='aim',prepares='aim',['готовитесь']='aim',
     shoot='shoot',shoots='shoot',
 }
@@ -2730,12 +3010,15 @@ end
 local function ready_weapon(s)
     local ammo,bow=s:match('^(.-) nocked in (.+)$')
     if not ammo then ammo,bow=s:match('^(.-) заряжена в (.+)$') end
+    if not ammo then ammo,bow=s:match('^(.-) на тетиве (.+)$') end
     if ammo then return ammo,bow,true end
-    return s:match('^(.-) in (.+)$')
+    ammo,bow=s:match('^(.-) in (.+)$')
+    if not ammo then ammo,bow=s:match('^(.-) в (.+)$') end
+    return ammo,bow
 end
 local function ranged(s,short)
     if not (s:find(' shoot',1,true) or s:find(' throw ',1,true) or s:find(' loading ',1,true)
-        or s:find(' nocking ',1,true) or s:find(' заряжать ',1,true)
+        or s:find(' nocking ',1,true) or s:find(' заряжать ',1,true) or s:find(' накладывать на тетиву ',1,true)
         or s:find(' выстрелить ',1,true) or s:find(' бросок ',1,true)) then return end
     local who,stage,rest
     for pos,v in s:gmatch('() ([^ ]+)%f[ ]') do
@@ -2756,14 +3039,29 @@ local function ranged(s,short)
             if substance then return verb('выплёвывает','выплёвываете','выплёвывают')..' сгусток '..substance end
             return
         end
+        -- A translated "from" can also introduce a material («стрела из
+        -- дуба»). Only split at a launcher, keeping the whole item name.
+        local function with_weapon(s)
+            local label,bow=s:match('^(.-) from (.+)$')
+            if not label then label,bow=s:match('^(.-) with (.+)$') end
+            if label then return label,bow end
+            for pos,pre in s:gmatch('() ([^ ]+)%f[ ]') do
+                if pre=='из' or pre=='с' then
+                    bow=s:sub(pos+#pre+2)
+                    if launcher[weapon_noun(bow)] then return s:sub(1,pos-1),bow end
+                end
+            end
+        end
         local ammo,target=rest:match('^(.-) at (.+)$')
+        if not ammo then
+            local item,enemy=rest:match('^(.-) у (.+)$')
+            if enemy and known_fighter(with_weapon(enemy) or enemy) then ammo,target=item,enemy end
+        end
         local shot=ammo or rest
-        local object,bow=shot:match('^(.-) from (.+)$')
-        if not object then object,bow=shot:match('^(.-) with (.+)$') end
+        local object,bow=with_weapon(shot)
         if not bow and target then
             local dest
-            dest,bow=target:match('^(.-) from (.+)$')
-            if not bow then dest,bow=target:match('^(.-) with (.+)$') end
+            dest,bow=with_weapon(target)
             if dest then target=dest end
         end
         ammo=object or shot
@@ -2780,7 +3078,11 @@ local function ranged(s,short)
         local shot=rest:match('^to shoot (.+)$') or rest:match('^выстрелить из (.+)$')
         if not shot then return end
         local target,loaded=shot:match('^(.-) with (.+)$')
-        loaded=loaded or shot:gsub('^with ','')
+        if not target then
+            local enemy,tool=shot:match('^(.-) с (.+)$')
+            if enemy and known_fighter(enemy) then target,loaded=enemy,tool end
+        end
+        loaded=loaded or shot:gsub('^with ',''):gsub('^с ','')
         local ammo,bow,nocked=ready_weapon(loaded)
         local start=target and verb('целится','целитесь','целятся')..' в '..foe(target,4,short,true)
             or verb('готовится','готовитесь','готовятся')..' к выстрелу'
@@ -2798,6 +3100,10 @@ local function ranged(s,short)
     local throwing=rest:match('^to throw (.+)$') or rest:match('^бросок (.+)$')
     if stage=='begin' and throwing then
         local item,enemy=throwing:match('^(.-) at (.+)$')
+        if not item then
+            local object,foe_label=throwing:match('^(.-) у (.+)$')
+            if foe_label and known_fighter(foe_label) then item,enemy=object,foe_label end
+        end
         local owner,source=owned(item or throwing)
         local target=enemy and ' в '..foe(enemy,4,short,true) or ''
         local c=short and 1 or 4
@@ -2806,6 +3112,9 @@ local function ranged(s,short)
         return verb('готовится','готовитесь','готовятся')..' метнуть '..label..target
     end
     local action,what=rest:match('^([^ ]+) (.+)$')
+    if action=='накладывать' and what:find('^на тетиву ') then
+        action,what='nocking',what:sub(#'на тетиву '+1)
+    end
     if action~='nocking' and action~='loading' and action~='заряжать' then return end
     local weapon,target=what:match('^(.-) with intentions? of shooting (.+)$')
     if not weapon then weapon,target=what:match('^(.-) with the intention of shooting (.+)$') end
@@ -2814,6 +3123,7 @@ local function ranged(s,short)
     if ready==0 then text,ready=text:gsub(' и готовитесь к выстрелу$','') end
     local ammo,bow=text:match('^(.-) into (.+)$')
     if not ammo then ammo,bow=text:match('^(.-) in (.+)$') end
+    if not ammo then ammo,bow=text:match('^(.-) в (.+)$') end
     if ammo then
         if not ranged_pair(ammo,bow) then return end
     else
@@ -2864,25 +3174,11 @@ local function manner(subject)
     end
     return subject,''
 end
-local in_flight={
-    flying={[2]={'летящего','летящей','летящего','летящих'},
-            [4]={'летящий','летящую','летящее','летящие'}},
-    spinning={[2]={'вращающегося','вращающейся','вращающегося','вращающихся'},
-              [4]={'вращающийся','вращающуюся','вращающееся','вращающиеся'}},
-}
 local function missile(s,c,bat)
     local kind,item=moving_item(s)
-    local forms=in_flight[kind]
-    if not forms then return end
+    if not kind then return end
     if bat and kind=='flying' then return thrown(item,c)..' на лету' end
-    local owner,object=owned(item)
-    local _,gender=G.combat_gear(object,c)
-    gender=gender or G.gender[thrown(object,1)]
-    local adj=forms[c][gender]
-    if adj and possessors[owner] then
-        return G.possessive(owner,gender,c)..' '..adj..' '..thrown(object,c)
-    end
-    return (adj and adj..' ' or '')..thrown(item,c)
+    return missile_label(kind,item,c)
 end
 -- DF uses "shot" for a blocked kick too. Keep the attacker in a melee
 -- report, but use the projectile as the object of the defender's action.
@@ -2894,7 +3190,7 @@ local function opposed(s,short)
     if not who then who,target=action:match('^(.+) наносит удар по (.+)$') end
     if not who then who,target=action:match('^(.+) наносите удар по (.+)$') end
     if not who then return end
-    local block,tool=result:match('^(.-) with (.+)$')
+    local block,tool=with_tool(result)
     local by,item=result:match('^(.-) by (.+)$')
     local how,verdict=(block or by or result):match('^(.+) ([^ ]+)$')
     if how and not degree[how] then return end
@@ -2928,10 +3224,11 @@ function attack_line(s,short,has_reply)
     if not who and has_reply then who,rest=s:match('^(.-) атакуете (.+)$') end
     if not who then who,rest=s:match('^(.-) misses (.+)$') move='miss' end
     if not who then who,rest=s:match('^(.-) miss (.+)$') end
+    if not who then who,move,rest=native_move(s) end
     if not who or not attacks[move] or rest:find('^is ') or rest:find('^with ') then return end
     local wide=move=='miss' and rest:match('^(.+) badly$')
     if wide then move,rest='wide',wide end
-    local target,tool=rest:match('^(.-) with (.+)$')
+    local target,tool=with_tool(rest)
     target=target or rest
     local c=move=='collide' and 5 or (move=='wide' or move=='miss' and G.personal(who,1)=='вы') and 3 or 4
     local prep=move~='attack' and move~='strike'
@@ -2948,10 +3245,11 @@ local defense_verb={block='block',blocks='block',parry='parry',parries='parry',d
     bat='bat',bats='bat'}
 local function exchange(s,short)
     local lead,reply=s:match('^(.-),? but (.+)$')
+    if not lead then lead,reply=s:match('^(.-),? но (.+)$') end
     if not lead and s:find(' and ',1,true) then return end
     local line,who,target,plain=attack_line(lead or s,short,reply)
     if not line or not reply then return line end
-    local response,tool=reply:match('^(.-) with (.+)$')
+    local response,tool=with_tool(reply)
     response=response or reply
     local by_player=G.personal(who,1)=='вы'
     for pos in response:gmatch('() ') do
@@ -2982,7 +3280,8 @@ local function exchange(s,short)
 end
 local function guard(s,short)
     local lead,reply=s:match('^(.-),? but (.+)$')
-    local action,tool=(reply or s):match('^(.-) with (.+)$')
+    if not lead then lead,reply=s:match('^(.-),? но (.+)$') end
+    local action,tool=with_tool(reply or s)
     local head=action or reply or s
     for pos,v in head:gmatch('() ([^ ]+)%f[ ]') do
         local move=defense_verb[v]
@@ -3045,16 +3344,20 @@ end
 -- Both the adventure feed and the general report parser see quotes.
 -- Leave speech and titles intact, but keep «-iron spear-» as a weapon.
 local function prose(s)
-    if s:find(': ',1,true) or s:find(' about ',1,true) then return true end
+    local force,n=force_head(s)
+    if s:find(': ',n or 1,true) or s:find(' about ',1,true) then return true end
     if s:find('«',1,true) or s:find('"',1,true) then
         local outside=s:gsub('«[^»]*»',''):gsub('"[^"]*"','')
         return outside:find(' called ',1,true) or outside:find(' calls? ') or outside:find(' reads? ')
-            or outside:find(' says? ') or (not outside:find('[A-Za-z]') and not outside:find('^Сила удара '))
+            or outside:find(' says? ') or (not outside:find('[A-Za-z]') and not force)
     end
 end
 -- Recognise the adverb only between a complete subject and a combat
 -- action. A defender's reply has its own modifier in guard/exchange.
 local function action_text(s,short,render)
+    -- The same prefix is used for a failed climb, a held weapon and
+    -- a wrestling target. Let grab() check the terrain before the fighter.
+    s=s:gsub('^Не получилось ухватиться за ','You fail to grab ')
     if prose(s) then return end
     -- Split this ending before the generic "by the" location. Deity
     -- names can themselves contain words from the object dictionary.

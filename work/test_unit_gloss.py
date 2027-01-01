@@ -1,6 +1,11 @@
 """Read the same DWARF name across the overview, equipment and health tabs."""
-from common import *
-from screens import verify_finished,verify_overlay
+
+import collections
+import re
+import sys
+
+from common import W, dec, enc, read
+from screens import verify_finished, verify_overlay
 from test_grammar import lua_init
 
 
@@ -94,7 +99,8 @@ def live(arg,trace=False):
         assert native_label.lower()==native.lower(),(tag,key,native_label,native)
         m=re.fullmatch(r'"([^ "]+) ([А-ЯЁа-яё]+[ое]в)(а?)"',gloss)
         assert m and m[1].lower()==first.lower(),(tag,key,first,gloss)
-        if m[3]!=('а' if sex=='0' else ''):issues.append((key,uid,sex,gloss))
+        if m[3]!=('а' if sex=='0' else ''):
+            issues.append((key,uid,sex,gloss))
         versions[uid].add(gloss)
         stable[uid].add((native,sex,first,m[2]))
     assert len(versions)==(7 if fort else 2) and all(len(v)==1 for v in stable.values()),(tag,stable)
@@ -118,7 +124,8 @@ def live(arg,trace=False):
 if __name__=='__main__':
     args=sys.argv[1:]
     trace='--trace' in args
-    if not trace:draw_checks()
+    if not trace:
+        draw_checks()
     runs=[live(t,trace) for t in args if t!='--trace']
     if len(runs)>=4:
         assert {k for k,_ in runs}=={(f,w) for f in (True,False) for w in (160,192)}

@@ -177,7 +177,7 @@ end
 local function substance(s,gen,short)
     local what,who=split_owner(s:gsub('^[Tt]he ',''):gsub('^an? ',''))
     local key=G.lower(what)
-    local kind=liquids[key] or pigments[key]
+    local kind=liquids[key] or pigments[key] or G.water_label and G.water_label(key)
     local of=key:match('^кровь (.+)$')
     if of and not of:find('[a-zA-Z]') then kind='кровь'
     elseif not kind then
@@ -230,7 +230,7 @@ function E.ground_layer(key)
     if of then return label..' '..of end
 end
 local function clipped(s,n)
-    if #s<=n then return s end
+    if not n or #s<=n then return s end
     if s:sub(-1)==')' then return G.trim(s:sub(1,n-4))..'...)' end
     return G.trim(s:sub(1,n-3))..'...'
 end
@@ -246,7 +246,9 @@ local function spatter(s,limit,hint)
         local part=raw:sub(1,-4)
         if hint and hint:sub(1,#part)==part then detail=hint end
     end
-    local what=substance(detail,true,true)
+    -- The item card wraps the full text. Only the fixed-width sheet
+    -- needs the shorter form with the owner's name alone.
+    local what=substance(detail,true,limit~=nil)
     if not what and raw:find('%.%.%.$') then
         local frag,owner=split_owner(raw)
         if owner and not frag:find('[a-zA-Z]') then what='('..owner..', '..frag..')' end
@@ -329,12 +331,18 @@ local commands={
     {'Выбрать приём — ','Выбрать приём — ',1},
 }
 local paths={
-    ['Путь сюда']='Идти сюда',['Путь сюда (нет карабкания/прыжка)']='Идти сюда без лазания и прыжков',
-    ['Path to here']='Идти сюда',['Path to here (no climbing/jumping)']='Идти сюда без лазания и прыжков',
     ['Make Campfire']='Развести костёр',['Развести костёр']='Развести костёр',
-    ['Развести костер']='Развести костёр',['Go below hatch']='Спуститься в люк',
-    ['Спуститься в люк']='Спуститься в люк',['Climb down']='Спуститься',['Карабкаться вниз']='Спуститься',
+    ['Развести костер']='Развести костёр',['Go below hatch']='Спуститься через люк',
+    ['Спуститься в люк']='Спуститься через люк',['Спуститься через люк']='Спуститься через люк',
+    ['Climb down']='Спуститься',['Карабкаться вниз']='Спуститься',
 }
+-- The path and its movement restriction can be translated separately.
+for _,label in ipairs({'Path to here','Путь сюда','Идти сюда'}) do
+    paths[label]='Идти сюда'
+    for _,suffix in ipairs({' (no climbing/jumping)',' (нет карабкания/прыжка)',' без лазания и прыжков'}) do
+        paths[label..suffix]='Идти сюда без лазания и прыжков'
+    end
+end
 -- The two pickup menus have different widths. Shorten only a complete
 -- brilliant-cut suffix, preserving the stone, size, quality and count.
 function E.fit_pickup(s,n)
@@ -382,13 +390,13 @@ local function near(s,n,opt)
             if d then main=cut end
         end
     end
-    local action=paths[main] or E.field_action and E.field_action(main)
+    local action=paths[main] or E.field_action and E.field_action(main,n-(d and #d[4]+3 or 0),d~=nil)
     local jump=main:match('^Прыгнуть на (.+)$') or main:match('^Jump to the (.+)$')
     local point=jump and E.bearing(jump)
     if point then action='Прыгнуть на '..point end
     local item=main:match('^Get (.+)$') or main:match('^Pick up (.+)$')
         or (main:find('[a-zA-Z]') and main:match('^Подобрать (.+)$'))
-    local native_move=main:match('^Переход к (.+)$')
+    local native_move=main:match('^Переход к (.+)$') or main:match('^Перейти к (.+)$')
     local move=native_move or main:match('^Move to (.+)$') or main:match('^Go to (.+)$')
         or main:match('^Идти на (.+)$')
     local tile=G.field_tile(move or main)
@@ -405,8 +413,18 @@ local function near(s,n,opt)
             if label then action='Подобрать '..label end
         end
     elseif move and (tile or native_move and not move:find('[a-zA-Z()«»%[%]]')) then
-        local inflect=E.tile_case or G.inflect
-        action=E.sound_target and E.sound_target(tile) or 'Перейти к '..inflect(tile or move,3)
+        -- A capitalised destination can be a saved name. A recognised
+        -- tile takes priority. Do not decline an unknown title as gear.
+        if not tile and G.cap(move)==move then
+            local raw=G.uncap(move)
+            if raw~=G.lower(move) then return end
+            local item,gender=G.gear_phrase(raw,3,'your')
+            if not gender or not item then return end
+            action='Перейти к '..item
+        else
+            local inflect=E.tile_case or G.inflect
+            action=E.sound_target and E.sound_target(tile) or 'Перейти к '..inflect(tile or move,3)
+        end
     elseif tile then
         -- DF also has a different building labelled "Дерево-дом".
         action=tile=='дерево-дом' and 'Дерево-Дом' or G.cap(tile)
@@ -460,10 +478,21 @@ local owners={
 }
 local own={'his','her','its','your','their','my','our'}
 local poss={'У него','У неё','У него','У вас','У них','У меня','У нас'}
-local flow={
-    dripping={'С ',' капает '},oozing={'Из ',' сочится '},gushing={'Из ',' хлещет '},
-    leaking={'Из ',' вытекает '},spurting={'Из ',' бьёт струёй '},
-}
+-- X11677-82 can be translated separately from both the limb and the fluid.
+-- Match the older labels too, but only inside a recognised wound.
+local flow={}
+local function liquid_flow(prep,one,many,...)
+    local form={prep,one,many}
+    for _,key in ipairs({...}) do flow[key]=form end
+end
+liquid_flow('С ','капает','капают','dripping','капает','капающий')
+liquid_flow('Из ','сочится','сочатся','oozing','сочится','выделение')
+liquid_flow('По ','стекает','стекают','running with','running с','стекает','бежит с')
+liquid_flow('Из ','брызжет','брызжут','spraying','брызжет','распыление')
+liquid_flow('Из ','хлещет','хлещут','gushing','хлещет')
+liquid_flow('Из ','бьёт фонтаном','бьют фонтаном','gouting','бьёт фонтаном','засохший')
+liquid_flow('Из ','вытекает','вытекают','leaking')
+liquid_flow('Из ','бьёт струёй','бьют струёй','spurting')
 local soft={}
 for _,parts in ipairs({
     'сердце сердца печень печени желудок желудки кишка кишки почка почки',
@@ -474,22 +503,36 @@ for _,parts in ipairs({
     for part in parts:gmatch('[^ ]+') do soft[part]=true end
 end
 local broken={broken=true,['сломан']=true,['сломана']=true,['сломано']=true,['сломаны']=true}
+-- The native labels are often singular even when the subject is plural.
+-- Reuse the same gendered predicates as the unmodified English sentence.
+local native_injury={
+    ['ушиблена']='bruised',['сгорел']='burned',['обморожен']='frost-bitten',
+    ['расплавлен']='melted',['сварен']='boiled',['покрыт волдырями']='blistered',
+    ['вспорот']='cut open',['разбит']='smashed open',['разломан']='broken open',['разорван']='torn open',
+}
 local hurt={'повреждён','повреждена','повреждено','повреждены'}
 -- The health panel assembles predicates from adjective fragments.
 -- Inflect the verb for the body part, independently of the owner's sex.
 local states={
     frozen={'замёрз','замёрзла','замёрзло','замёрзли'},
+    condensed={'сконденсировался','сконденсировалась','сконденсировалось','сконденсировались'},
     rotten={'сгнил','сгнила','сгнило','сгнили'},
     spilled={'выпал','выпала','выпало','выпали'},
 }
 states['заморожен']=states.frozen
+states['сконденсировался']=states.condensed
+states['смешан']=states.condensed
+states['гнилой']=states.rotten
 local swelling={
     swollen='опух',['slightly swollen']='слегка опух',['quite swollen']='заметно опух',
     ['very swollen']='сильно опух',['heavily swollen']='сильно распух',['completely swollen']='распух',
-    ['слегка опух']='слегка опух',['раздут']='опух',['слегка распух']='слегка распух',
-    ['очень распух']='очень распух',['сильно распух']='сильно распух',['полностью распух']='распух',
+    ['слегка опух']='слегка опух',['раздут']='опух',['слегка распух']='заметно опух',
+    ['очень распух']='сильно опух',['сильно распух']='сильно распух',['полностью распух']='распух',
 }
-for key,stem in pairs(swelling) do states[key]={stem,stem..'ла',stem..'ло',stem..'ли'} end
+for key,stem in pairs(swelling) do
+    states[key]={stem,stem..'ла',stem..'ло',stem..'ли'}
+    states[stem]=states[key]
+end
 local function condition(tail,person,compact,label,b,gen)
     if tail=='has a compound fracture' or tail=='have compound fractures' then
         if soft[label:match('([^ ]+)$')] then return end
@@ -530,7 +573,7 @@ local function wound(s,compact)
             from_combat=label~=nil
         end
         if label and b and not liquids[label] then
-            local tail=rest:sub(i+1):gsub('^is ',''):gsub('^are ','')
+            local tail=rest:sub(i+1):gsub('^is ',''):gsub('^are ',''):gsub('^являются ','')
             local gen=from_combat and G.combat_limb(bp,2) or G.inflect(label,2)
             if tail=='gone' or tail=='missing' or tail=='отсутствует' or tail=='отсутствуют' then
                 return (compact and 'Нет ' or poss[person]..' нет ')..gen
@@ -538,12 +581,18 @@ local function wound(s,compact)
             local state=condition(tail,person,compact,label,b,gen)
             if state then return state end
             local verb,what=tail:match('^([^ ]+) (.+)$')
+            if verb and not flow[verb] then verb,what=tail:match('^([^ ]+ [^ ]+) (.+)$') end
             local how=flow[verb]
             if how then
                 local fluid=substance(what,false,compact)
-                if fluid then return how[1]..gen..how[2]..fluid end
+                if fluid then
+                    local part=gen
+                    if how[1]=='По ' then part=from_combat and G.combat_limb(bp,3) or G.inflect(label,3) end
+                    local action=fluid:find('^слёзы') and how[3] or how[2]
+                    return how[1]..part..' '..action..' '..fluid
+                end
             end
-            local injury=G.d.injury[tail]
+            local injury=G.d.injury[native_injury[tail] or tail]
             local lead=compact and G.cap(label) or G.cap(G.possessive(own[person],b,1))..' '..label
             local cover=tail:match('^covered in (.+)$') or tail:match('^covered with (.+)$')
                 or tail:match('^покрытый with (.+)$')

@@ -1,5 +1,11 @@
-from evidence import *
+import collections
+import re
+import sys
 import textwrap
+
+from common import BUILD, read, rows
+from evidence import Evidence
+
 
 def check(tag):
     t=Evidence(tag)
@@ -30,7 +36,8 @@ def check(tag):
     for r in raw:
         if r[1]=='M':
             table[r[0]].append(r[2:])
-            if r[0]=='p0':base.append(r[2:])
+            if r[0]=='p0':
+                base.append(r[2:])
     ok(len(base)==192,'size',len(base))
     ids={}
     values={}
@@ -48,7 +55,8 @@ def check(tag):
             ok(not re.search('[a-zA-WZ][a-zA-Z]',a[y+1]),page,i,'range',a[y+1])
             val=a[y][67:].strip()
             ok(val and not re.search('[a-zA-Z]{2}',val),page,i,'value',val)
-            if idx in ids:ok((actual,val)==(ids[idx],values[idx]),page,'inconsistent',i)
+            if idx in ids:
+                ok((actual,val)==(ids[idx],values[idx]),page,'inconsistent',i)
             ids[idx]=actual
             values[idx]=val
             stats['advanced-rows']+=1

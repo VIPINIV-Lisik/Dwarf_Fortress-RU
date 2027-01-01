@@ -150,6 +150,10 @@ local function simplify_collections(a)
             if noun=='глаза' and y:match('^с ') then
                 a[found[1]]=noun..' '..x..', '..y
                 a[found[2]]=''
+            elseif noun=='глаза' and G.eye_colours and G.eye_colours[x] then
+                local head=x:match('^цвета ') and noun..' '..x or x..' '..noun
+                a[found[1]]=head..' '..y
+                a[found[2]]=''
             elseif noun=='волосы' and (x=='сбриты' or x=='вьются мелкими кудрями') then
                 if y:match('^цвета ') then a[found[1]]='волосы '..y..' '..x
                 elseif y:match('ые$') or y:match('ие$') then a[found[1]]=color..' волосы '..x

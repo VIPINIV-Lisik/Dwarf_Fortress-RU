@@ -1,5 +1,10 @@
 """Check the real site cards and replay the same Lua pass on known fragments."""
-from common import *
+
+import collections
+import re
+import sys
+
+from common import BUILD, dec, enc, rows
 from evidence import Evidence
 from test_grammar import lua_init
 
@@ -40,7 +45,8 @@ def check_logic(tr):
     for i in [*range(408,456),13316,13317,13318]:
         value=exe[i][1]
         assert len(value)<=37 and not re.search(r'[a-zA-Z]|\.\.\.',value),value
-    for i in (19470,19471):assert len(exe[i][1])<=13
+    for i in (19470,19471):
+        assert len(exe[i][1])<=13
     assert exe[13379][1]!=exe[13380][1]
     assert exe[23191][1]=='До поселения: '
     for w,h in ((160,66),(192,67)):
@@ -57,8 +63,10 @@ def check_logic(tr):
             case={**fixed,10:' '+a+': Старое имя'}
             out=replay(tr,case,w,h)
             assert out[10]==' '+b+': Старое имя' and out[1]==fixed[1]
-        for a,b in TYPES.items():assert replay(tr,{**fixed,12:'  '+a},w,h)[12]=='  '+b
-        for a,b in SOIL.items():assert replay(tr,{**fixed,17:' '+a},w,h)[17]==' '+b
+        for a,b in TYPES.items():
+            assert replay(tr,{**fixed,12:'  '+a},w,h)[12]=='  '+b
+        for a,b in SOIL.items():
+            assert replay(tr,{**fixed,17:' '+a},w,h)[17]==' '+b
         # A partial card, arbitrary supplied name and unrelated text must stay intact.
         src={10:' Mountain: имя игрока',12:'  Дварфийский пригорки',17:' Глина близко'}
         assert replay(tr,src,w,h)==src
@@ -89,7 +97,8 @@ def check_screen(tr,tag):
     for s in ('QA site labels disable','site atlas complete native','QA site labels enable','site atlas complete atlas'):
         ok(status.count(s)==1,'pass',s)
     before,after=(dict(t.table(k)) for k in ('mapState','mapAfter'))
-    for field in STABLE:ok(before[field]==after[field],'changed camera or settings',field)
+    for field in STABLE:
+        ok(before[field]==after[field],'changed camera or settings',field)
     if (t.path/'initialSites.txt').exists():
         sites={k:dict((row[0],row[1:]) for row in t.table(k)) for k in ('chosenSites','initialSites','finalSites')}
         ok(sites['initialSites']==sites['finalSites'],'site records changed')
@@ -106,13 +115,15 @@ def check_screen(tr,tag):
         ok(out==replay(tr,src,w,h),'screen differs from Lua pass',pos)
         ok(out==replay(tr,out,w,h),'unstable',pos)
         stats['cells']+=1
-        for i in (1,4,5,6,7,8,17,18):ok(i in out,'missing label',pos,i)
+        for i in (1,4,5,6,7,8,17,18):
+            ok(i in out,'missing label',pos,i)
         for i,a in src.items():
             b=out.get(i,'')
             old,new=a.strip(),b.strip()
             ok(len(b)<=38,'overflow',pos,i,b)
             ok(not re.search('[a-zA-Z]',new),'English',pos,i,new)
-            if i in (1,2,4):ok(a==b,'name or biome changed',pos,i,a,b)
+            if i in (1,2,4):
+                ok(a==b,'name or biome changed',pos,i,a,b)
             if 10<=i<=16:
                 head,sep,tail=old.partition(': ')
                 if head in PLACES and sep:
@@ -121,11 +132,13 @@ def check_screen(tr,tag):
                 elif i==12 and old in TYPES:
                     ok(new==TYPES[old],'agreement',pos,new)
                     stats['settlements']+=1
-                else:ok(a==b,'name changed',pos,i,a,b)
+                else:
+                    ok(a==b,'name changed',pos,i,a,b)
             if i==17 and old in SOIL:
                 ok(new==SOIL[old],'shallow deposits',pos,old,new)
                 stats['shallow']+=1
-                if '  ' in old:stats['combined']+=1
+                if '  ' in old:
+                    stats['combined']+=1
             if 'До поселения: ' in old:
                 stats['trips']+=1
                 if old=='До поселения: Здесь':
@@ -171,5 +184,6 @@ if __name__=='__main__':
     for tag in sys.argv[1:]:
         good,shape,data=check_screen(tr,tag)
         assert good,tag
-        if shape in checked:compare(checked[shape],data)
+        if shape in checked:
+            compare(checked[shape],data)
         checked[shape]=data

@@ -1,13 +1,22 @@
-from test_combat import *
+import collections
+import re
+import sys
+
+from common import REP, W, dec, enc, read, to_tsv, write
+from test_grammar import lua_init
+
+
 def normalized(s):
     return re.sub(r'\s+',' ',s).strip()
 def groupq(p):
     groups=[]
-    for l in read(p).splitlines():
-        if l.count('\t')!=4:continue
-        row,start,u,src,part=l.split('\t')
-        if start=='1':groups.append([u,src,[]])
-        assert u==groups[-1][0],l
+    for line in read(p).splitlines():
+        if line.count('\t')!=4:
+            continue
+        row,start,u,src,part=line.split('\t')
+        if start=='1':
+            groups.append([u,src,[]])
+        assert u==groups[-1][0],line
         groups[-1][2].append(part)
     return groups
 def summary(t):
@@ -26,11 +35,14 @@ def summary(t):
             actual.append((i,status,s,a,target))
         result.append(actual)
         print(file.stem,len(actual),collections.Counter(x[1] for x in actual),'same as first',actual==result[0])
-    if not result:raise ValueError('no tests')
+    if not result:
+        raise ValueError('no tests')
     write(REP/(t+'-combat.tsv'),to_tsv(result[0]))
     write(REP/(t+'-combat-bad.tsv'),to_tsv(x for x in result[0] if x[1]!='ok'))
-    for i,k,s,a,v in [x for x in result[0] if x[1]!='ok'][:5]:print(i,k,a[:112])
+    for i,k,s,a,v in [x for x in result[0] if x[1]!='ok'][:5]:
+        print(i,k,a[:112])
     assert len(result)==5 and result[0] and all(x==result[0] for x in result)
     assert all(x[1]=='ok' for x in result[0])
-if __name__=='__main__':summary(sys.argv[1])
+if __name__=='__main__':
+    summary(sys.argv[1])
 

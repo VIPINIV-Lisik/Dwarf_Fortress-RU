@@ -1,0 +1,45 @@
+in order to avert	чтобы избежать
+loss of life.	жертв.
+wishes to parley	предлагает переговоры
+We cannot stop production just because of your quaint sensibilities.	Не станем же мы останавливать производство из-за вашей щепетильности.
+You do not have an official capable of handling these matters.	У вас нет представителя, который мог бы решать такие вопросы.
+Our needs exceed your allowances.  Relax.  They're only trees.	Нам нужно больше древесины, чем вы разрешаете заготовить.  Успокойтесь, это всего лишь деревья.
+We can grant this request.  Let's discuss the specifics, though...	Мы готовы выполнить вашу просьбу.  Но сперва обсудим подробности...
+Your claim is worthless here.  Trade your lives if you must.	Здесь ваши притязания ничего не стоят.  Хотите расплатиться жизнью — извольте.
+I hear the call.  Let us stop this war.	Ваш призыв услышан.  Положим конец этой войне.
+Sadly, we do not possess this object.  Best of luck in your search.	Увы, этого предмета у нас нет.  Удачи в поисках.
+Give up this childish errand.  We do not part with our treasures lightly.	Бросьте эту ребяческую затею.  Мы так просто со своими сокровищами не расстаёмся.
+Flattering, but we'd rather maintain our distance from the homeland.	Нам это лестно, но мы предпочитаем держаться в стороне от дел родины.
+We can abide by this.  Let us work toward mutual co-existence.	Мы согласны на эти условия.  Давайте жить в мире.
+We will drown out the call with the screams of your dying.  Begone.	Предсмертные крики ваших людей заглушат этот призыв.  Убирайтесь.
+I can scarcely believe this good news!  I have some recommendations.	Не верится, что нам так повезло!  Я могу предложить несколько кандидатур.
+Elevate whom?	Кому пожаловать титул?
+No recommendations available	Нет подходящих кандидатур
+Make requests for next year's caravan.  They'll charge more for these items.	Выберите, что заказать у каравана на следующий год.  За эти товары придётся заплатить дороже.
+We will gladly do as you ask and strengthen our bonds of friendship.	Охотно исполним вашу просьбу. Пусть наша дружба станет ещё крепче.
+, and I aim to return it home.	, и я намереваюсь вернуть это сокровище на родину.
+ requested, priced at 	 — заказ по цене 
+%.  [C:4:0:1]This export agreement only applies to trades next year, not with any merchants currently present.	% от обычной цены.  [C:4:0:1]Соглашение о вывозе действует только в следующем году. На нынешний караван оно не распространяется.
+Merit deserves a reward, and I come empowered to establish this colony as an official land of our realm.[B]	Ваши заслуги достойны награды. Мне поручено официально признать эту колонию владением нашего государства.[B]
+[C:VAR:MEETING:ACTOR][VAR:NATIVENAME:MEETING:ACTOR]: Let's discuss what we are willing to offer for your 	[C:VAR:MEETING:ACTOR][VAR:NATIVENAME:MEETING:ACTOR]: Обсудим, сколько мы готовы заплатить за 
+% respectively.  [C:4:0:1]This export agreement only applies to trades next year, not with any merchants currently present.	% от обычной цены соответственно.  [C:4:0:1]Соглашение о вывозе действует только в следующем году. На нынешний караван оно не распространяется.
+ [C:VAR:MEETING:ACTOR]is expected, and if you are able to provide some, the caravan will offer 	 [C:VAR:MEETING:ACTOR]— если сможете поставить нужные товары, караван предложит 
+ is a sacred relic of our people.	 — священная реликвия нашего народа.
+[B]Pass this treasure into our possession, and we shall depart in peace.	[B]Передайте нам это сокровище, и мы уйдём с миром.
+ is an heirloom of our people.	 — реликвия, которую наш народ хранит из поколения в поколение.
+ is the property of our people.	 принадлежит нашему народу.
+  I've boldly searched 	  В поисках мне не страшно было обойти 
+  I've already searched in 	  Мне уже довелось искать в 
+  My epic journey began 	  Моё великое путешествие началось 
+  I've searched nearly the whole world over.	  В поисках мне довелось обойти почти весь мир.
+  I can only rest when I've brought the prize safely to 	  Я не успокоюсь, пока не доставлю сокровище целым и невредимым в 
+I will try to return next year as I am able.	Если смогу, вернусь в следующем году.
+  And beware.	  И будьте начеку.
+we are willing to ask that you cap your tree-fells at 	мы просим лишь об одном. Пусть число срубленных деревьев не превысит 
+[C:VAR:MEETING:ACTOR][VAR:NATIVENAME:MEETING:ACTOR]: We can part with at most 	[C:VAR:MEETING:ACTOR][VAR:NATIVENAME:MEETING:ACTOR]: Мы готовы уступить вам столько деревьев — 
+Can you imagine the trade wagons?  Of course, there are responsibilities, and the nobility must live well.[B]	Представляете, какие торговые обозы к вам потянутся?  Но у вас появятся и обязанности. Знати полагается жить в достатке.[B]
+Do you have anyone suitable to recommend for elevation?	Кого вы предлагаете удостоить титула?
+We elves are partial in particular to the trees in the forests surrounding your lands.	Нам, эльфам, особенно дороги деревья в лесах вокруг ваших владений.
+  Although we are loath to spare a single branch to your senseless slaughter, 	  Хотя нам больно отдать вам на растерзание хоть одну ветку, 
+ trees, butcher.	 и ни деревом больше, мясник.
+Whatever possessed you to brave these wilds, where our animal friends are even larger than your kind than usual, we do not know.  But know that this land is sacred to us, these trees more than any others.	Не знаем, что заставило вас забраться в эту глушь.  Наши друзья-звери и так крупнее вас, а здесь они ещё больше.  Но знайте, эта земля для нас священна. Здешние деревья мы чтим больше всех прочих.

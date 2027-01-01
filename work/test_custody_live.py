@@ -47,7 +47,8 @@ def controls(key):
         for line in source:
             raw=line.rsplit(b'\t',1)[-1]
             m=ENTRY.search(raw)
-            if not m:continue
+            if not m:
+                continue
             action=next(s.decode('ascii') for s in m.groups() if s)
             pg,pos=line.split(b'\t',2)[:2]
             wanted[pg.decode('ascii')][int(pos)]=(action,raw.decode('utf8').rstrip('\r\n'))
@@ -68,7 +69,8 @@ def structure_ids(folder):
     p=folder/'structureLinks.txt'
     if p.exists():
         for line in read(p).split('\n'):
-            if not line:continue
+            if not line:
+                continue
             page,slot,site,building=line.split('\t')
             assert result.setdefault((page,slot,site),building)==building
     return result
@@ -87,7 +89,8 @@ def survey(folder):
         elif fields[0]=='event':
             _,what,eid,data=fields
             e=dict(x.split('=',1) for x in data.split(';'))
-            if what=='HF_ACT_ON_ARTIFACT' and e['action']!='0':continue
+            if what=='HF_ACT_ON_ARTIFACT' and e['action']!='0':
+                continue
             obj=e.get('artifact',e.get('artifact_id','-1'))
             actor=e.get('histfig',e.get('creator_hfid','-1'))
             area=e.get('subregion_id',e.get('region','-1'))
@@ -140,7 +143,8 @@ def check(key,trial):
             refs=links(now)
             assert refs==links(old) and now.links==src.links,(pg,i,'links')
             for slot,k,site in refs:
-                if k=='7' and prior:assert structures[pg,slot,site]==prior[pg,slot,site],(pg,i,'building')
+                if k=='7' and prior:
+                    assert structures[pg,slot,site]==prior[pg,slot,site],(pg,i,'building')
             if i not in selected[pg]:
                 # A book or scroll without a title can use the same passive
                 # layout on site pages. Its link must still refer to the object.
@@ -167,16 +171,20 @@ def check(key,trial):
             date=options[0][1]
             text=now.text
             def want(ok,label):
-                if not ok:problems.append((pg,i,ids,label,old.text,text))
+                if not ok:
+                    problems.append((pg,i,ids,label,old.text,text))
             want(text.startswith(date+' ') and text.endswith('.'),'date')
             want(re.findall(r'\d+',text)==re.findall(r'\d+',src.text),'numbers')
             want(not re.search(r'[a-zA-Z]|\s{2}|\.\.|Создатель —|Находку делает|передаёт',text),'prose')
             want(not OBLIQUE.search(text),'caption')
             first=refs[0][1]=='2'
-            if action=='lost':want(' был утрачен ' in text,'lost')
+            if action=='lost':
+                want(' был утрачен ' in text,'lost')
             if action=='stored':
-                if first:want(' поступил на хранение ' in text,'storage')
-                else:want(' на хранение артефакт ' in text,'storage')
+                if first:
+                    want(' поступил на хранение ' in text,'storage')
+                else:
+                    want(' на хранение артефакт ' in text,'storage')
             if actor!='-1':
                 who=records['actor'][actor]
                 form='deposit' if first and action=='stored' else action
@@ -185,7 +193,8 @@ def check(key,trial):
                 if not re.search('[a-zA-Z]',who[5]):
                     expected=' '.join(s[:1].upper()+s[1:] for s in who[5].split())
                     want(bool(expected) and expected in text,'person')
-            else:want(action in ('stored','lost'),'actor')
+            else:
+                want(action in ('stored','lost'),'actor')
             if site!='-1':
                 place=records['site'][site]
                 if not re.search('[a-zA-Z]',place[3]):
@@ -196,17 +205,21 @@ def check(key,trial):
                 phrase=DESTINATIONS[kind] if first and action=='stored' else BUILDINGS[kind][action=='recovered']
                 want(' '+phrase+' «' in text,'building case')
                 stats['buildings']+=1
-                if kind=='MARKET':stats['market']+=1
-            if region!='-1':want('в краю «' in text,'region')
+                if kind=='MARKET':
+                    stats['market']+=1
+            if region!='-1':
+                want('в краю «' in text,'region')
             for j,(_,k,idx) in enumerate(refs):
                 label=now.full[2*j+1].removesuffix('.')
                 if k=='2':
                     want(idx==item and now.full[2*j].endswith('артефакт'),'object')
                     want(label.startswith('«') and label.endswith('»') and len(label)>2,'title')
                     names[idx].add(label)
-                if k=='7':want(label.startswith('«') and label.endswith('»'),'building name')
+                if k=='7':
+                    want(label.startswith('«') and label.endswith('»'),'building name')
             stats[action]+=1
-            if len(options)>1:stats['repeated']+=1
+            if len(options)>1:
+                stats['repeated']+=1
             rows.append((pg,i,ids,*event,text))
     verify(trial,plain,visit)
     assert seen==set(selected) and len(rows)==TOTALS[key][1],(key,len(rows))
@@ -227,4 +240,5 @@ def check(key,trial):
 
 if __name__=='__main__':
     assert len(sys.argv)>1
-    for arg in sys.argv[1:]:check(*arg.split(':'))
+    for arg in sys.argv[1:]:
+        check(*arg.split(':'))

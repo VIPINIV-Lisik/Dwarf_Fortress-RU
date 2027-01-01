@@ -1,4 +1,11 @@
-from test_needs import *
+import re
+import sys
+
+from common import dec
+from evidence import Evidence
+from test_needs import captured_needs, english, entries, offline, sentence
+from test_sheets import readpanels
+
 
 def check(trial,parts):
     t=Evidence(trial)
@@ -12,7 +19,8 @@ def check(trial,parts):
     things=set()
     ok('QA need focus restored' in t.raw('status'),'restore temporary focus')
     for name in meta:
-        if name.endswith('More'):continue
+        if name.endswith('More'):
+            continue
         first,other=name,name+'More'
         u,g,cur,offset,nbox,nneeds=meta[name]
         sexes.add(g)
@@ -30,14 +38,18 @@ def check(trial,parts):
             for s,col in rows:
                 ok(len(s)<=width and len(s)==len(col),'width',name,j,dec(s),len(s),width)
                 lines.append(dec(s))
-            if not en:continue
+            if not en:
+                continue
             ok(text and not re.search(r'[a-zA-Z{}|\[\]]',text),'Latin text',name,j,text[:120])
             total+=1
-            try:value,form,key=sentence(en,parts)
+            try:
+                value,form,key=sentence(en,parts)
             except (AssertionError,ValueError,KeyError):
-                ok(False,name,'unrecognised',en);continue
+                ok(False,name,'unrecognised',en)
+                continue
             ok(value==text,'meaning',name,en,text,value)
-            if form=='summary':summaries.add(key)
+            if form=='summary':
+                summaries.add(key)
             else:
                 level=english(en).split(' is ',1)[1].split(' after ',1)[0]
                 levels.add(level)

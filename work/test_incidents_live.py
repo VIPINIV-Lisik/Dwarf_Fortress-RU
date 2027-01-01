@@ -1,9 +1,15 @@
 """Check battle rosters, old and new link order and the incident records in each save."""
-from history_rows import open_rows, page_file
+
+import itertools
+import re
+import sys
 from collections import Counter, defaultdict
+
+from common import REP, W, dec, read, savejson, write
+from history_rows import open_rows, page_file
+from leg_corpus import Page
 from test_chronicle_live import dates
 from test_site_forms import FORMS, ORIGINS, title as site_kind
-from leg_corpus import *
 
 PRIOR={3:'tryWorldBook74',6:'tryWorldBook75',8:'tryWorldBook76',9:'tryBook68'}
 PROBE={3:84,6:85,8:86,9:87}
@@ -60,8 +66,10 @@ def part_name(name):
         foot={'левая кисть':'левой руке','правая кисть':'правой руке',
               'левая ступня':'левой ноге','правая ступня':'правой ноге'}
         return digit.removesuffix(' ноги')+' на '+foot[limb]
-    if name=='верх тела':return 'верхнюю часть тела'
-    if name=='низ тела':return 'нижнюю часть тела'
+    if name=='верх тела':
+        return 'верхнюю часть тела'
+    if name=='низ тела':
+        return 'нижнюю часть тела'
     words={'левая':'левую','правая':'правую','верхняя':'верхнюю','нижняя':'нижнюю',
            'губа':'губу','голова':'голову','лапа':'лапу','шея':'шею','щека':'щёку','ступня':'ступню'}
     return ' '.join(words.get(s,s) for s in name.split())
@@ -84,9 +92,11 @@ def location_names(n):
     source={3:'tryWorldBook3',6:'tryWorldBook4',8:'tryWorldBook1',9:'tryBook5'}[n]
     sites={}
     for row in records(W/'screens'/f'tryGenAccess{n}','properties'):
-        if row[:2]!=['ui','site']:continue
+        if row[:2]!=['ui','site']:
+            continue
         path=W/'screens'/source/f'lex2p{row[2]}.txt'
-        with page_file(path).open('rb') as f:name=dec(f.readline()).split(',')[0]
+        with page_file(path).open('rb') as f:
+            name=dec(f.readline()).split(',')[0]
         sites[row[3]]=name,site_kind(path)
     return sites
 
@@ -109,12 +119,14 @@ def check(n,trial,thefts_only=False):
     for r in survey:
         if r[0]=='fighter':
             _,eid,side,_,hf=r
-            if side not in ('attacker_hf','defender_hf'):continue
+            if side not in ('attacker_hf','defender_hf'):
+                continue
             b=battles[eid]
             loc=('1',b[4]) if b[4]!='-1' else ('4',b[5])
             stamp,date=dates(b[2],b[3])
             index['battle',stamp,hf,loc].append((eid,date,side))
-        if r[0]!='incident':continue
+        if r[0]!='incident':
+            continue
         _,kind,eid,fields=r
         e=dict(x.split('=',1) for x in fields.split(';'))
         stamp,date=dates(e['year'],e['seconds'])
@@ -125,7 +137,8 @@ def check(n,trial,thefts_only=False):
             k=('pet',stamp,owners[eid],loc,animals[eid])
         elif kind=='ITEM_STOLEN' and e['theft_method']=='0':
             k=('theft',stamp,e['histfig'],e['site'],e['stash_site'],e['item'],e['structure']!='-1')
-        else:continue
+        else:
+            continue
         events[k[0]].add(eid)
         index[k].append((eid,date,None))
     stats=Counter()
@@ -137,12 +150,18 @@ def check(n,trial,thefts_only=False):
     with open_rows(REP/PRIOR[n]) as f:
         for line in f:
             stem,pos,old,source,mask=line.rstrip('\n').split('\t')
-            if 'участвует в сражении' in old:kind='battle'
-            elif 'приручает местных животных' in old:kind='pet'
-            elif ' похищает ' in old and 'во время события' in old:kind='theft'
-            elif re.search('was (?:slashed|torn|stabbed|ripped|smashed)(?: out| off)? by ',mask):kind='wound'
-            else:continue
-            if thefts_only and kind!='theft':continue
+            if 'участвует в сражении' in old:
+                kind='battle'
+            elif 'приручает местных животных' in old:
+                kind='pet'
+            elif ' похищает ' in old and 'во время события' in old:
+                kind='theft'
+            elif re.search('was (?:slashed|torn|stabbed|ripped|smashed)(?: out| off)? by ',mask):
+                kind='wound'
+            else:
+                continue
+            if thefts_only and kind!='theft':
+                continue
             if page!=stem:
                 a,b=Page(prior/(stem+'.txt')),Page(dest/(stem+'.txt'))
                 page=stem
@@ -175,12 +194,14 @@ def check(n,trial,thefts_only=False):
             assert matching and len({r[1] for r in matching})==1,(n,stem,pos,key,old)
             observed[kind].update(row[0] for row in matching)
             def expect(value,test):
-                if not value:errors.append((stem,pos,test,old,now.text))
+                if not value:
+                    errors.append((stem,pos,test,old,now.text))
             expect(after[0]==matching[0][1],'date')
             expect(now.text.endswith('.'),'stop')
             if kind=='battle':
                 merc='по найму' in before[2]
-                if merc:stats['mercenary']+=1
+                if merc:
+                    stats['mercenary']+=1
                 title=re.search('«[^»]+»',before[2])[0]
                 verb=('', 'сражался','сражалась','сражалось')[g]+' по найму в битве' if merc else (
                     ('','участвовал','участвовала','участвовало')[g]+' в сражении')
@@ -188,7 +209,8 @@ def check(n,trial,thefts_only=False):
                 assert len(sides)==1,(n,stem,pos,sides)
                 if targets[1][0]=='1':
                     how=', защищая' if 'defender_hf' in sides else ', атакуя'
-                else:how=' в краю'
+                else:
+                    how=' в краю'
                 expect(after[2].startswith(verb+' '+title+how),'participation')
                 if len(targets)>2:
                     expect(after[4:]==before[4:],'company')
@@ -246,7 +268,8 @@ def check(n,trial,thefts_only=False):
                     expect('плиту «Погребённая судьба» на рынке «Серебряная Плитка»' in now.text,'slab')
                 expect(not re.search('поджелудочную железа|слоновая костян|рог (.+?) серьга|из хрустали',now.text),'item')
     for kind,all_ids in events.items():
-        if thefts_only and kind!='theft':continue
+        if thefts_only and kind!='theft':
+            continue
         assert observed[kind]==all_ids,(kind,all_ids-observed[kind])
         stats[kind+'_events']=len(all_ids)
     count=tuple(stats[k] for k in ('battle','mercenary','wound','pet','theft'))
@@ -260,13 +283,15 @@ def check(n,trial,thefts_only=False):
     write(REP/f'incidents-{trial}.tsv',''.join('\t'.join(row)+'\n' for row in errors))
     savejson(REP/f'incidents-{trial}.json',{'coverage':stats,'failures':len(errors)})
     print(trial,dict(stats),'failures',len(errors))
-    for report in errors[:2]:print(report)
+    for report in errors[:2]:
+        print(report)
     return not errors
 
 
 if __name__=='__main__':
     args=sys.argv[1:]
     thefts_only=args[:1]==['--thefts']
-    if thefts_only:args=args[1:]
+    if thefts_only:
+        args=args[1:]
     assert args
     assert all([check(int(n),tag,thefts_only) for n,tag in (s.split(':') for s in args)])

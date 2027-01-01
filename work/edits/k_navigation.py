@@ -1,4 +1,7 @@
-from common import *
+import collections
+import re
+
+
 def apply(t):
     # All fifteen possible junctions use the same compass alphabet.
     cardinal=str.maketrans('NSEW','СЮВЗ')
@@ -9,7 +12,8 @@ def apply(t):
     all_keys=set(t.data['dictionary'])|set(t.data['exe_dict'])
     for k in sorted(all_keys):
         m=re.fullmatch(r'(.+) \(([NSEW]{1,4})\)',k)
-        if not m or m[1] not in tracks:continue
+        if not m or m[1] not in tracks:
+            continue
         covered[m[1]]+=1
         t.term(k,tracks[m[1]]+' ('+m[2].translate(cardinal)+')','existing')
     assert all(covered[x]==15 for x in tracks)
@@ -19,13 +23,10 @@ def apply(t):
         if m:
             a,b,z,how=m.groups()
             step=axes[a]+('-'+axes[b] if b else '')
-            if z:step='на уровень '+('выше' if a=='up' else 'ниже')
+            if z:
+                step='на уровень '+('выше' if a=='up' else 'ниже')
             t.term(k,'Клавиатурный курсор '+step+{'fast':', быстро','aux':', доп.',None:''}[how],'existing')
     changes={
-        'Seek Patient for Suturing':'Искать пациента для наложения швов',
-        'Seek Patient for Carry':'Искать пациента для переноски',
-        'Seek Patient for Crutch':'Найти пациента, чтобы дать ему костыль',
-        'Seek Patient for Immobilize Break':'Искать пациента для фиксации перелома',
         'Page secondary selector up':'Второй курсор на страницу вверх',
         'Page secondary selector down':'Второй курсор на страницу вниз',
         'the career change from ':'смена профессии с ',

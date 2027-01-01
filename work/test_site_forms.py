@@ -1,6 +1,11 @@
 """Check site names against the actual Legends heading, independent of site flags."""
+
+import collections
+import json
+import sys
+
+from common import W, dec, read
 from history_rows import glob_pages, page_file
-from common import *
 from test_grammar import lua_init
 
 # Source titles in plain mode precede the Russian adjective agreement pass.
@@ -37,7 +42,8 @@ ORIGINS={
 
 
 def title(path):
-    with page_file(path).open('rb') as f:header=dec(f.readline().strip())
+    with page_file(path).open('rb') as f:
+        header=dec(f.readline().strip())
     kind=header.split(', ')[-1]
     return FIX.get(kind,kind)
 
@@ -51,15 +57,15 @@ def survey(n):
     assert read(directory/'status.txt').strip().endswith('test finished')
     assert json.loads((directory/'audit.json').read_text('utf8'))['unchanged_test_save_files']>0
     source,old=CASES[n]
-    data=[l.split('\t') for l in read(directory/'siteinfo.txt').split('\n') if l]
-    idx={l[1]:l[2] for l in data if l[0]=='ui'}
+    data=[line.split('\t') for line in read(directory/'siteinfo.txt').split('\n') if line]
+    idx={line[1]:line[2] for line in data if line[0]=='ui'}
     if old:
         original={a[2]:a[3] for a in (s.split('\t') for s in read(
             W/'screens'/f'tryGenAccess{old}/properties.txt').split('\n')) if a[:2]==['ui','site']}
         assert not idx or idx==original
         idx=original
     assert idx and len(idx)==len(list(glob_pages(W/'screens'/source, 'lex2p*.txt')))
-    kinds={l[1]:l[2] for l in data if l[0]=='entry'}
+    kinds={line[1]:line[2] for line in data if line[0]=='entry'}
     rows=collections.defaultdict(dict)
     for row in data:
         if row[0].startswith(('flags.','detail.')):
@@ -91,11 +97,14 @@ def check(cases):
     for extra in ({b'type':0},{b'type':-1},{b'type':8},{b'type':10,b'subtype_info':{b'monument_type':-1}},
                   {b'type':1},{b'type':3},{b'type':5},{b'type':17}):
         site=L.table_from(extra,recursive=True)
-        for move in (True,False):assert not loc(site,move)
+        for move in (True,False):
+            assert not loc(site,move)
         assert not G[b'origin'](site)
     print('Locations:',sum(counts.values()),'types:',len(counts),'errors:',len(failed))
     assert not failed,failed[:6]
-    if set(cases)==set(CASES):assert set(counts)==set(FORMS)
+    if set(cases)==set(CASES):
+        assert set(counts)==set(FORMS)
 
 
-if __name__=='__main__':check(list(map(int,sys.argv[1:])) or list(CASES))
+if __name__=='__main__':
+    check(list(map(int,sys.argv[1:])) or list(CASES))

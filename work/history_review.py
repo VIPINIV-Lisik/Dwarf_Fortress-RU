@@ -1,24 +1,25 @@
 """Collect and replay visible English fragments from complete pages in a paired local QA run."""
-from leg_corpus import Page
-from common import *
+
 import argparse
+import collections
+import itertools
+import json
+import re
+
+from common import REP, W, dec, enc, read, to_tsv, write
+from leg_corpus import Page
 
 PAIRS = {
     'menuSmall2':('gameWorld50C','menuSmall1'),
     'menuSmall5':('gameWorld50C','menuSmall1'),
-    'menuBig3':('gameWorld250A','menuBig2'),
-    'menuBig4':('gameWorld250A','menuBig2'),
     'menuBig5':('gameWorld250A','menuBig2'),
     'menuSmall6':('gameWorld50C','menuSmall1'),
-    'menuGold2':('gameWorld250B','menuGold1'),
-    'menuGold3':('gameWorld250B','menuGold1'),
     'menuGoldDetail1':('gameWorld250B','menuGoldDetail0'),
     'classicBooks2':('classicAenglish','classicBooks1'),
     'classicBooks3':('classicAenglish','classicBooks1'),
     'classicLex3':('classicAdfhack','classicRef2'),
     'classicTown2':('classicAenglish','classicTown1'),
     'classicTown3':('classicAenglish','classicTown1'),
-    'classicPeople2':('classicAenglish','classicPeople1'),
     'classicPeople3':('classicAenglish','classicPeople1'),
     'classicPeople4':('classicAenglish','classicPeople1'),
     'classicPeopleDetail1':('classicAenglish','classicPeople1'),
@@ -26,11 +27,8 @@ PAIRS = {
     'classicPeopleDetail3':('classicAenglish','classicPeople1'),
     'classicPeopleDetail4':('classicAenglish','classicPeople1'),
     'classicPeopleDetail5':('classicAenglish','classicPeople1'),
-    'classicTown4':('classicAenglish','classicTown1'),
     'classicTown5':('classicAenglish','classicTown1'),
     'menuBig6':('gameWorld250A','menuBig2'),
-    'classicPeople107':('classicAenglish','classicPeople1'),
-    'menuGold107':('gameWorld250B','menuGold1'),
     'menuGold4':('gameWorld250B','menuGold1'),
 }
 
@@ -42,13 +40,15 @@ def roots(trial):
     runs=[W/f'leanqa_menu_{world}_ru/qa',W/f'leanqa_menu_{world}/qa']
     if world.startswith('classic'):
         runs=[W/f'leanqa_world_{world}_ru/qa',W/f'leanqa_world_{world}/qa']
-        if 'Detail' in trial:runs[0]=runs[0].parent.with_name(runs[0].parent.name+'_inspect')/'qa'
+        if 'Detail' in trial:
+            runs[0]=runs[0].parent.with_name(runs[0].parent.name+'_inspect')/'qa'
     elif 'Detail' in trial:
         runs=[path.parent.with_name(path.parent.name+'_inspect')/'qa' for path in runs]
     labels=[trial,control]
     for i,name in enumerate(labels):
         path=W/'screens'/name
-        if (path/'summary.json').is_file():runs[i]=path
+        if (path/'summary.json').is_file():
+            runs[i]=path
     return runs
 
 
@@ -68,13 +68,16 @@ def collect(trial):
         for name in new:
             file=name+'.txt'
             dest=Page(local/file)
-            if dest.slots!=after[name]:continue
+            if dest.slots!=after[name]:
+                continue
             entries=[]
             for j,text in [(-1,dest.title),*((i,p.text) for i,p in enumerate(dest.paras))]:
-                if re.search('[a-zA-Z]',text):entries.append((j,text))
+                if re.search('[a-zA-Z]',text):
+                    entries.append((j,text))
             if entries:
                 src=Page(base/file)
-                if src.slots!=before[name]:continue
+                if src.slots!=before[name]:
+                    continue
                 for j,t in entries:
                     if j==-1:
                         obj=(name,j,t,src.title,[])
@@ -128,7 +131,8 @@ def replay(trial):
     with (folder/'after.tsv').open('w',encoding='utf8',newline='') as log, (folder/'left.tsv').open('w',encoding='utf8',newline='') as remaining:
         for line in (folder/'samples.jsonl').read_text('utf8').splitlines():
             name,j,t,orig,parts=json.loads(line)
-            if (name,j) in seen:continue
+            if (name,j) in seen:
+                continue
             seen.add((name,j))
             result=t if j<0 else render(parts)
             wrong=' '.join(re.findall('[A-Za-z]+',result))
@@ -139,9 +143,12 @@ def replay(trial):
                 samples[wrong]=(name,j,result)
                 remaining.write(row)
                 counts['left']+=1
-            if re.findall(r'\d+',result)!=re.findall(r'\d+',t):counts['check digits']+=1
-            if result.count('«')!=result.count('»'):counts['check quotes']+=1
-            if re.findall('[♂♀]',result)!=re.findall('[♂♀]',t):counts['check sex']+=1
+            if re.findall(r'\d+',result)!=re.findall(r'\d+',t):
+                counts['check digits']+=1
+            if result.count('«')!=result.count('»'):
+                counts['check quotes']+=1
+            if re.findall('[♂♀]',result)!=re.findall('[♂♀]',t):
+                counts['check sex']+=1
             log.write(row)
     print(trial,'old snapshot replay',dict(counts),'patterns',len(patterns))
     write(folder/'patterns.tsv',to_tsv((count,key,*samples[key]) for key,count in patterns.most_common()))
@@ -154,5 +161,7 @@ if __name__=='__main__':
     args.add_argument('--collect',action='store_true')
     args.add_argument('--replay',action='store_true')
     a=args.parse_args()
-    if a.collect:collect(a.trial)
-    if a.replay:replay(a.trial)
+    if a.collect:
+        collect(a.trial)
+    if a.replay:
+        replay(a.trial)

@@ -1,6 +1,13 @@
+import collections
+import itertools
+import json
+import re
+import sys
+
+from common import REP
 from evidence import Evidence
+from leg_corpus import files, verify
 from test_legends import CASES
-from leg_corpus import *
 
 names={'One':'1','Two':'2','Three':'3','Four':'4','Five':'5'}
 plural_heads=set('Залы Башни Гильдии Плавники Комнаты Склепы Советы Мухи Проклятия Яды Орлы Жемчужины Музыки Ключи Ужасы Лохмотья Кактусы Чернила Клещи Природы Мучения Укрепление-Кошмары'.split())
@@ -36,9 +43,11 @@ features={
  'the sacrifice of предметs':'жертвенное подношение',
 }
 def feature(x):
-    if x in features:return features[x]
+    if x in features:
+        return features[x]
     for raw,ru in [('a performance of ','исполнение'),('a recital of ','декламация')]:
-        if x.startswith(raw):return ru+' «'+x[len(raw):]+'»'
+        if x.startswith(raw):
+            return ru+' «'+x[len(raw):]+'»'
     match=re.fullmatch(r'a telling of the story of the ascension of the (.+?) to the position of (.+?) of (.+?) in (\d+)',x)
     assert match,x
     _,rank,group,year=match.groups()
@@ -53,7 +62,8 @@ def check_program(t,stamp,en,ru):
     t.stats['programs']+=1
     t.stats['features']+=len(items)
     for x in items:
-        if 'предметs' in x:t.stats['offerings']+=1
+        if 'предметs' in x:
+            t.stats['offerings']+=1
 
 def segments(p):
     for (ref,typ,lid),group in itertools.groupby(p.bag,lambda p:p[5:8]):
@@ -68,14 +78,17 @@ corrected_names={
 }
 def group(t,stamp,then,now):
     before=list(segments(then))
-    if len(before)<3 or before[1][0]!=6 or before[2][0]!=-1:return
-    if not re.fullmatch(r'В \d+ году|В незапамятные времена|[А-Яа-яЁё ]+ \d+ года',before[0][-1]):return
+    if len(before)<3 or before[1][0]!=6 or before[2][0]!=-1:
+        return
+    if not re.fullmatch(r'В \d+ году|В незапамятные времена|[А-Яа-яЁё ]+ \d+ года',before[0][-1]):
+        return
     s=corrected_names.get(before[1][-1],before[1][-1])
     head=s.split()[0]
     plural=head in plural_heads or (head not in singular_heads and head.endswith(('ые','ие')))
     n=4 if len(before)>4 and before[2][2]=='из' and before[3][0]==6 else 2
     action=before[n][2].split()
-    if action[0]=='и':return
+    if action[0]=='и':
+        return
     first=1 if action[0]=='зверски' else 0
     v=action[first]
     if v not in verb:
@@ -123,7 +136,8 @@ def live(q,n):
                 count,kind,sex,where=m.groups()
                 t.expect(ru==f'{kind} ({sex}): {names[count]} — {where}','count',stamp,en,ru)
                 t.stats['counts']+=1
-            if 'The event featured ' in en:check_program(t,stamp,en,ru)
+            if 'The event featured ' in en:
+                check_program(t,stamp,en,ru)
             if ' associated with ' in en:
                 suffix=en.split(' associated with ')[-1].rstrip('.')
                 word='связывали' if ' was associated with ' in en else 'связывают'
@@ -133,7 +147,8 @@ def live(q,n):
                 t.expect('Другого такого существа не было.' in ru,'reference',stamp,ru)
                 t.stats['unique creatures']+=1
             group(t,stamp,then,now)
-            if then.text!=ru:t.stats['changed']+=1
+            if then.text!=ru:
+                t.stats['changed']+=1
     success=t.result('chronicle')
     return success,t.stats
 if __name__=='__main__':
@@ -149,4 +164,5 @@ if __name__=='__main__':
         assert total['associations']==23 and total['programs']==495 and total['features']==2361 and total['offerings']==3
         assert total['sex symbols']==175 and total['counts']==164
         assert total['plural subjects']>=560 and total['singular subjects']>1500 and total['compound']>30
-    if not all(results):sys.exit(1)
+    if not all(results):
+        sys.exit(1)

@@ -1,38 +1,56 @@
-from common import *
-from beast_forms import morph,cases
+import collections
+import re
 from functools import lru_cache
+
+from beast_forms import cases, morph
+from common import BUILD, REP, read, rows, to_tsv, write
+
 parse=lru_cache(None)(morph.parse)
 known_fixed={'авокадо','бутелуа','гинкго','кешью','киноа','манго','сагуаро','сорго','таро','какао','какаду','мулине','виски','мясо барбекю'}
 gender={'m':'masc','f':'femn','n':'neut','p':None,'':'','t':None}
 def plain(s):
     return s.strip().lower().replace('ё','е')
 def forms(w,cat,num=None,g=None,gen=None,animacy=None,found=False,normal=None):
-    if w in special and cat=='n':return special[w]
+    if w in special and cat=='n':
+        return special[w]
     choices=[]
     for p in parse(w):
-        if p.tag.case!='nomn':continue
-        if cat=='a' and p.tag.POS not in ('ADJF','PRTF','NPRO'):continue
-        if cat=='n' and p.tag.POS not in ('NOUN','ADJF','PRTF'):continue
-        if p.tag.POS=='NPRO':continue
-        if num and p.tag.number!=num:continue
+        if p.tag.case!='nomn':
+            continue
+        if cat=='a' and p.tag.POS not in ('ADJF','PRTF','NPRO'):
+            continue
+        if cat=='n' and p.tag.POS not in ('NOUN','ADJF','PRTF'):
+            continue
+        if p.tag.POS=='NPRO':
+            continue
+        if num and p.tag.number!=num:
+            continue
         score=(p.is_known)*40+p.score+10*(cat=='n' and p.tag.POS=='NOUN')
-        if found and not p.is_known:continue
-        if g and num!='plur':score+=12*(p.tag.gender==g)
-        if p.tag.animacy and animacy:score+=12*(p.tag.animacy==animacy)
+        if found and not p.is_known:
+            continue
+        if g and num!='plur':
+            score+=12*(p.tag.gender==g)
+        if p.tag.animacy and animacy:
+            score+=12*(p.tag.animacy==animacy)
         if normal:
             score+=30*(plain(p.normal_form)==plain(normal))
-        if p.word==w:score+=2
+        if p.word==w:
+            score+=2
         allforms=[w]
         for c in cases[1:]:
             tags={c,p.tag.number}
-            if p.tag.gender and p.tag.number=='sing':tags.add(p.tag.gender)
+            if p.tag.gender and p.tag.number=='sing':
+                tags.add(p.tag.gender)
             if c=='accs' and p.tag.POS in ('ADJF','PRTF') and (p.tag.number=='plur' or p.tag.gender=='masc'):
                 tags.add(animacy or 'inan')
             x=p.inflect(tags)
-            if not x:break
+            if not x:
+                break
             allforms.append(x.word)
-        if len(allforms)!=6:continue
-        if gen:score+=28*(plain(allforms[1])==plain(gen))
+        if len(allforms)!=6:
+            continue
+        if gen:
+            score+=28*(plain(allforms[1])==plain(gen))
         if animacy and (p.tag.number=='plur' or p.tag.gender=='masc' and not w.endswith(('я','а'))):
             allforms[3]=allforms[1] if animacy=='anim' else allforms[0]
         if w!=p.word and plain(w)==plain(p.word) and 'ё' not in w and w.endswith('е'):
@@ -114,15 +132,19 @@ def tables():
 люди людей людям людей людьми людях
 трюки трюков трюкам трюки трюками трюках
 """.strip().splitlines():
-        ar=line.split();assert len(ar)==6,line
+        ar=line.split()
+        assert len(ar)==6,line
         special[ar[0]]=ar
-    for w in known_fixed:special[w]=[w]*6
+    for w in known_fixed:
+        special[w]=[w]*6
     special['святая святых']=['святая святых','святой святых','святой святых','святую святых','святой святых','святой святых']
     return special
 tables()
 def phrase(s,cat='n',num=None,g=None,gen=None,anim=None,normal=None,strict=False):
-    if s in special:return special[s]
-    if ' ' not in s:return forms(s,cat,num,g,gen,anim,strict,normal)
+    if s in special:
+        return special[s]
+    if ' ' not in s:
+        return forms(s,cat,num,g,gen,anim,strict,normal)
     words=s.split()
     genwords=gen.split() if gen and len(gen.split())==len(words) else [None]*len(words)
     normwords=normal.split() if normal and len(normal.split())==len(words) else [None]*len(words)
@@ -134,28 +156,37 @@ def phrase(s,cat='n',num=None,g=None,gen=None,anim=None,normal=None,strict=False
         onlynoun=i==len(words)-1 or words[i+1] in ('по','для','из','на','и','в','с','вместо','под','о','при','над','со','у')
         a=None if onlynoun else forms(w,'a',num,g,genwords[i],anim,not w.endswith(('ая','ое','яя','ые','ие','ый','ий','ой')))
         if a and (not genwords[i] or plain(genwords[i])==plain(a[1])):
-            items.append(a); continue
+            items.append(a)
+            continue
         n=forms(w,'n',num,g,genwords[i],anim,strict,normwords[i])
-        if n is None:return
+        if n is None:
+            return
         items.append(n)
-        if i+1<len(words):items.append([' '.join(words[i+1:])]*6)
+        if i+1<len(words):
+            items.append([' '.join(words[i+1:])]*6)
         break
     return [' '.join(x) for x in zip(*items)]
 def sources():
     ph=rows('phrases',BUILD)
     for r in rows('words',BUILD):
         w,g,v,h,k=r[:5]
-        if w:yield 'word',w,'plur' if k=='p' else 'sing',gender.get(k),g,None,w
-        if v and v!=w:yield 'word',v,'plur',None,h,None,w
+        if w:
+            yield 'word',w,'plur' if k=='p' else 'sing',gender.get(k),g,None,w
+        if v and v!=w:
+            yield 'word',v,'plur',None,h,None,w
     for r in ph:
-        if r[:2]==['D','office']:yield 'office',r[-1],'sing',None,None,'anim',None
-        if r[:2]==['D','bp']:yield 'body',r[-1],None,None,None,'inan',None
+        if r[:2]==['D','office']:
+            yield 'office',r[-1],'sing',None,None,'anim',None
+        if r[:2]==['D','bp']:
+            yield 'body',r[-1],None,None,None,'inan',None
     for r in rows('agree',BUILD):
         if r[0]=='N':
             word=(r[3] if len(r)>3 and r[3] else r[1])
-            if not re.fullmatch('[а-яё -]+',word):continue
+            if not re.fullmatch('[а-яё -]+',word):
+                continue
             yield 'item',word,'plur' if r[2]=='p' else 'sing',gender.get(r[2]),None,'inan',None
-        if r[0]=='M' and r[2]:yield 'mat',r[2],'plur' if r[4]=='p' else 'sing',gender.get(r[4]),r[3],'inan',None
+        if r[0]=='M' and r[2]:
+            yield 'mat',r[2],'plur' if r[4]=='p' else 'sing',gender.get(r[4]),r[3],'inan',None
         if r[0]=='S':
             yield 'item',r[1],'sing',None,None,'inan',None
             yield 'item',r[2],'plur',None,None,'inan',r[1]
@@ -187,18 +218,25 @@ def build():
     unresolved={}
     diff=[]
     for kind,w,n,g,gen,anim,normal in sources():
-        if not w or w in out or w in prev:continue
-        if w in ('виски','скот','рабы') and w in wforms:continue
+        if not w or w in out or w in prev:
+            continue
+        if w in ('виски','скот','рабы') and w in wforms:
+            continue
         result=phrase(w,'n',n,g,gen,anim,normal)
         if not result and kind=='word' and n=='plur' and gen and ' ' not in w:
-            if w.endswith('ия'):base=w[:-2]+'и'
-            else:base=w[:-1]
+            if w.endswith('ия'):
+                base=w[:-2]+'и'
+            else:
+                base=w[:-1]
             alt='я' if w.endswith(('ия','ля','ья','ря','жи')) or w=='пыли' else 'а'
-            if w.endswith(('га','ги','ки','хи','чи','ши','жи')):alt='а'
-            if w in ('чести','пыли'):alt='я'
+            if w.endswith(('га','ги','ки','хи','чи','ши','жи')):
+                alt='а'
+            if w in ('чести','пыли'):
+                alt='я'
             result=[w,gen,base+alt+'м',w,base+alt+'ми',base+alt+'х']
         if not result or len(result)!=6:
-            unresolved.setdefault(w,[kind,w,gen or '',n or '',normal or '']); continue
+            unresolved.setdefault(w,[kind,w,gen or '',n or '',normal or ''])
+            continue
         if w in wforms and result!=wforms[w]:
             diff.append([w,gen,' '.join(wforms[w]),' '.join(result)])
         out[w]=[kind,*result]
@@ -210,20 +248,30 @@ def build():
     adjectives={}
     unparsed=set()
     def adjective_row(s,k,prev=None):
-        if not s or s in adjectives or not re.fullmatch('[а-яё-]+',s):return
+        if not s or s in adjectives or not re.fullmatch('[а-яё-]+',s):
+            return
         x=forms(s,'a','plur' if k=='p' else 'sing',gender[k],None,'inan')
-        if s=='большая':x=['большая','большой','большой','большую','большой','большой']
-        if not x and prev and prev[0]==s:x=prev
-        if not x:unparsed.add(s)
-        else:adjectives[s]=[k,*x]
+        if s=='большая':
+            x=['большая','большой','большой','большую','большой','большой']
+        if not x and prev and prev[0]==s:
+            x=prev
+        if not x:
+            unparsed.add(s)
+        else:
+            adjectives[s]=[k,*x]
     for r in rows('agree',BUILD)+rows('jobitems',BUILD):
-        if r[0]=='A':lst=r[2:6]
-        elif r[0]=='M':lst=r[5:9]
-        else:continue
-        for w,k in zip(lst,'mfnp'):adjective_row(w,k)
+        if r[0]=='A':
+            lst=r[2:6]
+        elif r[0]=='M':
+            lst=r[5:9]
+        else:
+            continue
+        for w,k in zip(lst,'mfnp'):
+            adjective_row(w,k)
     for r in ph:
         if r[0]=='A':
-            for w,k in zip(r[1:],'mfnp'):adjective_row(w,k)
+            for w,k in zip(r[1:],'mfnp'):
+                adjective_row(w,k)
         if r[:2]==['W','a']:
             w=r[2]
             k='f' if w.endswith(('ая','яя','ья')) else 'p' if w.endswith(('ие','ые','ьи')) else 'n' if w.endswith(('ое','ее','ье')) else 'm'
@@ -239,9 +287,11 @@ def build():
         p=next(x for x in parse(w) if x.tag.POS in ('ADJF','PRTF') and x.tag.case=='nomn')
         for k in 'mfnp':
             x=p.inflect({'nomn','plur'} if k=='p' else {'nomn','sing',gender[k]})
-            if x:adjective_row(x.word,k)
+            if x:
+                adjective_row(x.word,k)
     write(REP/'case-adjectives.tsv',to_tsv(adjectives.values()))
     write(REP/'case-adjectives-missing.txt','\n'.join(sorted(unparsed-set(adjectives))))
     print('adjectives',len(adjectives),'missing',len(unparsed-set(adjectives)))
-if __name__=='__main__':build()
+if __name__=='__main__':
+    build()
 

@@ -166,12 +166,6 @@ local function episode(fact,q,site,actor,place,w,find,who)
     end
     return match,attack,summary
 end
--- DF lists inscribed slabs alongside books. Only use the item's real
--- type and generated name, never the tab or a guess from its title.
-local function slab(w,id,find)
-    if not w.artifacts or not w.artifacts.all then return end
-    return G.manuscripts.slab(find(w.artifacts.all,id))
-end
 local function source(p,first,passive)
     local i=first
     if p[i] and p[i].kind==7 then
@@ -195,7 +189,7 @@ local function active(p)
     local i=source(p,first,false)
     if not i then return end
     local title,rest
-    if #p==i and p[4].kind==2 and p[i].new:find('%.$') then
+    if #p==i and artifact>=0 and p[i].new:find('%.$') then
         title,rest='','.'
     elseif (#p==i+1 or #p==i+2) and p[i+1].link<0 then
         title,rest=p[i+1].new:match('^(во время события «.+»)(.*)$')
@@ -213,7 +207,7 @@ end
 local function passive(p)
     local row=p[1].stolen
     local first,item,artifact,stash=2,nil,-1,-1
-    if p[2].kind==2 and p[2].id>=0 and p[3].raw=='was stolen from' then
+    if (p[2].kind==2 or p[2].kind==3) and p[2].id>=0 and p[3].raw=='was stolen from' then
         first,artifact=4,p[2].id
     elseif row and row.item then
         item=loot(G.inflect(row.item,4))
@@ -232,21 +226,24 @@ end
 function I.theft(p,page,w,find,proper,figure,report)
     if #p<5 or p[1].link>=0 or p[3].link>=0 or not p[2].id then return end
     local q
-    if p[2].kind==0 then q=active(p) elseif page.site then q=passive(p) end
+    if p[2].kind==0 then q=active(p) else q=passive(p) end
     if not q then return end
     local first,i,j=q.first,q.site,q.actor
     local b=first==i and -1 or p[first].structure
     local actor,site,artifact,stash=p[j].id,p[i].id,q.artifact,q.stash
-    if not actor or actor<0 or (j~=2 and page.site~=site) then return end
+    if not actor or actor<0 or (j~=2 and artifact<0 and page.site~=site) then return end
     local fact=thefts[theft_key(actor,q.stamp,site,b,stash,artifact)]
     if not fact then return end
-    if page.id~=actor and page.site~=site and page.site~=stash and page.artifact~=artifact
-       and (page.building_site~=site or page.structure~=b) then return end
-    local item,title,artifact_name=q.item,q.title
-    if artifact>=0 and p[first-2].kind==2 then
-        local rec=w.artifacts and w.artifacts.all and find(w.artifacts.all,artifact)
-        artifact_name=rec and G.generated_name(rec.name,true)
-        if not artifact_name or artifact_name:find('[a-zA-Z«»]') then return end
+    if page.id~=actor and page.site~=site and (stash<0 or page.site~=stash)
+       and (artifact<0 or page.artifact~=artifact)
+       and (b<0 or page.building_site~=site or page.structure~=b) then return end
+    local item,title,label,noun=q.item,q.title
+    -- Inscribed slabs, books and scrolls share a link type. The object
+    -- record supplies both the title and the accusative noun in either order.
+    if artifact>=0 then
+        local name,_,acc=G.manuscripts.title(w,p[first-2],find)
+        if not name then return end
+        label,noun=name,acc
     end
     local shown=j==2 and p[j].new or p[j].raw:gsub('^the ','')
     local who,gender=figure(w.history.figures,actor,1,shown)
@@ -262,9 +259,8 @@ function I.theft(p,page,w,find,proper,figure,report)
         where=(form[1]=='рынок' and 'на ' or 'в ')..form[3]
         building,town='«'..label..'»',origin:gsub('^[^ ]+ ','')
     end
-    local slab_title=j==2 and p[4].kind==3 and slab(w,artifact,find)
     local repeated=title:match('^во время события «Кража предмета "([^"]+)" в поселении "[^"]+"»$')
-    q.slab=repeated and slab_title and G.lower('«'..repeated..'»')==G.lower(slab_title)
+    q.slab=repeated and noun=='плиту' and G.lower('«'..repeated..'»')==G.lower(label)
     local participant,attack,summary=episode(fact,q,site,actor,place,w,find,who)
     if (q.attack or q.theft) and not participant then return end
     if participant then who,title=participant,'' end
@@ -293,17 +289,13 @@ function I.theft(p,page,w,find,proper,figure,report)
         if item then
             p[1].new,p[i+1].new=fact.date..' '..where,item..' '..verb
         else
-            p[1].new,p[2].new,p[3].new=fact.date..' артефакт','«'..artifact_name..'»',where
+            p[1].new,p[2].new,p[3].new=fact.date..' '..noun,label,where
             p[i+1].new=verb
         end
     elseif item then
         p[3].new=verb..' '..item..' '..where
-    elseif artifact_name then
-        p[3].new,p[4].new,p[5].new=verb..' артефакт','«'..artifact_name..'»',where
     else
-        p[3].new=verb
-        if slab_title then p[3].new,p[4].new=verb..' плиту',slab_title end
-        p[5].new=where
+        p[3].new,p[4].new,p[5].new=verb..' '..noun,label,where
     end
     if building then p[first].new,p[first+1].new=building,town end
     return true
@@ -388,6 +380,9 @@ local function victory(p,page,w,find,proper,figure)
     end
     return true
 end
+local function memorial(s)
+    return s=='in order to sanctify' or s=='чтобы освещать' or s=='чтобы почтить память'
+end
 local function naming(p,page,w,find,proper,figure)
     local n=#p
     if n~=6 and n~=8 and n~=9 or p[2].kind~=2 then return end
@@ -395,9 +390,20 @@ local function naming(p,page,w,find,proper,figure)
     local actor,source,site,why
     if n>=8 and p[3].raw=='received its name in' and p[4].kind==1 and p[5].raw=='from' then
         if n==8 and p[7].raw=='after defeating' then why=229
-        elseif n==9 and p[7].raw=='in order to sanctify' then
-            if p[9].raw=='as the item was a favorite possession.' then why=230
-            elseif p[9].raw=='by preserving a part of the body.' then why=231 end
+        elseif n==9 and memorial(p[7].raw) then
+            if p[9].raw=='as the item was a favorite possession.' or p[9].raw=='поскольку это была любимая вещь.' then why=230
+            elseif p[9].raw=='by preserving a part of the body.' or p[9].raw=='благодаря сохранению части тела.' then why=231 end
+        end
+        if not why then return end
+        actor,source,site=6,8,4
+    elseif n==6 and p[3].raw=='received its name from' and p[5].raw=='after defeating' then
+        actor,source,why=4,6,229
+    elseif n>=8 and p[3].new:find('^получает своё имя в ') and p[4].kind==1 and p[5].new=='Имя даёт' then
+        if n==8 and (p[7].new=='после победы над' or p[7].new=='Этому предшествует победа в бою. Поверженный противник —') then
+            why=229
+        elseif n==9 and p[7].new=='Так чтят память о персонаже' then
+            if p[9].new=='Это любимая вещь того, в чью честь назван предмет.' then why=230
+            elseif p[9].new=='Для этого сохраняют часть останков.' then why=231 end
         end
         if not why then return end
         actor,source,site=6,8,4
@@ -406,22 +412,27 @@ local function naming(p,page,w,find,proper,figure)
         actor,source,site,why=6,8,4,229
     elseif p[3].new=='получает имя от' and n==6 and p[5].new=='после победы над' then
         actor,source,why=4,6,229
-    elseif p[3].new=='получает имя от' and n==8 and p[5].raw=='in order to sanctify' and p[8].kind==1 then
-        if p[7].raw=='as the item was a favorite possession в' then why=230
-        elseif p[7].raw=='by preserving a part of the body в' then why=231
-        else return end
+    elseif p[3].new=='получает имя от' and n==8 and p[8].kind==1 then
+        if p[5].new=='Так чтят память о персонаже' then
+            if p[7].new=='Это любимая вещь того, в чью честь назван предмет. Это происходит в' then why=230
+            elseif p[7].new=='Для этого сохраняют часть останков. Это происходит в' then why=231 end
+        elseif memorial(p[5].raw) then
+            if p[7].raw=='as the item was a favorite possession в' or p[7].raw=='поскольку это была любимая вещь в' then why=230
+            elseif p[7].raw=='by preserving a part of the body в' or p[7].raw=='благодаря сохранению части тела в' then why=231 end
+        end
+        if not why then return end
         actor,source,site=4,6,8
     end
     if not actor or p[actor].kind~=0 or p[source].kind~=0 then return end
     local id,u,v,s=p[2].id,p[actor].id,p[source].id,site and p[site].id or -1
     if not id or not u or not v or site and s<0 then return end
     if page.artifact~=id and page.id~=u and page.id~=v and (not site or page.site~=s) and page.mode~=9 then return end
-    local stamp=p[1].new:gsub(' артефакт$','')
+    local stamp=p[1].new:gsub(' артефакт получает имя$',''):gsub(' артефакт$','')
     local fact=prizes[prize_key(stamp,'name',id,u,s,-1,why,v)]
     if not fact then return end
     local label=G.manuscripts.title(w,p[2],find)
     local name,gender=G.participant_name(w,find,figure,p[actor],1)
-    local other,sex=G.participant_name(w,find,figure,p[source],why==229 and 4 or 2)
+    local other,sex=G.manuscripts.participant(w,find,figure,p[source],why==229 and 4 or 2)
     if not name or not label or not other then return end
     local at,town
     if site then
@@ -454,8 +465,8 @@ local function naming(p,page,w,find,proper,figure)
 end
 -- A site's main event can be a sack, a conquest or a destruction. Keep
 -- its own ordinal and check that this item was actually listed in the episode.
-local episodes={[1]={'разрушение','разрушении'},[47]={'разгром','разгроме'},
-                [48]={'завоевание','завоевании'},[50]={'завоевание','завоевании'}}
+local episodes={[1]={'разрушение','разрушении','разрушения'},[47]={'разгром','разгроме','разграбления'},
+                [48]={'завоевание','завоевании','завоевания'},[50]={'завоевание','завоевании','завоевания'}}
 local function conquest(fact,place,tail,seized,w,find)
     local list=w.history.event_collections
     local c=list and list.all and find(list.all,fact.campaign)
@@ -467,15 +478,19 @@ local function conquest(fact,place,tail,seized,w,find)
     for i=0,#c.events-1 do if c.events[i]==fact.id then found=true break end end
     if not found then return end
     local word=orders[number]
-    if seized or tail.raw:find('^during The ') then
+    if not word then return end
+    if seized and tail.raw:find('^Это происходит во время ') then
+        local order=number==1 and '' or number==3 and 'третьего ' or word:sub(1,-3)..'ого '
+        if tail.raw~='Это происходит во время '..order..act[3]..' поселения.' then return end
+    elseif seized or tail.raw:find('^during The ') then
         local title=tail.raw:match('^during The (.-) of .+%.$')
         local noun=c.main_event_type==47 and 'Мародёрство' or G.cap(act[1])
-        if not title or not word or title~=(number==1 and '' or G.cap(word)..' ')..noun then return end
+        if not title or title~=(number==1 and '' or G.cap(word)..' ')..noun then return end
     else
         local text=tail.new:match('^как добычу%. Событие носит имя «([^«»]+)»%.$')
-        local expected=number==1 and act[1] or word and
+        local expected=number==1 and act[1] or
             (c.main_event_type==47 and word or G.agree(word,3))..' '..act[1]
-        if not text or not expected or G.uncap(text):find(expected..' ',1,true)~=1 then return end
+        if not text or G.uncap(text):find(expected..' ',1,true)~=1 then return end
     end
     local count=number==1 and '' or number==3 and 'третьем ' or word:sub(1,-3)..'ом '
     local origin=G.origin(place)
@@ -519,19 +534,26 @@ local function seizure(p,page,w,find,proper,figure,method)
     if n~=7 and n~=9 and (n~=6 or method~=1) then return end
     for i=1,n,2 do if p[i].link>=0 then return end end
     local a=n==9 and 8 or 6
-    if p[a-1].raw~='by' or p[a-2].kind~=1 or p[a].kind~=0 then return end
+    if p[a-2].kind~=1 or p[a].kind~=0 then return end
+    local previous=p[a-1].raw~='by'
+    if previous then
+        local role=method==1 and 'Конфискацию проводит' or 'Добычу забирает'
+        if p[a-1].raw~=role then return end
+    end
     local id,u,s,b=p[2].id,p[a].id,p[a-2].id,-1
-    if not id or not u or not s or page.artifact~=id and page.id~=u and page.site~=s then return end
+    if not id or not u or not s then return end
     if n==9 then
-        if p[4].kind~=7 or p[4].id~=s or p[5].raw~='in' then return end
+        if p[4].kind~=7 or p[4].id~=s or not (previous and p[5].raw:find('^в ') or p[5].raw=='in') then return end
         b=p[4].structure
         if not b or b<0 then return end
     end
+    if page.artifact~=id and page.id~=u and page.site~=s
+        and (b<0 or page.building_site~=s or page.structure~=b) then return end
     local stamp=p[1].new:gsub(' артефакт$','')
     local fact=prizes[prize_key(stamp,method,id,u,s,b,n>a and 233 or -1,-1)]
     if not fact then return end
     local label,_,noun=G.manuscripts.title(w,p[2],find)
-    local actor,gender=G.participant_name(w,find,figure,p[a],1)
+    local actor,gender=G.manuscripts.participant(w,find,figure,p[a],1)
     local place=find(w.world_data.sites,s)
     local at,town=G.location(place,false),proper(place)
     if n>a and place then at=conquest(fact,place,p[n],true,w,find) end
@@ -550,39 +572,55 @@ local function seizure(p,page,w,find,proper,figure,method)
     return true
 end
 function I.trophy(p,page,w,find,proper,figure)
-    if p[3].raw=='was confiscated from' then return seizure(p,page,w,find,proper,figure,1) end
-    if p[3].raw=='was looted from' and p[#p].raw:find('^during The ') then
-        return seizure(p,page,w,find,proper,figure,2)
+    if p[2].kind==2 or p[2].kind==3 then
+        local verb,tail=p[3].raw,p[#p].raw
+        if verb=='was confiscated from' or verb:find('^конфискуют в ') or verb=='конфискуют из здания' then
+            return seizure(p,page,w,find,proper,figure,1)
+        end
+        if verb=='was looted from' and tail:find('^during The ') or
+            (verb:find('^уносят в ') or verb=='уносят из здания') and tail:find('^Это происходит во время ') then
+            return seizure(p,page,w,find,proper,figure,2)
+        end
     end
-    if p[3].raw=='received its name in' or p[3].new=='получает имя в' or p[3].new=='получает имя от' then
+    if p[3].raw=='received its name in' or p[3].raw=='received its name from' or p[3].new=='получает имя в'
+        or p[3].new=='получает имя от' or p[3].new:find('^получает своё имя в ') then
         return naming(p,page,w,find,proper,figure)
     end
     if p[2].kind==0 and p[3].new=='вывозит' then return plunder(p,page,w,find,proper,figure) end
     if p[2].kind==0 then return victory(p,page,w,find,proper,figure) end
-    if #p~=8 or p[5].raw~='by' then return end
-    local method=p[3].raw=='was recovered from' and 3 or p[3].raw=='was looted from' and 2
-    local reason=p[7].raw=='after murdering' and 232 or p[7].raw=='after defeating' and 229
+    -- In the unreordered duel the item comes first. There is no place
+    -- link, so its record must explicitly have no site or building.
+    local duel=#p==6 and p[3].raw=='was looted by' and p[5].raw=='after defeating'
+    if not duel and (#p~=8 or p[5].raw~='by' and not p[3].loot) then return end
+    local a=duel and 4 or 6
+    local action=p[3].loot or p[3].raw
+    local outcome=p[a+1].loot or p[a+1].raw
+    local method=duel and 2 or action=='was recovered from' and 3 or action=='was looted from' and 2
+    local reason=outcome=='after murdering' and 232 or outcome=='after defeating' and 229
     if not method or not reason then return end
-    for i=1,7,2 do if p[i].link>=0 then return end end
-    if p[2].kind~=2 or p[4].kind~=1 or p[6].kind~=0 or p[8].kind~=0 then return end
-    local item,site,who,other=p[2].id,p[4].id,p[6].id,p[8].id
-    if not item or not site or not who or not other then return end
-    if page.artifact~=item and page.id~=who and page.id~=other and page.site~=site then return end
+    for i=1,a+1,2 do if p[i].link>=0 then return end end
+    if (p[2].kind~=2 and p[2].kind~=3) or not duel and p[4].kind~=1 or p[a].kind~=0 or p[a+2].kind~=0 then return end
+    local item,site,who,other=p[2].id,duel and -1 or p[4].id,p[a].id,p[a+2].id
+    if not item or not site or not duel and site<0 or not who or not other then return end
+    if page.artifact~=item and page.id~=who and page.id~=other and (duel or page.site~=site) then return end
     local stamp=p[1].new:gsub(' артефакт$','')
     local fact=prizes[prize_key(stamp,method,item,who,site,-1,reason,other)]
     if not fact then return end
     local label,_,noun=G.manuscripts.title(w,p[2],find)
-    local place=find(w.world_data.sites,site)
-    local from,town=G.origin(place),proper(place)
-    local actor,gender=G.participant_name(w,find,figure,p[6],1)
-    local victim=G.participant_name(w,find,figure,p[8],4)
-    if not label or not from or not town or not actor or not victim then return end
+    local actor,gender=G.manuscripts.participant(w,find,figure,p[a],1)
+    local victim=G.manuscripts.participant(w,find,figure,p[a+2],4)
+    if not label or not actor or not victim then return end
+    if not duel then
+        local place=find(w.world_data.sites,site)
+        local from,town=G.origin(place),proper(place)
+        if not from or not town then return end
+        p[3].new,p[4].new=from,town
+    end
     p[1].new,p[2].new=fact.date..' '..noun,label
-    p[3].new,p[4].new=from,town
-    p[5].new=method==3 and past('вернул',gender) or past('забрал',gender)..
+    p[a-1].new=method==3 and past('вернул',gender) or past('забрал',gender)..
         (reason==229 and ' как трофей' or ' как добычу')
-    p[6].new=actor..','
-    p[7].new,p[8].new=reason==232 and 'убив' or 'победив',victim..'.'
+    p[a].new=actor..','
+    p[a+1].new,p[a+2].new=reason==232 and 'убив' or 'победив',victim..'.'
     return true
 end
 function I.record(e,kind,dates)

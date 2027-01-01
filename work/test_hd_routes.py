@@ -1,8 +1,10 @@
 """Verify the three visible stop rules against the game state and the native sprites."""
-from test_hd_labels import PROFILES, read_frame
-from test_hauling import expected
-from common import W, read, sys
 
+import sys
+
+from common import W, read
+from test_hauling import expected
+from test_hd_labels import PROFILES, read_frame
 
 FOCUS = 'dwarfmode/Hauling|dwarfmode/HaulingStopConditions'
 

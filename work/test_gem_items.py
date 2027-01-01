@@ -1,5 +1,10 @@
 """Gem names, cut styles, workshop notices and native Stocks / Item sheets."""
-from common import W, BUILD, re, sys, read, enc, dec, rows, collections
+
+import collections
+import re
+import sys
+
+from common import BUILD, W, dec, enc, read, rows
 from test_grammar import lua_init
 
 
@@ -122,7 +127,8 @@ def check(trials):
     gems={}
     for part in stones.split('[INORGANIC:')[1:]:
         pair=re.search(r'\[IS_GEM:([^:\]]+):([^:\]]+)',part)
-        if pair:gems['INORGANIC:'+part.split(']')[0]]=pair.groups()
+        if pair:
+            gems['INORGANIC:'+part.split(']')[0]]=pair.groups()
     assert len(gems)==127
     glass={'GLASS_GREEN':('зелёное стекло','зелёного стекла'),
            'GLASS_CLEAR':('прозрачное стекло','прозрачного стекла'),
@@ -135,14 +141,17 @@ def check(trials):
     table={r[1]:r[1:] for r in phrases if r[0]=='C'}
     for s in read(BUILD/'df-ru/adaptation/nouns.tsv').splitlines():
         forms=s.split('\t')
-        if len(forms)==6:table.setdefault(forms[0],forms)
+        if len(forms)==6:
+            table.setdefault(forms[0],forms)
     assert {tuple(r[2:]) for r in phrases if r[:2]==['D','gem_pair']}==set(gems.values())
     words=read(BUILD/'df-ru/adaptation/names-en.tsv')
     names={b:a for a,b in (r.split('\t') for r in words.splitlines())}
 
     def sex(one):
-        if one.endswith(('а','я','шпинель')):return 2
-        if one.endswith('о'):return 3
+        if one.endswith(('а','я','шпинель')):
+            return 2
+        if one.endswith('о'):
+            return 3
         return 1
     def agree(adj,g):
         return adj[:-2]+['ый','ая','ое','ые','ых'][g-1]
@@ -194,11 +203,13 @@ def check(trials):
     def header(token,kind):
         if token in glass:
             one,gen=glass[token]
-            if kind=='GEM':return 'крупный самоцвет из '+gen
+            if kind=='GEM':
+                return 'крупный самоцвет из '+gen
             adj='необработанный' if kind=='ROUGH' else 'огранённый'
             return agree(adj,1 if token=='GLASS_CRYSTAL' else 3)+' '+one
         one,many=gems[token]
-        if kind=='GEM':return agree('крупный',sex(one))+' '+one
+        if kind=='GEM':
+            return agree('крупный',sex(one))+' '+one
         return ('неогранённые ' if kind=='ROUGH' else 'огранённые ')+many
 
     from screens import verify_finished, verify_overlay
@@ -343,4 +354,5 @@ def check(trials):
             assert seen==found.keys() and len(seen)==(18 if piles else 27) and qualities==set(range(6))
             print(trial,'stock and item sheet IDs, titles and body text',len(seen),'grades',len(qualities))
 
-if __name__=='__main__':check(sys.argv[1:])
+if __name__=='__main__':
+    check(sys.argv[1:])

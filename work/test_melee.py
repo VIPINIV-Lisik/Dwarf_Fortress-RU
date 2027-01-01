@@ -1,8 +1,11 @@
 """Adventure combat menus on the previous release and live test grids."""
-from test_adventure_text import initial
+
+import re
+import sys
+
+from common import dec, enc
 from evidence import Evidence
-from common import enc,dec
-import re,sys
+from test_adventure_text import initial
 
 
 def labels(f):
@@ -129,7 +132,8 @@ def replay(lua,h,f,tag):
         x=w//2-49
         for src,dst in zip(rows,out):
             assert src[:x-1]==dst[:x-1] and src[x+97:]==dst[x+97:],(key,src,dst)
-            if 'Готово' in src:assert src.index('Готово')==dst.index('Готово'),key
+            if 'Готово' in src:
+                assert src.index('Готово')==dst.index('Готово'),key
         return out
 
     for key,mode,holds,n,patterns in [
@@ -145,7 +149,8 @@ def replay(lua,h,f,tag):
                              'c Бросить, удерживая за правую кисть','d Отпустить правую кисть')),
     ]:
         screen='\n'.join(frame(key,mode,holds,n))
-        for text in patterns:assert text in screen,(key,text)
+        for text in patterns:
+            assert text in screen,(key,text)
     for group in 'CE':
         seen=set()
         for suffix in ['']+list('123456'):
@@ -224,5 +229,7 @@ if __name__=='__main__':
     reports(f)
     print('Adventure combat labels:',count)
     for tag in sys.argv[1:]:
-        if tag.startswith('before='):replay(lua,commands,f,tag.split('=',1)[1])
-        else:live(tag)
+        if tag.startswith('before='):
+            replay(lua,commands,f,tag.split('=',1)[1])
+        else:
+            live(tag)

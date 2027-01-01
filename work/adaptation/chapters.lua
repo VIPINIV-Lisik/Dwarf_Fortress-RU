@@ -5,6 +5,54 @@ local function quoted(p)
     local n,tail=p.new:match('^(.-)([%.%,%!%?]*)$')
     if n:sub(1,1)~='«' then p.new='«'..n..'»'..tail end
 end
+-- DF can print the author's native surname in the byline and a translated
+-- surname for the same link in the account. Only reconcile plain names in
+-- the nominative. Preserve the role, aliases and any additional epithets.
+local function writer(a,p)
+    if not p.id or p.id<0 or p.kind~=0 or a[2].kind~=0 or a[2].id~=p.id or not a[1].new:find('Автор —$') then return end
+    local name=a[2].new:match('^([А-ЯЁ][а-нр-яёоп%-]+ [А-ЯЁ][а-нр-яёоп%-]+)%.?$')
+    local role,first,tail=p.new:match('^([а-нр-яёоп %-]*)([А-ЯЁ][а-нр-яёоп%-]+) [А-ЯЁ][а-нр-яёоп%-]+([.,]?)$')
+    if name and first==name:match('^([^ ]+) ') then p.new=role..name..tail end
+end
+-- Moving the date to the beginning leaves its full stop in the last
+-- text slot. Put it right after the linked name, before the next sentence.
+local function close_account(a,p,tail)
+    writer(a,p)
+    if not tail or tail.link>=0 then return end
+    local rest=tail.new:match('^%. *(.*)$')
+    if rest then
+        p.new=p.new:gsub('%.$','')..'.'
+        tail.new=rest
+    end
+end
+local function cited(p)
+    local ref=p.cited
+    if not ref then quoted(p) return 'артефакт' end
+    p.new=ref.name..(p.new:match('[.,]$') or '')
+    return ref.acc
+end
+local function learning(a,who,verb,item)
+    writer(a,who)
+    cited(item)
+    verb.new='узнаёт тайны жизни и смерти '..(item.cited and item.cited.source or 'из текста на артефакте')
+end
+local function offering(a,verb,donor,to,recipient)
+    writer(a,donor)
+    writer(a,recipient)
+    donor.new=donor.new:gsub('%.$','')
+    local name=recipient.dative or G.displayed_person(recipient.new,3)
+    if name then
+        verb.new,to.new,recipient.new='предлагает','в дар',name
+    else
+        verb.new,to.new='предлагает в дар','Адресат —'
+        donor.new=donor.new..'.'
+    end
+end
+local handling={['creation of']='создаёт',['storing of']='оставляет на хранение',['acquisition of']='получает'}
+local earlier={
+    ['В произведении описывается создание произведения']={'creation of','Автор —'},
+    ['В произведении описывается хранение сочинения']={'storing of','На хранение передаёт'},
+}
 local function date(s)
     s=s:gsub('in (the [a-z ]-) of (%d+)%.',function(k,y)
         if G.d.whenl[k] then return G.d.whenl[k]..' '..y..' года.' end
@@ -18,6 +66,26 @@ local function at(p)
     p.new=rest
     return stamp..' '
 end
+-- Earlier editions left the date after the maker or depositor and a
+-- full stop on the site link. A second "Автор" referred to the maker.
+local function former_account(a,i,old)
+    local item,place,site=table.unpack(a,i+1,i+3)
+    if not site or (item.kind~=2 and item.kind~=3) or place.link>=0 then return end
+    local pos=i+3
+    if site.kind==7 and place.new=='в здании' then
+        pos=pos+2
+        place,site=a[pos-1],a[pos]
+    end
+    local verb,actor,tail=a[pos+1],a[pos+2],a[pos+3]
+    if not tail or place.link>=0 or place.new~='в поселении' or site.kind~=1
+        or verb.link>=0 or verb.new~=old[2] or actor.kind~=0 then return end
+    local stamp=at(tail)
+    if stamp=='' then return end
+    a[i].new='В произведении рассказано, как '..stamp..cited(item)
+    site.new=site.new:gsub('%.$','')
+    verb.new=handling[old[1]]
+    close_account(a,actor,tail)
+end
 local function term(s)
     local n=s:gsub('^the ','')
     if n=='Основы. Persecution' then return 'Основы гонений' end
@@ -26,6 +94,15 @@ end
 local offices={['ascension of']='получает должность',['election of']='по итогам выборов получает должность',
                ['selection of']='получает должность',
                ['appointment of']='по назначению получает должность'}
+local motives={
+    ['being too vain to give in to death']='из тщеславия',
+    ['being too proud to give in to death']='из гордости',
+    ['due to fear of death']='из страха перед смертью',
+    ['unable to face any possible judgment and the afterlife']='из страха перед загробной жизнью и возможным посмертным судом',
+    ['due to envy of those that live on']='из зависти к тем, кто останется в живых,',
+    ['due to panic about what happens after death']='из панического страха перед тем, что ждёт после смерти,',
+    ['having ambitions for which death was only a small obstacle']='ради воплощения своих честолюбивых замыслов',
+}
 -- An essay and a chapter can use the same event as their subject. They may
 -- carry the date in the segment introducing the next chapter.
 local function account(a,i,name,prefix)
@@ -103,14 +180,32 @@ local function account(a,i,name,prefix)
         h.new=prefix and prefix..'Деятельность сообщества' or 'Тема произведения — деятельность сообщества'
         quoted(u)
         b.new=date(b.new)
-    elseif name=='claiming of' and b.new=='by' and w and v.kind==0 and c.kind==0 and c.id==v.id and w.new:find('^from afar in ') then
-        w.new=w.new:gsub('^from afar ','')
-        h.new='Тема произведения — притязания на артефакт'
-        quoted(u)
-        b.new='. Своё право на него заявляет'
-        v.new=v.new..'.'
-        c.new='Претендент'
-        w.new='делает это издалека '..date(w.new)
+    elseif name=='claiming of' and u.kind==2 and b.link<0 and w and w.link<0 and v.kind==0 and c.kind==0
+        and v.id and v.id>=0 and c.id==v.id then
+        if b.new=='by' and w.new:find('^from afar in ') then
+            w.new=w.new:gsub('^from afar ','')
+        elseif b.new=='Своё право на него заявляет' and c.new=='Претендент' and w.new:find('^делает это издалека ') then
+            w.new=w.new:gsub('^делает это издалека ','')
+            u.new=u.new:gsub('%.$','')
+            v.new=v.new:gsub('%.$','')
+        else return end
+        writer(a,v)
+        local role,who=v.new:match('^([а-нр-яёоп %-]+) ([А-ЯЁ].+)$')
+        if role then
+            -- The game repeats the same person in adjacent link slots.
+            -- Keep both clickable and show the name only once.
+            dated(w,'на '..cited(u))
+            b.new='издалека заявляет права'
+            v.new,c.new=role,who
+            close_account(a,c,w)
+        else
+            h.new='Тема произведения — притязания на артефакт'
+            quoted(u)
+            b.new='. Права на него заявляет'
+            v.new=v.new..'.'
+            c.new='Претендент'
+            w.new='делает это издалека '..date(w.new)
+        end
     elseif name:find('^impersonation of .+ by$') then
         local who=name:match('^impersonation of (.+) by$'):gsub('^the ','')
         if b.new=='before' and v and v.kind==6 then
@@ -237,17 +332,15 @@ local function account(a,i,name,prefix)
     elseif name=='belief of' and v and b.new=='in' and v.kind==0 then
         lead(c)
         b.new='почитает божество по имени'
-    elseif name=='new obsession of' and b.new:find('^with extending ') then
+    elseif name=='new obsession of' and u.kind==0 and b.new:find('^with extending ') then
         local why,when=b.new:match('^with extending [a-z]+ own life (.+) (in the [a-z ]+ of %d+%..*)$')
-        local impulse=({['being too vain to give in to death']='из тщеславия не желает мириться со смертью',
-            ['being too proud to give in to death']=G.terms.clause[why],
-            ['due to fear of death']='боится смерти',
-            ['unable to face any possible judgment and the afterlife']='страшится посмертного суда и загробной жизни',
-            ['due to envy of those that live on']='завидует тем, кто будет жить дальше'})[why]
+        if not why then why,when=b.new:match('^with extending [a-z]+ own life (.+) (in %d+%..*)$') end
+        local impulse=motives[why]
         if not impulse then return end
+        writer(a,u)
         b.new=when
         lead(b)
-        b.new=impulse..' и ищет способ продлить свою жизнь'..b.new
+        b.new=impulse..' начинает одержимо искать способ продлить себе жизнь'..b.new
     elseif name=='removal of' and v and b.new:find('^from the position of .+ of$') then
         lead(c)
         b.new='лишается должности «'..G.legend_office(b.new:match('^from the position of (.+) of$'))..'» в сообществе'
@@ -256,6 +349,9 @@ local function account(a,i,name,prefix)
         lead(c)
         b.new=offices[name]..' «'..G.legend_office(b.new:match('^to the position of (.+) of$'))..'» в сообществе'
         quoted(v)
+    elseif name=='learning of тайны жизни и смерти by' and u.kind==0 and v and v.kind==3 and b.new=='from' then
+        learning(a,u,b,v)
+        lead(c)
     elseif name=='learning of тайны жизни и смерти by' and b.new=='from the teaching of' and v then
         lead(c)
         b.new='постигает тайны жизни и смерти. Наставник —'
@@ -266,7 +362,17 @@ local function account(a,i,name,prefix)
         lead(c)
         local title=b.new:match('^from the dead as an? (.+) in$')
         local role=G.terms.role[title]
-        b.new='восстаёт из мёртвых в облике '..(role and role[2] or '«'..title..'»')..
+        local form=role and role[1] or title
+        -- A linked figure may already carry the exact title introduced by
+        -- this event. Keep the species and personal name on that link.
+        local race,rest=u.new:match('^([^ ]+) (.+)$')
+        if u.kind==0 and G.cases[race] and rest:sub(1,#form+1)==form..' '
+            and rest:sub(#form+2):find('^[А-ЯЁ]') then
+            u.new=race..' '..rest:sub(#form+2)
+        end
+        writer(a,u)
+        local guise=role and role[2] or (title:find('^[а-нр-яёоп]+ зомби$') and G.gen(title))
+        b.new='восстаёт из мёртвых в облике '..(guise or '«'..title..'»')..
             (v.kind==4 and ' в краю' or ' в поселении')
         quoted(v)
     elseif name=='false friendship of' and w and b.new=='и' and c.new=='in' then
@@ -290,6 +396,8 @@ local function account(a,i,name,prefix)
         else lead(d) end
         b.new=name=='animation of the body of' and 'возвращается к жизни. Тело оживляет' or
               name=='murder of' and 'становится жертвой убийства. Убийца —' or 'погибает. Убийца —'
+        writer(a,u)
+        writer(a,v)
         v.new=v.new..'.'
         c.new='Это происходит в поселении'
         quoted(w)
@@ -306,18 +414,33 @@ local function account(a,i,name,prefix)
         if d then d.new=date(d.new) end
     elseif name=='viewing of' and x and (u.kind==2 or u.kind==3) and v.kind==7 and w.kind==1 and x.kind==0
          and b.new=='in' and c.new=='in' and d.new=='by' then
-        dated(e,'артефакт')
-        quoted(u)
+        dated(e,cited(u))
+        close_account(a,x,e)
         b.new='в здании'
         quoted(v)
         place(c,w)
         d.new='осматривает'
-    elseif (name=='creation of' or name=='storing of' or name=='prayer inside of') and w and b.new=='in' then
+    elseif handling[name] and w and (u.kind==2 or u.kind==3) and b.new=='in' then
+        -- The maker, recipient or depositor is linked last, after the
+        -- physical item and its location. Authorship is a separate event.
+        local nested=v.kind==7 and c.new=='in' and w.kind==1 and x and x.kind==0 and d.new=='by'
+        if not nested and not (v.kind==1 and c.new=='by' and w.kind==0) then return end
+        local tail=nested and e or d
+        dated(tail,cited(u))
+        close_account(a,nested and x or w,tail)
+        if nested then
+            b.new='в здании'
+            quoted(v)
+            place(c,w)
+            d.new=handling[name]
+        else
+            place(b,v)
+            c.new=handling[name]
+        end
+    elseif name=='prayer inside of' and w and b.new=='in' then
         local nested=c.new=='in' and x and d.new=='by'
         if c.new~='by' and not nested then return end
-        if name=='creation of' then topic('создание произведения')
-        elseif name=='prayer inside of' then topic('молитва в здании')
-        else topic('хранение сочинения') end
+        topic('молитва в здании')
         quoted(u)
         if nested then
             b.new='в здании'
@@ -325,7 +448,7 @@ local function account(a,i,name,prefix)
             place(c,w)
             c,w,d=d,x,e
         else place(b,v) end
-        c.new=name=='creation of' and '. Автор —' or name=='prayer inside of' and '. Молится' or '. На хранение передаёт'
+        c.new='. Молится'
         if d then d.new=date(d.new) end
     elseif name=='persecution of' and x and b.new=='by' and c.new=='of' and d.new=='in' then
         topic('преследование общины')
@@ -354,6 +477,8 @@ local function account(a,i,name,prefix)
         b.new='получает травму. '..action..G.inflect(body,4)
     elseif name=='apprenticeship of' and u.kind==0 and v and v.kind==0 and b.new=='under' then
         lead(c)
+        writer(a,u)
+        writer(a,v)
         b.new='начинает учиться. Наставник —'
     elseif name=='acceptance of' and u.kind==0 and v and v.kind==6 and b.new=='as a member of' then
         lead(c)
@@ -361,14 +486,13 @@ local function account(a,i,name,prefix)
         quoted(v)
     elseif name=='end of the membership of' and u.kind==0 and v and v.kind==6 and b.new=='in' then
         lead(c)
+        writer(a,u)
         b.new='перестаёт состоять в сообществе'
         quoted(v)
     elseif name=='offering of' and x and (u.kind==2 or u.kind==3) and v.kind==0 and w.kind==0
            and x.kind==6 and b.new=='by' and c.new=='to' and d.new=='of' then
-        dated(e,'в дар преподносят артефакт')
-        quoted(u)
-        b.new='. Даритель —'
-        c.new='. Получатель —'
+        dated(e,cited(u))
+        offering(a,b,v,c,w)
         d.new='из сообщества'
         quoted(x)
     elseif name=='acceptance of an offer of peace from' and u.kind==6 and v and v.kind==6 and b.new=='by' then
@@ -615,7 +739,7 @@ local function ideas(s)
         if concept~='значение' and concept~='бесполезность' and concept~='нюансы' then return end
         if virtue=='law' then virtue='право' end
         if virtue:find('[a-zA-Z]') then return end
-        local label=concept..' '..G.gen(virtue)
+        local label=concept..' '..(virtue=='приличия' and 'приличий' or G.gen(virtue))
         return label..'.'
     end):gsub('^Произведение связано с (значение )','Тема произведения — %1')
         :gsub('^Произведение связано с (бесполезность )','Тема произведения — %1')
@@ -628,15 +752,47 @@ end
 local function subject(a,i)
     local here=a[i]
     local s=here.new
+    if earlier[s] then return former_account(a,i,earlier[s]) end
+    if s=='Тема произведения — притязания на артефакт' then return account(a,i,'claiming of') end
     local lang,tail=s:match('^Произведение связано с the ([^ ]+) язык(%..*)$')
     if languages[lang] then
         here.new='Тема произведения — '..languages[lang]..' язык'..tail
         return
     end
     local name=s:match('^Тема произведения — (.+)$')
-    local one,two,three,four,five,six=a[i+1],a[i+2],a[i+3],a[i+4],a[i+5],a[i+6]
+    local one,two,three,four,five,six,seven=table.unpack(a,i+1,i+7)
     if not one then return end
     local start='В произведении рассказано, как '
+    local offer=s:match('^(В произведении рассказано, как .+) в дар преподносят артефакт$')
+    if offer and seven and (one.kind==2 or one.kind==3) and two.link<0 and two.new=='Даритель —'
+        and three.kind==0 and four.link<0 and four.new=='Получатель —' and five.kind==0
+        and six.link<0 and six.new=='из сообщества' and seven.kind==6 then
+        one.new=one.new:gsub('%.$','')
+        here.new=offer..' '..cited(one)
+        offering(a,two,three,four,five)
+        return
+    end
+    if s:find('^В произведении рассказано, как .+ артефакт$') and seven and seven.kind==0 and one.kind==2
+        and two.link<0 and two.new=='в здании' and three.kind==7 and four.link<0 and four.new=='в поселении'
+        and five.kind==1 and six.link<0 and six.new=='осматривает' then
+        writer(a,seven)
+        return
+    end
+    -- Older pages identified every object in the written works list as
+    -- a book, even when the linked record was a stone slab or a scroll.
+    if s:find('^В произведении рассказано, как ') and three and one.kind==0 and two.link<0 and three.kind==3
+        and two.new=='узнаёт тайны жизни и смерти из книги' then
+        learning(a,one,two,three)
+        return
+    end
+    local stamp=s:match('^В произведении описано, как (.-)у книги$')
+    if stamp and five and one.kind==3 and two.link<0 and two.new=='в поселении' and three.kind==1
+        and four.link<0 and four.new=='появляется новый владелец —' and five.kind==0 then
+        here.new=start..stamp..cited(one)
+        four.new='получает'
+        writer(a,five)
+        return
+    end
     if s=='Произведение связано с дача' and six and one.kind==0 and three.kind==6 and five.kind==0
         and one.new:find('^взяткиthe ') and four.new=='под влиянием' then
         local post=two.new:match('^as the (.+) of$')
@@ -707,16 +863,6 @@ local function subject(a,i)
     elseif name=='marriage of' and four and two.new=='и' then
         here.new=start..at(four)
         four.new='вступают в брак'..four.new
-    elseif name=='learning of тайны жизни и смерти by' and three and two.new=='from' then
-        here.new=start..at(four)
-        two.new='узнаёт тайны жизни и смерти из книги'
-        quoted(three)
-    elseif name=='acquisition of' and five and two.new=='in' and four.new=='by' then
-        here.new='В произведении описано, как '..at(six)..'у книги'
-        quoted(one)
-        two.new='в поселении'
-        quoted(three)
-        four.new='появляется новый владелец —'
     elseif name=='denial of apprenticeship of' and five and two.new=='under' and four.new=='in' then
         here.new=start..at(six)
         two.new='просит взять себя в ученики.'
@@ -749,6 +895,68 @@ local function subject(a,i)
         end
     end
 end
+-- Cards and Legends share these sentences, even when the item and author
+-- occupy different links. Only consume a whole sentence within one run.
+local topics=G.labels('It concerns ',{'Произведение связано с ','Тема произведения — '})
+local forms={
+    {'musical_forms',G.labels(' as a musical form',{' как музыкальный жанр'})},
+    {'poetic_forms',G.labels(' as a poetic form',{' как поэтический жанр'})},
+    {'dance_forms',G.labels(' as a dance form',{' как танцевальный жанр'})},
+}
+local credits={
+    {G.labels('For lyrics, the composer has selected ',{'В качестве текста автор выбрал ',
+        'В качестве текста автор выбирает ','Композитор выбрал текст '}),'Композитор выбрал текст '},
+    {G.labels('For musical accompaniment, the choreographer has selected ',
+        {'В качестве музыкального аккомпанемента хореограф выбрал ','Для сопровождения танца хореограф выбрал музыку '}),
+        'Для сопровождения танца хореограф выбрал музыку '},
+}
+local function artwork(s)
+    -- Older worlds use the specific genre «поэма» for any poem.
+    if s=='Жанр — поэма' then return 'Жанр — стихотворение' end
+    if s:find('^Это поэма «') then return (s:gsub('^Это поэма «','Это стихотворение «')) end
+    if s:find('^Поэма «') then return (s:gsub('^Поэма «','Стихотворение «')) end
+    if s:find('^На свитке — поэма «') then return (s:gsub('^На свитке — поэма «','На свитке — стихотворение «')) end
+    if s=='Произведение не имеет конкретной темы' or s=='The work has no particular subject' then
+        return 'У произведения нет определённой темы'
+    end
+    if s=='Работа состоит из одной главы' or s=='The work has a single chapter' then
+        return 'В произведении одна глава'
+    end
+    local topic=G.after_label(s,topics)
+    if topic then
+        for _,form in ipairs(forms) do
+            for _,ending in ipairs(form[2]) do
+                if #topic>#ending and topic:sub(-#ending)==ending then
+                    local label=G.form_topic(form[1],topic:sub(1,-#ending-1))
+                    if label then return 'Тема произведения — '..label end
+                end
+            end
+        end
+    end
+    for _,credit in ipairs(credits) do
+        local name=G.after_label(s,credit[1])
+        if name then
+            if name:match('^«[^«»]+»$') then return credit[2]..name end
+            if name:find('[«»"]') then return end
+            local label=G.booktitle(name)
+            if label and label~='' then return credit[2]..'«'..label:gsub('«(.-)»','"%1"')..'»' end
+        end
+    end
+end
+function G.work_details(s,other)
+    local first,keep,out=1,1,{}
+    for stop,last in G.boundaries(s,'%. *') do
+        local sentence=s:sub(first,stop-1)
+        local result=artwork(sentence) or other and other(sentence)
+        if result then
+            out[#out+1]=s:sub(keep,first-1)..result
+            keep=stop
+        end
+        first=last+1
+    end
+    if keep==1 then return s end
+    return table.concat(out)..s:sub(keep)
+end
 function G.legend_chapters(a)
     for i,p in ipairs(a) do
         if p.link<0 then
@@ -774,15 +982,12 @@ function G.legend_chapters(a)
             end
             local s=p.new
             if s:find('глава охватывает',1,true) or s:find('It охватывает',1,true) then chapter(a,i)
-            elseif s:find('^Тема произведения') or s:find('^Произведение связано с') then subject(a,i) end
+            elseif s:find('^Тема произведения') or s:find('^Произведение связано с') or s:find('^В произведении ') then subject(a,i) end
             p.new=p.new:gsub('как в ([a-z ]+) of (%d+) году',function(season,year)
                 local name=G.d.whenl['the '..season]
                 if name then return 'как '..name..' '..year..' года' end
             end)
-            p.new=p.new:gsub('В качестве текста автор выбрал (.-)%. Музыка',function(title)
-                return 'В качестве текста автор выбирает «'..G.booktitle(title)..'». Музыка'
-            end)
-            p.new=G.trim(p.new)
+            p.new=G.work_details(G.trim(p.new))
         end
     end
 end

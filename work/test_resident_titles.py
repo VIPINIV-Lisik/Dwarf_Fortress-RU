@@ -1,5 +1,9 @@
 """Exercise complete and mixed-language role labels printed on a character sheet."""
-from common import BUILD, dec, enc, re, rows, sys
+
+import re
+import sys
+
+from common import BUILD, dec, enc, rows
 from evidence import Evidence
 from test_grammar import lua_init
 

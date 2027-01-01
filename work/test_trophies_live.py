@@ -28,7 +28,8 @@ def controls(key):
         for line in source:
             raw=line.rsplit(b'\t',1)[-1]
             m=ENTRY.search(raw)
-            if not m:continue
+            if not m:
+                continue
             action=next(s.decode('ascii') for s in m.groups() if s)
             pg,pos=line.split(b'\t',2)[:2]
             wanted[pg.decode('ascii')][int(pos)]=(METHOD[action],raw.decode('utf8').rstrip('\r\n'))
@@ -80,9 +81,11 @@ def evidence(method,pattern,pg,para,structures):
     why='-1'
     for token,value in (('after defeating','229'),('favorite possession','230'),
                         ('preserving a part','231'),('after murdering','232'),(' during ','233')):
-        if token in pattern:why=value
+        if token in pattern:
+            why=value
     people=[i for _,k,i in refs if k=='0']
-    if method=='2' and why=='229' and site=='-1':people.reverse()
+    if method=='2' and why=='229' and site=='-1':
+        people.reverse()
     assert len(people)==(1 if why in ('233','-1') else 2),(pg,pattern,people)
     actor,other=(people+['-1'])[:2]
     return method,DATE.match(para.text)[0],obj,actor,other,site,b,why
@@ -113,8 +116,10 @@ def check(key,trial):
             refs=links(now)
             assert refs==links(old) and now.links==src.links,(pg,i,'links')
             for slot,k,s in refs:
-                if k=='7' and prior:assert structures[pg,slot,s]==prior[pg,slot,s],(pg,i,'building')
-            if i not in selected[pg]:continue
+                if k=='7' and prior:
+                    assert structures[pg,slot,s]==prior[pg,slot,s],(pg,i,'building')
+            if i not in selected[pg]:
+                continue
             method,pattern=selected[pg][i]
             assert pattern==src.raw,(pg,i,src.raw)
             event=evidence(method,pattern,pg,old,structures)
@@ -125,14 +130,16 @@ def check(key,trial):
             used.add(eid)
             text=now.text
             def want(ok,label):
-                if not ok:problems.append((pg,i,eid,label,old.text,text))
+                if not ok:
+                    problems.append((pg,i,eid,label,old.text,text))
             want(text.startswith((date+' ',date+', ')) and text.endswith('.'),'date')
             want(re.findall(r'\d+',text)==re.findall(r'\d+',src.text),'numbers')
             want(not re.search(r'[a-zA-Z]|\s{2}|\.\.|Грабитель —|Жертва —|Событие носит|Конфискацию проводит',text),'prose')
             want(not OBLIQUE.search(text),'caption')
             who=records['actor'][actor]
             role={'0':'а','1':'','-1':'о'}[who[2]]
-            if who[2]=='-1' and (who[9].endswith(' громила') or who[9].startswith('дьявол ')):role=''
+            if who[2]=='-1' and (who[9].endswith(' громила') or who[9].startswith('дьявол ')):
+                role=''
             if method=='name':
                 if why=='229':
                     form='name'
@@ -150,13 +157,17 @@ def check(key,trial):
                         want(('любимой вещи ' if why=='230' else 'частицей останков ') in text,'reason')
                         want('почтив '+pronoun+' память ' in text,'memory')
                     stats['favorite' if why=='230' else 'remains']+=1
-            elif method=='1':form='seize'
-            elif method=='3':form='restore'
-            else:form='spoil' if why=='233' else 'prize'
+            elif method=='1':
+                form='seize'
+            elif method=='3':
+                form='restore'
+            else:
+                form='spoil' if why=='233' else 'prize'
             want(' '+VERBS[form]+role+' ' in text,'verb')
             if why=='229':
                 want('победив ' in text or ' победил'+role+' ' in text,'defeated')
-                if method=='2':want('как трофей' in text,'prize')
+                if method=='2':
+                    want('как трофей' in text,'prize')
                 stats['victories']+=1
             elif why=='232':
                 want(', убив ' in text,'murder')
@@ -171,7 +182,8 @@ def check(key,trial):
                 want(' '+BUILDINGS[building][1]+' «' in text,'building')
                 stats['buildings']+=1
             for slot,k,idx in refs:
-                if k not in ('2','3'):continue
+                if k not in ('2','3'):
+                    continue
                 # A duel can have adjacent links. The original slot, not
                 # the index of a word run, identifies the item's title.
                 label=' '.join(r[8] for r in now.bag if r[5]==slot).removesuffix('.')
@@ -204,4 +216,5 @@ def check(key,trial):
 
 if __name__=='__main__':
     assert len(sys.argv)>1
-    for arg in sys.argv[1:]:check(*arg.split(':'))
+    for arg in sys.argv[1:]:
+        check(*arg.split(':'))

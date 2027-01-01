@@ -1,6 +1,10 @@
 """Arena equipment. Compare displayed captions with live item/material identities."""
+
 import collections
-from common import BUILD, W, dec, enc, re, sys
+import re
+import sys
+
+from common import BUILD, W, dec, enc
 from evidence import Evidence
 from screens import verify_overlay
 
@@ -44,7 +48,8 @@ def grammar():
         return lua.execute(src.replace(b"'df-ru/",b"'"+prefix))
     g=module('grammar')
     g[b'load'](prefix+b'phrases.txt')
-    for name in ('bestiary','english','names','items','music','supplies'):module(name)(g)
+    for name in ('bestiary','english','names','items','music','supplies'):
+        module(name)(g)
     gear=module('arena_gear')(g)
     return g,gear
 
@@ -94,14 +99,17 @@ def check_catalog(t,base,g,gear):
         if expected:
             tokens.add(token)
             word='костыли' if kind=='CRUTCH' else pl
-            if ad:word=' '.join(dec(g[b'agree'](enc(a),4)) for a in ad.split())+' '+word
+            if ad:
+                word=' '.join(dec(g[b'agree'](enc(a),4)) for a in ad.split())+' '+word
             desired=word+' из '+expected
             t.expect(actual==desired,idx,token,'wording',actual,desired)
             t.stats['target_rows']+=1
         key=(r[0],*r[6:])
         if key in reference:
-            if not expected:t.expect(actual==reference[key],'unintended change',idx,actual,reference[key])
-            if actual!=reference[key]:t.stats['different']+=1
+            if not expected:
+                t.expect(actual==reference[key],'unintended change',idx,actual,reference[key])
+            if actual!=reference[key]:
+                t.stats['different']+=1
             t.stats['compared']+=1
     # The arena creates a new set of night creatures each time. Their
     # leather always exists, but only some of them produce silk.
@@ -109,7 +117,8 @@ def check_catalog(t,base,g,gear):
     if not any(r[8]=='CREATURE_MAT:NIGHT_CREATURE_2:SILK' for r in raw.values()):
         required.remove('CREATURE_MAT:NIGHT_CREATURE_2:SILK')
     t.expect(required<=tokens,'missing materials',required-tokens)
-    for (k,name),ids in by_caption.items():t.expect(len(ids)==1,'ambiguous materials',k,name,ids)
+    for (k,name),ids in by_caption.items():
+        t.expect(len(ids)==1,'ambiguous materials',k,name,ids)
     t.stats['pages']=len(pages)
     t.stats['catalog']=len(raw)
     t.stats['materials']=len(tokens)
@@ -120,8 +129,10 @@ def check_selection(t,g,raw,shown=None):
     state={}
     selections=collections.defaultdict(list)
     for tag,k,*row in t.table('chosen'):
-        if k=='P':state[tag]=list(map(int,row))
-        if k=='S':selections[tag].append(row)
+        if k=='P':
+            state[tag]=list(map(int,row))
+        if k=='S':
+            selections[tag].append(row)
     width,_,lines=t.snap('wolf')
     t.expect('Оборотень (приручено)' in lines[6] and '...' not in lines[6],'condition heading',lines[6])
     t.expect(int(t.table('wolfTitle')[0][13])==12,'missing sex marker')
@@ -146,7 +157,8 @@ def check_selection(t,g,raw,shown=None):
         t.expect(selections[item]==selected,'selected ID or material',i)
         panel=t.snap(offer)[2]
         name=panel[36][width//3+2:width-33].strip()
-        if shown is not None:t.expect(name==shown[k,offset],'caption',i,name,shown[k,offset])
+        if shown is not None:
+            t.expect(name==shown[k,offset],'caption',i,name,shown[k,offset])
         if i not in (4,5):
             gen=material(g,row)
             if not gen:

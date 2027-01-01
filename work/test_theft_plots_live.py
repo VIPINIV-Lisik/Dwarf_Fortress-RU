@@ -20,7 +20,8 @@ def controls(key):
     with open_rows(REP/CASES[key][0], binary=True) as source:
         for line in source:
             raw=line.rsplit(b'\t',1)[-1]
-            if b'plotted to steal {2}' not in raw:continue
+            if b'plotted to steal {2}' not in raw:
+                continue
             pg,pos=line.split(b'\t',2)[:2]
             wanted[pg.decode('ascii')][int(pos)]=raw.decode('utf8').rstrip('\r\n')
     assert (len(wanted),sum(map(len,wanted.values())))==TOTALS[key][:2]
@@ -81,7 +82,8 @@ def check(key,trial):
         for i,(old,now,src) in enumerate(zip(before.paras,new.paras,english.paras)):
             refs=links(now)
             assert refs==links(old) and now.links==src.links,(pg,i,'links')
-            if i not in selected[pg]:continue
+            if i not in selected[pg]:
+                continue
             pattern=selected[pg][i]
             assert pattern==src.raw,(pg,i,src.raw)
             request='approached by' in pattern
@@ -96,7 +98,8 @@ def check(key,trial):
             date=options[0][2]
             text=now.text
             def want(ok,label):
-                if not ok:problems.append((pg,i,ids,label,old.text,text))
+                if not ok:
+                    problems.append((pg,i,ids,label,old.text,text))
             want(text.startswith(date+' ') and text.endswith('.'),'date')
             want(re.findall(r'\d+',text)==re.findall(r'\d+',src.text),'numbers')
             want(not re.search(r'[a-zA-Z]|\s{2}|\.\.|замышляет|по чужой просьбе|С просьбой совершить',text),'prose')
@@ -116,16 +119,19 @@ def check(key,trial):
                 stats['via']+=1
             for j,(_,k,idx) in enumerate(refs):
                 label=now.full[2*j+1].removesuffix('.')
-                if k!='0':continue
+                if k!='0':
+                    continue
                 person=records['actor'][idx]
                 if not re.search('[a-zA-Z]',person[5]):
                     raw=' '.join(s[:1].upper()+s[1:] for s in person[5].split())
-                    if idx!=source:want(bool(raw) and raw in label,'person')
+                    if idx!=source:
+                        want(bool(raw) and raw in label,'person')
                     else:
                         # The source is in the genitive. For a generated name
                         # compare the stems of every word with the native form.
                         want(all(len(s)>1 and s[:-1] in label for s in raw.split()),'source')
-            if len(options)>1:stats['repeated']+=1
+            if len(options)>1:
+                stats['repeated']+=1
             stats['request' if request else 'influence']+=1
             rows.append((pg,i,ids,stamp,item,actor,source,middle,text))
     verify(trial,plain,visit)
@@ -148,4 +154,5 @@ def check(key,trial):
 
 if __name__=='__main__':
     assert len(sys.argv)>1
-    for arg in sys.argv[1:]:check(*arg.split(':'))
+    for arg in sys.argv[1:]:
+        check(*arg.split(':'))

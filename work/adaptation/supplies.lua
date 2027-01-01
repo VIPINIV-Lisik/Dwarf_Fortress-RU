@@ -72,6 +72,10 @@ local function offer(k,kind,mat,token,sp,sg,pl,ad,id)
         return
     end
     if mat=='' then return end
+    -- The glass offered here is the same unworked material as in the pack.
+    if kind=='ROUGH' and token:match('^GLASS_') and G.gem_name then
+        return (G.gem_name('rough '..mat,kind))
+    end
     -- For logs and plant dyes DF may have clipped the native text before
     -- the dictionary sees it. The material still holds the full name.
     mat=G.palm_wood[token] or mat
@@ -192,7 +196,30 @@ local function search(scr,a)
     end
     filter=key
 end
+-- These groups include breastplates, greaves and helmets. Keep the names
+-- local to adventure setup. The selected list uses double-height headers.
+local groups={
+    Bodywear='Одежда и броня',Legwear='Штаны, юбки и поножи',Headwear='Шапки и шлемы',
+}
+groups['Одежда для тела']=groups.Bodywear
+groups['Штаны и юбки']=groups.Legwear
+groups['Головные уборы']=groups.Headwear
+local function group(x,y,text,paint,tall)
+    local pad,old=text(x,y,24):match('^( *)(%S.-) *$')
+    local label=groups[old]
+    if not label or #pad+#label>24 then return end
+    x=x+#pad
+    if tall then
+        if text(x,y+1,math.max(#old,#label)):gsub(' +$','')~=old then return end
+        paint(x,y,old,label,nil,nil,'top')
+        paint(x,y+1,old,label,nil,nil,'bottom')
+    else
+        paint(x,y,old,label)
+    end
+end
+G.draw_supply_group=group
 local function draw(a,w,h,text,paint,row)
+    for y=19,h-9,3 do group(math.floor(w/2)-14,y,text,paint,false) end
     local k=a.current_category
     if k<0 or k>=#a.etl.list then return end
     local list=a.etl.list[k]

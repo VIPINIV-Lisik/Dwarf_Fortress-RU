@@ -1,7 +1,12 @@
 """Follow the portrait, owner and carrier by id. Compare child icons with the same game before the edit."""
-from common import *
-from screens import verify_finished,verify_overlay
+
+import collections
+import sys
+
+from common import W, read
+from screens import verify_finished, verify_overlay
 from test_roster import symbols
+
 
 def check(tag):
     name,_,previous=tag.partition(':')
@@ -38,7 +43,8 @@ def check(tag):
         caption=page[8][x:x+50].strip()
         if fort and uid=='834':
             assert title=='Стодир Идтад, лидер экспедиции' and caption=='Лидер экспедиции',(name,frame,title,caption)
-            if previous:assert shot(frame,older)[1][8][x:x+50].strip()=='Лидер Экспедиции'
+            if previous:
+                assert shot(frame,older)[1][8][x:x+50].strip()=='Лидер Экспедиции'
         people[uid].add((title,raw,caption))
     assert all(len(v)==1 for v in people.values()),(name,people)
     if name.startswith('playOthers'):
@@ -71,7 +77,8 @@ def check(tag):
         held=carrier if len(carrier)<=34 else carrier.partition(', ')[0]
         assert page[6][x:x+40].strip()=='Владелец: '+own,(name,frame,page[6][x:],own)
         assert page[20][x:x+41].strip()=='Несёт '+held,(name,frame,page[20][x:],held)
-        if fort:assert page[20][x+41:x+49]=='Смотреть'
+        if fort:
+            assert page[20][x+41:x+49]=='Смотреть'
         owners.add(owner)
         ids[item]+=1
     assert owners==set(people) and len(ids)==(7 if fort else 6) and set(ids.values())=={12}
@@ -89,7 +96,8 @@ def check(tag):
                     assert prior[17][w-75:]==rows[17][w-75:]
             icon=symbols(data(key+'Hex'))[17]
             assert len(icon)==1 and (key!='kid' or icon==[12]),(name,key,icon)
-            if previous:assert icon==symbols(data(key+'Hex',older))[17]
+            if previous:
+                assert icon==symbols(data(key+'Hex',older))[17]
     print(name,w,'columns,',len(faces),'portrait frames,',len(people),'people,',len(items),'owner/carrier frames,',len(ids),'items OK')
 
 def loan(trial,reference):
@@ -139,5 +147,7 @@ def loan(trial,reference):
 if __name__=='__main__':
     assert sys.argv[1:]
     for trial in sys.argv[1:]:
-        if trial.startswith('fortLoan'):loan(*trial.split(':'))
-        else:check(trial)
+        if trial.startswith('fortLoan'):
+            loan(*trial.split(':'))
+        else:
+            check(trial)

@@ -1,0 +1,24 @@
+snap title
+click 85 37
+wait 36
+snap list
+picklocal region20701
+until choose_game_type 135
+wait 135
+snap mode
+click 89 30
+until legends/Default 135
+wait 85
+savecheck region20701 30
+snap homeL
+click 66 19
+wait 40
+snap persons
+click 9 13
+wait 55
+snap history
+gps geometry
+frameprobe 144
+frameprobe 144
+snap endPage
+quit

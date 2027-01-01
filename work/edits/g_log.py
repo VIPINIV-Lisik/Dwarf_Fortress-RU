@@ -1,25 +1,89 @@
-from common import *
 def apply(t):
-    t.lines("""
-Sites|Места
-People|Персоны
-Actors|Участники
-Keywords: |Метки: 
- Showing all| Все записи
- Showing pin,last| Закреплённые и новые
-You worship this figure.|Вы почитаете это божество.
-You've known this person your entire life.|Вы знакомы всю жизнь.
-You have recently encountered one of these creatures.|Недавно вам встречалось такое существо.
-You have encountered these creatures in the past but not recently.|Когда-то вы встречали таких существ.
-Ask for the whereabouts of |Узнать, где 
-Ask for directions to |Узнать путь в 
-Ask about the structure you are in|Расспросить об этом здании
-Ask about this site's neighbors and trade partners|Расспросить о соседях и торговых партнёрах
-Ask about the listener's master or boss|Расспросить о хозяине или начальнике собеседника
-Ask about the listener's schemes and plots|Узнать о замыслах собеседника
-Ask about the local ruler|Расспросить о местном правителе
-Ask about available services, drinks, rooms, etc.|Узнать об услугах и свободных комнатах
+    t.terms_tsv('journal.tsv', layer='both')
+    # Each artifact report (456, 458, 459) ends in a place or in
+    # "held by " (457) and a bearer. The latter need not own it.
+    t.exe_rows("""
+342 соглашается присоединиться к
+456 По последним слухам, артефакт был
+у
+По преданию, артефакт находится
+В последний раз артефакт видели
+472 и служит под вашим началом
+508 передача
+515 отказ передать
+535 представляется
+538 нападает на
+усиливает натиск на
+540 отказывается представиться
+требует подчинения от
+580 Впервые вы услышали об этом
+582 слышали об этом
+656 притязания
+притеснения
+661 Притеснения/
+693 Артефакт/
+694 Проводник —
+696 Восстание вместе с
+700 Искать приключения вместе с
+701 Приказ: досаждать
+13349 [21]Вам поручено убить это существо.
+13369 Доложите о выполнении задания.
+14958 предложили свои услуги
+14963 просит, чтобы вы
 """)
+    # Short agreement goals and reasons have longer counterparts at
+    # X15368-15410. Here "entity" is the authority that lost control
+    # of the site, and adoption concerns the family, not animal training.
+    t.exe_rows("""
+15003 стать гражданином
+15005 изгнание по приговору суда
+15006 развлекать публику
+15007 зарабатывать на жизнь ратным делом
+15009 истребить чудовищ
+15010 принятие в семью
+15012 воссоединение с близким человеком
+15013 бурная ссора
+15014 прежние власти утратили контроль
+15015 уход из поселения
+15016 неверное направление
+15018 пора бы уже добраться до цели
+15019 слишком медленное продвижение к цели
+15024 просьба дать работу
+15026 помощь в спасении
+15027 нехватка работы
+15029 выбраться в безопасное место с чужой помощью
+15030 ввергнуть мир в войну
+15032 обречь других на пытки
+15033 дать другим возможность совершать подвиги
+15035 поработить весь мир
+15036 обречь мир на страдания
+15037 умножить число убийств в мире
+15038 возвести великие крепости и испытать их в осаде
+15040 понравилась внешность
+15042 дать другим возможность проявить мужество
+""")
+    # Several endings attach directly to a name. Keep the Russian
+    # separator even when the game serves the stored UI version.
+    for ending, phrase in (
+        ("'s presence", ' — присутствие'),
+        ("'s acceptance of ", ' принимает '),
+        ("'s demand for tribute", ' требует дань'),
+        ("'s offer of peace", ' предлагает мир'),
+        ("'s offer of tribute", ' предлагает дань'),
+        ("'s refusal of ", ' отказывается от '),
+        ("'s harassment", ' — притеснения'),
+        ("'s cessation of tribute to ", ' перестаёт платить дань '),
+        ("'s claim", ' — притязания'),
+        ("'s abandonment", ' — уход'),
+        ("'s withdrawal from ", ' отступает из '),
+        ("'s flight", ' спасается бегством'),
+        ("'s reclamation", ' — возвращение'),
+        (' to reclaim ', ', чтобы вернуть '),
+        (' to found a site in ', ', чтобы основать поселение в '),
+        ("'s foundation", ' — основание'),
+        ("'s march", ' — поход'),
+    ):
+        t.term(ending, phrase, 'existing')
     for s in ('Узнать, где the {A}','Узнать, где {A}','Ask for the whereabouts of {A}'):
         t.pattern(s,'Узнать, где {A}')
     for s in ('Узнать путь в {A}','Ask for directions to {A}'):

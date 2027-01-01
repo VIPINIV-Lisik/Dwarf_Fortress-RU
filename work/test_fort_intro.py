@@ -1,7 +1,10 @@
 """Visible fortress tutorials. Every live text block and task prompt must fit."""
-from common import *
-from evidence import Evidence
 
+import collections
+import re
+import sys
+
+from evidence import Evidence
 
 # A click can reveal several boxes together, or change just a task marker.
 # These lists record visible boxes rather than every previously loaded page.
@@ -104,12 +107,14 @@ def check(spec):
             candidates=[start for start in range(origin,int(button)-max(lines))
                         if all(grid[start+y][w-89:w-32]==line for y,line in targets.items())]
             ok(len(candidates)==1,tag,box,'missing or duplicate block',candidates)
-            if candidates:origin=candidates[0]+max(lines)+1
+            if candidates:
+                origin=candidates[0]+max(lines)+1
             text=' '.join(targets[k].strip() for k in sorted(targets))
             ok(not re.search(r' {2,}| [,.!?)»]|\[C:',text),tag,'spacing',text[:165])
             keys=set(re.findall(r'[a-zA-Z]+[0-9]*',text))
             ok(not keys-{'w','a','s','d','c','e','Shift','Ctrl','Space','ESC','F1','x'},tag,'English',keys)
-            if key in PHRASES:ok(PHRASES[key] in text,tag,box,'phrase',PHRASES[key])
+            if key in PHRASES:
+                ok(PHRASES[key] in text,tag,box,'phrase',PHRASES[key])
             ok(boxes.setdefault(key,text)==text,tag,key,'changed while advancing')
             stats['blocks']+=1
         for task in TASKS.get(tag[6:],()):

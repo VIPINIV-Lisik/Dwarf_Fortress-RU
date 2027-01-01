@@ -3,11 +3,18 @@
 The reference TM is advisory. Only the small, reviewed list is pretranslated
 automatically. Never replace the translator's project_save.tmx or glossary.txt.
 """
+
 import argparse
+import collections
 import json
+import os
+import re
 import subprocess
 import xml.etree.ElementTree as ET
-from common import BUILD, OUT, W, Path, collections, enc, os, re, rows, to_tsv, write
+from pathlib import Path
+
+from common import BUILD, OUT, W, enc, rows, to_tsv, write
+from edits.z_short_help import HELP_FRAGMENT_ROWS
 
 PROJECT = OUT/'OmegaT-DF-RU'
 TERMS = W/'edits/legend_terms.tsv'
@@ -52,42 +59,55 @@ def validate_shape(section,en,ru):
     """Keep translated verbs and any trailing text in their original UI slots."""
     if section=='origin' and '{1}' in en:
         verb=r'провела' if '(she)' in en else r'пров[её]л'
-        if re.fullmatch(r'В \{1\}-м году \{2\} из \{3\} '+verb+r' .+ над \{4\} в \{5\}\.',ru):return
+        if re.fullmatch(r'В \{1\}-м году \{2\} из \{3\} '+verb+r' .+ над \{4\} в \{5\}\.',ru):
+            return
         raise ValueError(f'Check the creator, home, subject and site of the experiments: {en} -> {ru}')
     if section=='lineage' and not (re.fullmatch(r'an? [a-z]+ of \{1\}',en) and
                                   re.fullmatch(r'[а-яё -]+ \{1\}',ru)):
         raise ValueError(f'The creator follows the species label: {en} {ru}')
     if section=='construction':
         if en=='{1} constructed {2} in {3}.':
-            if re.fullmatch(r'\{1\} .+ \{2\} в \{3\}\.',ru):return
+            if re.fullmatch(r'\{1\} .+ \{2\} в \{3\}\.',ru):
+                return
             raise ValueError(f'Check builder, building and site: {en} -> {ru}')
         suffix=r' в \{4\}' if '{4}' in en else ''
-        if re.fullmatch(r'Община \{1\} .+ \{2\} .+ \{3\}'+suffix+r'\.',ru):return
+        if re.fullmatch(r'Община \{1\} .+ \{2\} .+ \{3\}'+suffix+r'\.',ru):
+            return
         raise ValueError(f'Check community, civilisation, building and site: {en} -> {ru}')
     if section in ('journey','abduction','death'):
         subject='Она' if en.startswith('She ') else 'Он'
-        if section=='death' and en.startswith('It '):subject='Оно'
+        if section=='death' and en.startswith('It '):
+            subject='Оно'
         suffix=r' \{1\} из \{2\}' if section=='abduction' else ''
-        if section=='death' and '{1}' in en:suffix=r' \{1\} .+'
-        if re.fullmatch(subject+r' .+'+suffix+r'\.',ru):return
+        if section=='death' and '{1}' in en:
+            suffix=r' \{1\} .+'
+        if re.fullmatch(subject+r' .+'+suffix+r'\.',ru):
+            return
         raise ValueError(f'Check subject, action and origin: {en} -> {ru}')
     if section=='duel':
         suffix=r'\.'
-        if ' fought with {1}.' in en:suffix=r'\. .+\.'
-        elif any(' '+word+' ' in en for word in ('surprised','cornered','subdued','retreat')):suffix=r' .+\.'
+        if ' fought with {1}.' in en:
+            suffix=r'\. .+\.'
+        elif any(' '+word+' ' in en for word in ('surprised','cornered','subdued','retreat')):
+            suffix=r' .+\.'
         subject='Она' if en.startswith('She ') else 'Он'
-        if re.fullmatch(subject+r' .+ \{1\}'+suffix,ru):return
+        if re.fullmatch(subject+r' .+ \{1\}'+suffix,ru):
+            return
         raise ValueError(f'Check combatant, opponent and result: {en} -> {ru}')
     if section=='bond' and not re.fullmatch(r'\{1\} .+ \{2\} .+\.',ru):
         raise ValueError(f'Check two names and the description after them: {en} -> {ru}')
-    if section!='report':return
+    if section!='report':
+        return
     for source,target in [('He ','Он '),('She ','Она '),('It ','Оно ')]:
         if en.startswith(source) and en.endswith(' {1}.') and ru.startswith(target) and ru.endswith(' {1}.'):
             action=en[len(source):-5]
-            if (action.endswith('operating out of') or action in ('ruled from','stopped ruling from','moved out of')) and not ru.endswith(' из {1}.'):break
+            if (action.endswith('operating out of') or action in ('ruled from','stopped ruling from','moved out of')) and not ru.endswith(' из {1}.'):
+                break
             if action in ('started working at','stopped working at','took up residence in','made a journey to',
-                          'returned to','began hunting great beasts in') and not ru.endswith(' в {1}.'):break
-            if len(ru)>len(target)+5:return
+                          'returned to','began hunting great beasts in') and not ru.endswith(' в {1}.'):
+                break
+            if len(ru)>len(target)+5:
+                return
     raise ValueError(f'Check subject, action and final link: {en} -> {ru}')
 
 
@@ -124,13 +144,27 @@ def reference():
     # surrounding spaces. They are unsafe defaults in a segment-based editor.
     by_name = collections.defaultdict(set)
     for table in ('dictionary', 'exe_dict'):
-        for en, ru, *_ in rows(table, BUILD):
+        for number, (en, ru, *_) in enumerate(rows(table, BUILD)):
+            # After wrapping, matching screen rows often contain different
+            # portions of a sentence. Keep the corresponding whole tip only.
+            if table == 'dictionary' and number in HELP_FRAGMENT_ROWS:
+                continue
             if (en.strip() != en or ru.strip() != ru or not en.isascii()
                     or not re.search('[A-Za-z]', en) or not re.search('[А-Яа-яЁё]', ru)
                     or re.search(r'[{}\[\]<>%\x00-\x1f]', en+ru) or re.search('[A-Za-z]', ru)):
                 continue
             by_name[en].add(ru)
     return {k:next(iter(v)) for k,v in sorted(by_name.items()) if len(v)==1}
+
+
+def glossary_entries(data, memory):
+    """Use the same unambiguous defaults for OmegaT and the context index."""
+    excluded = {en for _, en, _ in data}
+    glossary = {en:ru for en,ru in memory.items()
+                if en not in excluded and re.fullmatch(r"[a-z][a-z' -]{2,43}",en) and len(en.split())<=3
+                and re.fullmatch('[а-яё][а-яё -]+',ru)}
+    glossary.update({en:ru for group,en,ru in data if group not in ('event','beast','career') and '{' not in en})
+    return glossary
 
 
 def prepare(data):
@@ -150,10 +184,7 @@ def prepare(data):
         memory.pop(k, None)
     tmx(PROJECT/'tm/DF-RU-reference.tmx', memory.items())
     tmx(PROJECT/'tm/auto/DF-RU-reviewed.tmx', reviewed.items())
-    glossary = {en:ru for en,ru in memory.items()
-                if re.fullmatch(r"[a-z][a-z' -]{2,43}",en) and len(en.split())<=3
-                and re.fullmatch('[а-яё][а-яё -]+',ru)}
-    glossary.update({en:ru for group,en,ru in data if group not in ('event','beast','career') and '{' not in en})
+    glossary = glossary_entries(data, memory)
     write(PROJECT/'glossary/DF-RU.txt',to_tsv(sorted(glossary.items())))
     print('Reference TM:',len(memory),'glossary:',len(glossary),'active:',len(data),flush=True)
 

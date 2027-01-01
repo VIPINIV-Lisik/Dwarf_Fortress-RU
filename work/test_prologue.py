@@ -1,5 +1,9 @@
 """Replay a siege warning from the introductory Adventure tutorial."""
-from common import *
+
+import re
+import sys
+
+from common import W, read
 from evidence import Evidence
 from test_adventure_text import initial
 

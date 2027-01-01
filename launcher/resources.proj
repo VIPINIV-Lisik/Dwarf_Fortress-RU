@@ -1,0 +1,8 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Pack" ToolsVersion="4.0">
+  <UsingTask TaskName="Microsoft.Build.Tasks.Windows.ResourcesGenerator"
+             AssemblyFile="$(MSBuildBinPath)\WPF\PresentationBuildTasks.dll"/>
+  <Target Name="Pack">
+    <ResourcesGenerator ResourceFiles="art\tiles.ttf" OutputPath="bin\"
+                        OutputResourcesFile="bin\launcher.g.resources"/>
+  </Target>
+</Project>

@@ -1,5 +1,13 @@
+import collections
+import itertools
+import re
+import sys
+
+from common import dec, enc
+from test_grammar import lua_init
 from test_venues import fixture
-from test_grammar import *
+
+
 def day(n):
     k=0 if n%10==1 and n%100!=11 else 1 if n%10 in (2,3,4) and n%100 not in (12,13,14) else 2
     return str(n)+' '+('день','дня','дней')[k]
@@ -36,7 +44,8 @@ def run(folder,matrix=True):
             extra.append((tag,'header',a[6][62:114].strip()))
         for route,stop,pos,i,m,d,t,p,want,most in group:
             y=14+7*(i-max(pos,0))
-            if y<14 or y>28:continue
+            if y<14 or y>28:
+                continue
             allkeys.add((m,d,p,want,most))
             stops.add(stop)
             days.add(t//1200)
@@ -45,12 +54,16 @@ def run(folder,matrix=True):
             count+=1
             row=(a[y][62:134].strip(),a[y+1][62:134].strip(),a[y+3][63:76].strip())
             value=expected(m,d,t,p,want,most)
-            if value!=row or a[y+3][100:106].strip()!=str(p)+'%':faults.append((tag,i,row,value))
+            if value!=row or a[y+3][100:106].strip()!=str(p)+'%':
+                faults.append((tag,i,row,value))
         for y in range(5,34):
-            if re.search('[a-zA-Z]',a[y][62:129]):extra.append((tag,y,a[y][62:129].strip()))
+            if re.search('[a-zA-Z]',a[y][62:129]):
+                extra.append((tag,y,a[y][62:129].strip()))
     print(folder,'views',len(captures),'visible',count,'combinations',len(allkeys),'days',len(days),'rules',len(ids),'different',len(faults),'other',len(extra))
-    if faults:print(faults[:2])
-    if extra:print(extra[:3])
+    if faults:
+        print(faults[:2])
+    if extra:
+        print(extra[:3])
     if matrix:
         assert len(allkeys)==240 and len(modes)==12 and len(stops)==2 and len(ids)==9
         assert {0,1,2,3,4,5,11,14,28,31,42,99,101,102,105}<=days
@@ -102,5 +115,6 @@ def offline():
     print('rules outside game',num)
 if __name__=='__main__':
     offline()
-    for s in sys.argv[1:]:run(s.lstrip('-'),not s.startswith('-'))
+    for s in sys.argv[1:]:
+        run(s.lstrip('-'),not s.startswith('-'))
 

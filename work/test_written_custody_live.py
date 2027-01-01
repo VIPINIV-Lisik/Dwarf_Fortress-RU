@@ -30,7 +30,8 @@ def controls(key):
         for line in source:
             raw=line.rsplit(b'\t',1)[-1]
             m=ENTRY.search(raw)
-            if not m:continue
+            if not m:
+                continue
             action=(m[1] or m[2]).decode('ascii')
             pg,pos=line.split(b'\t',2)[:2]
             wanted[pg.decode('ascii')][int(pos)]=(action,raw.decode('utf8').rstrip('\r\n'))
@@ -59,7 +60,8 @@ def survey(folder):
         elif fields[0]=='event':
             _,what,eid,data=fields
             e=dict(x.split('=',1) for x in data.split(';'))
-            if what=='HF_ACT_ON_ARTIFACT':continue
+            if what=='HF_ACT_ON_ARTIFACT':
+                continue
             obj=e.get('artifact',e.get('artifact_id','-1'))
             actor=e.get('histfig',e.get('creator_hfid','-1'))
             area=e.get('subregion_id',e.get('region','-1'))
@@ -117,8 +119,10 @@ def check(key,trial):
             refs=links(now)
             assert refs==links(old) and now.links==src.links,(pg,i,'links')
             for slot,k,site in refs:
-                if k=='7' and prior:assert structures[pg,slot,site]==prior[pg,slot,site],(pg,i,'building')
-            if i not in selected[pg]:continue
+                if k=='7' and prior:
+                    assert structures[pg,slot,site]==prior[pg,slot,site],(pg,i,'building')
+            if i not in selected[pg]:
+                continue
             action,pattern=selected[pg][i]
             assert pattern==src.raw,(pg,i,src.raw)
             event=evidence(action,pg,old,structures)
@@ -130,7 +134,8 @@ def check(key,trial):
             _,date,family,home=options[0]
             text=now.text
             def want(ok,label):
-                if not ok:problems.append((pg,i,ids,label,old.text,text))
+                if not ok:
+                    problems.append((pg,i,ids,label,old.text,text))
             want(text.startswith(date+' ') and text.endswith('.'),'date')
             want(re.findall(r'\d+',text)==re.findall(r'\d+',src.text),'numbers')
             want(not re.search(r'[a-zA-Z]|\s{2}|\.\.|Создатель —|Находку делает|передаёт',text),'prose')
@@ -144,21 +149,26 @@ def check(key,trial):
             if action=='lost':
                 want((' была утрачена ' if fem else ' был утрачен ') in text,'lost')
                 want(('в доме ' in text)==(home!='-1'),'house')
-                if home!='-1':stats['house']+=1
+                if home!='-1':
+                    stats['house']+=1
             if action=='stored':
-                if first:want((' поступила на хранение ' if fem else ' поступил на хранение ') in text,'storage')
-                else:want(' на хранение '+acc+' ' in text,'storage')
+                if first:
+                    want((' поступила на хранение ' if fem else ' поступил на хранение ') in text,'storage')
+                else:
+                    want(' на хранение '+acc+' ' in text,'storage')
             if actor!='-1':
                 who=records['actor'][actor]
                 form='deposit' if first and action=='stored' else 'inherited' if family else action
                 gender={'0':0,'1':1,'-1':2}[who[2]]
-                if who[2]=='-1' and (who[9].endswith(' громила') or who[9].startswith('дьявол ')):gender=1
+                if who[2]=='-1' and (who[9].endswith(' громила') or who[9].startswith('дьявол ')):
+                    gender=1
                 verb=VERBS[form][gender]
                 want(' '+verb+' ' in text,'verb')
                 if not re.search('[a-zA-Z]',who[5]):
                     expected=' '.join(s[:1].upper()+s[1:] for s in who[5].split())
                     want(bool(expected) and expected in text,'person')
-            else:want(action in ('stored','lost'),'actor')
+            else:
+                want(action in ('stored','lost'),'actor')
             if site!='-1':
                 place=records['site'][site]
                 if not re.search('[a-zA-Z]',place[3]):
@@ -169,7 +179,8 @@ def check(key,trial):
                 phrase=DESTINATIONS[form] if first and action=='stored' else BUILDINGS[form][action=='recovered']
                 want(' '+phrase+' «' in text,'building case')
                 stats['buildings']+=1
-            if region!='-1':want('в краю «' in text,'region')
+            if region!='-1':
+                want('в краю «' in text,'region')
             if family:
                 assert 'as an heirloom of' in pattern and previous!='-1' and family in records['actor']
                 want('реликвию семьи ' in text and 'после смерти ' in text,'family')
@@ -185,12 +196,15 @@ def check(key,trial):
                     if 'Untitled' in src.text and not art[3]:
                         want(label=='без названия','anonymous')
                         stats['untitled']+=1
-                    else:want(label.startswith('«') and label.endswith('»') and len(label)>2,'title')
+                    else:
+                        want(label.startswith('«') and label.endswith('»') and len(label)>2,'title')
                     names[idx].add(label)
-                if k=='7':want(label.startswith('«') and label.endswith('»'),'building name')
+                if k=='7':
+                    want(label.startswith('«') and label.endswith('»'),'building name')
             stats[action]+=1
             stats[noun]+=1
-            if len(options)>1:stats['repeated']+=1
+            if len(options)>1:
+                stats['repeated']+=1
             rows.append((pg,i,ids,*event,text))
     verify(trial,plain,visit)
     assert seen==set(selected) and len(rows)==TOTALS[key][1],(key,len(rows))
@@ -198,7 +212,8 @@ def check(key,trial):
     for field in ('headlatin','latin','overflow','mismatchlen','linkdiffs','tagleaks','missing_reference'):
         assert not summary.get(field),(trial,field,summary)
     for idx,variants in names.items():
-        if len(variants)>1:problems.append(('-',0,idx,'title variants',*sorted(variants)))
+        if len(variants)>1:
+            problems.append(('-',0,idx,'title variants',*sorted(variants)))
     stats['pages']=len(seen)
     stats['appearances']=len(rows)
     stats['events']=len(used)
@@ -212,4 +227,5 @@ def check(key,trial):
 
 if __name__=='__main__':
     assert len(sys.argv)>1
-    for arg in sys.argv[1:]:check(*arg.split(':'))
+    for arg in sys.argv[1:]:
+        check(*arg.split(':'))

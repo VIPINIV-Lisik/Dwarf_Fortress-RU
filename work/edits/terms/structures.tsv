@@ -1,0 +1,104 @@
+animal training	f	дрессировочная площадка	обустройство
+animal trap	f	ловушка для зверей	установку
+archery target	f	мишень	обустройство
+armor stand	f	доспешная стойка	установку
+ashery	f	зольная мастерская	строительство
+axle	f	ось	установку
+ballista	f	баллиста	сборку
+bed	f	кровать	установку
+bowyer's workshop|bowyer's shop	f	мастерская лукодела	строительство
+butcher's shop|butcher's workshop	f	бойня	строительство
+cage	f	клетка	установку
+cage trap	f	ловушка-клетка	установку
+carpenter's workshop|carpenter's shop	f	плотницкая мастерская	строительство
+catapult	f	катапульта	сборку
+chain	f	цепь	установку
+clothier's shop|clothier's workshop	f	мастерская портного	строительство
+clothing shop	f	швейная мастерская	строительство
+craftsdwarf's workshop|craftsdwarf's shop|crafts workshop	f	ремесленная мастерская	строительство
+dirt road	f	грунтовая дорога	прокладку
+display case	f	витрина	установку
+door	f	дверь	установку
+dyer's shop	f	красильня	строительство
+farm plot	f	грядка	обустройство
+farmer's workshop|farmer's shop	f	фермерская мастерская	строительство
+fishery	f	рыбная мастерская	строительство
+floor grate	f	решётка в полу	установку
+forge|metalsmith's forge	f	кузница	строительство
+fortification	f	бойница	строительство
+gear assembly	f	зубчатая передача	сборку
+glass furnace	f	стеклоплавильня	строительство
+grate	f	решётка	установку
+jeweler's workshop|jeweler's shop	f	ювелирная мастерская	строительство
+kiln	f	печь для обжига	строительство
+kitchen	f	кухня	строительство
+leather works|leatherworker's workshop|leatherworker's shop	f	кожевенная мастерская	строительство
+magma forge	f	магмовая кузница	строительство
+magma glass furnace	f	магмовая стеклоплавильня	строительство
+magma kiln	f	магмовая печь для обжига	строительство
+magma smelter	f	магмовая плавильня	строительство
+mason's workshop|mason's shop|stoneworker's workshop|stoneworker's shop	f	мастерская каменщика	строительство
+mechanic's workshop|mechanic's shop	f	мастерская механика	строительство
+pressure plate	f	нажимная плита	установку
+restraint	f	привязь	установку
+road|paved road	f	мощёная дорога	прокладку
+siege workshop	f	осадная мастерская	строительство
+slab	f	плита	установку
+smelter	f	плавильня	строительство
+soap maker's workshop|soap maker's shop	f	мыловарня	строительство
+spear trap|upright spear/spike	f	ловушка с кольями	установку
+stair|stairway|staircase|stairs	f	лестница	строительство
+statue	f	статуя	установку
+still	f	винокурня	строительство
+support	f	опора	установку
+tanner's shop|tannery	f	дубильня	строительство
+trap	f	ловушка	установку
+wall	f	стена	строительство
+wall grate	f	решётка в стене	установку
+weapon rack	f	оружейная стойка	установку
+weapon trap	f	ловушка с оружием	установку
+windmill	f	ветряная мельница	строительство
+wood furnace	f	углевыжигательная печь	строительство
+workshop	f	мастерская	строительство
+altar	m	алтарь	установку
+bookcase	m	книжный шкаф	установку
+bridge	m	мост	строительство
+cabinet	m	шкаф	установку
+chest	m	сундук	установку
+coffin	m	гроб	установку
+drawbridge|raising bridge	m	подъёмный мост	строительство
+floodgate	m	шлюз	строительство
+floor	m	пол	строительство
+hatch|floor hatch|hatch cover	m	люк	установку
+hive	m	улей	установку
+horizontal axle	m	горизонтальный вал	установку
+kennel|kennels	m	питомник	строительство
+lever	m	рычаг	установку
+loom	m	ткацкий станок	установку
+millstone	m	жёрнов	установку
+pedestal	m	постамент	установку
+quern	m	ручной жёрнов	установку
+ramp	m	пандус	строительство
+retracting bridge	m	раздвижной мост	строительство
+roller	m	роликовый конвейер	установку
+screw press	m	винтовой пресс	установку
+screw pump	m	винтовой насос	установку
+shop	m	магазин	строительство
+stone-fall trap|stonefall trap	m	камнепад	обустройство
+table	m	стол	установку
+throne	m	трон	установку
+track stop	m	путевой упор	установку
+traction bench	m	вытяжной стол	установку
+trade depot|depot	m	торговый пост	строительство
+vertical axle	m	вертикальный вал	установку
+well	m	колодец	строительство
+building	n	здание	строительство
+chair	n	кресло	установку
+gem window	n	окно из самоцветов	установку
+glass window	n	стеклянное окно	установку
+nest box	n	гнездо	установку
+water wheel	n	водяное колесо	сборку
+window	n	окно	установку
+bars|vertical bars	p	вертикальные прутья	установку
+floor bars	p	прутья в полу	установку
+rollers	p	роликовые конвейеры	установку

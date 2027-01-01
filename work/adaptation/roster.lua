@@ -17,9 +17,28 @@ for line in ([[
 шут|артист|бард|танцор|поэт|музыкант|учёный|писец|прорицатель|жрец|верховный жрец|проповедник|трактирщик
 арбалетчик|лучник|мечник|топорщик|копейщик|борец|булавоносец|молотобоец|новобранец|рекрут|дозорный|стражник
 мастер топора|мастер меча|мастер булавы|мастер копья|мастер молота|мастер арбалета|мастер лука|чемпион|воин
-охотник на монстров|охотник на чудищ|дварфийский ребёнок|дварфийский младенец|эльфийский ребёнок
+дварфийский ребёнок|дварфийский младенец|эльфийский ребёнок
 гоблинский ребёнок|человеческий ребёнок|эльфийский младенец|гоблинский младенец|человеческий младенец
 ]]):gmatch('[^|\r\n]+') do add(line) end
+-- A figure's occupational title can differ from their current weapon
+-- profession. The old roster shortened MONSTER_SLAYER to "... на чудищ".
+local hunts={
+    ['monster slayer']='истребитель чудовищ',['убийца чудовищ']='истребитель чудовищ',
+    ['охотник на монстров']='истребитель чудовищ',['охотник на чудищ']='истребитель чудовищ',
+    ['охотница на монстров']='истребительница чудовищ',['охотница на чудищ']='истребительница чудовищ',
+    ['истребитель чудовищ']='истребитель чудовищ',['истребительница чудовищ']='истребительница чудовищ',
+    ['beast hunter']='охотник на чудовищ',['охотник на чудовищ']='охотник на чудовищ',
+    ['охотница на чудовищ']='охотница на чудовищ',
+}
+local function hunting_role(raw,sex)
+    local role=hunts[raw]
+    if sex==0 then
+        if role=='истребитель чудовищ' then return 'истребительница чудовищ' end
+        if role=='охотник на чудовищ' then return 'охотница на чудовищ' end
+    end
+    return role
+end
+for role in pairs(hunts) do add(role) end
 local prefixes={}
 for s in pairs(roles) do
     for i=3,#s do
@@ -31,18 +50,18 @@ end
 -- Limit case changes to the same known occupations as the on-screen roster.
 function G.report_role(s)
     local low=G.lower(s)
-    return roles[low] and low or nil
+    return hunts[low] or (roles[low] and low or nil)
 end
 local function parsed(s,detached)
     local prefix,name=s:match('^(.*, )([^,]+),?$')
     if not name and detached then prefix,name='',s:gsub(',$','') end
     if not name then return end
     local low=G.lower(name)
-    if roles[low] then return prefix,low end
+    if roles[low] then return prefix,hunts[low] or low end
     local head=low:match('^(.-)%.%.%.$')
     if not head then return end
     local role=prefixes[head]
-    if role then return prefix,type(role)=='string' and role or low end
+    if role then return prefix,type(role)=='string' and (hunts[role] or role) or low end
 end
 local function normalized(s,detached,limit)
     local prefix,role=parsed(s,detached)
@@ -116,7 +135,7 @@ local function actual(role,person)
             METALCRAFTER='чеканщик',ADMINISTRATOR='управленец'})[df.profession[person.profession]]
         if known and known:sub(1,#role-3)==role:sub(1,-4) then return known end
         local official=G.lower(dfhack.units.getProfessionName(person) or '')
-        if official=='chief medical dwarf' or official=='главный врач' then official='главный лекарь' end
+        if official=='chief medical dwarf' then official=G.d.office[official] or official end
         if roles[official] and official:sub(1,#role-3)==role:sub(1,-4) then return official end
     end
     return role
@@ -129,6 +148,7 @@ function G.item_person(s,person,limit,cut)
     if not role and cut then prefix,role=parsed(s..'...',false) end
     if not role then return s end
     role=actual(role,person)
+    role=hunting_role(role,person.sex) or role
     if role:find('%.%.%.$') or #prefix+#role>limit then return prefix:sub(1,-3) end
     return prefix..role
 end
@@ -137,23 +157,54 @@ local titles={
     ['молотодварф']='молотобоец',['мечедварф']='мечник',['копьедварф']='копейщик',
     ['булаводварф']='булавоносец',['топородварф']='топорщик',['арбалетодварф']='арбалетчик',
 }
+-- A saved sheet can still contain the former note below a translated
+-- name. Restrict these aliases to the relationship line of each card.
+local relation_notes={
+    Lover='Возлюбленный',['Любовник']='Возлюбленный',['Любовница']='Возлюбленная',
+    Spouse='Супруг',Companion='Спутник',Master='Мастер',Apprentice='Ученик',
+    ['Former master']='Бывший наставник',['Former apprentice']='Бывший ученик',
+    ['Pet owner']='Хозяин питомца',['Владелец домашнего животного']='Хозяин питомца',
+    ['Considers killer']='Считает убийцей',['Считает наемным убийцей']='Считает убийцей',
+    ['Considers violent']='Считает склонным к насилию',['Считает насильником']='Считает склонным к насилию',
+    ['Considers psychotic']='Считает безумным',['Считает психом']='Считает безумным',
+}
 local feminine={['Давний знакомый']='Давняя знакомая',['Мимолётный знакомый']='Мимолётная знакомая',
     ['Друг']='Подруга',['Близкий друг']='Близкая подруга',['Друг детства']='Подруга детства',
-    ['Супруг']='Супруга',['Любовник']='Любовница',['Спутник']='Спутница'}
-local function relation(s,cap)
+    ['Супруг']='Супруга',['Возлюбленный']='Возлюбленная',['Спутник']='Спутница',
+    ['Ученик']='Ученица',['Бывший ученик']='Бывшая ученица',['Бывший наставник']='Бывшая наставница',
+    ['Мастер']='Наставница',['Хозяин питомца']='Хозяйка питомца',
+    ['Коллега-художник']='Коллега-художница',['Коллега-учёный']='Коллега-учёная',
+    ['Деловой соперник']='Деловая соперница',['Спортивный соперник']='Спортивная соперница',
+    ['Считает безумным']='Считает безумной',['Считает склонным к насилию']='Считает склонной к насилию'}
+-- Use the sex of the linked figure, never the active hero's. Leave custom
+-- titles and professions without an established feminine form unchanged.
+local female_role={
+    ['связной']='связная',['повелитель подземелий']='повелительница подземелий',['чемпион']='чемпионка',
+}
+local female_race={['дварф']='дварфийка',['эльф']='эльфийка',['гоблин']='гоблинка',['человек']='женщина'}
+local function relation(s,cap,sex)
     local name,role=s:match('^(.-), ([^,]+)$')
     if not name or not role then return end
     local key=G.lower(role)
     local kind,job=key:match('^([^ \t\r\n]+) (.+)$')
-    if roles[key] then role=key
+    if hunts[key] then role=hunting_role(key,sex)
+    elseif sex==0 and female_role[key] then role=female_role[key]
+    elseif roles[key] then role=key
     elseif titles[key] then role=titles[key]
     elseif kind and races[kind] and roles[job] then
-        if job=='охотник на монстров' then job='охотник на чудищ' end
-        role=kind..'-'..job
+        if hunts[job] and sex==0 then kind=female_race[kind] or kind end
+        role=kind..'-'..(hunting_role(job,sex) or job)
     else return end
     local ru=name..', '..role
     if #ru<=cap then return ru end
     if #name<=cap and #role<=cap then return name,G.cap(role) end
+end
+local function adventure_heading(caption,person)
+    local name,role=caption:match('^(.+), ([^,]+)$')
+    if not role or role:find('%.%.%.$') then return end
+    local old=G.lower(role)
+    local label=hunting_role(old,person.sex) or G.adventure_title(df.profession[person.profession],old,person.sex)
+    if label~=old and #name+2+#label<=46 then return name..', '..label end
 end
 -- The prayer names a deity by the meaning of its epithet. The relation
 -- names the very same figure in its native language. Use the figure's
@@ -179,11 +230,12 @@ local function ties(v,w,h,text,paint)
         local u=index<#v.rel_unid and v.rel_unid[index] or -1
         local un=u>=0 and df.unit.find(u)
         local hf=index<#v.rel_hf and v.rel_hf[index]
-        local sex=hf and hf.sex or un and un.sex
+        local sex=hf and hf.sex
+        if sex~=0 and sex~=1 and un then sex=un.sex end
         if title and (not un or un.custom_profession=='') then
             local raw=title.value
             local old=text(x,y,39):gsub(' +$','')
-            local name,more=relation(raw,38)
+            local name,more=relation(raw,38,sex)
             if not name and hf and old==raw and v.relation[index]==15 and text(x,y+1,8)=='Божество' then
                 more=deity_gloss(hf.name,raw)
                 if more then name=raw end
@@ -196,9 +248,14 @@ local function ties(v,w,h,text,paint)
                 end
             end
         end
-        if sex==0 then
-            local note=text(x,y+1,36):gsub(' +$','')
-            if feminine[note] then paint(x,y+1,note,feminine[note]) end
+        local note=text(x,y+1,36):gsub(' +$','')
+        local base=relation_notes[note] or note
+        local label=sex==0 and feminine[base] or base
+        if base=='Мастер' and sex~=0 then label='Наставник' end
+        if base=='Супруг' and sex~=0 and sex~=1 then label='Супруг или супруга' end
+        if base=='Возлюбленный' and sex~=0 and sex~=1 then label='Любимый человек' end
+        if label~=note and (#label<=#note or not text(x+#note,y+1,#label-#note):find('%S')) then
+            paint(x,y+1,note,label)
         end
         index=index+1
     end
@@ -217,8 +274,8 @@ local function family_count(s)
     local count,kind=s:match('^(%d+) (.+)$')
     if not count then return end
     local words
-    if kind=='дети' then words={'ребёнок','ребёнка','детей'}
-    elseif kind=='любовника' then words={'возлюбленный','возлюбленных','возлюбленных'}
+    if kind=='дети' or kind=='children' then words={'ребёнок','ребёнка','детей'}
+    elseif kind=='любовника' or kind=='lovers' then words={'возлюбленный','возлюбленных','возлюбленных'}
     else return end
     local n=tonumber(count)
     local k=n%10
@@ -251,8 +308,21 @@ local function partner(unit,old)
     if native==gloss or #native>24 then return end
     return 'Пара: '..native,'«'..gloss..'»'
 end
+-- These captions also occur as climate labels or descriptions of a
+-- passing emotion. Only interpret them as traits in the Overview column.
+local overview_traits={
+    Temperate='Умеренность',Lustful='Сильное влечение',Hateful='Склонность к ненависти',
+}
+overview_traits['Умеренно']=overview_traits.Temperate
+overview_traits['Любвеобильность']=overview_traits.Lustful
+overview_traits['Легко ненавидит']=overview_traits.Hateful
 local function overview(w,text,paint,fort,unit)
     local x=w-97
+    for y=17,22 do
+        local old=text(x+30,y,30):gsub(' +$','')
+        local label=overview_traits[old]
+        if label then paint(x+30,y,old,label) end
+    end
     if fort then
         -- The sex icon is a separate tile following the newborn age.
         -- Require the isolated numeric field and enough blank space.
@@ -298,15 +368,22 @@ local function overview(w,text,paint,fort,unit)
 end
 -- Wound headings and their details scroll separately. Recognise only
 -- genuine body labels and never extend a row into the scrollbar.
-local function injuries(w,h,text,paint)
+local function injuries(w,h,text,paint,adventure)
     local x=w-96
     for y=20,h-6 do
         local old=text(x,y,53):gsub(' +$','')
-        local part,material=old:match('^([^,]+), (.+)$')
-        local body=part and G.encounters.body(part)
+        local body,material,short
+        if adventure then
+            body,material,short=G.combat_wound_heading(old)
+        else
+            local part,tissue=old:match('^([^,]+), (.+)$')
+            body,material=part and G.encounters.body(part),tissue
+        end
         if body then
-            local value=G.cap(body)..' — '..material
-            if #value<=52 then paint(x,y,old,value) end
+            local title=G.cap(body)..' — '
+            if short and #title+#material>52 then material=short end
+            local value=title..material
+            if value~=old and #value<=52 then paint(x,y,old,value) end
         end
     end
 end
@@ -410,9 +487,37 @@ local function resident_job(list,y,text,paint)
         paint(x,at,at==y and old or '',label,x,y)
     end
 end
+-- DF uses "Background" for both a character biography and a symbol's
+-- second colour. The same symbol picker opens at different positions
+-- for a burrow, a work detail and a squad.
+local detail_x,detail_y
+local function symbol_picker(w,h,text,paint)
+    local function legend(x,y,heading)
+        if x<0 or y>=h or x+1+#heading>w then return end
+        if text(x+1,y-14,#heading)==heading and text(x,y,4)=='Знак' then
+            if text(x+11,y,9)=='Биография' then paint(x+11,y,'Биография','   Фон') end
+            return true
+        end
+    end
+    if legend(10,29,'Выберите обозначение участка.') or legend(w-62,37,'Выбрать знак отряда.') then return end
+    local title='Выбрать знак бригады.'
+    if detail_x and legend(detail_x,detail_y,title) then return end
+    for y=0,h-15 do
+        local start=text(0,y,w):find(title,1,true)
+        if start and legend(start-2,y+14,title) then
+            detail_x,detail_y=start-2,y+14
+            return
+        end
+    end
+end
 local function draw(mi,scr,w,h,text,paint)
-    if w<132 or h<39 or mi.help.open then return end
+    if mi.help.open then return end
     local function focus(s) return dfhack.gui.matchFocusString('dwarfmode/'..s,scr) end
+    if focus('CustomSymbol') then
+        symbol_picker(w,h,text,paint)
+        return
+    end
+    if w<132 or h<39 then return end
     -- A sex indicator is a separate font symbol (11/12), not normal
     -- whitespace. Keep it when reflowing an animal name in a narrow cell.
     local function pet(x,y,limit,livestock)
@@ -485,8 +590,11 @@ local function draw(mi,scr,w,h,text,paint)
                 local x=w-84
                 local caption=G.trim(text(x,6,53))
                 local pet_title=fort and not who.name.has_name and nameplate(caption)
+                local hero_title=not fort and adventure_heading(caption,who)
                 if pet_title and #pet_title<=53 then
                     paint(x,6,caption,pet_title)
+                elseif hero_title then
+                    paint(x,6,caption,hero_title)
                 else
                     row(x,6,46,false,false,nil,who)
                 end
@@ -503,7 +611,7 @@ local function draw(mi,scr,w,h,text,paint)
             if focus('ViewSheets/UNIT/Overview') or dfhack.gui.matchFocusString('dungeonmode/ViewSheets/UNIT/Overview',scr) then
                 overview(w,text,paint,fort,who)
             elseif focus('ViewSheets/UNIT/Health/Wounds') or dfhack.gui.matchFocusString('dungeonmode/ViewSheets/UNIT/Health/Wounds',scr) then
-                injuries(w,h,text,paint)
+                injuries(w,h,text,paint,not fort)
             end
             if focus('ViewSheets/UNIT/Relations') or dfhack.gui.matchFocusString('dungeonmode/ViewSheets/UNIT/Relations',scr) then
                 ties(v,w,h,text,paint)
@@ -619,9 +727,16 @@ local function draw(mi,scr,w,h,text,paint)
     end
     if mi.bottom_mode_selected==9 and focus('AssignVehicle') then
         local s=G.trim(text(62,6,54))
+        if s:match('^Выберите вагонетку для маршрута № %d+%.$') then return end
         local route=s:match('^Choose a vehicle for (.+)%.$')
+            or s:match('^Выберите вагонетку для маршрута «(.+)»%.$')
+            or s:match('^Выберите вагонетку для линии «(.+)»%.$')
+            or s:match('^Выберите вагонетку для «(.+)»%.$')
+            or s:match('^Выберите вагонетку для (.+)%.$')
         if route then
-            local value='Выберите вагонетку для линии «'..route..'».'
+            local n=route:match('^Маршрут (%d+)$')
+            local target=n and '№ '..n or '«'..route..'»'
+            local value='Выберите вагонетку для маршрута '..target..'.'
             if #value>52 then value='Вагонетка для «'..route..'»' end
             if #value<=52 then paint(62,6,s,value) end
         end

@@ -1,10 +1,14 @@
 """Verify event placement against the independent survey and pre-integration captures."""
-from history_rows import page_file
-from leg_corpus import *
-from test_site_forms import places as site_forms
+
+import collections
 import csv
-sys.path.insert(0,str(W/'staging/generator'))
-from survey import TRIALS,load
+import sys
+
+from common import W, read
+from history_rows import page_file
+from leg_corpus import Page
+from staging.generator.survey import TRIALS, load
+from test_site_forms import places as site_forms
 
 PREVIOUS=['tryWorldBook13','tryWorldBook14','tryWorldBook9','tryBook16']
 LEGACY_LOC={'1':('в тёмную крепость','в тёмной крепости'),'3':('в горную крепость','в горной крепости'),
@@ -13,7 +17,8 @@ LEGACY_LOC={'1':('в тёмную крепость','в тёмной крепо�
 
 def dates(year,seconds):
     """Derive both displayed dates independently from the archived ticks."""
-    if int(seconds)<0:return f'В {year} году',f'В {year}-м году'
+    if int(seconds)<0:
+        return f'В {year} году',f'В {year}-м году'
     season,time=divmod(int(seconds),100800)
     part=max(time-1,0)//33600
     phase=('начале','середине','конце')[part]
@@ -40,7 +45,8 @@ def check(trial,n,example,old,short=False):
     labels=site_forms(old,places)
     expected=[s.split('\t') for s in read(screens/f'tryGenAccess{example}/created.txt').split('\n') if s]
     matched=W/'staging/generator'/f'match{n}.tsv'
-    with matched.open(encoding='utf8') as f:matches={r['id']:r for r in csv.DictReader(f,delimiter='\t')}
+    with matched.open(encoding='utf8') as f:
+        matches={r['id']:r for r in csv.DictReader(f,delimiter='\t')}
     pages={}
     stats=collections.Counter()
     errors=[]
@@ -57,7 +63,8 @@ def check(trial,n,example,old,short=False):
         p=matches[eid]
         pos=index[u]
         assert pos==p['match_idx'] and p['correct_date']=='1'
-        if short and pos not in ('350','412'):continue
+        if short and pos not in ('350','412'):
+            continue
         oldpage,page=visit(pos)
         number=int(p['match_para'])
         a,b=oldpage.paras[number],page.paras[number]
@@ -80,16 +87,19 @@ def check(trial,n,example,old,short=False):
         target=index[v] if ref=='0' else places[v]
         header=Page(screens/old/f'lex{int(ref)+1}p{target}.txt').title
         assert page.title.startswith(actor) and header.startswith(other),(eid,page.title,header,actor,other)
-        if pos!=u:stats['distinct UI index']+=1
+        if pos!=u:
+            stats['distinct UI index']+=1
         stats[kind]+=1
         stats['checked']+=1
     # A refusal is printed in the seeker's bio, with the teacher's link first.
     # Do not let two identical requests on the same date consume the same row.
     for e in events:
-        if e['kind']!='HF_RELATIONSHIP_DENIED' or e['type']!='40' or e['reason.type']!='49':continue
+        if e['kind']!='HF_RELATIONSHIP_DENIED' or e['type']!='40' or e['reason.type']!='49':
+            continue
         u,v,site=e['seeker_hf'],e['target_hf'],e['site']
         pos=index[u]
-        if short and pos not in ('350','412'):continue
+        if short and pos not in ('350','412'):
+            continue
         a,b=visit(pos)
         p=matches[e['id']]
         if p['correct_date']!='1':
@@ -114,7 +124,8 @@ def check(trial,n,example,old,short=False):
             errors.append((e['id'],pos,i,required,t))
         stats['refusal']+=1
     print(trial,dict(stats),'failures',len(errors))
-    for e in errors[:3]:print(*e)
+    for e in errors[:3]:
+        print(*e)
     if short:
         assert stats['checked']==7
         destination=Page(folder/'destination.txt')
@@ -132,7 +143,8 @@ def check(trial,n,example,old,short=False):
             assert bio.paras[i].text==text
             assert destination.paras[j].text==text.replace('Кандошал','Кандошал (человек)')
             assert bio.paras[i].links==destination.paras[j].links==collections.Counter([('0','412'),('1','40')])
-    else:assert stats['checked']==len(expected)
+    else:
+        assert stats['checked']==len(expected)
     assert not errors
 
 

@@ -22,7 +22,8 @@ def names(text):
     for section in text.split('[CREATURE:')[1:]:
         key=section.partition(']')[0]
         name=re.search(r'\[NAME:([^:\]]+)',section)
-        if name:result[key,'','NAME']=name[1]
+        if name:
+            result[key,'','NAME']=name[1]
         caste=''
         for tag,value in re.findall(r'\[(CASTE|SELECT_CASTE|CASTE_NAME|GENERAL_BABY_NAME|GENERAL_CHILD_NAME|BABYNAME|CHILDNAME):([^:\]]+)',section):
             if tag in ('CASTE','SELECT_CASTE'):

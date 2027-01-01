@@ -3,6 +3,9 @@
 
 def apply(t):
     for source,label in {
+        'Meditate': 'Медитировать',
+        'Focused': 'Сосредоточение',
+        'Focused!': 'Сосредоточение!',
         'Practice skill': 'Оттачивать навык',
         'Martial training': 'Боевая подготовка',
         'Hear eloquence': 'Слушать ораторов',

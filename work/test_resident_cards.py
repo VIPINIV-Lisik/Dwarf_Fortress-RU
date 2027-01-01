@@ -1,6 +1,10 @@
 """Cross-check names in the fortress unit sheet against the same historical figure."""
+
+import collections
+import re
+import sys
+
 from evidence import Evidence
-from common import collections, re, sys
 
 
 def check(trial):

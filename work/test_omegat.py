@@ -1,6 +1,12 @@
 """Verify the local CAT project, the compiled text and the in-game data agree."""
-from omegat_project import *
-from common import read
+
+import json
+import xml.etree.ElementTree as ET
+
+from common import BUILD, read
+from omegat_project import (
+    PROJECT, SETTINGS, SOURCE, TARGET, check_stats, pairs, reference, validate, validate_shape,
+)
 
 
 def memory(path):
@@ -30,18 +36,19 @@ def check():
     glossary=dict(row.split('\t',1) for row in (PROJECT/'glossary/DF-RU.txt').read_text('utf-8-sig').splitlines())
     package=BUILD/'df-ru/adaptation'
     table=read(package/'legend_terms.tsv')
-    game={(k,en):ru for k,en,*ru in (l.split('\t') for l in table.splitlines())}
-    labels=dict(l.split('\t') for l in read(package/'bookwords.tsv').splitlines())
-    topics={en:row for en,*row in (l.split('\t') for l in read(package/'topics.tsv').splitlines())}
+    game={(k,en):ru for k,en,*ru in (line.split('\t') for line in table.splitlines())}
+    labels=dict(line.split('\t') for line in read(package/'bookwords.tsv').splitlines())
+    topics={en:row for en,*row in (line.split('\t') for line in read(package/'topics.tsv').splitlines())}
     assert topics.keys()=={en for section,en,_ in data if section in ('book','topic')
                            and en not in ('Awe-inspiring','Untitled')}
     for group in sorted({k for k,_,_ in data}):
         en,ru=zip(*[(s,d) for k,s,d in data if k==group])
         for folder,expected in [('source',en),('target',ru)]:
             p=PROJECT/folder/f'dfru-{group}.txt'
-            assert tuple(l for l in p.read_text('utf-8-sig').splitlines() if l)==expected,p.name
+            assert tuple(line for line in p.read_text('utf-8-sig').splitlines() if line)==expected,p.name
         for s,d in zip(en,ru):
-            if group not in ('event','beast','career') and '{' not in s:assert glossary[s]==d
+            if group not in ('event','beast','career') and '{' not in s:
+                assert glossary[s]==d
             if group in ('book','topic') and s in topics:
                 forms,gender=topic_entry(d)
                 assert topics[s]==[*forms,gender],(s,d,topics[s])
@@ -50,22 +57,29 @@ def check():
                 continue
             key=s.removesuffix('-colored') if group=='shade' else s
             assert game[group,key][0]==d,(group,s,d)
-            if group in ('role','lineage'):assert game[group,key]==role_forms(d),(s,d)
+            if group in ('role','lineage'):
+                assert game[group,key]==role_forms(d),(s,d)
             if group.startswith('title') or group in ('parchment','lineage'):
                 assert s.count('{1}')==1 and d.count('{1}')==1,(s,d)
     for source,target in [('page 7','страница'),('of {A}','о {Б}'),('a [C:1]','без цвета'),
                           ('the dwarf','the дварф'),('a','😀'),('a',' '),
                           ('from {1} to {2}','с {2} на {1}'),('a {1}','был {1}}')]:
-        try:validate(source,target)
-        except ValueError:pass
-        else:raise AssertionError(target)
+        try:
+            validate(source,target)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(target)
     for source,target in [('He surprised {1}.','Она застала {1} врасплох.'),
                           ('She surprised {1}.','Она застала врасплох {1}.'),
                           ('He attacked {1}.','Он напал на {1} из засады.'),
                           ('She attacked {1}.','Она {1} ударила.')]:
-        try:validate_shape('duel',source,target)
-        except ValueError:pass
-        else:raise AssertionError(target)
+        try:
+            validate_shape('duel',source,target)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(target)
     for group,source,target in [
             ('lineage','a creature of {1}','{1} создаёт существо'),
             ('death','She died of old age.','Он умер от старости.'),
@@ -83,12 +97,16 @@ def check():
             ('construction','{1} of {2} constructed {3} in {4}.','Община {1} из цивилизации {2} возвела {3} около {4}.'),
             ('journey','He began wandering the wilds.','Она отправилась странствовать.'),
             ('abduction','She abducted {1} from {2}.','Она похитила {1} в {2}.')]:
-        try:validate_shape(group,source,target)
-        except ValueError:pass
-        else:raise AssertionError(target)
+        try:
+            validate_shape(group,source,target)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(target)
     log=(SETTINGS/'compile.log').read_text('utf8',errors='replace')
     assert 'LOG_DATAENGINE_COMPILE_END' in log and 'LOG_DATAENGINE_CLOSE' in log
     print('OmegaT verified:',len(review),'active,',len(reference_tm),'reference TM,',len(glossary),'glossary entries')
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

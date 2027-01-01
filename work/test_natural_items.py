@@ -1,6 +1,11 @@
 """Whole plant/gem terms in task cancellations, including old English data."""
-from common import BUILD, W, enc, dec, read, rows, re, sys
+
+import re
+import sys
+
+from common import BUILD, W, dec, enc, read, rows
 from test_grammar import lua_init
+
 
 def examples():
     # Keep manual targets separate from the generated game dictionaries.
@@ -79,7 +84,8 @@ def sources(trial):
         elif kind=='IS_GEM':
             key=kind+'/'+str(gems)
             gems+=1
-        else:continue
+        else:
+            continue
         assert key not in found and len(fields)==2
         found[key]=tuple(fields)
     assert len(found)==917 and gems==127
@@ -127,11 +133,14 @@ def check(trials):
         assert all(item(f'{n} {word}').startswith(f'{n} ') for n in (1,2,5)),word
     agree={'m':'нужен','f':'нужна','n':'нужно'}
     for (a,b),gender in gram.items():
-        if a!='лук':assert need(a)==agree[gender]+' '+a,(a,gender,need(a))
-        if a==b:continue
+        if a!='лук':
+            assert need(a)==agree[gender]+' '+a,(a,gender,need(a))
+        if a==b:
+            continue
         assert need(b)=='нужны '+b,(a,b,need(b))
         assert need('5 '+a)=='нужно 5 '+gen(b),(a,b,need('5 '+a))
-        if b.startswith(('образцы ','кристаллы ')):continue
+        if b.startswith(('образцы ','кристаллы ')):
+            continue
         assert need('1 '+b)==agree[gender]+' 1 '+a,(a,b,need('1 '+b))
     print('Manual reports',len(list(examples())),'natural pairs',len(gram),'counted unit labels',len(units))
 
@@ -167,4 +176,5 @@ def check(trials):
                     assert result==want,(label,n,want,result)
         print(trial,'English labels',len(labels),'counted requests',len(labels)*sum(map(len,amounts.values())))
 
-if __name__=='__main__':check(sys.argv[1:])
+if __name__=='__main__':
+    check(sys.argv[1:])

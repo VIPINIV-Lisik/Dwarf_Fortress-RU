@@ -54,12 +54,15 @@ local lights={
     ['waxing gibbous moon']='Растущая луна',['waning gibbous moon']='Убывающая луна',
 }
 local phases={
-    ['солнце']='sun',['луна']='moon',['полная луна']='full moon',['новолунье']='new moon',
+    ['солнце']='sun',['луна']='moon',['полная луна']='full moon',['новолунье']='new moon',['новолуние']='new moon',
     ['растущий серп луны']='waxing crescent moon',['убывающий серп луны']='waning crescent moon',
     ['растущий полумесяц']='waxing half moon',['убывающий полумесяц']='waning half moon',
     ['почти полная луна']='waxing gibbous moon',['луна после полнолуния']='waning gibbous moon',
 }
-for phase,english in pairs(phases) do lights[phase]=lights[english] end
+for phase,english in pairs(phases) do
+    local name=lights[english]
+    lights[phase], lights[G.lower(name)]=name,name
+end
 local longest=0
 for label in pairs(lights) do longest=math.max(longest,#label) end
 -- DF can replace " is rising" as a unit, including its verb. Require an
@@ -123,12 +126,20 @@ for original,ru in pairs({
     ['It is warm']='тепло',['It is hot']='жарко',['It is scorching']='палящий жар',
     ['It is windy']='ветрено',['It is snowing']='идёт снег',['It is raining']='идёт дождь',
     ['It is raining heavily']='идёт сильный дождь',['It is snowing heavily']='идёт сильный снег',
-    ['It is raining lightly']='идёт мелкий дождь',['There is no wind']='безветренно',
+    ['It is raining lightly']='идёт мелкий дождь',['It is snowing lightly']='идёт лёгкий снег',
+    ['There is no wind']='безветренно',
     ['There is fog']='туман',['There is thick fog']='густой туман',
     ['There is a mist']='дымка',['There is a thin mist']='лёгкая дымка',
 }) do
     weather[original..' here']='Здесь '..ru
     weather[original..' outside']='Снаружи '..ru
+    -- The weather prefix can be translated before the intensity and location.
+    local native=original:gsub('^It is raining','Идёт дождь'):gsub('^It is snowing','Идёт снег')
+    if native~=original then
+        weather[native..' here']=weather[original..' here']
+        weather[native..' outside']=weather[original..' outside']
+        if native:find('[a-z]') then weather[native]=G.cap(ru) end
+    end
 end
 local daylight={dawn='рассветает',day='сейчас день',sunset='солнце садится',night='сейчас ночь'}
 local falling={
@@ -180,6 +191,9 @@ local function sky(text,last)
     local sun=name=='Солнце'
     local light
     raw=raw:gsub('едва заметна за облаками$','hardly visible behind the clouds')
+        :gsub('едва проглядывает сквозь облака$','hardly visible behind the clouds')
+        :gsub('ярко светит сквозь облака$','bright behind the clouds')
+        :gsub('бледно светит сквозь облака$','pale behind the clouds')
         :gsub('ярко светит из%-за облаков$','bright behind the clouds')
         :gsub('бледнеет за облаками$','pale behind the clouds')
         :gsub('за облаками$','behind the clouds')
@@ -389,7 +403,8 @@ local terrain={
     meadow='луг',pasture='пастбище',
     ['pool of water']='лужа воды',['puddle of water']='лужа воды',['murky water']='мутная вода',
     ['shallow water']='мелководье',['deep water']='глубокая вода',
-    ['shallow вода']='мелководье',['поверхностный вода']='мелководье',['deep вода']='глубокая вода',
+    ['shallow вода']='мелководье',['поверхностный вода']='мелководье',['неглубокий вода']='мелководье',
+    ['deep вода']='глубокая вода',
     ford='брод',river='река',stream='ручей',pond='пруд',lake='озеро',bridge='мост',
     ['wooden bridge']='деревянный мост',['stone bridge']='каменный мост',
     ['frozen pond']='замёрзший пруд',['frozen river']='замёрзшая река',['frozen lake']='замёрзшее озеро',
@@ -743,27 +758,26 @@ local function site(key,label,dat,acc)
 end
 for _,row in ipairs({
     {'ruined house','развалины дома','развалинам дома'},{'ruined houses','развалины домов','развалинам домов'},
-    {'house','дом'},{'houses','дома'},{'hillock','пригорок','пригорку'},
+    {'house','дом'},{'houses','дома'},
     {'underground farms','подземные фермы','подземным фермам'},
     {'underground stair','подземная лестница','подземной лестнице','подземную лестницу'},
     {'underground fortress','подземная крепость','подземной крепости','подземную крепость'},
-    {'cheese market','сырный рынок'},{'empty market','пустой рынок'},
+    {'empty market','пустой рынок'},
     {'ruined hillock','разрушенный пригорок','разрушенному пригорку'},
     {'ruined hillocks','разрушенные пригорки','разрушенным пригоркам'},
     {'abandoned hillock','заброшенный пригорок','заброшенному пригорку'},
     {'abandoned hillocks','заброшенные пригорки','заброшенным пригоркам'},
-    {'abandoned house','брошенный дом','брошенному дому'},{'abandoned houses','брошенные дома','брошенным домам'},
+    {'abandoned house','заброшенный дом','заброшенному дому'},
+    {'abandoned houses','заброшенные дома','заброшенным домам'},
     {'barrow','курган','кургану'},{'warehouse','склад','складу'},
     {'fortress entrance','вход в крепость'},{'trenches','рвы'},
     {'market square','рыночная площадь','рыночной площади','рыночную площадь'},
     {'shop','мастерская','мастерской','мастерскую'},{'yard','двор','двору'},
     {'cottage plot','коттеджный участок','коттеджному участку'},{'dormitory','общежитие','общежитию'},
     {'mythical lair','мифическое логово'},{'mythical dungeon','мифическое подземелье'},
-    {'mythical palace','мифический дворец'},{'vault','убежище'},
+    {'mythical palace','мифический дворец'},{'vault','убежище'},{'ancient vault','древнее убежище'},
     {'counting house','счётный двор','счётному двору'},{'guildhall','зал гильдии'},
     {'tower','башня','башне','башню'},
-    {'abandoned shop','брошенная мастерская','брошенной мастерской','брошенную мастерскую'},
-    {'leather shop','кожевенная лавка','кожевенной лавке','кожевенную лавку'},
     {'sewer access','спуск в канализацию'},{'castle mound','холм-крепость','холму-крепости'},
     {'civic mound','общественный холм','общественному холму'},{'drinking mound','питейный холм','питейному холму'},
     {'shaping tree','дерево изменений'},{'market tree','торговое дерево','торговому дереву'},
@@ -792,11 +806,6 @@ for _,row in ipairs({
     {'unknown underground area','неизвестная подземная область','неизвестной подземной области','неизвестную подземную область'},
     {'unknown structure','неизвестная постройка','неизвестной постройке','неизвестную постройку'},
 }) do site(row[1],row[2],row[3],row[4]) end
-for key,goods in pairs({
-    ['fruit and vegetable']='овощей и фруктов',['processed goods']='обработанных товаров',
-    ['imported clothing']='импортной одежды',
-    ['imported goods']='импортных товаров',['imported food']='импортной еды',meat='мяса',
-}) do site(key..' market','рынок '..goods,'рынку '..goods) end
 -- Fixed sign types only. Do not treat quoted player names or signs of
 -- a creature's passage as the name of a shop.
 local old_signs={
@@ -812,22 +821,27 @@ local function sign(key,title)
     terrain[old]=label
 end
 sign('tavern')
-sign('general imports','импортные товары')
-sign('food imports','импортная еда')
-sign('clothing imports','импортная одежда')
-sign('leather shop',terrain['leather shop'])
-for key,owner in pairs({
-    ['stone furniture']='каменной мебели',['metal furniture']='металлической мебели',
-    ['leather goods']='кожаных изделий',["carpenter's"]='плотника',["armorsmith's"]='бронника',
-    ['metal craft']='металлических изделий',["bowyer's"]='лукодела',["blacksmith's"]='кузнеца',
-    ["gem cutter's"]='ювелира',["weaponsmith's"]='оружейника',["bone carver's"]='резчика по кости',
-    ['leather clothing']='кожаной одежды',cloth='ткани',['woven clothing']='тканой одежды',
-}) do
-    site(key..' shop','лавка '..owner,'лавке '..owner,'лавку '..owner)
-    sign(key..' shop','лавка '..owner)
+-- X6594-6621, X13326-13430 and the shop signs name the same places.
+-- Only the map drops "store" from the import shops.
+for key,name in pairs(G.d.trade_site or {}) do
+    site(key,name,G.adventure_site_form(name,3),G.adventure_site_form(name,4))
+    local short=key:match('^(.+ imports) store$')
+    if short then terrain[short]=name end
+    if short or key:find(' shop$') and key~='abandoned shop' then
+        sign(short or key,name)
+    end
+end
+for key,title in pairs({['general imports']='импортные товары',
+    ['food imports']='импортная еда',['clothing imports']='импортная одежда'}) do
+    local label=terrain[key..' sign']
+    terrain['знак '..title]=label
+    terrain['вывеска «'..title..'»']=label
 end
 -- Earlier native fragments can also appear in reports kept in a save.
 for old,key in pairs({
+    ['брошенный дом']='abandoned house',['брошенные дома']='abandoned houses',
+    ['брошенная мастерская']='abandoned shop',['импортные вещи']='general imports',
+    ['импортная еда']='food imports',['импортная одежда']='clothing imports',
     ['фруктовый рынок']='fruit and vegetable market',['рынок переработанных продуктов']='processed goods market',
     ['счетный холм']='counting house',['счетный двор']='counting house',['счетное дерево']='counting tree',
     ['одёжная лавка']='cloth shop',['шерстяная лавка']='woven clothing shop',
@@ -993,6 +1007,10 @@ function G.field_tile(s)
     if not s or s=='' then return nil end
     if s:find('^Track/Spoor') or s:find('^Следы: ') then return spoor_caption(s) end
     if s=='A Fire' or s=='a fire' then return 'огонь' end
+    if G.named_shrine and (s:find('[Ss]hrine ') or s:find('[Сс]вятил') or s:find('[Сс]вятыня ')) then
+        local shrine=G.named_shrine(s)
+        if shrine then return shrine end
+    end
     -- Old Tree House and The Home Tree only differed in the capital Д.
     if s=='Дерево-дом' then return terrain['tree house'] end
     local key=bare(s)
@@ -1025,6 +1043,7 @@ local accusative={
     ['полурасплавленная порода']='полурасплавленную породу',['жуткая светящаяся яма']='жуткую светящуюся яму',
 }
 local function tile_case(label,c)
+    if label and label:find('^святилище ') then return G.adventure_site_form(label,c) end
     if c==3 and (label=='следы' or label:find('^следы: ')) then return (label:gsub('^следы','следам')) end
     if impression_forms[label] and impression_forms[label][c] then return impression_forms[label][c] end
     if regions[label] and regions[label][c] then return regions[label][c] end
@@ -1119,10 +1138,112 @@ G.encounters.terrain_grip=grip_event
 -- DF keeps the shortcut and compass suffix outside this command.
 local field_commands={
     ['Climb to ']='climb',['Взобраться на ']='climb',['Hang from ']='hang',['Повиснуть на ']='hang',
-    ['Fell ']='fell',['Срубить ']='fell',['Hold ']='hold',['Ухватиться за ']='hold',
-    ['Release hold on ']='release',['Отпустить ']='release',['Climb down ']='down',
+    ['Fell ']='fell',['Срубить ']='fell',['Hold ']='hold',['Ухватиться за ']='hold',['Держать ']='hold',
+    ['Release hold on ']='release',['Отпустить ']='release',
+    ['Climb down ']='down',['Карабкаться вниз ']='down',
 }
-function G.encounters.field_action(s)
+-- Map options are made from a verb, the nearby object, and the compass
+-- suffix handled by near_action. Only interpret verbs for their actual
+-- targets. For example, "Pick" also means harvesting a plant.
+local use_verbs={}
+local function interaction(aliases,object,action)
+    for _,word in ipairs(aliases) do use_verbs[word]={object,action} end
+end
+interaction({'Bash down','Сбить','Выбить'},'дверь','Выбить ')
+interaction({'Break in','Вломиться в','Выломать'},'люк','Выломать ')
+interaction({'Topple','Опрокинуть'},'статуя','Опрокинуть ')
+interaction({'Lower','Опустить'},'ведро','Опустить ')
+interaction({'Raise','Поднять'},'ведро','Поднять ')
+interaction({'Guide','Толкать','Провести'},'вагонетка','Провести ')
+interaction({'Push','Толкнуть'},'вагонетка','Толкнуть ')
+interaction({'Pull','Потянуть','Дёрнуть'},'рычаг','Дёрнуть ')
+interaction({'Pick','Сорвать','Вскрыть'},'замок','Вскрыть ')
+local function use_object(s)
+    local verb,what=s:match('^([^ ]+) (.+)$')
+    if verb=='Bash' or verb=='Break' or verb=='Вломиться' then
+        verb,what=s:match('^([^ ]+ [^ ]+) (.+)$')
+    end
+    local entry=use_verbs[verb]
+    if not entry or what:find('[«»"%[%]]') then return end
+    local target=bare(what)
+    if entry[1]=='рычаг' then
+        if target=='lever' or target=='рычаг' then return 'Дёрнуть рычаг' end
+        return
+    elseif entry[1]=='замок' then
+        if target=='lock' or target=='замок' then return 'Вскрыть замок' end
+        return
+    elseif entry[1]=='люк' then
+        target=target:gsub('hatch$','hatch cover')
+    elseif entry[1]=='ведро' and (target=='well bucket' or target=='ведро колодца') then
+        return entry[2]..'ведро колодца'
+    end
+    local item,g=G.gear_phrase(target,1,'your')
+    if not item or not g then return end
+    local head=item:match('^(.-) из ') or item
+    if head:match('([^ ]+)$')==entry[1] then
+        return entry[2]..G.gear_case(item,4)
+    end
+end
+-- L25151-54 combines Ride + the cart + a push-off direction. A separate
+-- compass suffix, when present, is the location of the cart itself.
+local function ride_cart(s,room,has_suffix)
+    local rest=s:match('^Ride (.+)$') or s:match('^Оседлать (.+)$') or s:match('^Сесть в (.+)$')
+    if not rest then return end
+    local what,side,kick=rest
+    for _,marker in ipairs{', push off toward',', толкнуть вперёд',', поехать на'} do
+        local pos=rest:find(marker,1,true)
+        if pos then
+            what=rest:sub(1,pos-1)
+            local target=G.trim(rest:sub(pos+#marker))
+            kick=target=='' and has_suffix
+            side=G.encounters.bearing(bare(target):gsub('^на ',''))
+            if not side and not kick then return end
+            break
+        end
+    end
+    if what:find('[«»"%[%]]') or what:find(', ',1,true) then return end
+    local item,g=G.gear_phrase(what:gsub('^[Tt]he ',''),1,'your')
+    if not item or not g then return end
+    local plain=G.gear_marks(item)
+    local base=plain:match('^(.-) из ') or plain
+    if base:match('([^ ]+)$')~='вагонетка' then return end
+    local board='Сесть в '..G.gear_case(item,4)
+    if not side then return board..(kick and ' и оттолкнуться' or '') end
+    local label=board..' и поехать на '..side
+    if room and #label>room then return 'Ехать на '..side..' — '..item end
+    return label
+end
+function G.encounters.field_action(s,room,has_suffix)
+    local object=use_object(s) or ride_cart(s,room,has_suffix)
+    if object then return object end
+    -- Dismount points to the destination tile. Mount and Stop leading
+    -- point to an animal. Only decline a known species, never a pet's name.
+    if s=='Dismount to' or s=='Спешиться —' or s=='Сойти с' then return 'Спешиться' end
+    local dest=s:match('^Dismount to (.+)$') or s:match('^Спешиться — (.+)$') or s:match('^Сойти с (.+)$')
+    if dest then
+        local side=G.encounters.bearing(bare(dest))
+        if side then return 'Спешиться ('..G.cap(side)..')' end
+        local tile=G.field_tile(dest)
+        if tile then return 'Спешиться — '..tile end
+        return
+    end
+    local mount=s:match('^Mount (.+)$') or s:match('^Сесть верхом на (.+)$') or s:match('^Сесть верхом (.+)$')
+    local lead=s:match('^Lead (.+)$') or s:match('^Вести (.+)$')
+    local pet=s:match('^Claim (.+)$') or s:match('^Запрос (.+)$') or s:match('^Взять (.+)$')
+    if pet then
+        pet=pet:match('^(.+) as pet$') or pet:match('^(.+) питомцем$') or pet:match('^(.+) в питомцы$')
+    end
+    local beast=mount or lead or pet or s:match('^Stop leading (.+)$')
+        or s:match('^Перестать вести (.+)$') or s:match('^Хватит вести (.+)$')
+    if beast then
+        local key=beast:gsub('^[Tt]he ',''):gsub('^[Aa]n? ','')
+        local species=G.gear_species(key)
+        local label=species and G.encounters.species_form(species,4)
+        if not label then return end
+        if pet then return 'Взять '..label..' в питомцы' end
+        if lead then return 'Вести '..label end
+        return (mount and 'Сесть верхом на ' or 'Перестать вести ')..label
+    end
     for prefix,kind in pairs(field_commands) do
         if s:sub(1,#prefix)==prefix then
             local label=G.field_tile(s:sub(#prefix+1))
@@ -1274,6 +1395,19 @@ local function blocked_route(raw)
     end
 end
 local function crossing(s)
+    local entry=s:match('^You enter (.+)$') or s:match('^Вы входите в (.+)$')
+    local site=entry or s:match('^You leave (.+)$') or s:match('^You exit (.+)$')
+        or s:match('^Вы покидаете (.+)$') or s:match('^Вы выходите из (.+)$')
+    if site and G.route_site then
+        -- Use the map's label for an unnamed site. A name after a site type
+        -- must be passed through in its original case.
+        local key=site:gsub('^[Tt]he ',''):gsub('^[Aa]n? ','')
+        local label=key==G.uncap(key) and terrain[key]
+        local dest=label and G.route_site(label,not entry) or G.route_site(site,not entry)
+        if not dest then return end
+        if not entry then return 'Вы покидаете '..dest end
+        return (dest:find('^на ') and 'Вы приходите ' or 'Вы входите ')..dest
+    end
     local place=s:match('^You are standing in (.+)$') or s:match('^You are standing on (.+)$')
     if place then
         local spot=location(G.field_tile(place))
@@ -1281,6 +1415,7 @@ local function crossing(s)
         return
     end
     local blocked=s:match('^You cannot travel through the (.+)$') or s:match('^Вы не можете путешествовать сквозь (.+)$')
+        or s:match('^Вы не можете пройти через (.+)$')
     if blocked then return blocked_route(blocked) end
     local route=s:match('^Traveling through (.+)$') or s:match('^Путь через (.+)$')
     if route then
@@ -1469,6 +1604,7 @@ end
 local noises={
     noise='шум',grinding='скрежет',['помол']='скрежет',['скрежет']='скрежет',
     scream='крик',footsteps='шаги',howl='вой',growl='рычание',growling='рычание',roar='рёв',rustling='шорох',
+    ['шум']='шум',['крик']='крик',['шаги']='шаги',['вой']='вой',['рычание']='рычание',['рёв']='рёв',['шорох']='шорох',
 }
 local fittings={['дверь']=true,['двери']=true,['люк']=true,['люки']=true,
     ['шлюз']=true,['шлюзы']=true,['решётка']=true,['решётки']=true}
@@ -1498,7 +1634,7 @@ local function sound_place(raw)
     if not what then what,dir=raw:match('^(.+) с (.+)$') end
     if dir then
         local origin=compass(dir,'from')
-        if origin then return what,nil,origin end
+        if origin then return what,nil,origin,dir end
         return raw
     end
     local source,place=located(raw)
@@ -1519,7 +1655,7 @@ local function separate_sound(part)
     if name then return name..' '..(place or origin) end
 end
 local function sound(raw)
-    local source,place,origin=sound_place(raw)
+    local source,place,origin,dir=sound_place(raw)
     local key=bare(source)
     local distance=key:match('^distant (.+)$') or key:match('^вдали (.+)$')
     local near=key:match('^nearby (.+)$') or key:match('^(.+) nearby$') or key:match('^поблизости (.+)$')
@@ -1529,7 +1665,7 @@ local function sound(raw)
     if not name and (raw:find(' and ',1,true) or raw:find(' и ',1,true)) then
         -- A single final direction qualifies the whole group. If an
         -- earlier noun has its own bearing, every part must supply one.
-        if distance and origin then return end
+        if (distance or near) and origin then return end
         name,gender=G.gear_series(detail,function(word) return sound_name(bare(word),direct) end)
         if not name then
             local separate=G.gear_series(raw,separate_sound)
@@ -1546,7 +1682,8 @@ local function sound(raw)
     end
     if not name then return end
     if origin then
-        if near or place then return end
+        if place then return end
+        if near then return 'Поблизости, '..compass(dir,'toward')..' от вас,'..audible[gender]..name end
         if distance then
             name=G.agree('далёкий',gender)..' '..name
         end
@@ -1588,6 +1725,8 @@ local trace_quality={
     ['неразборчивый']='unintelligible',['неразборчивые']='unintelligible',
     ['свежий']='fresh',['свежие']='fresh',['слабый']='faint',['свет']='light',
     ['поверхностный']='shallow',['неопределённый']='vague',['глубокий']='deep',['глубокие']='deep',
+    ['неглубокий']='shallow',['неглубокие']='shallow',['нечёткий']='vague',['нечёткие']='vague',
+    ['лёгкий']='light',['лёгкие']='light',
 }
 local traces={
     track='след',tracks='следы',print='отпечаток',imprint='отпечаток',
@@ -1814,7 +1953,7 @@ local camp={
     ['You sleep until dawn']='Вы спите до рассвета',['You wait until dawn']='Вы ждёте до рассвета',
     ['You cannot see in the dark']='В темноте вам ничего не видно',
     ['You can barely see in the darkness']='В темноте вы едва различаете предметы',
-    ['It is noon']='Полдень',['Night is falling']='Наступает ночь',['Dawn is breaking']='Начинается рассвет',
+    ['It is noon']='Полдень',['Night is falling']='Наступает ночь',['Dawn is breaking']='Рассветает',
     ['The cackling fades away']='Хихиканье затихает',
     ['You are surrounded by incessant cackling']='Со всех сторон доносится непрерывное хихиканье',
     ['You are still surrounded by cackling']='Со всех сторон по-прежнему доносится хихиканье',
@@ -1843,10 +1982,12 @@ for _,row in ipairs({
     {'because you are starving to death','так как вы умираете от голода','Вы умираете от голода и не можете %s'},
     {"because you are carrying someone else's goods. Purchase them or put some distance between yourself and the site",
         'потому что вы несёте чужие товары. Купите их или отойдите на некоторое расстояние от этого места',
-        'У вас чужие товары. Чтобы %s, купите их или отойдите подальше отсюда'},
+        'У вас чужие товары. Чтобы %s, купите их или отойдите подальше от этого места'},
 }) do limits[row[1]],limits[row[2]]=row[3],row[3] end
 limits['потому что вы несёте чужие товары. Купите их или отойдите подальше отсюда']=
     limits['потому что вы несёте чужие товары. Купите их или отойдите на некоторое расстояние от этого места']
+limits['потому что у вас чужие товары. Купите их или отойдите подальше от этого места']=
+    limits['потому что вы несёте чужие товары. Купите их или отойдите подальше отсюда']
 local denied={
     terrain={' cannot hold the terrain','ухватиться за опору'},
     ['поверхность']={' не может удержаться за поверхность','ухватиться за опору'},
@@ -1864,9 +2005,12 @@ end
 local function obstacle(s)
     local raw=s:match('^You must move away from the water before you can (.+)$')
         or s:match('^Вам нужно отойти от воды, прежде чем вы сможете (.+)$')
+        or s:match('^Отойдите от воды, чтобы (.+)$')
     if activities[raw] then return 'Чтобы '..activities[raw]..', отойдите от воды' end
     raw=s:match('^You must come down from the mountains before you can (.+)$')
         or s:match('^Вам нужно спуститься с горы, прежде чем вы сможете (.+)$')
+        or s:match('^Вам нужно спуститься с гор, прежде чем вы сможете (.+)$')
+        or s:match('^Спуститесь с гор, чтобы (.+)$')
     if activities[raw] then return 'Чтобы '..activities[raw]..', спуститесь с гор' end
     raw=s:match('^You feel too watched to (.+)$')
         or s:match('^Вы чувствуете себя слишком упорно смотрящим на (.+)$')
@@ -1879,7 +2023,9 @@ local function obstacle(s)
     raw=s:match('^You cannot (.+)$') or s:match("^You can't (.+)$") or s:match('^Вы не можете (.+)$')
     if not raw then return end
     for cut in raw:gmatch('() ') do
-        local verb=activities[raw:sub(1,cut-1)]
+        -- New native suffixes supply the comma before «пока», older
+        -- reports put a single space between the verb and the restriction.
+        local verb=activities[raw:sub(1,cut-1):gsub(',$','')]
         local limit=verb and limits[raw:sub(cut+1):gsub('%.  ','. ')]
         if limit then return limit:format(verb) end
     end
@@ -1922,6 +2068,7 @@ end
 -- The heading locates the evidence. A following direction belongs to
 -- the trail itself. Only consume a complete, known piece of evidence.
 local evidence={
+    ['No tracks']='следов нет',
     ['The vegetation is broken']='растения сломаны',
     ['The vegetation is bent']='растения пригнуты к земле',
     ['The vegetation is heavily damaged']='растительность сильно повреждена',
@@ -1965,6 +2112,7 @@ local function journey(s,first,last)
         if here then return sight(here,'Здесь',1) end
     end
     if s=='At your location' then return 'Здесь' end
+    if s=='No tracks' then return 'Следов нет' end
     if s=='Freshest track' then return 'Самый свежий след' end
     if first=='Track/Spoor:' or first=='Следы:' or s=='Track/Spoor' then
         local label=spoor_caption(s)
@@ -2023,6 +2171,7 @@ local function duration(s)
     local wait=s:match('^You will wait, staying awake (.+)$') or s:match('^Вы будете бодрствовать (.+)$')
         or s:match('^Вы проведёте (.+) без сна$') or s:match('^Вы проведёте без сна (.+)$')
     local time=wait or s:match('^You will sleep as necessary (.+)$')
+        or s:match('^Вы отдохнёте и при необходимости поспите (.+)$')
         or s:match('^Вы отдохнёте и при желании поспите (.+)$')
         or s:match('^Вы отдохнёте (.+) и поспите, если понадобится$')
     if not time then return end
@@ -2052,13 +2201,17 @@ local function native_start(prefix)
     starts[#starts+1]=prefix
     native_starts[key]=starts
 end
-for phase in pairs(phases) do native_start(G.cap(phase)..' ') end
+for phase in pairs(lights) do
+    if not phase:find('[a-z]') then native_start(G.cap(phase)..' ') end
+end
 for material in pairs(falling) do
     if not material:find('[a-z]') then native_start(G.cap(material)..' падает с неба') end
 end
 for _,prefix in ipairs({
     'Идёт дождь ','Идёт снег ','Вы обнаружили ','Вы нашли колонию ',
     'Вам нужно отойти от воды, прежде чем вы сможете ','Вам нужно спуститься с горы, прежде чем вы сможете ',
+    'Вам нужно спуститься с гор, прежде чем вы сможете ',
+    'Отойдите от воды, чтобы ','Спуститесь с гор, чтобы ',
     'Здесь слишком опасно, чтобы ','Под чужими взглядами вы не можете ',
 }) do native_start(prefix) end
 -- L24819 can be the last fragment converted into Russian. Limit this
@@ -2074,6 +2227,7 @@ function G.field_native_lead(s)
     -- The complete prefix "Вы видите" is also used for inventory. Check
     -- for a real change, so already inflected observations stay untouched.
     if s:find('^Вы видите ') or s:find('^Вы нашли ') or s:find('^Следы: ') or s:find('^%d+ дней пути на ')
+        or s:find('^Вы входите в ') or s:find('^Вы покидаете ') or s:find('^Вы выходите из ')
         or s:find(' не может ',1,true) or s:find('^Не получилось ухватиться за ')
         or s:find('^Вы чувствуете себя слишком упорно смотрящим на ')
         or s:find('^Вы не чувствуете себя в достаточной безопасности для ')
@@ -2149,19 +2303,34 @@ local function create(c,x,h,text,paint)
     end
 end
 local targets={creature='существо',unit='существо',item='предмет',location='место',tile='клетку',
-    ['существо']='существо',['предмет']='предмет',['место']='место',['клетка']='клетку'}
+    ['существо']='существо',['предмет']='предмет',['место']='место',['клетка']='клетку',['клетку']='клетку'}
 local function target(s)
     local entity,i,n,more=s:match('([^ ]+) %((%d+) of (%d+)(.-)%)%.?$')
     if not entity then entity,i,n,more=s:match('([^ ]+) %((%d+) из (%d+)(.-)%)%.?$') end
     if not (entity and targets[entity]) then return end
+    -- In interaction_disturbance, DISTURBER_ONLY selects the creature
+    -- that disturbed the caster. Keep the range and the target count.
+    local only='только тот, кто вас потревожил'
+    local source=more:find('disturber only',1,true) or more:find('только источник помехи',1,true)
+        or more:find(only,1,true)
+    if source then
+        more=more:gsub(',? *disturber only',''):gsub(',? *только источник помехи',''):gsub(',? *'..only,'')
+    end
     if more:find('adjacent',1,true) or more:find('смежн',1,true) or more:find('соседн',1,true) then
-        more=', только на соседней клетке'
+        more=source and ', на соседней клетке' or ', только на соседней клетке'
     elseif more:find('own tile',1,true) or more:find('сво',1,true) then
-        more=', только на своей клетке'
+        more=source and ', на своей клетке' or ', только на своей клетке'
     elseif more~='' then
-        more=more:gsub('range ','дальность '):gsub('граница ','дальность '):gsub('disturber only','только источник помехи')
+        more=more:gsub('range ','дальность '):gsub('граница ','дальность '):gsub('this location','в этом месте')
     end
     if more:find('[A-Za-z]') then return end
+    if source and targets[entity]=='существо' then
+        local info=i..' из '..n..more
+        local label='Цель — '..only..' (существо '..info..').'
+        if #label>76 then return 'Цель ('..info..') — '..only..'.' end
+        return label
+    end
+    if source then more=more..', '..only end
     return 'Выберите '..targets[entity]..' ('..i..' из '..n..more..').'
 end
 -- The same prompt belongs to both ability selection and projectile aiming.
@@ -2184,13 +2353,22 @@ local function aim_prompt(p,x,h,text,paint)
     if not p.show_no_prepped_ammo_warning then return target_prompt(x,h-8,66,text,paint) end
     target_prompt(x,h-11,66,text,paint)
     local warning=text(x,h-9,88):gsub(' +$','')
-    if warning:find('^Предупреждение: перед выстрелом оружие будет заряжено ') then
-        paint(x,h-9,warning,'Сначала нужно зарядить оружие. Это займёт время.')
+    if warning:find('^Предупреждение: перед выстрелом оружие будет заряжено ')
+        or warning=='Сначала нужно зарядить оружие. Это займёт время.'
+        or warning=='Delay warning: Ammo will be loaded/nocked before firing.' then
+        paint(x,h-9,warning,'Выстрел задержится. Нужно зарядить оружие или наложить стрелу.')
     end
     local ctl=text(x,h-8,80):gsub(' +$','')
-    local pos,key=ctl:match('^Вы can prepare in advance with ()(.-) or from the inventory menu%.$')
-    if not key then pos,key=ctl:match('^You can prepare in advance with ()(.-) or from the inventory menu%.$') end
-    key_hint(x,h-8,66,ctl,pos,key,'Зарядить заранее можно клавишей ',' или через инвентарь.',paint)
+    -- Either fragment can be localised independently of the actual binding.
+    local prefix,suffix='Подготовьтесь заранее клавишей ',' или через инвентарь.'
+    local pos=ctl:match('^Вы can prepare in advance with ()') or ctl:match('^You can prepare in advance with ()')
+        or ctl:match('^Зарядить заранее можно клавишей ()')
+        or ctl:match('^Вы можете заранее приготовиться с помощью ()') or ctl:match('^'..prefix..'()')
+    if not pos then return end
+    local rest=ctl:sub(pos)
+    local key=rest:match('^(.-) or from the inventory menu%.$') or rest:match('^(.-) или из меню инвентаря%.$')
+        or rest:match('^(.-) или через инвентарь%.$')
+    if key and ctl~=prefix..key..suffix then key_hint(x,h-8,66,ctl,pos,key,prefix,suffix,paint) end
 end
 local function ability(x,h,text,paint)
     local prompt=text(x,h-9,77):gsub(' +$','')
@@ -2330,11 +2508,16 @@ end
 -- Limit the replacement to a complete description in its right-hand list.
 local function look_people(scr,w,h,text,paint)
     if w<110 or h<36 or not scr or not G.conversation_descriptor then return end
-    local help='Наведите курсор и нажмите Enter для взаимодействия.'
-    local middle=math.floor(w/2)
-    if text(middle-29,h-8,1)~='Н' or text(middle-29,h-8,#help)~=help then return end
+    if not (dfhack and dfhack.gui and dfhack.gui.matchFocusString) then return end
     if not (dfhack.gui.matchFocusString('dungeonmode/Look',scr)
         or dfhack.gui.matchFocusString('dungeonmode/OptionList',scr)) then return end
+    -- The centre of the hint moves with the length of the assigned key.
+    -- Older versions translated the whole hint or its two halves.
+    local help=text(math.floor(w/2)-40,h-8,80)
+    if not help:find('Наведите курсор для осмотра%. Нажмите .+ для действия%.')
+        and not help:find('Для осмотра наведите курсор%. Нажмите .+ для взаимодействия%.')
+        and not help:find('Наведите курсор и нажмите .+, чтобы взаимодействовать%.')
+        and not help:find('Наведите курсор и нажмите .+ для взаимодействия%.') then return end
     local x=w-96
     for y=4,h-10 do
         -- A door's material row is indented by one cell. The native

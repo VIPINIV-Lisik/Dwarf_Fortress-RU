@@ -23,6 +23,8 @@ after being unable to find somebody in charge to yell at	, не найдя ни�
 after being unable to find somebody in charge to cry on	, не найдя никого из начальства, кому можно излить душу
 after being nauseated by the sun	, когда от солнечного света {его|её} затошнило
 after sleeping uneasily due to noise	, когда шум мешал спокойно спать
+when starving	 от мучительного голода
+when being starving	 от мучительного голода
 when caught in freakish weather	, попав в необычайно скверную погоду
 when caught in the rain	, потому что {попал|попала|попало} под дождь
 when caught in a snow storm	 из-за того, что {попал|попала|попало} в метель
@@ -133,7 +135,9 @@ after embezzling funds	, присвоив казённые деньги
 after receiving a cut of corruptly-obtained funds	, получив свою долю нечестно нажитых денег
 after learning powerful knowledge	, овладев знаниями, дающими огромную силу
 during an infiltration mission	 во время тайного проникновения
-having an intellectual discussion with the spouse	, обсуждая серьёзные вопросы {с супругой|с супругом}
+having an intellectual discussion with the spouse	, обсуждая серьёзные вопросы с мужем или женой
+sharing a personal insight with the spouse	, делясь сокровенным с мужем или женой
+talking with the spouse	 во время разговора с мужем или женой
 having an intellectual discussion with a lover	, обсуждая с любимым человеком серьёзные вопросы
 sharing a personal insight with a lover	, делясь сокровенным с любимым человеком
 talking with a lover	, беседуя с любимым человеком
@@ -144,8 +148,8 @@ having an intellectual discussion with a child	, обсуждая серьёзн
 having an intellectual discussion with a friend	, обсуждая серьёзные вопросы с другом
 having an intellectual discussion with an acquaintance	, обсуждая серьёзные вопросы со знакомым
 having an intellectual discussion with somebody	, обсуждая серьёзные вопросы с кем-то
-sharing the spouse's personal insight	, выслушав откровения {супруги|супруга}
-discussing the spouse's problems	, обсуждая трудности {супруги|супруга}
+sharing the spouse's personal insight	, выслушав откровения мужа или жены
+discussing the spouse's problems	, обсуждая трудности мужа или жены
 sharing a lover's personal insight	, выслушав откровения любимого человека
 discussing a lover's problems	, обсуждая трудности любимого человека
 sharing a sibling's personal insight	, выслушав откровения брата или сестры
@@ -156,9 +160,9 @@ sharing a friend's personal insight	, выслушав откровения др
 sharing an acquaintance's personal insight	, выслушав откровения знакомого
 sharing somebody's personal insight	, выслушав чьи-то откровения
 discussing somebody's problems	, обсуждая чьи-то беды
-sharing one of the spouse's personal insight	, выслушав откровения {супруги|супруга}
-sharing one of mother's personal insight	, выслушав откровения матери
-sharing one of father's personal insight	, выслушав откровения отца
+sharing one of the spouse's personal insight	, выслушав откровение мужа или жены
+sharing one of mother's personal insight	, выслушав откровение матери
+sharing one of father's personal insight	, выслушав откровение отца
 after sleeping in a legendary bedroom	 после сна в легендарной спальне
 having a legendary tomb after gaining another year	, став на год старше и уже имея свою легендарную гробницу
 after sleeping in a fantastic bedroom	 после сна в потрясающей спальне
@@ -184,11 +188,13 @@ after being tortured by a dead pet	, когда {его|её} истязал п�
 after being tormented by a dead pet	, когда {его|её} мучил призрак питомца
 after being haunted by a dead pet	, когда {его|её} преследовал призрак питомца
 after being possessed by a dead pet	, когда в {него|неё} вселился призрак питомца
-after being tormented in nightmares by a dead spouse	 после кошмаров, в которых {его|её} преследует призрак {супруги|супруга}
-after being tortured by a dead spouse	, когда {его|её} истязал призрак {супруги|супруга}
-after being tormented by a dead spouse	, когда {его|её} мучил призрак {супруги|супруга}
-after being haunted by a dead spouse	, когда {его|её} преследовал призрак {супруги|супруга}
-after being possessed by a dead spouse	, когда в {него|неё} вселился призрак {супруги|супруга}
+after being tormented in nightmares by a dead spouse	 после кошмаров, в которых {его|её} преследовал призрак мужа или жены
+after being tortured by a dead spouse	, когда {его|её} истязал призрак мужа или жены
+after being tormented by a dead spouse	, когда {его|её} мучил призрак мужа или жены
+after being haunted by a dead spouse	, когда {его|её} преследовал призрак мужа или жены
+after being possessed by a dead spouse	, когда в {него|неё} вселился призрак мужа или жены
+after {pos} spouse's miscarriage	 после выкидыша у супруги
+after your spouse's miscarriage	 после выкидыша у супруги
 after being tormented in nightmares by a dead lover	 после кошмаров, в которых {его|её} преследует призрак любимого человека
 after being tortured by a dead lover	, когда {его|её} истязал призрак любимого человека
 after being tormented by a dead lover	, когда {его|её} мучил призрак любимого человека
@@ -249,7 +255,7 @@ after being tormented by the dead	, когда {его|её} терзали ме
 after being haunted by the dead	, когда {его|её} преследовали призраки
 after being possessed by the dead	, когда в {него|неё} вселились духи умерших
 after being forced to endure the decay of a pet	, когда пришлось наблюдать, как разлагается тело питомца
-after being forced to endure the decay of a spouse	, когда пришлось наблюдать, как разлагается тело {супруги|супруга}
+after being forced to endure the decay of a spouse	, когда пришлось наблюдать, как разлагается тело мужа или жены
 after being forced to endure the decay of a lover	, когда пришлось наблюдать, как разлагается тело любимого человека
 after being forced to endure the decay of a sibling	, когда пришлось наблюдать, как разлагается тело брата или сестры
 after being forced to endure the decay of a mother	, когда пришлось наблюдать, как разлагается тело матери
@@ -421,11 +427,13 @@ being tortured by a dead pet	, когда {его|её} истязал приз�
 being tormented by a dead pet	, когда {его|её} мучил призрак питомца
 being haunted by a dead pet	, когда {его|её} преследовал призрак питомца
 being possessed by a dead pet	, когда в {него|неё} вселился призрак питомца
-being tormented in nightmares by a dead spouse	 после кошмаров, в которых {его|её} преследует призрак {супруги|супруга}
-being tortured by a dead spouse	, когда {его|её} истязал призрак {супруги|супруга}
-being tormented by a dead spouse	, когда {его|её} мучил призрак {супруги|супруга}
-being haunted by a dead spouse	, когда {его|её} преследовал призрак {супруги|супруга}
-being possessed by a dead spouse	, когда в {него|неё} вселился призрак {супруги|супруга}
+being tormented in nightmares by a dead spouse	, когда в кошмарах {его|её} преследовал призрак мужа или жены
+being tortured by a dead spouse	, когда {его|её} истязал призрак мужа или жены
+being tormented by a dead spouse	, когда {его|её} мучил призрак мужа или жены
+being haunted by a dead spouse	, когда {его|её} преследовал призрак мужа или жены
+being possessed by a dead spouse	, когда в {него|неё} вселился призрак мужа или жены
+{pos} spouse's miscarriage	 после выкидыша у супруги
+your spouse's miscarriage	 после выкидыша у супруги
 being tormented in nightmares by a dead lover	 после кошмаров, в которых {его|её} преследует призрак любимого человека
 being tortured by a dead lover	, когда {его|её} истязал призрак любимого человека
 being tormented by a dead lover	, когда {его|её} мучил призрак любимого человека
@@ -486,7 +494,7 @@ being tormented by the dead	, когда {его|её} терзали мертв
 being haunted by the dead	, когда {его|её} преследовали призраки
 being possessed by the dead	, когда в {него|неё} вселились духи умерших
 being forced to endure the decay of a pet	, когда пришлось наблюдать, как разлагается тело питомца
-being forced to endure the decay of a spouse	, когда пришлось наблюдать, как разлагается тело {супруги|супруга}
+being forced to endure the decay of a spouse	, когда пришлось наблюдать, как разлагается тело мужа или жены
 being forced to endure the decay of a lover	, когда пришлось наблюдать, как разлагается тело любимого человека
 being forced to endure the decay of a sibling	, когда пришлось наблюдать, как разлагается тело брата или сестры
 being forced to endure the decay of a mother	, когда пришлось наблюдать, как разлагается тело матери

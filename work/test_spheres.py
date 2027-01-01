@@ -1,5 +1,9 @@
-from evidence import *
+import sys
+
+from common import BUILD, W, dec, enc, rows
+from evidence import Evidence
 from test_grammar import lua_init
+
 
 def run(tag):
     t=Evidence(tag)
@@ -16,9 +20,12 @@ def run(tag):
         return ('со ' if v in more else 'с ')+v
     for i,(en,src,nom,ins) in enumerate(rows_):
         aliases={en,nom}
-        if en!='dusk':aliases.add(src)
-        if en=='war':aliases.add('боевой')
-        if en=='hunting':aliases.add('охотничий')
+        if en!='dusk':
+            aliases.add(src)
+        if en=='war':
+            aliases.add('боевой')
+        if en=='hunting':
+            aliases.add('охотничий')
         for k in aliases:
             for a in (k,'the '+k):
                 ok(render(a,False)==nom,'name',a,nom,render(a,False))
@@ -42,4 +49,5 @@ def run(tag):
     ok(adjectives['war']=='боевой' and adjectives['hunting']=='охотничий','unrelated adjectives changed')
     return t.result('spheres')
 
-if __name__=='__main__':assert run(sys.argv[1])
+if __name__=='__main__':
+    assert run(sys.argv[1])

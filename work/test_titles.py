@@ -1,4 +1,10 @@
-from test_grammar import *
+import collections
+import re
+
+from common import REP, W, dec, enc, read, savejson, to_tsv, write
+from test_grammar import lua_init
+
+
 def check():
     L,m,g,t=lua_init()
     # The book list, article and linked prose can supply different quote styles.
@@ -60,19 +66,23 @@ def check():
     for n in WORLDS:
         g[b'clear_subjects']()
         for src in sorted(populate(L,g,n)):
-            if not re.search('[a-zA-Z]',src):continue
+            if not re.search('[a-zA-Z]',src):
+                continue
             v=dec(g[b'booktitle'](enc(src)))
             w=dec(g[b'booktitle'](enc(v)))
-            if w!=v:repeated.append((src,v,w))
+            if w!=v:
+                repeated.append((src,v,w))
             if src in localized and localized[src]!=v:
                 raise AssertionError((src,n,localized[src],v))
             localized[src]=v
     g[b'clear_subjects']()
     for path in sorted([*(W/'screens').glob('*/titles.txt'),*(W/'screens').glob('*/bFort.txt')]):
         for line in read(path).splitlines():
-            if '\t' not in line:continue
+            if '\t' not in line:
+                continue
             i,title=line.split('\t',1)
-            if not title.strip() or title in titles:continue
+            if not title.strip() or title in titles:
+                continue
             titles.add(title)
             v=localized.get(title) or dec(g[b'booktitle'](enc(title)))
             data.append([i,title,v])
@@ -87,5 +97,6 @@ def check():
     print(' '.join(k+'('+str(v)+')' for k,v in unknown.most_common(45)))
     assert data and not errors,errors[:5]
     assert not repeated,repeated[:5]
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()
 

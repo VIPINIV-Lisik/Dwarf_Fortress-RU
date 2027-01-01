@@ -1,4 +1,6 @@
-from common import *
+from common import rows, to_tsv
+
+
 def apply(t):
     # These are predicates, including the second half of a compound review.
     # Their subject in DF-RU is always «Текст».
@@ -12,7 +14,8 @@ def apply(t):
         for (en,old),ru in zip(arr,lines):
             assert en and old and ru and not en.endswith(' ')
             prev=t.value(en,'exe_dict')
-            if prev!=ru:replacements.append((prev,ru))
+            if prev!=ru:
+                replacements.append((prev,ru))
             t.term(en,ru,'existing')
     group('contains a deft use throughout of what might be considered immature material','descends to a rant in places',"""
 с начала и до конца искусно обыгрывает по-детски наивные мотивы

@@ -1,4 +1,6 @@
-from common import *
+import collections
+
+from common import W, rows
 from edits.f_legends import event
 
 IDS=(21141,21142,*range(21149,21453),*range(21512,21551))
@@ -22,7 +24,8 @@ def apply(t):
     alias=collections.defaultdict(dict)
     for num,key,old,topic,predicate in subjects():
         for label in (key,old,t.value(key),t.value(key,'exe_dict'),topic,legacy.get(num)):
-            if label:alias[label][num]=predicate
+            if label:
+                alias[label][num]=predicate
         t.term(key,topic,'existing')
     first=len(t.tprep)
     for label,meanings in sorted(alias.items(),key=lambda i:-len(i[0])):

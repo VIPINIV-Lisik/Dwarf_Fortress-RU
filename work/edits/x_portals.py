@@ -1,21 +1,9 @@
 """Fortress construction menu and access warnings in DF 53.18."""
+from common import load_terms
 
 
 def apply(t):
-    for key, label in {
-        'Doors/hatches': 'Двери и люки',
-        'Rope/chain': 'Верёвка или цепь',
-        'Vertical bars': 'Вертикальные прутья',
-        'Vertical Bars': 'Вертикальные прутья',
-        'Stone-fall': 'Ловушка с камнепадом',
-        'Upright weapon/spike': 'Выдвижные копья или шипы',
-        'DOOR USED BY INTRUDER': 'ЛАЗУТЧИК ВОСПОЛЬЗОВАЛСЯ ДВЕРЬЮ',
-        'HATCH USED BY INTRUDER': 'ЛАЗУТЧИК ВОСПОЛЬЗОВАЛСЯ ЛЮКОМ',
-        'DOOR TAKEN BY INVADERS': 'ВРАГИ ЗАХВАТИЛИ ДВЕРЬ',
-        'HATCH TAKEN BY INVADERS': 'ВРАГИ ЗАХВАТИЛИ ЛЮК',
-        'Retake door to forbid it.': 'Чтобы запретить проход, отбейте дверь.',
-        'Retake hatch to forbid it.': 'Чтобы запретить проход, отбейте люк.',
-    }.items():
+    for key, label in load_terms('access.tsv').items():
         assert key in t.data['exe_dict'] or key in t.data['dictionary'], key
         t.term(key, label, 'existing')
 

@@ -1,10 +1,12 @@
 """Verify the settings and both ends of a pressure plate link in world 91."""
+
 import sys
 
 from common import W, read
-from test_fort_levers import (PARTS, MECHANISM, apparatus, building, connection, controls,
-                              fields, mechanisms, records, screen, tabs)
-
+from test_fort_levers import (
+    MECHANISM, PARTS, apparatus, building, connection, controls, mechanisms, records, tabs,
+)
+from test_fort_production import fields, screen
 
 PLATE = (23, 'механизм для нажимной плиты', 'Гранитные механизмы', 'Нажимная плита', 'нажимную плиту')
 PARTS_WITH_PLATES = {'Gate': PARTS['Gate'], 'Water': PLATE, 'Grate': PARTS['Grate'], 'Track': PLATE}

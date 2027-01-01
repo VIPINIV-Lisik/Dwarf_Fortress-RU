@@ -1,1 +1,0 @@
-snap title;click 73 36;wait 22;click 59 36;until choose_game_type;wait 235;snap mode;click 78 29;until legends/Default;wait 45;snap homeL;fields legFields;books titles;world rf0 artifacts all 31;world w0 written_contents all 0;quit

@@ -1,14 +1,23 @@
-from collect_pack import *
+import collections
+import re
+import sys
+
+from collect_pack import catalog, lines
+from common import REP, W, dec, enc, to_tsv, write
 from test_grammar import lua_init
+
+
 def check(trial):
     q=W/'screens'/trial if trial!='active' else W/'leanqa20701/qa'
     L,M,G,tr=lua_init()
     for mod in ('supplies','pack','coins','inventory'):
-        for k,f in M(mod)(G).items():tr[k]=f
+        for k,f in M(mod)(G).items():
+            tr[k]=f
     stats=collections.Counter()
     errors=[]
     def expect(cond,*info):
-        if not cond: errors.append(info)
+        if not cond:
+            errors.append(info)
     def snap(k):
         a=lines(q,k)
         w,h=map(int,a[0].split()[:3:2])
@@ -16,10 +25,13 @@ def check(trial):
     panels={}
     rows=collections.defaultdict(list)
     for x in lines(q,'invRaw'):
-        if not x:continue
+        if not x:
+            continue
         r=x.split('\t')
-        if r[1]=='P':panels[r[0]]=r
-        elif r[1]=='I':rows[r[0]].append(r)
+        if r[1]=='P':
+            panels[r[0]]=r
+        elif r[1]=='I':
+            rows[r[0]].append(r)
     original=rows['inventory0']
     entries=catalog(q)
     def name(r):
@@ -27,12 +39,14 @@ def check(trial):
         if r[5] in ['INSTRUMENT','TOOL']:
             group=23 if r[5]=='INSTRUMENT' else 60
             entry=next((x for x in entries[group] if x[4]==r[6]),None)
-            if entry and entry[14].startswith('ENT'):defn=L.table_from({b'name':enc(entry[11])})
+            if entry and entry[14].startswith('ENT'):
+                defn=L.table_from({b'name':enc(entry[11])})
         ru=tr[b'pack_label'](enc(r[11]),None,enc(r[5]),defn)
         return dec(ru) if ru else None
     names=[name(r) for r in original]
     for k,obj in panels.items():
-        if int(obj[2])==9 and not re.fullmatch('actInv[0-9]+',k):continue
+        if int(obj[2])==9 and not re.fullmatch('actInv[0-9]+',k):
+            continue
         w,h,a=snap(k)
         left=w//2-44
         pos,count=map(int,obj[3:5])
@@ -57,7 +71,8 @@ def check(trial):
             expect(text and not re.search(r'[a-zA-Z]|\.\.\.',text),'language',k,r[2],text)
             if int(obj[2])==0:
                 expected=names[i+pos]
-                if expected:expect(text==expected,'label',k,r[2],text,expected)
+                if expected:
+                    expect(text==expected,'label',k,r[2],text,expected)
                 stats['items']+=1
             if int(obj[2])==9:
                 if i==0:
@@ -68,17 +83,21 @@ def check(trial):
                 stats['actions']+=1
     for i,r in enumerate(original):
         name='cardInv'+str(i)
-        if not (q/(name+'.txt')).is_file():errors.append(('card missing',name));continue
+        if not (q/(name+'.txt')).is_file():
+            errors.append(('card missing',name))
+            continue
         w,h,a=snap(name)
         expect('ViewSheets/ITEM' in lines(q,name)[0],'focus',name)
         title=a[5][w-91:w-51].strip() or a[6][w-91:w-51].strip()
-        if names[i] and len(names[i])<=38:expect(names[i]==title,'item card',i,names[i],title)
+        if names[i] and len(names[i])<=38:
+            expect(names[i]==title,'item card',i,names[i],title)
         if int(r[10])>1:
             expect(title.endswith(' ['+r[10]+']'),'stack count',i,title,r[10])
             stats['stack counts']+=1
         if names[i] and len(names[i])>38 and names[i].startswith('приготовленн'):
             compact=names[i].replace('приготовленн','готов',1)
-            if len(compact)<=38:expect(title==compact,'compact label',title,compact)
+            if len(compact)<=38:
+                expect(title==compact,'compact label',title,compact)
         for y in range(5,24):
             text=a[y][w-96:w-16].strip()
             expect(not re.search('[A-Za-z]',text),'mixed card',i,y,text)
@@ -98,8 +117,10 @@ def check(trial):
         children=[]
         for j in range(i+1,len(original)):
             depth=int(original[j][4])-int(r[4])
-            if depth<=0:break
-            if depth==1:children.append(j)
+            if depth<=0:
+                break
+            if depth==1:
+                children.append(j)
         if children:
             stats['containers']+=1
             for n,j in enumerate(children):
@@ -108,7 +129,8 @@ def check(trial):
                 expect(item and item==names[j],'contained item',i,j,item,names[j])
                 expect(not re.search(r'[a-zA-Z]|\.\.\.',item),'mixed contents',i,j,item)
                 stats['contents']+=1
-                if a[y+1][w-91:w-55].strip():stats['multiline']+=1
+                if a[y+1][w-91:w-55].strip():
+                    stats['multiline']+=1
         source=next((v.split('\t',1)[1] for v in lines(q,'cardFields'+str(i)) if v.startswith('raw_description\t')),'')
         desc=tr[b'item_desc'](enc(source))
         if desc:
@@ -123,7 +145,8 @@ def check(trial):
     print(trial,dict(stats),'failures',len(errors))
     if errors:
         write(REP/('backpack-miss-'+trial+'.tsv'),to_tsv(errors))
-        for err in errors[:11]:print(str(err)[:219])
+        for err in errors[:11]:
+            print(str(err)[:219])
     return not errors
 def card_names():
     L,M,G,tr=lua_init()
@@ -155,5 +178,7 @@ def card_names():
 if __name__=='__main__':
     card_names()
     ok=True
-    for trial in sys.argv[1:]:ok=check(trial) and ok
-    if not ok:sys.exit(1)
+    for trial in sys.argv[1:]:
+        ok=check(trial) and ok
+    if not ok:
+        sys.exit(1)

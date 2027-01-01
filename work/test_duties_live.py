@@ -1,7 +1,17 @@
 """Verify appointments at a building, journeys, returns and hunts in all their views."""
+
+import collections
+import re
+import sys
+
+from common import REP, W, read, savejson, to_tsv, write
 from history_rows import glob_pages, page_file
-from test_places_live import captions,TRIALS,load,source_date,dates,pieces,FORMS,title
-from leg_corpus import *
+from leg_corpus import Page
+from staging.generator.survey import TRIALS, load
+from test_chronicle_live import dates
+from test_places_live import captions
+from test_relations_live import pieces, source_date
+from test_site_forms import FORMS, title
 
 PRIOR={3:'tryWorldBook67',6:'tryWorldBook68',8:'tryWorldBook69',9:'tryBook65'}
 PROBE={3:75,6:76,8:77,9:78}
@@ -38,23 +48,31 @@ def event_key(e,props):
         action=LINKS[e['type']][e['kind'].startswith('REMOVE')]
         return action,source_date(e),e['histfig'],e['site'],e['structure'],e['civ']
     if e['kind']=='HIST_FIGURE_TRAVEL':
-        if e['reason.is_return']=='true':action,where='return',e['site']
-        elif e['layer']!='-1':action,where='below',e['layer']
-        else:action,where='trip',e['region']
+        if e['reason.is_return']=='true':
+            action,where='return',e['site']
+        elif e['layer']!='-1':
+            action,where='below',e['layer']
+        else:
+            action,where='trip',e['region']
         return action,source_date(e),e['group'],where
     if e['kind']=='CHANGE_HF_JOB' and e['region']!='-1' and props['profession'][e['new_job']]=='BEAST_HUNTER':
         return 'hunt',source_date(e),e['hfid'],e['region']
 
 
 def identify(p,tag,links):
-    if ' {0} ' not in p.raw or not p.raw.startswith('In '):return
+    if ' {0} ' not in p.raw or not p.raw.startswith('In '):
+        return
     t=pieces(p)
-    if len(t)<4 or t[0][0]!='-1' or t[1][0]!='0' or t[2][0]!='-1':return
+    if len(t)<4 or t[0][0]!='-1' or t[1][0]!='0' or t[2][0]!='-1':
+        return
     action=VERBS.get(t[2][2])
-    if not action:return
-    if action=='trip' and t[3][0]=='5':action='below'
+    if not action:
+        return
+    if action=='trip' and t[3][0]=='5':
+        action='below'
     key=action,t[0][2],t[1][1],t[3][1]
-    if t[3][0]!='7':return key
+    if t[3][0]!='7':
+        return key
     slot=next(row[5] for row in p.bag if row[6]=='7')
     site,building=links[tag,slot]
     assert site==t[3][1] and t[-1][:2]==('1',site)
@@ -85,7 +103,8 @@ def check(n,trial):
     totals=collections.Counter()
     for e in events:
         k=event_key(e,props)
-        if not k:continue
+        if not k:
+            continue
         siblings=events_by_key[k]
         if siblings:
             assert k[0]=='return' and int(siblings[-1]['s'])<int(e['s']) and siblings[-1]['id']!=e['id'],k
@@ -95,11 +114,14 @@ def check(n,trial):
     errors=[]
     hits=collections.defaultdict(list)
     for f in glob_pages(src, 'lex[125678]p*.txt'):
-        if f.stem not in headers:continue
+        if f.stem not in headers:
+            continue
         data=page_file(f).read_bytes()
-        if not any(w in data for w in (b'ruled',b'ruling',b'working',b'residence',b'moved',b'journey',b'returned',b'hunting')):continue
+        if not any(w in data for w in (b'ruled',b'ruling',b'working',b'residence',b'moved',b'journey',b'returned',b'hunting')):
+            continue
         targets=[(i,k) for i,p in enumerate(Page(f).paras) if (k:=identify(p,f.stem,links))]
-        if not targets:continue
+        if not targets:
+            continue
         old,new=Page(prior/f.name),Page(dest/f.name)
         assert len(new.paras)==len(old.paras)
         for i,k in targets:
@@ -114,7 +136,8 @@ def check(n,trial):
             text=[dates(e['y'],e['s'])[1]]
             if sex=='-1':
                 label=objs['race'][race][1]
-                if label=='сиреневое исчадие':gender=2
+                if label=='сиреневое исчадие':
+                    gender=2
                 assert label in ('дьявол цвета морской волны','сиреневое исчадие','человек-слизень')
                 text.append(label if label=='человек-слизень' else label+' по имени')
             elif role:=re.match('^([а-яё -]+) [А-ЯЁ]',prev[1][2]):
@@ -123,7 +146,8 @@ def check(n,trial):
             if rest:
                 b,holder=rest
                 assert prev[3][:2]==('7',s) and prev[5][:2]==('1',s)
-                if f.stem[3]=='8':assert f.stem==page[s,b]
+                if f.stem[3]=='8':
+                    assert f.stem==page[s,b]
                 header=headers[page[s,b]]
                 building=header.split('"')[1] if '"' in header else header.partition(',')[0]
                 text.extend((BUILDINGS[kind[s,b]][action in ('rule','resign','leave')],
@@ -131,10 +155,13 @@ def check(n,trial):
                 if holder!='-1':
                     assert prev[7][:2]==('6',holder)
                     text.extend(('Здание принадлежало',GROUPS[objs['civ'][holder][0]],'«'+entity[holder]+'».'))
-            elif action=='return':text.extend((site[s][0][0],site[s][1]+'.'))
-            elif action!='below':text.append('«'+regions[s]+'».')
+            elif action=='return':
+                text.extend((site[s][0][0],site[s][1]+'.'))
+            elif action!='below':
+                text.append('«'+regions[s]+'».')
             needed=' '.join(text)
-            if new.paras[i].text!=needed:errors.append((f.stem,i,e['id'],action,needed,new.paras[i].text))
+            if new.paras[i].text!=needed:
+                errors.append((f.stem,i,e['id'],action,needed,new.paras[i].text))
             counts['views']+=1
             counts[('male','female','neuter')[gender]]+=1
     for k,events in events_by_key.items():
@@ -144,7 +171,8 @@ def check(n,trial):
     write(REP/f'duties-{trial}.tsv',to_tsv(errors))
     savejson(REP/f'duties-{trial}.json',{'events':totals,'stats':counts})
     print(trial,dict(totals),dict(counts),'failures',len(errors))
-    for problem in errors[:2]:print(problem)
+    for problem in errors[:2]:
+        print(problem)
     assert tuple(totals[k] for k in WORDS)==EXPECTED[n] and not errors,(totals,EXPECTED[n])
 
 

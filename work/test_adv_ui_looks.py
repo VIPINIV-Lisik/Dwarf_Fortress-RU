@@ -1,5 +1,9 @@
 """Character creation descriptions. Test the same game-encoded modules as DFHack."""
-from common import *
+
+import re
+import sys
+
+from common import BUILD, REP, W, dec, enc, read, to_tsv, write
 from evidence import Evidence
 
 
@@ -74,8 +78,10 @@ def fixed_forms(convert):
     bad=[]
     for src,want in samples.items():
         got=convert(src,int(src.startswith('His ')))
-        if got!=want:bad.append((src,got,want))
-    for example in bad:print(*example,sep=' | ')
+        if got!=want:
+            bad.append((src,got,want))
+    for example in bad:
+        print(*example,sep=' | ')
     print('Appearance examples',len(samples),'failed',len(bad))
     assert not bad
 
@@ -101,7 +107,8 @@ def shades(convert):
             ('His '+shade+' борода is short.',beard.capitalize()+' короткая.'),
         ):
             got=convert(src,int(src.startswith('His ')))
-            if got!=want:errors.append((src,got,want))
+            if got!=want:
+                errors.append((src,got,want))
     print('Color names',len(names),'forms',5*len(names),'failed',len(errors))
     assert not errors,errors[:4]
 
@@ -132,11 +139,13 @@ def source(trial,convert):
         review(test,'look'+str(i),body,sex)
         expected=parts.intersection(re.findall(r'\w+',original.lower()))
         found=set(re.findall(r'\w+',body.lower()))
-        if 'зубами' in found:found.add('зубы')
+        if 'зубами' in found:
+            found.add('зубы')
         test.expect(expected<=found,i,'lost detail',sorted(expected-found),body)
         test.stats['details']+=len(expected)
         for marker in ('crinkly','splayed out','flattened','коричный','латунный','сепиевый'):
-            if marker in original:test.stats[marker]+=1
+            if marker in original:
+                test.stats[marker]+=1
         lines.append([sex,clean(original),body])
     test.stats['unique']=len({r[1] for r in lines})
     test.expect(test.stats['unique']==len(samples),'failed to reroll',test.stats['unique'])
@@ -156,7 +165,7 @@ def screen(trial):
         tag='look'+str(i) if i<41 else 'returnLook'
         w,h,page=test.snap(tag)
         x=w//2-39
-        lines=[l[x:x+75].strip() for l in page[17:h-15]]
+        lines=[line[x:x+75].strip() for line in page[17:h-15]]
         visible=' '.join(s for s in lines if s)
         expected=clean(raw)
         review(test,tag,visible,g)

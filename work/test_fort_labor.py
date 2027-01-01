@@ -70,16 +70,21 @@ def check(trial):
         assert focus in header, (name, header)
         return [s.ljust(w) for s in lst]
 
+    previous = trial in ('fortLaborP8', 'fortLaborWideP8', 'fortLaborN2', 'fortLaborWideN2')
+    work_animals = ('Нет ни закреплённых, ни свободных рабочих животных' if previous
+                    else 'Нет ни закреплённых, ни доступных рабочих животных')
+    anywhere = ('Берётся за любые доступные задания' if previous
+                else 'Работает везде, где есть доступные задания')
     for page, focus, empty in (
         ('unitLabor', 'WorkDetails', ''), ('assignedOnly', 'WorkDetails', ''),
         ('unitWorkshop', 'Workshops', 'Нет закреплённых мастерских'),
         ('unitLocations', 'Locations', 'Нет обязанностей в заведениях'),
-        ('unitAnimals', 'WorkAnimals', 'Нет ни закреплённых, ни свободных рабочих животных'),
-        ('allWork', 'WorkAnimals', 'Нет ни закреплённых, ни свободных рабочих животных'),
+        ('unitAnimals', 'WorkAnimals', work_animals),
+        ('allWork', 'WorkAnimals', work_animals),
     ):
         view = lines(page, 'UNIT/Labor/'+focus)
         free = page in ('unitLabor', 'allWork')
-        expected = 'Берётся за любые доступные задания' if free else 'Выполняет только порученные задания'
+        expected = anywhere if free else 'Выполняет только порученные задания'
         assert view[20][w-89:w-39].strip() == expected, view[20]
         if empty:
             assert view[23][w-99:w-39].strip() == empty, view[23]

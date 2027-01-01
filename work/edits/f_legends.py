@@ -1,10 +1,20 @@
-from common import *
+from edits._glossary import OCCUPATIONS, office
+
+
 def event(t,src,dst):
     for a,b in [('In {T@when} of {Y}, ','{T} {Y} года '),('In {Y}, ','В {Y} году '),('In a time before time, ','В незапамятные времена ')]:
         t.pattern(a+src,b+dst,promote=True)
+def credited_titles(prefix,translation):
+    # The title and credit are separate fragments. Match the spaced
+    # form first so the blank cannot become part of the title.
+    for intro in (' , озаглавленный как ', ' под названием '):
+        for gap in (' ', ''):
+            yield prefix+intro+'{T}'+gap+'за авторством {A}.',translation
 def offices(t):
+    # Bare keys refer to the OmegaT occupation glossary. The list order also
+    # determines which base titles receive productive prefixes below.
     plain="""chancellor|канцлер
-chamberlain|камергер
+chamberlain
 master of beasts|повелитель зверей
 keeper of the seal|хранитель печати
 advisor|советник
@@ -12,66 +22,70 @@ counselor|советник
 counsellor|советник
 advisor to the throne|советник трона
 constable|констебль
-justiciar|юстициар
+justiciar
 cup-bearer|виночерпий
 executioner|палач
 butler|дворецкий
 chef|повар
 housekeeper|эконом
-doctor|врач
+doctor
 physician|лекарь
 court physician|придворный лекарь
-scout|разведчик
+scout
 magistrate|магистрат
-marshal|маршал
+marshal
 field marshal|фельдмаршал
-general|генерал
+general
 war leader|воевода
 warlord|военачальник
-judge|судья
+judge
 justice|судья
 law-giver|законодатель
 commissioner|уполномоченный
 caretaker|смотритель
-priest|жрец
-high priest|верховный жрец
-priestess|жрица
-royal guard|королевский гвардеец
+priest
+high priest
+priestess
+royal guard
 monarch|монарх
 ruler|правитель
-monk|монах
-philosopher|философ
-scribe|писец
-king|король
-queen|королева
-baron|барон
+monk
+philosopher
+scribe
+king
+queen
+baron
 count|граф
-duke|герцог
-baroness|баронесса
+duke
+baroness
 lord|лорд
 lady|леди
-poet|поэт
-bard|бард
-ranger|следопыт
-hunter|охотник
-monster slayer|охотник на чудовищ
-mercenary|наёмник
-sheriff|шериф
-messenger|посланник
+poet
+bard
+ranger
+hunter
+monster slayer
+beast hunter
+mercenary
+sheriff
+messenger
 treasurer|казначей
-tax collector|сборщик налогов
-mayor|мэр
-chief medical dwarf|главный врач
-militia commander|командир ополчения
-militia captain|капитан ополчения
-administrator|управляющий
-steward|управляющий
-broker|торговый посредник
+tax collector
+mayor
+chief medical dwarf
+militia commander
+militia captain
+administrator
+steward
+broker
 craftsdwarf|ремесленник
-criminal|преступник
+criminal
 thief|вор
 bandit|разбойник"""
-    items=dict(l.split('|') for l in plain.splitlines())
+    items={}
+    for line in plain.splitlines():
+        key,sep,fallback=line.partition('|')
+        items[key]=fallback if sep else OCCUPATIONS[key]
     for k in list(items)[:27]+['treasurer','administrator','steward','scribe','tax collector','ranger','messenger','priest','philosopher','hunter']:
         for en,ru in [('royal','королевский'),('chief','главный'),('head','старший'),('high','верховный'),('grand','великий')]:
             items.setdefault(en+' '+k,ru+' '+items[k])
@@ -85,23 +99,15 @@ bandit|разбойник"""
     items['head advisor']='старший советник'
     items['chief keeper of the seal']='главный хранитель печати'
     for k,v in items.items():
-        t.domain('office',k,v)
-        t.term(k,v,'ui',replace=False)
-    t.lines("""
-chef|повар
-chefs|повара
-master of beasts|повелитель зверей
-masters of beasts|повелители зверей
-housekeeper|эконом
-housekeepers|экономы
-cup-bearer|виночерпий
-cup-bearers|виночерпии
-counselor|советник
-counselors|советники
-justices|судьи
-justiciar|юстициар
-justiciars|юстициары
-""")
+        v=office(t,k,v)
+        t.term(k,v,'ui',replace=k in ('chief medical dwarf','steward'))
+    # The job list, visitor petitions and the identity menu distinguish
+    # MONSTER_SLAYER from BEAST_HUNTER even in the same history entry.
+    for label in ('Monster slayer','Monster Slayer'):
+        t.term(label,'Истребитель чудовищ','existing')
+    for key,answer in (('reject','отклонять'), ('accept','принимать'), ('prompt','спрашивать')):
+        t.term('Monster slayer petitions: '+key,'Прошения истребителей чудовищ: '+answer,'existing')
+    t.terms_tsv('legend-roles.tsv', layer='both')
     for start in ('the','a','an'):
         event(t,'{A} became '+start+' {R@office} of {B}.','{A} получает должность «{R}» в {B:pre}.')
         event(t,'{A} became '+start+' {R@office} in {B}.','{A} получает должность «{R}» в {B:pre}.')
@@ -124,7 +130,8 @@ def collections_rules(t):
     ords='Первый Второй Третий Четвёртый Пятый Шестой Седьмой Восьмой Девятый Десятый Одиннадцатый Двенадцатый Тринадцатый Четырнадцатый Пятнадцатый Шестнадцатый Семнадцатый Восемнадцатый Девятнадцатый Двадцатый Тридцатый Сороковой Пятидесятый Шестидесятый Семидесятый Восьмидесятый Девяностый Сотый'.split()
     for i,adj in enumerate(ords):
         fem=adj[:-2]+'ая'
-        if adj=='Третий':fem='Третья'
+        if adj=='Третий':
+            fem='Третья'
         t.domain('ordf',adj,fem)
     for article in ('The ','the ',''):
         for label in ('Кража','Theft'):
@@ -152,6 +159,7 @@ def collections_rules(t):
                           '{C} похищает {I:acc} '+pr+' во время события «{D}»'+res+'.')
                 event(t,item+' was stolen from '+place+' by {C}'+end+'.','{C} похищает {I:acc} '+pr+res+'.')
 def events(t):
+    t.terms_tsv('legend-events.tsv', layer='existing')
     for k,v in [
         ('{A} was abducted from {B} by {C}.','{C} похищает {A:acc} из {B:gen}.'),
         ('{A} was abducted by {C} in {B}.','{C} похищает {A:acc} в {B:pre}.'),
@@ -171,7 +179,8 @@ def events(t):
         ('{A} formed a false friendship with {B} in order to extract information in {S}.','{A} заводит мнимую дружбу с {B:ins} ради сведений в {S:pre}.'),
         ('{A} aided {B} in becoming a permanent part of the living world on a whim.','{A} по прихоти помогает {B:dat} навсегда закрепиться в мире живых.'),
         ('{A} aided {B} in becoming a permanent part of the living world that more might die.','{A} помогает {B:dat} навсегда закрепиться в мире живых, чтобы умножить число жертв.'),
-    ]:event(t,k,v)
+    ]:
+        event(t,k,v)
     for k,v in [
         ('The ritual took place in {S} using {X}.','Обряд проходит в {S:pre}. Для него используют {X:acc}.'),
         ('{A} was шпиль преисподней in {S}.','{A} — шпиль преисподней в {S:pre}.'),
@@ -184,7 +193,8 @@ def events(t):
         ('{A} the {R}, one kill','{A}, {R}. Убийств — 1'),
         ('{A} the {R}, {N} kills','{A}, {R}. Убийств — {N}'),
         ('{A} the {R}, d. {Y}','{A}, {R}, ум. {Y}'),
-    ]:t.pattern(k,v)
+    ]:
+        t.pattern(k,v)
 def apply(t):
     offices(t)
     collections_rules(t)

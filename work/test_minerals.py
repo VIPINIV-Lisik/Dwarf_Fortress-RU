@@ -1,7 +1,12 @@
 """Verify mineral names in the game data, item descriptions and supply lists."""
-from common import BUILD, W, collections, dec, enc, read, re, rows, sys
-from test_grammar import lua_init
+
+import collections
+import re
+import sys
+
+from common import BUILD, W, dec, enc, read, rows
 from screens import verify_finished, verify_overlay
+from test_grammar import lua_init
 
 
 def check():

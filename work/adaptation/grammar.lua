@@ -110,6 +110,7 @@ local want={coin_action=true,coin_pose=true,coin_shape=true,item_tint=true,item_
 want.num=true
 want.gear_wood=true
 want.fort_m,want.fort_f,want.fort_n,want.fort_p=true,true,true,true
+want.fort_work=true
 want.fort_activity=true
 want.snow_tile=true
 want.gear_solid=true
@@ -133,12 +134,116 @@ want.gem_pair=true
 want.gem_shape=true
 want.ages=true
 want.terrain=true
+want.trade_site=true
+want.adventure_intro=true
+want.adventure_guidance=true
 want.era_beast=true
 want.sph_n=true
 want.sph_i=true
 want.emo_feels=true
 want.emo_is=true
+-- Short fragments do not have a T record. Keep just the source keys used
+-- by Lua, with their original boundary spaces. Both hooks can supply text.
+local caption_keys={
+    'Tasks','Workers','Craftsman','Chief Medical Dwarf',
+    'This creature can be found in ','This creature lives in ',
+    'You worship this figure.',"You've known this person your entire life.",
+    'You have heard this name suggested as a potential guide to faraway places.',
+    'This is your lover.','This is your former spouse.','This is your deceased spouse.',
+    'You have recently encountered one of these creatures.',
+    'You have encountered these creatures in the past but not recently.',
+    'It was last rumored to be ','It is traditionally thought to be ','It was last seen ','held by ','in ',
+    'You first heard this ','You last',' heard this ','This event occurred on the ',' in the year ',
+    'on the ',' from ',' and ',
+    'The force bends the ','The force twists the ','The force pulls the ',' away from ',' out of ',' away',
+    'It concerns ',' as a musical form',' as a poetic form',' as a dance form',
+    'For lyrics, the composer has selected ','For musical accompaniment, the choreographer has selected ',
+}
+local captions,short={},{}
+local function add(list,s)
+    if not s or s=='' then return end
+    for _,other in ipairs(list) do if other==s then return end end
+    list[#list+1]=s
+end
+local function load_captions()
+    captions,short={},{}
+    for _,key in ipairs(caption_keys) do captions[key]={} end
+    for _,file in ipairs({'exe_dict','dictionary','short_ui'}) do
+        local f=io.open('df-ru/'..file..'.txt','rb')
+        if f then
+            for line in f:lines() do
+                local key,val=line:match('^([^\t]+)\t([^\r\n]+)')
+                if key and file=='short_ui' then
+                    local full,compact=val:match('^([^\t]+)\t([^\t]+)$')
+                    if full then short[key]={full,compact} end
+                elseif captions[key] and not val:find('\t',1,true) then
+                    add(captions[key],val)
+                end
+            end
+            f:close()
+        end
+    end
+end
+-- Prefer the display dictionary, then the ordinary one. G.labels is sorted
+-- by length for matching and cannot tell us which translation to display.
+function G.caption(key,fallback)
+    return captions[key] and captions[key][1] or fallback
+end
+function G.labels(key,legacy,address)
+    local list={}
+    add(list,key)
+    for _,s in ipairs(captions[key] or {}) do add(list,s) end
+    for _,s in ipairs(legacy or {}) do add(list,s) end
+    local pair=short[address]
+    if pair then
+        for _,s in ipairs(list) do
+            if pair[1]==s then add(list,pair[2]) break end
+        end
+    end
+    table.sort(list,function(a,b) return #a>#b end)
+    return list
+end
+-- Translations are data. In particular %, + and parentheses are not
+-- pattern operators in captions read from the user's tables.
+function G.after_label(s,labels)
+    for _,label in ipairs(labels) do
+        if #s>#label and s:sub(1,#label)==label then return s:sub(#label+1) end
+    end
+end
+function G.split_label(s,labels,accept)
+    for _,label in ipairs(labels) do
+        local a,b=s:find(label,1,true)
+        while a and b<#s do
+            if a>1 and (not accept or accept(s:sub(b+1),label)) then
+                return s:sub(1,a-1),s:sub(b+1)
+            end
+            a,b=s:find(label,b+1,true)
+        end
+    end
+end
+function G.literal(s)
+    return (s:gsub('(%W)','%%%1'))
+end
+-- Scan only separators outside quotations, including nested «...» and
+-- unfinished quotes in a clipped log row.
+function G.boundaries(text,pattern)
+    local cursor,quoted,depth=1,false,0
+    return function()
+        while true do
+            local left,right=text:find(pattern,cursor)
+            if not right then return end
+            for mark in text:sub(cursor,left-1):gmatch('[«»"]') do
+                if mark=='"' then quoted=not quoted
+                elseif mark=='«' then depth=depth+1
+                else depth=math.max(depth-1,0) end
+            end
+            cursor=right+1
+            if not quoted and depth==0 then return left,right end
+        end
+    end
+end
 function G.load(path)
+    load_captions()
     local inp=assert(io.open(path,'rb'))
     G.quotes={}
     for line in inp:lines() do
@@ -186,12 +291,12 @@ function G.load(path)
     for _,role in ipairs({
         'делопроизводитель','исполнитель','зашиватель','гость','предводитель',
         'распорядитель','повелитель','обвинитель','представитель','житель',
-        'сенешаль','посетитель','писатель','носитель','родитель',
+        'сенешаль','посетитель','писатель','носитель','родитель','истребитель',
     }) do
         local stem=role:sub(1,-2)
         G.cases[role]=G.cases[role] or {role,stem..'я',stem..'ю',stem..'я',stem..'ем',stem..'е'}
     end
-    for _,role in ipairs({'аббатиса','супруга','предводительница','графиня','герцогиня',
+    for _,role in ipairs({'аббатиса','супруга','предводительница','истребительница','графиня','герцогиня',
                            'глава','священнослужительница','жена','дедушка','бабушка','внучка','племянница'}) do
         local stem=role:sub(1,-2)
         local soft=role:sub(-1)=='я'

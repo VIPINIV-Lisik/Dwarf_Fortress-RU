@@ -1,11 +1,5 @@
-from common import *
 def apply(t):
-    t.lines("""
-Bags (Plant)|Мешки из раст. ткани
-Small Cut Gems|Мелкие камни с огранкой
-Large Cut Gems|Крупные камни с огранкой
-Pick up how many? (0-|Сколько подобрать? (0-
-You have nothing left to fire.|Боеприпасы закончились.
-""", 'existing')
-    t.term('Pick up how many? (0-*','Сколько подобрать? (0-*','ui')
-    t.term('You have nothing left to fire.','Боеприпасы закончились.','ui')
+    t.terms_tsv('inventory.tsv', layer='existing')
+    # The inventory also looks up the prompt with a literal * for the maximum.
+    prompt = 'Pick up how many? (0-'
+    t.term(prompt+'*', t.value(prompt)+'*', 'ui')

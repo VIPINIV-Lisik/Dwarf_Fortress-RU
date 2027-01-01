@@ -14,6 +14,10 @@ end
 local final_intro={}
 for _,description in pairs(G.d.species_intro or {}) do final_intro[description]=true end
 local function polish(part,original,group,color,compact)
+    if (group=='unit_health' or group=='personality') and part:find('[A-Za-z]') then
+        local phrase=G.attribute_clause(part,group=='unit_health' and 'body' or 'mind')
+        if phrase then return phrase end
+    end
     if group=='unit_health' and G.d.species_intro then
         local caption=G.clean(part)
         if final_intro[caption] then return part end
@@ -33,6 +37,13 @@ local function polish(part,original,group,color,compact)
         return (part:gsub('^но он ','но '):gsub('^но она ','но '):gsub('^но оно ','но '))
     end
     if group~='personality' then return part end
+    -- A fulfilled dream can come through as a complete colour run after
+    -- the game has already translated either half (X19711-29).
+    if part:find(', и эта мечта исполнилась',1,true) or part:find(' мечта сбылась',1,true)
+            or part:find(', and this dream was realized',1,true) then
+        local res=G.sheet_traits(part)
+        if res and res~=part and not res:find('[A-Za-z{}%[%]]') then return res end
+    end
     if original and (original:find('^Like others in ') or original:find(' personally ',1,true)) then
         local sex=(original:find('in her culture',1,true) or original:find('^She ')) and 0 or 1
         local res=G.sheet_traits(original,sex)

@@ -1,5 +1,5 @@
-from common import *
 from edits.f_legends import event
+
 
 def apply(t):
     first=len(t.tprep)
@@ -29,7 +29,8 @@ def apply(t):
       ('count consort','супруг графини'),('countess consort','супруга графа'),
       ('duke consort','супруг герцогини'),('duchess consort','супруга герцога'),
       ('king consort','супруг королевы'),('queen consort','супруга короля'),
-      ('first crypt','первый склеп')]:t.domain('office',code,value)
+      ('first crypt','первый склеп')]:
+        t.domain('office',code,value)
     for action,verb in [('assassinate','убить'),('abduct','похитить')]:
         for suffix,route in [(' via {D}',' через посредника по имени {D}'),('','')]:
             event(t,'{A} plotted to '+action+' {B} under the influence of {C}'+suffix+'.',
@@ -64,7 +65,8 @@ def apply(t):
         ('{A} was taken by a fey mood in {S}.','в {S:pre} на {A:acc} нисходит таинственное вдохновение.'),
         ('{A} went berserk in {S} after failing to create an artifact.',
          'после неудачной попытки создать артефакт {A} впадает в буйство в {S:pre}.'),
-    ]:event(t,source,target)
+    ]:
+        event(t,source,target)
     for direct,passive,verbal in [
         ('buried {B} alive','buried alive','погребает {B:acc} заживо'),
         ('drowned {B}','drowned','топит {B:acc}'),

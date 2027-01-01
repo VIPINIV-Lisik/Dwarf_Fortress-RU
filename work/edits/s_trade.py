@@ -1,5 +1,5 @@
-from common import *
 from edits.f_legends import event
+
 
 def apply(t):
     first=len(t.tprep)

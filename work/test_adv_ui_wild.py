@@ -1,5 +1,9 @@
 """The Wanderer's wilderness species and the biography of a newcomer."""
-from common import *
+
+import re
+import sys
+
+from common import BUILD, W, dec, enc, read
 from evidence import Evidence
 
 
@@ -53,7 +57,8 @@ def stories():
     long=0
     for path in (BUILD/'data/vanilla').glob('vanilla_creatures*/objects/creature*.txt'):
         for raw in read(path).split('[CREATURE:')[1:]:
-            if not re.search(r'\[APPLY_CREATURE_VARIATION:ANIMAL_PERSON(?:_LEGLESS)?\]',raw):continue
+            if not re.search(r'\[APPLY_CREATURE_VARIATION:ANIMAL_PERSON(?:_LEGLESS)?\]',raw):
+                continue
             code=raw.partition(']')[0]
             name=re.search(r'\[NAME:([^:\]]+)',raw)[1]
             noun='человек-вапити' if code=='ELK_MAN' else name
@@ -64,7 +69,8 @@ def stories():
             assert len('Здесь можно начать игру за '+acc+'.')<=69,(code,acc)
             for label in {name,*re.findall(r'\[CASTE_NAME:([^:\]]+)',raw)}:
                 labels+=1
-                if len(label)<=24:continue
+                if len(label)<=24:
+                    continue
                 long+=1
                 parts=[dec(s) for s in grammar[b'wrap'](enc(label),24).values()]
                 assert len(parts)==2 and max(map(len,parts))<=24 and ' '.join(parts)==label,(label,parts)
@@ -134,19 +140,21 @@ def character(test,selection):
             test.stats['biographies']+=1
         if tag=='wildLook':
             src=next(s for field,_,s in test.table('wildPerson') if field=='appearance_text')
-            if key=='ELK_MAN':src=src.replace('Человек с головой лося.','Человек с головой оленя вапити.')
+            if key=='ELK_MAN':
+                src=src.replace('Человек с головой лося.','Человек с головой оленя вапити.')
             x=w//2-39
             actual=clean(' '.join(s[x:x+75] for s in page[17:h-15]))
             test.expect(actual==clean(src),tag,'appearance',actual,clean(src))
-            if key=='ELK_MAN':test.expect('головой оленя вапити' in actual,tag,'species in appearance')
+            if key=='ELK_MAN':
+                test.expect('головой оленя вапити' in actual,tag,'species in appearance')
     test.expect(len(markers)==1,'unstable marker')
     test.stats['headers']=len(badges)
 
 
 def check(trial):
     test=Evidence(trial)
-    forms={q[1]:q[4] for l in read(BUILD/'df-ru/phrases.txt').splitlines()
-           if len(q:=l.split('\t'))>=7 and q[0]=='C'}
+    forms={q[1]:q[4] for line in read(BUILD/'df-ru/phrases.txt').splitlines()
+           if len(q:=line.split('\t'))>=7 and q[0]=='C'}
     rows=test.table('wild')
     portrait=(test.path/'wildBadges.txt').is_file()
     if portrait:
@@ -172,25 +180,31 @@ def check(trial):
         test.expect(acc and button=='Выбрать '+str(acc),tag,'button',button,acc)
         test.expect('Назад' in page[h-3][53:],tag,'return')
         src=desc.split('|')
-        lines=[l[55:132].strip() for l in page[h-7-len(src):h-7]]
+        lines=[line[55:132].strip() for line in page[h-7-len(src):h-7]]
         tip=' '.join(s for s in lines if s)
         split=src.index('') if '' in src else -1
         test.expect(split>0 and lines[0]=='Здесь можно начать игру за '+str(acc)+'.'
                     and not any(lines[1:split+1]),tag,'help',lines[:split+1])
-        if split>1:test.stats['wrapped_leads']+=1
+        if split>1:
+            test.stats['wrapped_leads']+=1
         test.expect(not re.search(r'[a-zA-Z]|\.\.\.',tip),tag,'untranslated',tip)
         expected=clean(' '.join(src[split+1:]))
-        if key=='ELK_MAN':expected='Человек с головой оленя вапити.'
+        if key=='ELK_MAN':
+            expected='Человек с головой оленя вапити.'
         body=clean(' '.join(lines[split+1:]))
         test.expect(body and body==expected,tag,'description',body,expected)
         test.stats['choices']+=1
-        if key=='ELK_MAN':test.expect('головой оленя вапити' in tip,tag,'elk',tip)
-        if key=='MOOSE MAN':test.expect('лося' in tip,tag,'moose',tip)
-        if ' ' in nom:test.stats['multiword']+=1
+        if key=='ELK_MAN':
+            test.expect('головой оленя вапити' in tip,tag,'elk',tip)
+        if key=='MOOSE MAN':
+            test.expect('лося' in tip,tag,'moose',tip)
+        if ' ' in nom:
+            test.stats['multiword']+=1
     return test.result('adv-wild')
 
 
 if __name__=='__main__':
     if sys.argv[1:]:
         assert all([check(name) for name in sys.argv[1:]])
-    else:stories()
+    else:
+        stories()

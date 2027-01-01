@@ -6,7 +6,7 @@ local terms={people={},occupation={},career={},site={},material={},quality={},ro
              lineage={},execution={},curse={},instrument={},origin={},
              epithet={},dedication={},inscription={},work={},plural={},parchment={},
              sentence={},wound={},mood={},dispute={},clause={},report={},bond={},duel={},
-             construction={},journey={},abduction={},structure={},death={}}
+             construction={},journey={},abduction={},structure={},death={},past={},past_plural={}}
 local f=assert(io.open('df-ru/adaptation/legend_terms.tsv','rb'))
 for row in f:lines() do
     local v=G.words(row:gsub('\r$',''),'\t')
@@ -37,6 +37,9 @@ for row in f:lines() do
         terms.lineage[creature]={table.unpack(v,3)}
     elseif kind:sub(1,5)=='title' then
         terms.titles[en]={kind:sub(6),ru}
+    elseif kind=='past' then
+        terms.past[en]={v[4],v[5],v[6],v[7]}
+        terms.past_plural[ru]=v[7]
     elseif kind=='job' then G.cases[en]=G.cases[en] or {table.unpack(v,2)}
     elseif kind=='event' then events[en]=ru
     elseif kind=='beast' then beasts[en]=ru
@@ -297,6 +300,8 @@ local first_of_kind={
     ['He was the only one of his kind.']='Он — единственный в своём роде.',
     ['She was the only one of her kind.']='Она — единственная в своём роде.',
     ['It was the only one of its kind.']='Это единственное существо в своём роде.',
+    ['It was the first of its kind.']='Это первое существо в своём роде.',
+    ['It was one of the only ones of its kind.']='Это одно из немногих существ в своём роде.',
     ['He was one of the first of his kind.']='Он — один из первых в своём роде.',
     ['She was one of the first of her kind.']='Она — одна из первых в своём роде.',
     ['It was one of the first of its kind.']='Это одно из первых существ в своём роде.',

@@ -57,6 +57,10 @@ local keys={Leftbracket='[',Rightbracket=']',Backslash='\\',LeftBracket='[',Righ
 local people={['гоблин']=true,['дварф']=true,['эльф']=true,['человек']=true,
     ['горлак']=true,['кобольд']=true}
 local function siege_opening(s)
+    s=G.clean(s):gsub('^The peaceful town of ','Мирный город ')
+        :gsub(' is threatened! The forces of ',' в опасности! Войска ')
+        :gsub(' are on the march%. ',' выступили в поход. ')
+        :gsub(' Commanded by ',' Под командованием: '):gsub(', they$',', они')
     local city,army,commander=s:match('^(Мирный город .- в опасности! Войска )(.+) выступили в поход%. Под командованием: (.+), они$')
     if not city then return end
     local function person(raw,index)
@@ -67,6 +71,9 @@ local function siege_opening(s)
         end
         local noun,name=raw:match('^the ([^ ]+) (.+)$')
         if not noun then noun,name=raw:match('^([^ ]+) (.+)$') end
+        if noun and not people[noun] and G.report_actor and noun:find('^[a-z]+$') then
+            noun=G.report_actor(noun)
+        end
         if people[noun] then return G.inflect(noun,index)..' '..name end
         if not raw:find('^the ') then return raw end
     end
@@ -82,16 +89,28 @@ end
 -- DF inserts the same possessor twice. The Russian reflexive belongs to
 -- «имя», regardless of the creature's gender or the spelling of its name.
 local function vault(s)
-    local raw=s:gsub('^Legends speak of ','В легендах говорится о '):gsub(' vault, ',' сокровищницу, ')
-        :gsub(' wrested ',' смогли вырвать '):gsub(' power from the Underworld by invoking ',' силу у Подземного мира, призвав ')
+    local raw=s:gsub('^Legends speak of ','В легендах говорится о '):gsub(' vault, ',' убежище, ')
+        :gsub(' сокровищницу, ',' убежище, '):gsub(', где ',', where ')
+        :gsub(' wrested ',' смогли вырвать '):gsub(' power from the Underworld by invoking ',' силу у Преисподней, произнеся ')
+        :gsub(' силу у Подземного мира, призвав ',' силу у Преисподней, произнеся ')
         :gsub(' true name%.$',' истинное имя.')
-    local site,who,one,two=raw:match('^В легендах говорится о an? сокровищницу, (.-), where (.-) смогли вырвать ([^ ]+) силу у Подземного мира, призвав ([^ ]+) истинное имя%.$')
-    if not site or one~=two or not ({his=true,her=true,its=true,their=true,['его']=true,['её']=true,['их']=true})[one] then return end
+    local kind,site,who,one,two=raw:match('^В легендах говорится о (.-) убежище, (.-), where (.-) смогли вырвать ([^ ]+) силу у Преисподней, произнеся ([^ ]+) истинное имя%.$')
+    local ancient=kind=='an ancient' or kind=='древнем'
+    if not ancient and kind~='a' and kind~='an' then return end
+    if not site or site=='' or who=='' or one~=two or not ({his=true,her=true,its=true,their=true,['его']=true,['её']=true,['их']=true})[one] then return end
     who=who:gsub('^[Tt]he ','')
     local actor=G.encounters.actor(who,1)
-    if actor and who:find('[a-zA-Z]') then who=actor end
+    if actor and who:find('[a-zA-Z]') then
+        who=actor
+    elseif G.gear_species then
+        -- A species can precede a generated personal name. Translate that
+        -- prefix only, keeping the spelling of the name and any epithet.
+        local kind,name=who:match('^([a-z][a-z %-]-) ([A-ZА-ЯЁ].*)$')
+        local species=kind and G.gear_species(kind)
+        if species then who=species..' '..name end
+    end
     if site:sub(1,1)~='«' then site='«'..site..'»' end
-    return 'В легендах упоминается сокровищница '..site..'. Там '..who..' обретает силу Преисподней, произнеся своё истинное имя.'
+    return 'В легендах упоминается '..(ancient and 'древнее ' or '')..'убежище '..site..'. Там '..who..' обретает силу Преисподней, произнеся своё истинное имя.'
 end
 -- DF can translate each of the four fixed fragments separately. The
 -- town and the leader's personal name are literal inserts, not items.
@@ -119,13 +138,120 @@ local function bandit_opening(s,box)
     return intro..'Их главарь — '..kind..' '..name..'. Шайка даже прислала сюда '..sent
         ..', чтобы те не давали горожанам покоя.',rest
 end
+-- Only complete DF sentences count as an opening. A name supplied by
+-- the world generator stays outside the table and keeps its spelling.
+local openings=G.d.adventure_intro or {}
+local opening_heads={}
+for line in pairs(openings) do opening_heads[line:match('^[^ ]+')]=true end
+local local_info='is from here and might have some local information.'
+local function opening_tail(s)
+    local lead=s:match('^( *)')
+    local body=G.clean(s)
+    local changed=false
+    local out={}
+    local pos=1
+    while pos<=#body do
+        local stop=body:find('[.!?]',pos)
+        if not stop then out[#out+1]=body:sub(pos) break end
+        local sentence=body:sub(pos,stop)
+        local phrase=openings[sentence]
+        if not phrase and opening_heads[sentence:match('^[^ ]+')] then
+            -- The equipment and siege warnings span two or three sentences.
+            local last=stop
+            for _=1,2 do
+                last=body:find('[.!?]',last+1)
+                if not last then break end
+                phrase=openings[body:sub(pos,last)]
+                if phrase then stop=last break end
+            end
+        end
+        if not phrase and sentence:sub(-#local_info-1)==' '..local_info and openings[local_info] then
+            local name=sentence:sub(1,-#local_info-2)
+            if G.cap(name)==name and not name:find('[«»"%[%]]') then
+                phrase=name..' '..openings[local_info]
+            end
+        end
+        if phrase then changed=true end
+        out[#out+1]=phrase or sentence
+        pos=stop+1
+        if body:sub(pos,pos)==' ' then pos=pos+1 end
+    end
+    if changed then return lead..table.concat(out,' ') end
+end
+-- The final quote can be a separate literal on the Chosen route. Only
+-- convert matching boundaries after checking all parts of the message.
+local guidance=G.d.adventure_guidance or {}
+local needs={}
+for key,ru in pairs(guidance) do
+    if key:find('^in need of ') or key=='in a state' then
+        needs[key]=ru
+        needs[ru]=ru
+    end
+end
+local function take(s,key,tail)
+    local ru=guidance[key]
+    if not ru then return end
+    for _,form in ipairs{key,ru} do
+        -- DF doubles spaces after a period. Match whitespace only in
+        -- the fixed text, leaving spaces inside a generated name intact.
+        local patt=form:gsub('([%^%$%(%)%%%.%[%]%*%+%-%?])','%%%1'):gsub(' ','[ \t\r\n]+')
+        local a,b=s:find(tail and patt..'$' or '^'..patt)
+        if a then return G.trim(tail and s:sub(1,a-1) or s:sub(b+1)) end
+    end
+end
+local near='"You are close. Follow your senses to the entrance.'
+local chosen='But my chosen, you are'
+local warning="! See to yourself before you face what's ahead."
+local snow='Remember that ice and snow can be heated by a campfire.'
+local function counsel(s)
+    local rest=take(s,near)
+    if not rest or rest:sub(-1)~='"' then return end
+    rest=G.trim(rest:sub(1,-2))
+    local first=guidance[near]:sub(2)
+    if rest=='' then return first end
+    local body=take(rest,chosen)
+    if not body then return end
+    local before=take(body,snow,true)
+    local need=needs[take(before or body,warning,true)]
+    if not need then return end
+    return first..' '..guidance[chosen]..' '..need..guidance[warning]..(before and ' '..guidance[snow] or '')
+end
+local journey='The journey is long. Be sure to travel to'
+local walk=', rather than walking leisurely."'
+local deity="Why wasn't"
+local jealous=', a jealous deity, consulted first?'
+local function oracle(s)
+    local text=G.clean(s)
+    if guidance[text] and text:find('^".+"$') then return guidance[text] end
+    if text:sub(1,1)=='"' then
+        local full=counsel(text)
+        if full then return '«'..full:gsub('%.$','».') end
+        local rest=take(s:sub(2),journey)
+        if rest then
+            local site=take(rest,walk,true)
+            if site and site~='' and not site:find('["%[%]]') then
+                return '«'..guidance[journey]..' '..site..guidance[walk]:gsub('%."$','».')
+            end
+        end
+    else
+        local rest=take(s,deity)
+        if rest then
+            local name=take(rest,jealous,true)
+            if name and name~='' and not name:find('["%[%]]') then
+                return guidance[deity]..' '..name..guidance[jealous]
+            end
+        end
+    end
+end
 function G.journey_intro(s)
+    if s:find('^"') or s:find("^Why wasn't ") or (s:find('^Почему вы сперва не узнали, ') and s:find('consulted first?',1,true)) then
+        local message=oracle(s)
+        if message then return message end
+    end
     if s:find('^Жители поселения ') or s:find('^The citizens of ') then
         local label,rest=bandit_opening(s)
         if label then
-            local gap,opening=rest:match("^( +)(You've finally got your equipment together.*)$")
-            if opening then rest=gap..(G.journey_intro(opening) or opening) end
-            return label..rest
+            return label..(opening_tail(rest) or rest)
         end
     elseif s:find('^В легендах говорится о ') or s:find('^Legends speak of ') then
         local prefix,rest=s:match('^(.- истинное имя%.)(.*)$')
@@ -138,27 +264,25 @@ function G.journey_intro(s)
             end
             return dest..rest
         end
-    elseif s:find('^Мирный город ') then
-        local start,rest=s:match('^(.-, они)( никого .+)$')
-        local label=start and siege_opening(G.clean(start))
-        if label then return label..rest end
-    elseif s:find("^You've finally got your equipment together",1) then
-        local result=G.clean(s):gsub("^You've finally got your equipment together, such as it is%. Now it's time for action and adventure!",
-            'Ну вот, вы собрали всё, что удалось раздобыть. Пора в путь!')
-        result=result:gsub("In the rush of excitement, you've forgotten where you were going to go%.",'От волнения вы забыли, куда собирались идти.')
-            :gsub('В порыве азарта вы забыли, куда вы хотели отправиться%.','От волнения вы забыли, куда собирались идти.')
-            :gsub('A foolhardy soul might try to rescue the ','Если хватит отваги, попробуйте спасти ')
-            :gsub('спасти kidnapped children%.','спасти похищенных детей.')
-            :gsub('Perhaps some of your friends here have ideas%.','Спросите у друзей. Вдруг они что-нибудь подскажут?')
-            :gsub('Perhaps some of your friends here can remind you%.','Может, кто-нибудь из местных друзей вам напомнит.')
-        if not result:find('[a-zA-Z]') then return result end
+    elseif s:find('^Мирный город ') or s:find('^The peaceful town of ') then
+        local start,rest=s:match('^(.-, они)( .+)$')
+        if not start then start,rest=s:match('^(.-, they)( .+)$') end
+        if not start or not (rest:find('^ +никого не пощадят%.') or rest:find('^ +will have no mercy%.')) then return end
+        local label=siege_opening(start)
+        if label then
+            local tail=opening_tail(rest) or rest
+            return label..tail:gsub('^ +will have no mercy%.',' никого не пощадят.')
+        end
+    elseif opening_heads[s:match('^[^ ]+')] or s:find('^Ну вот, вы собрали ') or s:find('^Вот вы и собрали ')
+        or s:find(' '..local_info,1,true) then
+        return opening_tail(s)
     end
 end
 local function replace_prefix(box,ctx)
     if #box.word==0 then return end
     local first=box.word[0].str
     local legend=first=='В' or first=='Legends' or first:find('^В легендах')
-    local town=first=='Жители' or first=='Жители поселения' or first=='The' or first=='The citizens of'
+    local town=first=='Жители' or first=='Жители поселения' or first=='The' or first=='The citizens of' or first=='The peaceful town of'
     if not legend and not town and first~='Мирный' and first~='Мирный город' and first~='Game' and first~='game' and first~='Игра' and first~='Important' and first~='The game' then return end
     local source={}
     for i=0,math.min(40,#box.word-1) do
@@ -171,7 +295,8 @@ local function replace_prefix(box,ctx)
             dest=vault(s)
         elseif town and (s:find(' горожанам покоя%.$') or s:find(' here in town%.$')) then
             dest=bandit_opening(s,true)
-        elseif s:find('^Мирный город ') and s:find(', они$') then
+        elseif (s:find('^Мирный город ') or s:find('^The peaceful town of '))
+            and (s:find(', они$') or s:find(', they$')) then
             dest=siege_opening(s)
         elseif s:find('open-ended',1,true) and s:find('Mountainhome.',1,true) then
             dest='Вы сами выбираете цель игры. Попробуйте превратить поселение в баронство, а затем основать Горную обитель.'

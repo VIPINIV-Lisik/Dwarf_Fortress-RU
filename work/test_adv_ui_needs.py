@@ -1,7 +1,11 @@
 """Check the two columns to the right of an adventurer's personality."""
-from common import *
-from evidence import Evidence
 
+import collections
+import re
+import sys
+
+from common import BUILD, REP, rows, to_tsv, write
+from evidence import Evidence
 
 LABELS={
     'Practice skill':'Оттачивать навык',
@@ -24,7 +28,8 @@ def words():
     for source in ('dictionary','exe_dict'):
         table=dict((r[0],r[1]) for r in rows(source,BUILD) if len(r)>=2)
         for key,want in {**LABELS,**LEVELS}.items():
-            if table.get(key)!=want:errors.append((source,key,table.get(key),want))
+            if table.get(key)!=want:
+                errors.append((source,key,table.get(key),want))
     assert all(len(k)<22 for k in LABELS.values())
     assert all(len(v)<=17 for v in LEVELS.values())
     print('Character need labels',len(LABELS),'levels',len(LEVELS),'failures',len(errors))
@@ -33,8 +38,10 @@ def words():
 
 
 def source_label(symbol):
-    if symbol=='SelfExamination':return 'Self-examination'
-    if symbol=='PrayOrMeditate':return 'Pray/Meditate'
+    if symbol=='SelfExamination':
+        return 'Self-examination'
+    if symbol=='PrayOrMeditate':
+        return 'Pray/Meditate'
     return re.sub('([a-z])([A-Z])',r'\1 \2',symbol).capitalize()
 
 
@@ -45,16 +52,19 @@ def overview(trial,table,sample=False):
         labels=[table.get(source_label(s),'') for s in symbols.values()]
         test.expect(len(set(labels))==len(symbols)==30,'need labels',labels)
         test.expect(all(0<len(s)<22 and not re.search('[a-zA-Z]',s) for s in labels),'column width',labels)
-    else:symbols={}
+    else:
+        symbols={}
     states={}
     lists=collections.defaultdict(list)
     for tag,kind,*row in test.table('mindState'):
         if kind=='A':
             test.expect(tag not in states,tag,'repeated profile')
             states[tag]=int(row[1])
-        elif kind=='N':lists[tag].append(row)
+        elif kind=='N':
+            lists[tag].append(row)
     expected=['mind'+str(i) for i in range(641 if sample else 41)]
-    if not sample:expected.append('mindReturn')
+    if not sample:
+        expected.append('mindReturn')
     test.expect(list(states)==expected,'profiles')
     names=set()
     levels=set()
@@ -64,13 +74,15 @@ def overview(trial,table,sample=False):
         test.expect(len(lists[tag])==count,tag,'needs',count)
         if sample:
             ids={r[1] for r in lists[tag]}
-            if not ids-checked:continue
+            if not ids-checked:
+                continue
             checked.update(ids)
         w,h,page=test.snap(('need' if sample else '')+tag)
         x={160:110,170:117,192:132}[w]
         for i,(index,code,level,deity,symbol) in enumerate(lists[tag]):
             key=source_label(symbol)
-            if symbols:test.expect(symbols.get(int(code))==symbol,tag,'type',code,symbol)
+            if symbols:
+                test.expect(symbols.get(int(code))==symbol,tag,'type',code,symbol)
             y=i+16
             name=page[y][x:x+22].strip()
             text=page[y][x+22:].strip()
@@ -81,7 +93,7 @@ def overview(trial,table,sample=False):
             names.add(name)
             levels.add(level)
             test.stats['entries']+=1
-        test.expect(not any(l[x:].strip() for l in page[16+count:h-14]),tag,'extra rows')
+        test.expect(not any(line[x:].strip() for line in page[16+count:h-14]),tag,'extra rows')
     if sample:
         test.expect(len(checked)==len(names),'missing example',len(checked),len(names))
     else:

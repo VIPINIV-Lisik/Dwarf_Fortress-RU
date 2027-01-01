@@ -1,8 +1,13 @@
 """Replay old English-world event names and two versions of the same ceremony."""
+
+import collections
+import re
+
+from common import REP, W
 from history_rows import page_file
-from test_legoffline import page_renderer
+from leg_corpus import Page
 from test_grammar import lua_init
-from leg_corpus import *
+from test_legoffline import page_renderer
 
 
 def check():
@@ -31,11 +36,13 @@ def check():
             elif 'Age of Roc' in old.text:
                 stats['age']+=1
                 assert 'Эпоха руха и титана холмов' in new.text
-            else:continue
+            else:
+                continue
             assert not re.search('[a-zA-Z]',new.text),new.text
             assert old.links==new.links and collections.Counter(re.findall(r'\d+',old.text))==collections.Counter(re.findall(r'\d+',new.text))
     print('Guarded event phrases',dict(stats))
     assert stats['ceremony']==2 and stats['story']>=1 and stats['event']>=4 and stats['age']==1
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

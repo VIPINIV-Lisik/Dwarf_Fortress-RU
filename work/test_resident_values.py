@@ -1,8 +1,13 @@
 """Check the cultural, personal and dream paragraphs of fortress values."""
-from common import collections, dec, enc, re, sys
+
+import collections
+import re
+import sys
+
+from common import dec, enc
 from evidence import Evidence
 from test_grammar import lua_init
-from test_sheets import readpanels, colors
+from test_sheets import colors, readpanels
 
 
 def examples():

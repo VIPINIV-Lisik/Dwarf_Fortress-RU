@@ -1,6 +1,12 @@
-from evidence import *
-from test_grammar import lua_init
+import collections
+import re
+import sys
 from itertools import permutations
+
+from common import BUILD, W, dec, enc, read, rows
+from evidence import Evidence
+from test_grammar import lua_init
+
 
 def samples():
     _,_,_,tr=lua_init()
@@ -84,4 +90,5 @@ def live(trial,tr):
 if __name__=='__main__':
     tr=samples()
     result=[live(q,tr) for q in sys.argv[1:]]
-    if not all(result):sys.exit(1)
+    if not all(result):
+        sys.exit(1)

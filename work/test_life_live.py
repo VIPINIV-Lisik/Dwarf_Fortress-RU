@@ -1,9 +1,17 @@
 """Verify daily life events against an independent survey of the same four worlds."""
+
+import collections
+import re
+import sys
+
+from common import REP, W, read, savejson, to_tsv, write
 from history_rows import glob_pages
-from test_chronicle_live import dates, load, TRIALS, site_forms
-from test_careers import matches, FEMALE
+from leg_corpus import Page
 from omegat_project import pairs
-from leg_corpus import *
+from staging.generator.survey import TRIALS, load
+from test_careers import FEMALE, matches
+from test_chronicle_live import dates
+from test_site_forms import places as site_forms
 
 STATES={('settler','none'):'settled in {1}',('settler','flight'):'fled to {1}',
         ('visitor','none'):'visited {1}',('visitor','gather_information'):'visited {1} to gather information.',
@@ -16,20 +24,28 @@ JOBS={'ANIMAL_CARETAKER':'ветеринар','MERCHANT':'торговец','CHE
 def facts(props,events):
     def title(code):
         name=props['profession'][code]
-        if name in JOBS:return JOBS[name]
+        if name in JOBS:
+            return JOBS[name]
         return ENGLISH.get(name.lower().replace('_',' '))
     for e in events:
-        if e.get('site','-1')=='-1':continue
+        if e.get('site','-1')=='-1':
+            continue
         if e['kind']=='CHANGE_HF_STATE':
             kind=props['whereabouts_type'][e['state']],props['history_event_reason'][e['reason']]
-            if kind not in STATES:continue
+            if kind not in STATES:
+                continue
             yield e,STATES[kind],None
-        if e['kind']!='CHANGE_HF_JOB':continue
+        if e['kind']!='CHANGE_HF_JOB':
+            continue
         a,b=title(e['old_job']),title(e['new_job'])
-        if a is None or b is None or a==b:continue
-        if not a:action=f'became a {b} in {{1}}'
-        elif not b:action=f'stopped being a {a} in {{1}}'
-        else:action=f'gave up being a {a} to become a {b} in {{1}}'
+        if a is None or b is None or a==b:
+            continue
+        if not a:
+            action=f'became a {b} in {{1}}'
+        elif not b:
+            action=f'stopped being a {a} in {{1}}'
+        else:
+            action=f'gave up being a {a} to become a {b} in {{1}}'
         yield e,action,(a,b)
 
 
@@ -40,12 +56,15 @@ def career(a,b,verb,female):
     became='стала ' if female else 'стал '
     stopped='перестала ' if female else 'перестал '
     left='оставила работу ' if female else 'оставил работу '
-    if a in ('преступник','паломник','монах','пророк'):left=stopped+'быть '
-    if not a:return verb.startswith(became) and valid(b,verb[len(became):],'ablt')
+    if a in ('преступник','паломник','монах','пророк'):
+        left=stopped+'быть '
+    if not a:
+        return verb.startswith(became) and valid(b,verb[len(became):],'ablt')
     if not b:
         start=stopped+('быть ' if left==stopped+'быть ' else 'работать ')
         return verb.startswith(start) and valid(a,verb[len(start):],'ablt')
-    if not verb.startswith(left):return False
+    if not verb.startswith(left):
+        return False
     old,sep,new=verb[len(left):].partition(' и '+became)
     return sep and valid(a,old,'ablt' if left==stopped+'быть ' else 'gent') and valid(b,new,'ablt')
 
@@ -79,18 +98,22 @@ def inspect(n,trial):
         own=idx['hf' if bio else 'site'][f.stem[5:]]
         for number,(p,q) in enumerate(zip(current.paras,control.paras)):
             t=q.raw.partition(', {0} ')
-            if not t[1] or '{1}' not in t[2] or len(q.links)!=2:continue
+            if not t[1] or '{1}' not in t[2] or len(q.links)!=2:
+                continue
             u=next((x for kind,x in q.links if kind=='0'),None)
             v=next((x for kind,x in q.links if kind=='1'),None)
-            if not u or not v or (u if bio else v)!=own:continue
+            if not u or not v or (u if bio else v)!=own:
+                continue
             m=re.fullmatch(r'In (?:the (early |mid|late )(spring|summer|autumn|winter) of )?(\d+)',t[0])
-            if not m:continue
+            if not m:
+                continue
             season=('spring','summer','autumn','winter').index(m[2]) if m[2] else None
             moment=-1 if season is None else season*100800+('early ','mid','late ').index(m[1])*33600+1
             date=dates(m[3],moment)[0]
             action=t[2].replace(' an ',' a ').replace('Разносчик','разносчик')
             group=origins.get((u,v,date,action))
-            if not group:continue
+            if not group:
+                continue
             assert p.links==q.links
             if len(group)>1:
                 stats['ambiguous']+=1
@@ -110,10 +133,12 @@ def inspect(n,trial):
                 not bio and re.search('[a-zA-Z]',race)):
                 stats['unverified identity']+=1
                 continue
-            cap=lambda text:' '.join(w[:1].upper()+w[1:] for w in text.split(' '))
+            def cap(text):
+                return ' '.join(w[:1].upper()+w[1:] for w in text.split(' '))
             first=stamp+' '+cap(actor)+('' if bio else f' ({race})')+' '
             end=' '+places[v][0 if action=='fled to {1}' else 1]+' '+cap(home)+'.'
-            if action.endswith('to gather information.'):end=end[:-1]+', чтобы собрать сведения.'
+            if action.endswith('to gather information.'):
+                end=end[:-1]+', чтобы собрать сведения.'
             if role:
                 kind='change' if all(role) else ('start' if role[1] else 'stop')
             else:
@@ -123,13 +148,16 @@ def inspect(n,trial):
                 continue
             text=p.text[len(first):-len(end)]
             match=p.text.startswith(first) and p.text.endswith(end)
-            if role:match=match and career(*role,text,female)
+            if role:
+                match=match and career(*role,text,female)
             else:
                 wanted={'settle':('поселился','поселилась'),'flee':('бежал','бежала'),
                         'visit':('побывал','побывала')}[kind][female]
-                if action.endswith('on a pilgrimage.'):wanted='во время паломничества '+wanted
+                if action.endswith('on a pilgrimage.'):
+                    wanted='во время паломничества '+wanted
                 match=match and text==wanted
-            if not match:errors.append((f.stem,number,eid,action,first,end,p.text))
+            if not match:
+                errors.append((f.stem,number,eid,action,first,end,p.text))
             view='bio' if bio else 'site'
             assert eid not in seen[view],(eid,view)
             seen[view].add(eid)
@@ -141,7 +169,8 @@ def inspect(n,trial):
     write(REP/f'life-{trial}.tsv',to_tsv(errors))
     write(REP/f'life-fallback-{trial}.tsv',to_tsv(missed))
     savejson(REP/f'life-{trial}.json',stats)
-    for sample in errors[:3]+missed[:2]:print(sample)
+    for sample in errors[:3]+missed[:2]:
+        print(sample)
     return not errors and not missed and stats['both views']>0
 
 

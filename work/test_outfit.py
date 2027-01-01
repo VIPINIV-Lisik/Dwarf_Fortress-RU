@@ -1,4 +1,9 @@
-from evidence import *
+import collections
+import re
+import sys
+
+from common import dec, enc
+from evidence import Evidence
 from test_grammar import lua_init
 
 # Each of the two historical catalogues contains one renamed plant growth.
@@ -12,7 +17,7 @@ ARCHIVED_GROWTH={
 def split(s):
     # Male and female symbols in item descriptions use codes 11 and 12,
     # neither of which terminates a DF line.
-    return [l.split('\t') for l in s.split('\n') if l]
+    return [line.split('\t') for line in s.split('\n') if line]
 
 def check(tag,tr):
     t=Evidence(tag)
@@ -27,7 +32,8 @@ def check(tag,tr):
         cat[k].append(r)
     def label(r,sex):
         v=r[8:15]
-        if r[3]=='GOBLET' and r[9] in metals:v[-1]='metal'
+        if r[3]=='GOBLET' and r[9] in metals:
+            v[-1]='metal'
         result=tr[b'outfit_name'](int(r[1]),enc(r[3]),*(enc(k) for k in v),int(r[4]),int(sex),tr[b'supply_label'])
         return dec(result) if result else ''
     def fit(s,centre,outer):
@@ -77,13 +83,17 @@ def check(tag,tr):
         base=' '.join(s for s in src[9:12] if s)
         ok(not re.search(r'[a-zA-Z]|\.\.\.',full) and full,'raw',k,i,full)
         ok(len(row[10])<cost-x and max(len(row[9]),len(row[11]))<cost+9-x,'spacing',k,i,full)
-        if re.search('[a-zA-Z]',base):stats['latin removed']+=1
-        if full!=base:stats['changed']+=1
-        if row[9] or row[11]:stats['wrapped']+=1
+        if re.search('[a-zA-Z]',base):
+            stats['latin removed']+=1
+        if full!=base:
+            stats['changed']+=1
+        if row[9] or row[11]:
+            stats['wrapped']+=1
         translated[k,i]=word
     stats['catalog']=len(goods)
     stats['rows']=len(translated)
-    if tag in ARCHIVED_GROWTH:ok(stats['renamed growth']==1,'missing archived growth')
+    if tag in ARCHIVED_GROWTH:
+        ok(stats['renamed growth']==1,'missing archived growth')
     ok(len(goods)==len(translated)>7000,'coverage',len(goods),len(translated))
     search=collections.defaultdict(list)
     pages={}
@@ -99,10 +109,12 @@ def check(tag,tr):
         w,h,a=t.snap(key)
         stats['searches']+=1
         found=search[key]
-        if query and key!='request9':ok(found,'missing matches',key,query)
+        if query and key!='request9':
+            ok(found,'missing matches',key,query)
         if key=='request9':
             ok(not any(row[w//2+37:].strip() for row in a[11:56]),'results on miss')
-        if found:ok(k==found[0][0],'focus',key,k,found[0])
+        if found:
+            ok(k==found[0][0],'focus',key,k,found[0])
         ok(query in a[9],'input',key,query,a[9])
         x=w//2+37
         ids=[j for a1,j in found if a1==k]
@@ -118,10 +130,14 @@ def check(tag,tr):
     packs=collections.defaultdict(list)
     marks={}
     for r in split(t.raw('teamPack')):
-        if r[1]=='P':marks[r[0]]=r
-        elif r[1]=='I':packs[r[0]].append(r)
-    money=lambda k:int(marks[k][2])
-    ids=lambda k:{r[9] for r in packs[k]}
+        if r[1]=='P':
+            marks[r[0]]=r
+        elif r[1]=='I':
+            packs[r[0]].append(r)
+    def money(k):
+        return int(marks[k][2])
+    def ids(k):
+        return {r[9] for r in packs[k]}
     before=ids('equipFirst')
     ok(len(before)>12 and money('equipFirst')==384,'initial')
     for i in range(3):
@@ -137,19 +153,23 @@ def check(tag,tr):
         key='pickBag'+str(i)
         extra=[r for r in packs[key] if r[9] not in before]
         ok(len(extra)==bool(num) and money(key)==384-num*int(native[0,0][12].split()[0]),'price',key)
-        if extra:ok(extra[0][5:9]==cat[0][0][3:7],'item',key)
+        if extra:
+            ok(extra[0][5:9]==cat[0][0][3:7],'item',key)
     ok(ids('cleanList')==before and money('cleanList')==384,'end')
     checked=set()
     variations={}
     for key,meta in marks.items():
-        if key not in ('equipFirst','cleanList','teamBack') and not key.startswith(('pickBag','remaining','target','carry')):continue
+        if key not in ('equipFirst','cleanList','teamBack') and not key.startswith(('pickBag','remaining','target','carry')):
+            continue
         w,h,a=t.snap(key)
         pos=8-int(meta[4])
         lists=collections.defaultdict(list)
-        for row in packs[key]:lists[int(row[3])].append(row)
+        for row in packs[key]:
+            lists[int(row[3])].append(row)
         for k,items in sorted(lists.items()):
             pos+=2
-            if items[0][10]=='0':continue
+            if items[0][10]=='0':
+                continue
             for r in items:
                 y=pos+1
                 pos+=3
@@ -157,13 +177,15 @@ def check(tag,tr):
                 # 160x66 and 192x67 both end at row 55.
                 last=7+3*((h-18)//3)
                 if y<8 or y>last:
-                    if last<y<=h-11:ok('очк.' not in a[y][14:w//2-10],'unexpected clipped item',key,y)
+                    if last<y<=h-11:
+                        ok('очк.' not in a[y][14:w//2-10],'unexpected clipped item',key,y)
                     continue
                 cost=w//2-35
-                if not a[y][cost].isdigit() and a[y][cost+2].isdigit():cost+=2
+                if not a[y][cost].isdigit() and a[y][cost+2].isdigit():
+                    cost+=2
                 amount=a[y][cost:cost+9].strip()
-                title=' '.join(s for s in [a[l][14:cost if l==y else cost+9].strip()
-                                             for l in range(max(y-1,8),min(y+1,h-11)+1)] if s)
+                title=' '.join(s for s in [a[row_index][14:cost if row_index==y else cost+9].strip()
+                                             for row_index in range(max(y-1,8),min(y+1,h-11)+1)] if s)
                 ok(re.fullmatch(r'\d+ очк\.',amount),'chosen price',key,y,r[9],amount)
                 ok(title and not re.search(r'[a-zA-Z]|\.\.\.',title),'chosen title',key,y,r[9],title)
                 count=re.search(r' \[(\d+)\]$',r[11])

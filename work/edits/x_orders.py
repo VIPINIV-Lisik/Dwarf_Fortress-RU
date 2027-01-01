@@ -1,4 +1,5 @@
 """Production orders, workshop limits and the conditions editor."""
+from common import load_terms
 
 
 def apply(t):
@@ -6,28 +7,7 @@ def apply(t):
         assert key in t.data['exe_dict'] or key in t.data['dictionary'], key
         t.term(key, label, 'existing')
 
-    for key, label in {
-        'A manager is required to coordinate': 'Для распределения заказов',
-        'work orders.': 'нужен управляющий.',
-        'All work orders must be validated': 'Управляющий должен утвердить',
-        'by the manager before they become': 'каждый заказ, прежде чем',
-        'active.': 'его начнут выполнять.',
-        'Suggested conditions': 'Готовые условия',
-        '0 = Can use any shop': '0 — без ограничений',
-        ' shop(s)': ' мастерск.',
-        'Amount of ': 'Что считать — ',
-        'available is ': 'В наличии ',
-        'at least': 'не меньше',
-        'at most': 'не больше',
-        'less than': 'меньше',
-        'greater than': 'больше',
-        'One-time order': 'Разовый заказ',
-        'One-time order, conditions checked daily': 'Разовый заказ. Проверять условия каждый день',
-        'Satisfied for next check': 'Сейчас условие выполнено',
-        'Not satisfied for next check': 'Сейчас условие не выполнено',
-        'must first be activated': 'Достаточно начать заказ',
-        'must first be completed': 'Нужно завершить заказ',
-    }.items():
+    for key, label in load_terms('work-orders.tsv').items():
         edit(key, label)
 
     for word, when in [('daily', 'каждый день'), ('monthly', 'каждый месяц'),

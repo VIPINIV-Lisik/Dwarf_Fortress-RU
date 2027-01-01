@@ -1,23 +1,27 @@
-from evidence import *
+import collections
+import re
+import sys
+
+from common import BUILD, dec, enc, load_terms, rows, term_rows
+from evidence import Evidence
 from test_grammar import lua_init
-from edits.p_voices import remarks,roles
+
 
 def templates(tr):
     rules=[r[1:] for r in rows('phrases',BUILD) if r[0]=='T']
     texts={k:v for k,v in rules}
     idx=[k for k,_ in rules]
     counts=collections.Counter()
-    for line in remarks.splitlines():
-        key,dest=line.split('|')
+    for key, dest in load_terms('nearby-remarks.tsv').items():
         assert texts[key]==dest
         slots=set(re.findall(r'\{([A-Z])',key))
-        if '{T@qtheme}' in key:slots.remove('T')
+        if '{T@qtheme}' in key:
+            slots.remove('T')
         assert set(re.findall(r'\{([A-Z])',dest))==slots,(key,dest)
         visible=re.sub(r'\{[^{}]*\}','',dest)
         assert not re.search(r'[a-zA-Z]|\(\)|\{|\}',visible),dest
         counts['remarks']+=1
-    for line in roles.splitlines():
-        role=line.split('|')[0]
+    for role, *_ in term_rows('relative-remarks.tsv', 4):
         for fmt in ['My {} was expelled.','I am together with my {}.','I am reunited with my {}.','I was attacked by my own dead {}.']:
             direct=fmt.format(role)
             assert idx.index(direct)<idx.index(fmt.format('{X}')),direct
@@ -75,17 +79,18 @@ def live(tag,tr):
     second=[r for r in said if r[:2]==['journalAgain','2']]
     ok(len(entries)>0 and [r[2:] for r in entries]==[r[2:] for r in second],'journal stability')
     grouped=collections.defaultdict(list)
-    for r in entries:grouped[r[3]].append(r)
+    for r in entries:
+        grouped[r[3]].append(r)
     first=h-6-len(entries)
     x=w//2-49
     ok(first>4 and 'Сообщения' in screen[first-2] and 'Готово' in screen[first-2],'heading',first)
     def clean(s):return ' '.join(s.split())
-    for _,rows in grouped.items():
-        raw=rows[0][4]
+    for message_rows in grouped.values():
+        raw=message_rows[0][4]
         expect=clean(dec(tr[b'announcement'](enc(raw),False)))
         brief=clean(dec(tr[b'announcement'](enc(raw),True)))
         got=[]
-        for r in rows:
+        for r in message_rows:
             y=first+int(r[2])
             label=screen[y][x:x+100].strip()
             ok(label==again[y][x:x+100].strip(),'redraw',y,label)
@@ -94,16 +99,20 @@ def live(tag,tr):
             stats['rows']+=1
         visible=clean(' '.join(got))
         ok(visible and visible in (expect,brief),'report',raw,visible,expect,brief)
-        if 'Приветствую, ' in visible:stats['greetings']+=1
-        if ' и я разлучены.' in visible:stats['separation']+=1
-        if '(кому — ' in visible or ' > ' in visible:stats['addressees']+=1
+        if 'Приветствую, ' in visible:
+            stats['greetings']+=1
+        if ' и я разлучены.' in visible:
+            stats['separation']+=1
+        if '(кому — ' in visible or ' > ' in visible:
+            stats['addressees']+=1
         ok('Нас с Лорбамом Горнобоева' not in visible,'partial declension',visible)
         ok(not re.search(r'начина(ет|ют) играют|дети начинаете',visible),'agreement',visible)
-        if 'играть понарошку' in visible:stats['playing']+=1
+        if 'играть понарошку' in visible:
+            stats['playing']+=1
         stats['messages']+=1
     earlier={r[3]:r[4] for r in said if r[0].startswith('near') and r[1]=='1'}
-    for _,rows in grouped.items():
-        r=rows[0]
+    for message_rows in grouped.values():
+        r=message_rows[0]
         if r[3] in earlier:
             ok(earlier[r[3]]==r[4],'parent changed',r[3])
             stats['source comparisons']+=1
@@ -114,4 +123,5 @@ if __name__=='__main__':
     _,_,_,tr=lua_init()
     templates(tr)
     results=[live(q,tr) for q in sys.argv[1:]]
-    if not all(results):sys.exit(1)
+    if not all(results):
+        sys.exit(1)

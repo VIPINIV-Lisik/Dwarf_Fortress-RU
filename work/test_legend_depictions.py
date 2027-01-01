@@ -92,7 +92,7 @@ def expected(text):
 
 
 def archive(replay):
-    from test_chronicle_live import load
+    from staging.generator.survey import load
 
     counts = Counter()
     for tag in TRIALS:

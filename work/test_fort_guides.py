@@ -1,5 +1,9 @@
 """Replay all fortress reference pages, checking controls, links and native word positions."""
-from common import *
+
+import collections
+import re
+import sys
+
 from evidence import Evidence
 
 # Display order, DF help context, page count and the title shared by all pages.
@@ -93,7 +97,8 @@ def check(spec):
         ok(boxes[int(page)][2]=='57',tag,'width')
         lines={}
         for r in data:
-            if r[0]!='W' or r[1]!=page:continue
+            if r[0]!='W' or r[1]!=page:
+                continue
             _,_,idx,px,py,link,word=r
             x,y=int(px),int(py)+11
             ok(link=='-1' and 11<=y<int(row) and 0<=x<x+len(word)<=57,tag,idx,'bounds or link',r)
@@ -112,12 +117,14 @@ def check(spec):
                 ok(not re.search(r'[a-zA-Z]| {2,}| [,.!?)»]|\[C:',actual.rstrip()),tag,y,'spacing or language',actual)
                 stats['lines']+=1
         rendered[tag]=' '.join(body)
-        if tag in SAMPLES:ok(SAMPLES[tag] in rendered[tag],tag,'phrase',SAMPLES[tag])
+        if tag in SAMPLES:
+            ok(SAMPLES[tag] in rendered[tag],tag,'phrase',SAMPLES[tag])
         stats['pages']+=1
     ok(stats['spans']>=1050 and stats['lines']>=440,'unexpected text loss')
     ok('dwarfmode/Default' in t.raw('allDone').splitlines()[0],'return to game')
     passed=t.result('fort-guides')
-    if passed and references:menus(rendered,w,*references)
+    if passed and references:
+        menus(rendered,w,*references)
     return passed,w,rendered
 
 

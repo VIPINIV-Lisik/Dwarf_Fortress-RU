@@ -1,7 +1,12 @@
 """Verify isolated classic -gen exports and their later opening in graphical Legends."""
+
+import json
+import re
+import sys
+
+from common import REP, W, digest, read, savejson
 from leg_corpus import Page
 from world_check import LAB, exported_seeds
-from common import *
 
 
 def inspect(name):

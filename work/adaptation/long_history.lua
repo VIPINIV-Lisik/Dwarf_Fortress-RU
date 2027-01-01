@@ -121,7 +121,6 @@ local function occupations(p,j,shape,quote,bare)
         if living[s] then p[3].new=living[s]..site(j,p[4]) end
         p[4].new=bare(p[4].new)..'.'
         p[5].new='Прежний владелец —'
-        actor(j,p[6],1)
     elseif shape(p,-1,0,-1,7,-1,1) and p[5].new=='in' and (s=='started working at' or s=='stopped working at' or s=='prayed inside') then
         p[3].new=s=='prayed inside' and 'молится в здании' or (s=='started working at' and 'начинает' or 'перестаёт')..' работать в заведении'
         quote(p[4])
@@ -176,6 +175,7 @@ local function combat(p,j,shape,quote,bare)
             local body,wound=s:match('^(.+) was (.+ by)$')
             local verb=G.terms.wound[wound]
             if not verb or not p[2].new:find("'s$") then return end
+            p[3].wound_verb=verb
             p[2].new=p[2].new:sub(1,-3)
             if actor(j,p[2],3) then
                 p[3].new=verb..' '..G.inflect(body,4)
@@ -209,7 +209,7 @@ local function combat(p,j,shape,quote,bare)
         local other=tail:match('^(.-)in order to extract information in$')
         if disguise and other then
             if actor(j,p[4],5) then p[3].new=disguise..'изображает дружбу с'
-            else p[3].new=disguise..'притворяется другом. Цель обмана —' end
+            else p[3].new=disguise..'притворяется другом. Жертва обмана —' end
             if other~='' then
                 p[4].new=bare(p[4].new)..','
                 p[5].new=other:gsub(', $','.')..' Цель — выведать сведения в '..site(j,p[6])
@@ -422,19 +422,6 @@ local function business(p,j,shape,quote,bare)
 end
 local function theft(p,j,shape,quote,bare)
     local s=p[3].new
-    if shape(p,-1,'artifact',-1,1,-1,0,-1,0) and s=='was recovered from'
-       and p[5].new=='by' and p[7].new=='after defeating' then
-        p[1].new=p[1].new..' артефакт'
-        quote(p[2])
-        p[3].new='возвращают из поселения'
-        p[4].new=bare(p[4].new)..'.'
-        p[5].new='Его возвращает'
-        actor(j,p[6],1)
-        p[6].new=bare(p[6].new)..'.'
-        p[7].new='В предшествующей схватке терпит поражение'
-        actor(j,p[8],1)
-        return
-    end
     if (#p==7 or #p==9) and (s=='was confiscated from' or s=='was looted from') then
         local building=shape(p,-1,'artifact',-1,7,-1,1,-1,0,-1) and p[5].new=='in'
         if not (building or shape(p,-1,'artifact',-1,1,-1,0,-1)) then return end
@@ -458,69 +445,48 @@ local function theft(p,j,shape,quote,bare)
         p[town+3].new='Это происходит во время '..cause..' поселения.'
         return
     end
-    if shape(p,-1,'artifact',-1,0,-1,0) and s=='was offered to' and p[5].new=='by' then
+    if shape(p,-1,'artifact',-1,7,-1,1,-1,0) and s=='was stolen from' and p[5].new=='in' and p[7].new=='by' then
         quote(p[2])
-        if actor(j,p[4],3) then p[3].new='предлагают в дар'
-        else p[3].new='предлагают в дар. Получатель —' end
-        p[4].new=p[4].new..'.'
-        p[5].new='Даритель —'
-        actor(j,p[6],1)
-    elseif shape(p,-1,'artifact',-1,7,-1,1,-1,0) and s=='was stolen from' and p[5].new=='in' and p[7].new=='by' then
-        quote(p[2])
-        p[3].new='похищают из здания'
+        p[3].new='из здания'
         quote(p[4])
         p[5].new='в '..site(j,p[6])
-        p[6].new=p[6].new..'.'
-        p[7].new='Вор —'
+        p[7].new='похищает'
         actor(j,p[8],1)
-    elseif shape(p,-1,'artifact',-1,1,-1,0) and s=='was found in' and p[5].new=='by' then
+    elseif shape(p,-1,'artifact',-1,1,-1,0) and (s=='was found in' or s=='was stolen from') and p[5].new=='by' then
+        quote(p[2])
+        p[3].new='в '..site(j,p[4])
+        p[5].new=s=='was found in' and 'находит' or 'похищает'
+        actor(j,p[6],1)
+    elseif shape(p,-1,'artifact',-1,1,-1,0,-1,0) and p[7].new=='after defeating'
+           and s=='received its name in' and p[5].new=='from' then
         quote(p[2])
         p[3].new=G.terms.clause[s]..' '..site(j,p[4])
         p[4].new=bare(p[4].new)..'.'
-        p[5].new='Находку делает'
-        actor(j,p[6],1)
-    elseif shape(p,-1,'artifact',-1,1,-1,0) and s=='was stolen from' and p[5].new=='by' then
-        quote(p[2])
-        p[3].new='похищают из поселения'
-        p[4].new=p[4].new..'.'
-        p[5].new='Вор —'
-        actor(j,p[6],1)
-    elseif shape(p,-1,'artifact',-1,1,-1,0,-1,0) and p[7].new=='after defeating'
-           and ((s=='was looted from' and p[5].new=='by') or (s=='received its name in' and p[5].new=='from')) then
-        quote(p[2])
-        p[3].new=G.terms.clause[s]..' '..(s=='was looted from' and 'поселения' or site(j,p[4]))
-        p[4].new=bare(p[4].new)..'.'
-        p[5].new=s=='was looted from' and 'Добычу забирает' or 'Имя даёт'
+        p[5].new='Имя даёт'
         actor(j,p[6],1)
         if actor(j,p[8],5) then p[7].new=G.terms.clause['after defeating']
         else
             p[6].new=bare(p[6].new)..'.'
             p[7].new='Этому предшествует победа в бою. Поверженный противник —'
         end
-    elseif shape(p,-1,'artifact',-1,1,-1,0,-1,0) and s=='was looted from' and p[5].new=='by' and p[7].new=='after murdering' then
-        quote(p[2])
-        p[3].new='забирают в качестве добычи из поселения'
-        p[4].new=p[4].new..'.'
-        p[5].new='Грабитель —'
-        actor(j,p[6],1)
-        p[6].new=p[6].new..'.'
-        p[7].new=actor(j,p[8],4) and 'Перед этим грабитель убивает' or 'Перед этим грабитель совершает убийство. Жертва —'
     elseif s=='plotted to steal' and (shape(p,-1,0,-1,'artifact',-1,0) or shape(p,-1,0,-1,'artifact',-1,0,-1,0)
         or shape(p,-1,0,-1,'artifact',-1,0,-1)) then
-        if p[5].new=='under the influence of' and (#p==6 or (#p==8 and p[7].new=='via')) then
-            p[5].new=actor(j,p[6],2) and 'под влиянием' or 'по наущению сообщника. Подстрекатель —'
-        elseif p[5].new=='approached by' and p[7] and p[7].new==('to handle the matter directly or through another party'..(#p==7 and '.' or ' via')) then
-            p[5].new='по чужой просьбе. С просьбой совершить кражу лично или через посредника обращается'
-            actor(j,p[6],1)
-            if #p==7 then p[6].new=p[6].new..'.' p[7].new='' end
-        else return end
+        local influence=p[5].new=='under the influence of' and (#p==6 or #p==8 and p[7].new=='via')
+        local request=p[5].new=='approached by' and p[7] and p[7].new==
+            ('to handle the matter directly or through another party'..(#p==7 and '.' or ' via'))
+        if not influence and not request then return end
         p[3].new='замышляет похитить артефакт'
-        quote(p[4])
         actor(j,p[2],1)
+        p[6].caption=p[6].new
+        local gen=actor(j,p[6],2)
+        quote(p[4],gen and '' or '.')
+        if gen then p[5].new=influence and 'под влиянием' or 'по просьбе'
+        else p[5].new=influence and 'На это решение влияет' or 'С такой просьбой обращается' end
+        p[6].new=bare(p[6].new)..'.'
+        if request then p[7].new='Кражу можно совершить лично или поручить другому.' end
         if #p==8 then
-            p[6].new=p[6].new..'.'
-            p[7].new='Посредник —'
-            actor(j,p[8],1)
+            local _,female=actor(j,p[8],1)
+            p[7].new=(request and p[7].new..' ' or '')..(female==true and 'Посредница —' or 'Посредник —')
         end
     end
 end
@@ -760,6 +726,7 @@ local function community(p,j,shape,quote,bare)
         p[3].new='из сообщества'
         quote(p[4])
         p[5].new='основывает поселение'
+        quote(p[6],'.')
     elseif shape(p,-1,6,-1,6,-1,1,-1,1) and s=='of' and p[7].new=='и' then
         local name=p[5].new:match('^finished the construction of (.+) connecting$')
         if not name then return end
@@ -790,7 +757,8 @@ local function community(p,j,shape,quote,bare)
         p[3].new='возвращает'
         p[5].new='в '..site(j,p[6])
         actor(j,p[4],1)
-    elseif shape(p,-1,0,-1,6,-1,'artifact',-1,1) and s=='as a symbol of authority within' and p[5].new=='получает' then
+    elseif shape(p,-1,0,-1,6,-1,'artifact',-1,1) and p[5].new=='получает'
+        and (s=='as a symbol of authority within' or s=='как символ власти в пределах' or s=='как знак власти в сообществе') then
         p[3].new='в знак власти в сообществе'
         quote(p[4])
     elseif shape(p,-1,0,-1,0,-1,6,-1,1) and s=='sold' and p[5].new=='to' and p[7].new=='in' then
@@ -853,7 +821,7 @@ local function story(p,j,shape,quote,bare)
         if not (stamp and occasion) then return end
         p[3].new='представляет сказание в '..site(j,p[4])
         p[5].new='на празднике «'..occasion..'». В нём рассказывается, как '..stamp..' '..who..
-            ' получает должность «'..G.legend_office(position)..'» в сообществе «'..entity..'».'
+            ' '..G.offices.accession(G.legend_office(position))..' в сообществе «'..entity..'».'
     elseif shape(p,-1,6,-1,1,-1,0,-1,6,-1) and p[3].new=='held a ceremony in' then
         local occasion=p[5].new:match('^as part of (.+)%. The event featured a telling of the story of the ascension of$')
         local post=p[7].new:match('^to the position of (.+) of$')
@@ -864,7 +832,7 @@ local function story(p,j,shape,quote,bare)
         p[3].new='проводит обряд в '..site(j,p[4])
         p[5].new='на празднике «'..occasion..'». Участники слушают сказание о том, как '..stamp
         actor(j,p[6],1)
-        p[7].new='получает должность «'..G.legend_office(post)..'» в сообществе'
+        p[7].new=G.offices.accession(G.legend_office(post))..' в сообществе'
         quote(p[8],'.')
         p[9].new='В программе также '..programlist..'.'
     end
@@ -886,8 +854,10 @@ local function booty(item,journal)
     animal,form=item:match('^(.+) панцирный (.+)$')
     if animal then return form..' из панциря '..G.inflect(animal,2) end
 end
+-- Unlinked goods are part of the date fragment. Named objects use
+-- annals.artifact_theft, which checks both names and the raid ordinal.
 local function rampage(p,j,shape,quote,bare)
-    local idx,stamp,stolen
+    local stamp,stolen
     if (shape(p,-1,1,-1,0,-1) or shape(p,-1,1,-1,0,-1,1)) and p[3].new=='by' then
         local label
         stamp,label=dated(p[1].new)
@@ -909,7 +879,6 @@ local function rampage(p,j,shape,quote,bare)
                 'Добыча — '..stolen..'. Её уносят в '..site(j,p[6],true)
             return
         end
-        idx=5
     elseif shape(p,-1,7,-1,1,-1,0,-1,1) and p[3].new=='in' and p[5].new=='by' then
         local label
         stamp,label=dated(p[1].new)
@@ -930,32 +899,21 @@ local function rampage(p,j,shape,quote,bare)
         p[7].new=(ordinal=='' and '' or 'Это '..G.uncap(ordinal)..' кража в этом поселении. ')..
             'Добыча — '..item..'. Её уносят в '..site(j,p[8],true)
         return
-    elseif shape(p,-1,'artifact',-1,7,-1,1,-1,0,-1,1) and p[3].new=='was stolen from'
-        and p[5].new=='in' and p[7].new=='by' then idx=9
     else return end
-    local bringing=p[idx].new:find(' and brought to$')
-    local episode=p[idx].new:gsub(' and brought to$',''):gsub('%.$','')
+    local bringing=p[5].new:find(' and brought to$')
+    local episode=p[5].new:gsub(' and brought to$',''):gsub('%.$','')
     local number,foe,town=episode:match('^during The (.-)Rampage of the (.-) in (.+)$')
-    if not foe or bare(p[idx-1].new)~=foe or (bringing and #p~=idx+1) then return end
+    if not foe or bare(p[4].new)~=foe or (bringing and #p~=6) then return end
     if number~='' and not number:match('^[А-ЯЁ][^ ]+ $') then return end
-    if town==bare(p[idx-3].new) then
-        p[1].stolen={stamp=stamp or p[1].new,item=stolen,attack=G.trim(number)}
+    if town==bare(p[2].new) then
+        p[1].stolen={stamp=stamp,item=stolen,attack=G.trim(number)}
     end
-    if idx==5 then
-        p[1].new=stamp..' в поселении'
-        p[3].new='происходит кража. Добыча — '..stolen..'. Похититель —'
-    else
-        quote(p[2])
-        p[3].new='похищают из здания'
-        quote(p[4])
-        p[5].new='в '..site(j,p[6])
-        p[6].new=p[6].new..'.'
-        p[7].new='Похититель —'
-    end
-    p[idx-1].new=p[idx-1].new..'.'
-    p[idx].new='Это случается во время набега на поселение «'..town..'».'
-    if number~='' then p[idx].new='Это '..G.uncap(number)..'набег на поселение «'..town..'».' end
-    if bringing then p[idx].new=p[idx].new..' Добычу относят в '..site(j,p[idx+1],true) end
+    p[1].new=stamp..' в поселении'
+    p[3].new='происходит кража. Добыча — '..stolen..'. Похититель —'
+    p[4].new=p[4].new..'.'
+    p[5].new='Это случается во время набега на поселение «'..town..'».'
+    if number~='' then p[5].new='Это '..G.uncap(number)..'набег на поселение «'..town..'».' end
+    if bringing then p[5].new=p[5].new..' Добычу относят в '..site(j,p[6],true) end
 end
 local function memorial(p,j,quote,bare)
     local n=#p

@@ -1,7 +1,10 @@
 """Round-trip a saved editor correction through the actual OmegaT console in isolation."""
+
 import tempfile
+from pathlib import Path
+
 import omegat_project as ot
-from common import Path, W, write, to_tsv
+from common import W, to_tsv, write
 
 
 def check(home, root):

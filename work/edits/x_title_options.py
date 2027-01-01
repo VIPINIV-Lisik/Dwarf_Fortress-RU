@@ -12,4 +12,3 @@ def apply(t):
     rows=text.split('\n')
     assert all(rows.count(source)==1 for source in edits),target
     t.updatefile(target,'\n'.join(edits.get(s,s) for s in rows))
-    t.term('Lead Audio Programmer','Ведущий программист аудиосистемы','existing')

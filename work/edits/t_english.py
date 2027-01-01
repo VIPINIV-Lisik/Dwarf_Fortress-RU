@@ -1,8 +1,9 @@
 """Inflect English-world terms only at build time. No Python in the game."""
 import re
-from common import W, enc, dec, to_tsv
+from common import W, enc, dec, load_terms, to_tsv
 from beast_forms import cases, morph
 from omegat_project import pairs
+from edits._glossary import office_cases
 
 
 def nominative(word, parts):
@@ -38,8 +39,10 @@ def role_forms(text):
         pieces[head]=noun.inflect({'sing',case}).word
         if case=='accs' and noun.tag.gender=='masc' and not words[head].endswith(('а','я')):
             pieces[head]=noun.inflect({'sing','gent'}).word
-        if ogre:pieces[head]='о'+pieces[head][2:]
-        if invariant:pieces[head]=words[head]
+        if ogre:
+            pieces[head]='о'+pieces[head][2:]
+        if invariant:
+            pieces[head]=words[head]
         result.append(' '.join(pieces))
     if result[0]!=text:
         raise ValueError((text,result))
@@ -65,19 +68,23 @@ def site_forms(text):
     head=next((p for p in morph.parse(words[-1]) if p.tag.POS=='NOUN'
                and (not lemma or p.normal_form==lemma)
                and p.tag.case=='nomn' and p.tag.animacy=='inan'),None)
-    if not head:raise ValueError(f'No place noun in {text}')
+    if not head:
+        raise ValueError(f'No place noun in {text}')
     number=head.tag.number
     result=[text]
     for case in ('accs','loct','gent'):
         tags={case,number}
-        if number=='sing':tags.add(head.tag.gender)
-        if case=='accs' and (number=='plur' or head.tag.gender=='masc'):tags.add('inan')
+        if number=='sing':
+            tags.add(head.tag.gender)
+        if case=='accs' and (number=='plur' or head.tag.gender=='masc'):
+            tags.add('inan')
         row=[]
         for adj in words[:-1]:
             item=next((p for p in morph.parse(adj) if p.tag.POS in ('ADJF','PRTF')
                        and p.tag.case=='nomn' and p.tag.number==number
                        and (number=='plur' or p.tag.gender==head.tag.gender)),None)
-            if not item or not item.inflect(tags):raise ValueError(f'Check agreement in {text}')
+            if not item or not item.inflect(tags):
+                raise ValueError(f'Check agreement in {text}')
             row.append(item.inflect(tags).word)
         row.append(head.inflect({case,number}).word)
         result.append(' '.join(row))
@@ -101,8 +108,10 @@ def topic_entry(text):
         groups=[topic_forms(x) for x in text.split(' и ')]
         return [' и '.join(row) for row in zip(*groups,strict=True)],'p'
     lower=text[:1].lower()+text[1:]
-    if lower=='всё':return 'всё всего всему всё всем всём'.split(),'n'
-    if lower=='ничто':return 'ничто ничего ничему ничто ничем ничём'.split(),'n'
+    if lower=='всё':
+        return 'всё всего всему всё всем всём'.split(),'n'
+    if lower=='ничто':
+        return 'ничто ничего ничему ничто ничем ничём'.split(),'n'
     if lower=='ходы':
         return ['ходы','ходов','ходам','ходы','ходами','ходах'],'p'
     if lower=='осадки':
@@ -122,31 +131,39 @@ def topic_entry(text):
         along=candidates(parts[0],['ADJF','PRTF'])
         nouns=candidates(parts[1],['NOUN'])
         head=1
-    if not nouns and len(parts)==1:nouns=candidates(parts[0],['ADJF','PRTF'])
-    if not nouns:raise ValueError(f'No nominative head in title: {text}')
+    if not nouns and len(parts)==1:
+        nouns=candidates(parts[0],['ADJF','PRTF'])
+    if not nouns:
+        raise ValueError(f'No nominative head in title: {text}')
     noun=nouns[0]
     number=noun.tag.number
     gender=noun.tag.gender if number=='sing' else None
     if along:
         adjective=next((x for x in along if x.tag.number==number and (not gender or x.tag.gender==gender)),None)
-        if not adjective:raise ValueError(f'Check agreement in title: {text}')
+        if not adjective:
+            raise ValueError(f'Check agreement in title: {text}')
     result=[]
     for case in cases:
         words=parts.copy()
         tags={number,case}
-        if gender and noun.tag.POS!='NOUN':tags.add(gender)
+        if gender and noun.tag.POS!='NOUN':
+            tags.add(gender)
         if noun.tag.POS!='NOUN' and case=='accs' and (number=='plur' or gender=='masc'):
             tags.add('anim' if lower=='верующий' else 'inan')
         piece=noun.inflect(tags)
-        if not piece:raise ValueError((text,tags))
+        if not piece:
+            raise ValueError((text,tags))
         value=piece.word
         words[head]=value.capitalize() if parts[head] in ('Солнце','Луна') or lower in ('солнце','луна') else value
         if along:
-            if gender:tags.add(gender)
-            if case=='accs' and (number=='plur' or gender=='masc'):tags.add(noun.tag.animacy or 'inan')
+            if gender:
+                tags.add(gender)
+            if case=='accs' and (number=='plur' or gender=='masc'):
+                tags.add(noun.tag.animacy or 'inan')
             words[0]=adjective.inflect(tags).word
         result.append(' '.join(words))
-    if result[0].lower()!=text.lower():raise ValueError((text,result))
+    if result[0].lower()!=text.lower():
+        raise ValueError((text,result))
     return result,{'masc':'m','femn':'f','neut':'n',None:'p'}[gender]
 
 
@@ -167,8 +184,28 @@ def name_roots(t):
             yield language,value,translated[token]
 
 
+def past_predicates():
+    """Editors choose the aspect. Only inflect the selected predicate at build time."""
+    seen = set()
+    for present, past in load_terms('legend-past.tsv').items():
+        plural = {word.word for p in morph.parse(present)
+                  if {'VERB', 'pres', 'sing', '3per'} in p.tag
+                  and (word := p.inflect({'plur', '3per'}))}
+        forms = set()
+        for p in morph.parse(past):
+            if {'VERB', 'past', 'masc'} in p.tag:
+                rest = [p.inflect(tags) for tags in ({'sing', 'femn'}, {'sing', 'neut'}, {'plur'})]
+                if all(rest):
+                    forms.add((past, *(v.word for v in rest)))
+        if len(plural) != 1 or len(forms) != 1 or seen.intersection(plural | {present}):
+            raise ValueError(f'Check legend-past.tsv: {present} / {past}')
+        seen.update(plural | {present})
+        yield ['past', present, *plural, *next(iter(forms))]
+
+
 def apply(t):
     table=[]
+    table.extend(past_predicates())
     topics={}
     # Native job labels can already be in Russian on a page where the event
     # around them is still English. Generate missing animate forms once.
@@ -184,7 +221,7 @@ def apply(t):
     for job in jobs:
         table.append(['job',*role_forms(job)])
     materials={r[1]:r[3] for r in t.tables['agree'] if r[0]=='M' and r[3]}
-    known={r[2] for r in t.dprep if r[1]=='office'}
+    known={r[2]:r[3] for r in t.dprep if r[1]=='office'}
     for section,en,ru in pairs():
         if section in ('book','topic') and en not in ('Awe-inspiring','Untitled'):
             forms,gender=topic_entry(ru)
@@ -194,8 +231,11 @@ def apply(t):
                 raise ValueError(f'Title template needs a case and a single subject: {section} {en}')
         if section=='book':
             continue
-        if section=='occupation' and en not in known:
-            t.domain('office',en,ru)
+        if section=='occupation':
+            if en in known and ru!=known[en]:
+                raise ValueError(f'Conflicting title for {en!r}: {ru!r} / {known[en]!r}')
+            if en not in known:
+                t.domain('office',en,ru)
         if section in ('role','lineage'):
             table.append([section,en,*role_forms(ru)])
         elif section in ('site','structure'):
@@ -218,6 +258,7 @@ def apply(t):
             table.append([section,en,ru,gen])
         else:
             table.append([section,en,ru])
+    office_cases(t)
     output=to_tsv(table)
     enc(output)
     t.extra['df-ru/adaptation/legend_terms.tsv']=output

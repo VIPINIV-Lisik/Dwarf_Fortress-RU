@@ -138,8 +138,11 @@ end
 -- description. Read the actual tile, since plain-text snapshots omit it.
 local young={
     BADGER='Барсучонок',BEAVER='Бобрёнок',FOX='Лисёнок',WOLF='Волчонок',
-    DEER='Оленёнок',MOOSE='Лосёнок',['MOOSE, GIANT']='Детёныш гигантского лося',
+    DEER='Оленёнок',REINDEER='Детёныш северного оленя',MOOSE='Лосёнок',['MOOSE, GIANT']='Детёныш гигантского лося',
     ELK='Оленёнок вапити',GIANT_ELK='Детёныш гигантского вапити',
+    GIANT_CAMEL_1_HUMP='Гигантский одногорбый верблюжонок',GIANT_CAMEL_2_HUMP='Гигантский двугорбый верблюжонок',
+    GIANT_ELEPHANT='Гигантский слонёнок',WALRUS='Моржонок',
+    CENOZOIC_MAMMOTH_WOOLLY='Шерстистый мамонтёнок',CENOZOIC_MAMMOTH_PYGMY='Карликовый мамонтёнок',
     TIGER='Тигрёнок',LION='Львёнок',LYNX='Рысёнок',RACCOON='Енотёнок',
     KANGAROO='Кенгурёнок',WILD_BOAR='Детёныш кабана',SPARROW='Воробьёнок',
     GIANT_SWAN='Птенец гигантского лебедя',BIRD_STORK_WHITE='Птенец белого аиста',
@@ -152,8 +155,18 @@ for key in ('ALBATROSS BLUEJAY BUSHTIT BUZZARD CARDINAL COCKATIEL CROW GRACKLE L
         'VULTURE WHITE_STORK WREN'):gmatch('%S+') do
     birds['GIANT_'..key]=true
 end
+-- English "calf" also covers these mammals. Keep "телёнок" for livestock,
+-- musk oxen and creatures we don't know.
+local calves={
+    HIPPO=true,GIANT_HIPPO=true,GIANT_ORCA=true,GIANT_SPERM_WHALE=true,['NARWHAL, GIANT']=true,
+    GIRAFFE=true,GIANT_GIRAFFE=true,RHINOCEROS=true,GIANT_RHINOCEROS=true,TAPIR=true,GIANT_TAPIR=true,
+    CENOZOIC_MEGACEROPS=true,CENOZOIC_DEINOTHERIUM=true,CENOZOIC_RHINOCEROS_WOOLLY=true,
+    CENOZOIC_PARACERATHERIUM=true,CENOZOIC_PLATYBELODON=true,
+}
 local function juvenile(id,base,old)
-    if young[id] then return young[id] end
+    if calves[id] and old:match('^[Тт]ел[её]нок ') then
+        return (old:gsub('^[Тт]ел[её]нок ','Детёныш '))
+    end
     local noun=G.cases[base]
     if noun and noun[2] then
         if birds[id] or id:match('^BIRD_') then return 'Птенец '..noun[2] end
@@ -163,6 +176,8 @@ local function juvenile(id,base,old)
 end
 local function pet_title(fn,r,c,kind,old)
     local id=r.creature_id
+    if (kind=='CHILD' or kind=='BABY') and young[id] then return young[id] end
+    if kind=='STANDARD' and id=='YAK' then return 'Як' end
     local domestic=fn.animal_name(id,c.sex,kind,0,nil)
     if domestic then
         return (domestic:gsub(' %(самец%)$',''):gsub(' %(самка%)$',''):gsub('%-самец$',''))
@@ -182,7 +197,7 @@ local function pet_title(fn,r,c,kind,old)
     if kind=='STANDARD' then
         if id=='ELK' then return 'Вапити' end
         if id=='GIANT_ELK' then return 'Гигантский вапити' end
-        if old:match('%-самец$') or old:match('%-самка$') or old:match('^самка ') then
+        if old:match('%-самец$') or old:match('%-самка$') or old:match('^самка ') or old:find(' самка ',1,true) then
             return G.cap(base)
         end
         return G.cap(old)
@@ -267,6 +282,19 @@ local function wild_identity(a,w,h,text,paint)
 end
 local function draw(scr,w,h,text,paint,fn)
     if w<132 or h<43 or not scr or not df.viewscreen_setupadventurest:is_instance(scr) then return end
+    if scr.mode==12 then
+        -- The left column names the party. The right column lists distinct
+        -- starting sites, which need not correspond to the heroes by row.
+        local n=#scr.final_start_site_id_cand
+        local title=text(0,1,42):gsub(' +$','')
+        if n>0 and (title=='Вас ждут приключения! Состав отряда' or title=='Состав отряда') then
+            local label=n==1 and 'Место старта' or 'Выберите место старта'
+            if not text(42,1,#label):find('%S') and text(42,4,40):find('%S') then
+                paint(42,1,'',label,0,1)
+            end
+        end
+        return
+    end
     if scr.mode==0 then
         -- DF splits "Difficulty only / affects / starting skills / and equipment."
         -- before translation. Keep the extra word out of generic "affects".
@@ -286,7 +314,8 @@ local function draw(scr,w,h,text,paint,fn)
     if index<0 or index>=#scr.csheet then return end
     local a=scr.csheet[index]
     if not a or text(16,13,6)~='Навыки' then return end
-    if scr.mode==5 and scr.chosen_is_from_wilderpop_or_feature then wild_identity(a,w,h,text,paint) end
+    -- Citizens can have the same long race names as wilderness characters.
+    if scr.mode==5 then wild_identity(a,w,h,text,paint) end
     if a.sub_mode~=6 and a.sub_mode~=8 and a.sub_mode~=11 then return end
     if a.sub_mode==11 then return companions(a,w,h,text,paint,fn) end
     if a.sub_mode==8 then return personality(a,w,h,text,paint) end

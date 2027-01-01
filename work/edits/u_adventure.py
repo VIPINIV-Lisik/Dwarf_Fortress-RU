@@ -6,14 +6,18 @@ from common import BASE
 def gloss_labels(labels,glosses,gender):
     """BODYGLOSS replaces just the noun. Inflect a retained side or ordinal too."""
     def adjective(word,g):
-        if g=='f':return word
-        if word=='третья':return {'m':'третий','n':'третье','p':'третьи'}[g]
-        if g=='m' and word in ('вторая','шестая','седьмая','восьмая'):return word[:-2]+'ой'
+        if g=='f':
+            return word
+        if word=='третья':
+            return {'m':'третий','n':'третье','p':'третьи'}[g]
+        if g=='m' and word in ('вторая','шестая','седьмая','восьмая'):
+            return word[:-2]+'ой'
         endings={'ая':{'m':'ый','n':'ое','p':'ые'},'яя':{'m':'ий','n':'ее','p':'ие'}}
         return word[:-2]+endings[word[-2:]][g]
     for source,one,plural,many in sorted(glosses):
         for bp,bps in labels.items():
-            if not bp.endswith(' '+source):continue
+            if not bp.endswith(' '+source):
+                continue
             assert bps.endswith(' '+plural),(bp,bps)
             g=gender[one][2]
             side=bp[:-len(source)].split()
@@ -95,18 +99,4 @@ def apply(t):
             t.pattern(key%('{E@'+domain+'}'),'{P} '+lead+'[C:*]{E}[C:*]'+suffix)
     # Bare "square" also describes geometry. Disambiguate on the two attack
     # screens and keep the original short prefix until the label is composed.
-    t.lines("""
-very square|почти идеальный удар
-direct hit|прямое попадание
-fairly solid|довольно плотный
-can't land squarely|только наискось
-can't quite connect|неполный контакт
-can only graze|только вскользь
-Charge attack: move toward your opponent|Атака с разбега. Вы движетесь к противнику
-Quick attack: faster to strike and recover, but not powerful|Быстрая атака. Удар слабее, зато вы быстрее восстановитесь
-Precise attack: very slow to strike, improved accuracy|Точная атака. Очень медленный удар с повышенной точностью
-Heavy attack: slower to strike and recover, but hits harder|Мощная атака. Удар сильнее, но замах и восстановление дольше
-Wild attack: fast strike, slow recovery, hard but unbalancing/inaccurate|Яростная атака. Быстро и сильно, но неточно. Трудно удержать равновесие
-Multi-attack: choose another simultaneous action afterward|Серия атак. Выберите ещё одно одновременное действие
-What do you want to aim for?|Куда нанести удар?
-""",'existing')
+    t.terms_tsv('adventure-combat.tsv', layer='existing')

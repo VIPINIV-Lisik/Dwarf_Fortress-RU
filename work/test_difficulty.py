@@ -1,5 +1,10 @@
-from evidence import *
+import re
+import sys
+
+from common import dec, enc
+from evidence import Evidence
 from test_grammar import lua_init
+
 
 def offline():
     _,_,_,tr=lua_init()
@@ -39,11 +44,13 @@ def check(tag):
             # The input editor offers 1..1000. Keep both facts intact.
             exceptional=52<=j<=55 and (lo,hi,val)==('1','1000','0')
             ok(n==val and (exceptional or int(lo)<=int(n)<=int(hi)),'number',j,n,val)
-            if exceptional:stats['zero defaults']+=1
+            if exceptional:
+                stats['zero defaults']+=1
             ok(help==f'Можно задать от {lo} до {hi}','range',j,help)
         else:
             ok(j in (0,1,2,3,40,41,42,43) and n=='Да' and not help,'toggle',j,n)
-        if j in data:ok(data[j]==(label,n,help),'redisplay',j)
+        if j in data:
+            ok(data[j]==(label,n,help),'redisplay',j)
         data[j]=(label,n,help)
         stats['visible']+=1
     ok(set(data)==set(range(118)),'parameters')

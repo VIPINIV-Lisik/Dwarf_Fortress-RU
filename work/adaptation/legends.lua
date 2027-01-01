@@ -661,6 +661,7 @@ G.trade_goods=goods
 -- through the book dictionary, including this world's subject names.
 local partial_titles={
     ['Sacred Фолиант и Coming Беды']='The Sacred Tome and The Coming Troubles',
+    ['Exploration of Мензурка']='An Exploration of the Beaker',
     ['Exploration of Стезя of Луна']='An Exploration of the Path of the Moon',
     ['Record of Свет of День']='A Record of the Light of Day',
     ['Course on Осадки и Реки']='A Course on Rainfall and Rivers',
@@ -773,6 +774,11 @@ for id,old in pairs(G.d.former_action or {}) do
 end
 local function former_caption(s)
     local last,stop=s:match('^.* ([А-ЯЁ][а-нр-яёоп]+)([%.%,%!%?»:;"]* *)$')
+    -- In the generated title "{1}, My Love" only the first part is
+    -- the name. Keep the end of the title and its punctuation intact.
+    if not last and s:find(', любовь моя',1,true) then
+        last,stop=s:match('^«?[А-ЯЁ][А-ЯЁа-нр-яёоп %-]+ ([А-ЯЁ][а-нр-яёоп]+)(, любовь моя[%.%,%!%?»:;"]* *)$')
+    end
     local forms=former[last]
     if not forms then return s end
     local name=s:sub(1,#s-#stop)
@@ -798,6 +804,12 @@ local function former_titles(p,prev,nextpart)
         if s:find('"',1,true) then s=s:gsub('"([^"]+)"',function(t) return '"'..former_caption(t)..'"' end) end
         if s:find(' — ',1,true) then s=former_caption(s) end
     elseif p.link<0 then
+        -- The same native clause appears in dated biographies and in an
+        -- event recounted at a festival. A job in a site has a type 1 link.
+        if prev and prev.kind==0 and nextpart and nextpart.kind==6 then
+            local word,tail=s:match('^получает должность «([^«»]+)» (.+)$')
+            if tail=='в' or tail=='в сообществе' then s=G.offices.accession(word)..' '..tail end
+        end
         if prev and prev.kind==0 and nextpart and nextpart.kind==1 then
             local title=s:match('^создаёт ([А-ЯЁ][^«»]+) в$')
             if title and former_caption(title)~=title then return 'создаёт «'..former_caption(title)..'» в' end
@@ -815,6 +827,24 @@ local counted_motifs={
     ['four рогатые дыни']='четыре рогатые дыни',
     ['three спаржа']='три побега спаржи',
 }
+local stored={['was stored in']=true,['сохранён в']=true,['остаётся на хранении в']=true}
+local function storage(parts,i)
+    return i>1 and parts[i] and (parts[i].raw=='was stored in' or stored[parts[i].raw]
+        and (parts[i-1].kind==2 or parts[i-1].kind==3))
+end
+local envy='завидует тем, кто продолжает жить. Мысль о том, как любой ценой продлить жизнь, становится навязчивой.'
+local function envies_survivors(s)
+    if s=='из зависти к бессмертным не может избавиться от мыслей о смерти и ищет любой способ продлить свою жизнь.'
+        or s=='завидует бессмертным. Мысль о том, как любой ценой продлить жизнь, становится навязчивой.' then return true end
+    if not s:find('^стал одержим идеей ') and not s:find('^became obsessed with ') then return false end
+    -- Older pages translated the two possessives independently.
+    local text=s:gsub('^стал одержим идеей ','became obsessed with ')
+        :gsub(' собственной смертности и поисками способа продления ',' own mortality and sought to extend ')
+        :gsub(' жизнь любой ценой ',' life by any means ')
+    local reason=text:match('^became obsessed with [^ ]+ own mortality and sought to extend [^ ]+ life by any means (.+)%.$')
+    return reason=='due to envy of those that live on' or reason=='из-за зависти тех, кто живет на'
+        or reason=='из зависти к тем, кто продолжает жить'
+end
 local function localized(parts,idx)
     local p=parts[idx]
     local s=p.raw
@@ -848,12 +878,20 @@ local function localized(parts,idx)
             s=raised_label(s,left and left.link<0 and left.raw or '')
         end
         if k==0 and right and right.raw=='ревнует.' then s=s:gsub("'s$",'') end
-        if left and (left.raw=='was created in' or left.raw=='was stored in') then s='«'..s..'»' end
-        if left and left.raw=='in' and idx>=4 and parts[idx-3].raw=='was stored in' then s='«'..s..'»' end
-        if left and left.raw=='was lost in' then s='«'..s:gsub('%.$','')..'».' end
+        if left and (left.raw=='was created in' or storage(parts,idx-1) or left.raw=='was lost in'
+            or (left.raw=='in' or left.raw=='в') and storage(parts,idx-3)) then
+            -- A location can end the sentence or precede the depositor.
+            -- A terminal full stop belongs after the closing quotation mark.
+            local place=s:gsub('%.$',''):gsub('^«(.*)»$','%1')
+            s='«'..place..'»'..(right and '' or '.')
+        end
         if left and left.raw=='встретился' then s=s..'.' end
-        if right and (right.raw=='was created in' or right.raw=='was lost in') and not s:find('«',1,true) then s='«'..s..'»' end
-        if left and left.raw:find('and получил звание as ',1,true) then s='«'..s:gsub('%.$','')..'».' end
+        if right and (right.raw=='was created in' or storage(parts,idx+1) or right.raw=='was lost in')
+            and not s:find('«',1,true) then s='«'..s..'»' end
+        if left and (left.raw:find('and получил звание as ',1,true)
+            or left.raw:find('and пользуется своими полномочиями as ',1,true)) then
+            s='«'..s:gsub('%.$','')..'».'
+        end
         return s
     end
     -- Old Legends pages can contain the same complete description as
@@ -907,10 +945,16 @@ local function localized(parts,idx)
         end
     end
     if not left and right and right.kind==0 then
-        local n,kind,title=s:match('^Текстовая часть состоит из an? (%d+) page (.-) *, озаглавленный как (.-) *за авторством$')
-        if n and not kind:find('[a-zA-Z]') then
-            local name=G.booktitle(title):gsub('[«»]','"')
-            return 'Это '..kind..' «'..name..'» объёмом в '..n..' стр. Автор —'
+        -- The byline ends immediately before the author link. Older
+        -- versions joined it to the last word of the title.
+        local n,book=s:match('^Текстовая часть состоит из an? (%d+) page +(.-) *за авторством *$')
+        if book then
+            local kind,title=book:match('^(.-) *, *озаглавленный как +(.+)$')
+            if not kind then kind,title=book:match('^(.-) +под названием +(.+)$') end
+            if kind and kind~='' and not kind:find('[a-zA-Z]') then
+                local name=G.booktitle(title):gsub('[«»]','"')
+                return 'Это '..kind..' «'..name..'» объёмом в '..n..' стр. Автор —'
+            end
         end
     end
     if s:find('^This — легендарное изделие') then s=s:gsub('^This ','Это ') end
@@ -1045,24 +1089,27 @@ local function localized(parts,idx)
         s=s:gsub('завершено строительство дороги «([^«»]+) as a part of ([^«»]+)»%. Она соединяет поселения',
             'завершено строительство участка «%1» дороги «%2». Он соединяет поселения')
     end
-    if not s:find('[A-Za-z]') and not s:find('слоновая кость',1,true) and not s:find('слоновая костяное',1,true) and not s:find('встретился',1,true) and not s:find('местом."',1,true) and not s:find('авторством',1,true) and not s:find('Текст',1,true) and not s:find('Глава ',1,true) and not s:find('проза',1,true) and not s:find(',.',1,true) and not s:find('кодекс',1,true) and not s:find('Валки',1,true) and not s:find('непревзойдённым',1,true) and not s:find('Произведение',1,true) then return s end
-    if idx==1 then s=when(s) end
-    if s=='was stored in' then
+    if storage(parts,idx) then
         return right and right.kind==7 and 'остаётся на хранении в здании' or 'остаётся на хранении в местности'
     end
-    if s=='in' and idx>=3 and parts[idx-2].raw=='was stored in' then return 'в поселении' end
-    if s=='by' and idx>=5 and parts[idx-4].raw=='was stored in' then return '. На хранение передаёт' end
-    if s=='by' and idx>=3 and parts[idx-2].raw=='was stored in' then return '. На хранение передаёт' end
+    if (s=='in' or s=='в') and storage(parts,idx-2) then return 'в поселении' end
+    if s=='by' and (storage(parts,idx-2) or storage(parts,idx-4)) then return '. На хранение передаёт' end
+    if left and left.kind==0 and envies_survivors(s) then return envy end
+    if not s:find('[A-Za-z]') and not s:find('слоновая кость',1,true) and not s:find('слоновая костяное',1,true) and not s:find('встретился',1,true) and not s:find('местом."',1,true) and not s:find('авторством',1,true) and not s:find('Текст',1,true) and not s:find('Глава ',1,true) and not s:find('проза',1,true) and not s:find(',.',1,true) and not s:find('кодекс',1,true) and not s:find('Валки',1,true) and not s:find('непревзойдённым',1,true) and not s:find('Произведение',1,true) then return s end
+    if idx==1 then s=when(s) end
     if s=='was created in' then return 'появляется в местности' end
     if s=='was lost in' then return 'теряется в местности' end
     if s=='by' and idx>=3 and parts[idx-2].raw=='was created in' then return '. Создатель —' end
     if s=='встретился' and right and right.raw:match('^the ') then return 'проводит встречу. Собеседник —' end
-    if s:match('^and получил звание as ') then
-        return (s:gsub('^and получил звание as (.-) of$',function(position)
-            return 'В результате встречи присвоено звание «'..G.legend_office(position)..'» в организации'
-        end))
+    local office=s:match('^and получил звание as (.+) of$') or s:match('^and пользуется своими полномочиями as (.+) of$')
+    if office then
+        return 'Инициатор встречи пользуется полномочиями на посту «'..G.legend_office(office)..'» в сообществе'
     end
-    s=s:gsub('became obsessed with [a-z]+ own mortality and sought to extend [a-z]+ life by any means due to envy of those that live on%.','из зависти к бессмертным не может избавиться от мыслей о смерти и ищет любой способ продлить свою жизнь.')
+    if s:find('became obsessed with ',1,true) then
+        local head='became obsessed with [a-z]+ own mortality and sought to extend [a-z]+ life by any means '
+        s=s:gsub(head..'due to envy of those that live on%.',envy):gsub(head..'из%-за зависти тех, кто живет на%.',envy)
+            :gsub(head..'из зависти к тем, кто продолжает жить%.',envy)
+    end
     s=s:gsub(', one kill',', убийств — 1'):gsub(', (%d+) kills',', убийств — %1')
     s=s:gsub('"I am (.-), из самых глубин Преисподней%.','«Я — %1 из глубин преисподней.')
     s=s:gsub('с этим местом%."%.','с этим местом».')
@@ -1088,7 +1135,7 @@ local function substitute(box,p,s)
 end
 local plural_verb={
     ['нападает']='нападают',['клянётся']='клянутся',['принимает']='принимают',
-    ['отвергает']='отвергают',['основывает']='основывают',['присваивает']='присваивают',
+    ['отвергает']='отвергают',['основывает']='основывают',['присваивает']='присваивают',['заявляет']='заявляют',
     ['возводит']='возводят',['побеждает']='побеждают',['насаживает']='насаживают',
     ['устраивает']='устраивают',['завершает']='завершают',['уродует']='уродуют',
     ['рассказывает']='рассказывают',['снаряжает']='снаряжают',['объявляет']='объявляют',
@@ -1101,13 +1148,19 @@ local plural_verb={
     ['становится']='становятся',['предлагает']='предлагают',['заключает']='заключают',
     ['подвешивает']='подвешивают',['проводит']='проводят',['привлекает']='привлекают',
 }
+local aftermath={
+    ['и грабит']='и грабят',['и разрушает']='и разрушают',
+    ['и захватывает']='и захватывают',['и ставит']='и ставят',
+}
 -- Use link type 6 and the date prefix to distinguish an entity acting as
 -- subject from an object, a location, or the name of a person in a report.
 local function agree_group(parts)
     if #parts<3 or parts[1].link>=0 or parts[2].kind~=6 or parts[3].link>=0 then return end
     local date=parts[1].new
     if date~='В незапамятные времена' and not date:find(' %d+ год[ау]$') then return end
-    if not G.plural_group(parts[2].new) then return end
+    -- Older pages already pluralised the victory, but left the second
+    -- verb singular. The defeated community is never its subject.
+    if parts[3].new~='побеждают' and not G.plural_group(parts[2].new) then return end
     local idx=3
     if parts[3].new=='из' and #parts>=5 and parts[4].kind==6 then idx=5 end
     local p=parts[idx]
@@ -1115,13 +1168,12 @@ local function agree_group(parts)
     local prefix,rest='',p.new
     if rest:find('^зверски ') then prefix='зверски ' rest=rest:sub(#prefix+1) end
     local verb,tail=rest:match('^([^ %.,]+)(.*)$')
-    if not plural_verb[verb] then return end
-    p.new=prefix..plural_verb[verb]..tail
-    if verb=='побеждает' then
+    if plural_verb[verb] then p.new=prefix..plural_verb[verb]..tail end
+    if (verb=='побеждает' or verb=='побеждают') and parts[idx+1] and parts[idx+1].kind==6 then
         local nextpart=parts[idx+2]
-        if nextpart and nextpart.new=='из' then nextpart=parts[idx+4] end
+        if nextpart and nextpart.new=='из' and parts[idx+3] and parts[idx+3].kind==6 then nextpart=parts[idx+4] end
         if nextpart and nextpart.link<0 then
-            nextpart.new=nextpart.new:gsub('^и грабит$','и грабят'):gsub('^и разрушает$','и разрушают')
+            nextpart.new=aftermath[nextpart.new] or nextpart.new
         end
     end
 end
@@ -1162,10 +1214,17 @@ end
 -- The first chapter can share a slot with the number of chapters. The
 -- chapter pass splits the subject from its date, so finish the two parts
 -- together and keep the original links to the writer, person and site.
-local function book_parts(parts)
+local function book_parts(parts,journal)
     -- Older pages leave blank words after a translated run. These pad
     -- both the topic and the linked figure before the chapter pass.
-    for _,word in ipairs(parts) do word.new=G.trim(word.new) end
+    for i,word in ipairs(parts) do
+        word.new=G.trim(word.new)
+        if journal and (word.kind==2 or word.kind==3) then word.cited=journal:book_reference(word) end
+        if journal and word.kind==0 and i>4 and (parts[i-4].kind==2 or parts[i-4].kind==3)
+            and parts[i-2].kind==0 and (parts[i-1].new=='to' or parts[i-1].new=='Получатель —') then
+            word.dative=journal:book_recipient(word)
+        end
+    end
     G.legend_chapters(parts)
     for i,word in ipairs(parts) do
         if word.link<0 then
@@ -1205,7 +1264,18 @@ local function book_parts(parts)
 end
 -- The native conviction templates have already resolved the number from
 -- D/num. Only inflect the fixed unit after a prison term, never a link.
-local function duration(s)
+-- A transformed character can carry both the original species and the
+-- creature form in the same link. Do not treat either as part of the name.
+local transformed={['окаянное создание']=true,['погребённый труп']=true,['тёмный зомби']=true}
+local function figure_caption(s)
+    local race,form,name,stop=s:match('^([^ ]+) ([^ ]+ [^ ]+) ([А-ЯЁ][А-ЯЁа-нр-яёоп %-]*)([.,]?)$')
+    if not transformed[form] or not G.cases[G.uncap(race)] then return s end
+    return name..' ('..G.uncap(race)..', '..form..')'..stop
+end
+local function duration(s,prev)
+    if prev and prev.kind==6 then
+        s=s:gsub('^(%([^()]*, )(%d+) по настоящее время%)$','%1с %2 года по настоящее время)')
+    end
     if not s:find('срок в ',1,true) then return s end
     return (s:gsub('(срок в )(%d+) ([^ .]+)%.',function(prefix,count,word)
         if word~='лет' and word~='дней' then return end
@@ -1217,15 +1287,38 @@ local function duration(s)
         return prefix..count..' '..word..'.'
     end))
 end
-local function paragraph(box,parts,journal,work,card)
+-- A translated artifact history can reuse more word slots than the
+-- Russian caption needs. Ignore empty slots only in the matching view.
+-- The original box and the first/last positions of each link stay intact.
+local function artifact_slots(parts)
+    if #parts<4 or parts[1].link>=0 then return end
+    local stamp=parts[1].raw
+    if not (stamp:find('^ *In ') or stamp:find(' %d+ год[ау]') or stamp:find('^ *В незапамятные времена')) then return end
+    for i=2,math.min(#parts,8) do
+        if parts[i].kind==2 or parts[i].kind==3 then
+            for j=#parts,1,-1 do
+                local part=parts[j]
+                if part.tmp[1]=='' or part.tmp[#part.tmp]=='' then
+                    part.raw=G.trim(part.raw)
+                    if part.link<0 and part.raw=='' then table.remove(parts,j) end
+                end
+            end
+            return
+        end
+    end
+end
+local function paragraph(box,parts,journal,work,card,narrate)
     if #parts==0 then return false end
     local changed=false
+    local padded=false
     for i,p in ipairs(parts) do
         p.raw=table.concat(p.tmp,' ')
+        if p.tmp[1]=='' or p.tmp[#p.tmp]=='' then padded=true end
     end
+    if padded then artifact_slots(parts) end
     for i,p in ipairs(parts) do p.new=localized(parts,i) end
     if parts[1].new:find('Автор',1,true) or parts[1].new:find('Текст',1,true) then
-        book_parts(parts)
+        book_parts(parts,journal)
     end
     if work and parts[1].link<0 then parts[1].new=work_heading(parts[1].new,work) end
     for i,p in ipairs(parts) do
@@ -1245,7 +1338,7 @@ local function paragraph(box,parts,journal,work,card)
     G.annals(parts,journal and not journal.artifact and journal or nil)
     for i,p in ipairs(parts) do
         local prev=parts[i-1]
-        if p.link<0 then p.new=duration(p.new) end
+        if p.link<0 then p.new=duration(p.new,prev) end
         p.new=former_titles(p,prev,parts[i+1])
         if p.kind==3 then p.new=inner_quotes(p.new) end
         if p.kind==6 and prev and prev.new:find('^Шантажист грозит предать огласке растрату на посту ') then
@@ -1256,20 +1349,26 @@ local function paragraph(box,parts,journal,work,card)
     agree_group(parts)
     if card then artifact_paragraph(parts,card) end
     if journal then journal:observe(parts) end
+    -- Keep the original predicates for journal:finish. A confirmed world
+    -- event can still replace the entire line, including names and places.
+    local past=narrate and narrate(parts)
     for i,p in ipairs(parts) do
-        if p.new~=p.raw then
-            substitute(box,p,p.new)
+        local text=past and past[i] or p.new
+        if p.kind==0 and p.link>=0 and text:find(' ',1,true) then text=figure_caption(text) end
+        if text~=p.raw then
+            substitute(box,p,text)
             changed=true
         end
     end
     return changed
 end
-local function translate(box,journal,work,card)
+local function translate(box,journal,work,card,header)
     local p={}
+    local narrate=G.legend_narrator(header,journal)
     local current,changed=nil,false
     for i,w in ipairs(box.word) do
         if w.flags.NEW_LINE or w.flags.BLANK_LINE then
-            changed=paragraph(box,p,journal,work,card) or changed
+            changed=paragraph(box,p,journal,work,card,narrate) or changed
             p={}
             current=nil
         end
@@ -1286,7 +1385,7 @@ local function translate(box,journal,work,card)
         current.last=i
         end
     end
-    changed=paragraph(box,p,journal,work,card) or changed
+    changed=paragraph(box,p,journal,work,card,narrate) or changed
     if journal then changed=journal:finish(box,substitute) or changed end
     if changed then box.current_width=0 end
     return changed
@@ -1376,7 +1475,7 @@ local function enter(scr)
         local ok,record=pcall(artifact_page,scr,page)
         if ok then card=record end
     end
-    translate(box,G.chronicle.page(scr,page),work,card)
+    translate(box,G.chronicle.page(scr,page),work,card,header)
     if page.mode==3 or page.mode==4 then title=artifact(box,title) end
     if title~=header then page.header=title end
     last[index]={page=page,size=#box.word,title=title,first=box.word[0]}

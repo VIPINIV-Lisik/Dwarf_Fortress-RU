@@ -1,4 +1,8 @@
-from evidence import *
+import collections
+import re
+import sys
+
+from evidence import Evidence
 
 # Position, display name and numerical meaning are checked independently.
 # Numeric choices are harvested after real arrow clicks in both windows.
@@ -7,9 +11,11 @@ KEYS=[*range(12),19,20,21,30000,30001,30002,30003,30004,30005,30010,30012,30016]
 NAMES={2:'Спокойные Дикие Нетронутые',3:'Добрый Обычный Злой',4:'Низкая Средняя Высокая',
        5:'Низкая Средняя Высокая',6:'Скудные Умеренные Обильные',7:'Слабый Средний Сильный'}
 def choices(key):
-    if key<=1:return {i:str(i) for i in range(1,17)}
+    if key<=1:
+        return {i:str(i) for i in range(1,17)}
     vals=NAMES.get(key,'Нет Да').split()
-    if key==19:vals=['Нет почвы','Тонкий слой','Средний слой','Глубокий слой']
+    if key==19:
+        vals=['Нет почвы','Тонкий слой','Средний слой','Глубокий слой']
     return {-1:'Неважно',**dict(enumerate(vals))}
 
 def check(tag):
@@ -19,7 +25,8 @@ def check(tag):
     raw=t.table('searchData')
     params=collections.defaultdict(list)
     for name,k,pos,id,value,*_ in raw:
-        if k=='V':params[name].append((int(pos),int(id),int(value)))
+        if k=='V':
+            params[name].append((int(pos),int(id),int(value)))
     seen=collections.defaultdict(set)
     stable={}
     for name,k,start,n,result,strict,*more in (r for r in raw if r[1]=='P'):
@@ -42,9 +49,11 @@ def check(tag):
             stats['counters']+=1
         elif name in ('before2','before3','before4') or (name.startswith('done') and name!='done0'):
             ok(result=='2' and strict=='9999' and re.fullmatch(r'Подходящее место найдено!\s+Искать',status),'found',status)
-        else:ok(status=='Искать','button',name,status)
+        else:
+            ok(status=='Искать','button',name,status)
     ok(params['finder']==params['reset'],'reset')
-    for key in KEYS:ok(seen[key]==set(choices(key)),'coverage',key,seen[key],choices(key))
+    for key in KEYS:
+        ok(seen[key]==set(choices(key)),'coverage',key,seen[key],choices(key))
     stats['filters']=len(seen)
     stats['choices']=len(stable)
     # A ceiling on soil thickness must produce a superset at each step.

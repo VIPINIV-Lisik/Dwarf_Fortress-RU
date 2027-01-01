@@ -1,0 +1,113 @@
+Construct building	Построить здание
+Destroy building	Снести здание
+Butcher an animal	Разделать тушу
+Catch live fish	Поймать живую рыбу
+Catch live land animal	Поймать зверя живьём
+Prepare a raw fish	Разделать сырую рыбу
+Mill plants	Размолоть растения
+Process plants	Обработать растения
+Spin thread	Спрясть нить
+Make cheese	Сделать сыр
+Process plants (vial)	Обработать растения (флакон)
+Process plants (barrel)	Обработать растения (бочка)
+Make lye	Получить щёлок
+Make potash from lye	Получить поташ из щёлока
+Make potash from ash	Получить поташ из золы
+Prepare lavish meal	Приготовить роскошное блюдо
+Prepare fine meal	Приготовить изысканное блюдо
+Prepare easy meal	Приготовить простое блюдо
+Extract from plants	Получить экстракт из растений
+Extract from raw fish	Получить экстракт из сырой рыбы
+Extract from land animal	Получить экстракт из животного
+Unchain pet	Отвязать питомца
+Handle small creature	Позаботиться о мелком существе
+Recover pet	Вернуть питомца
+Recover wounded	Вынести раненого
+Diagnose patient	Осмотреть больного
+Immobilize break	Зафиксировать место перелома
+Dress wound	Перевязать рану
+Clean patient	Обмыть больного
+Suture	Наложить швы
+Put item on display	Выставить предмет
+Cage small animal	Посадить зверька в клетку
+Pit/pond small animal	Поместить зверька в яму или пруд
+Pen/pasture small animal	Перевести зверька в загон
+Drain aquarium	Слить воду из аквариума
+Give water	Дать воды
+Give food	Накормить
+Manage work orders	Управлять заказами
+Update stockpile records	Обновить записи о запасах
+Trade at depot	Торговать на торговом посту
+Unchain	Снять цепи
+Tame a small animal	Приручить зверька
+Cut gems	Огранить самоцветы
+Cut raw glass into gems	Огранить сырое стекло
+Polish stones	Отполировать камни
+Engrave memorial slab	Высечь надпись на памятной плите
+Install colony in hive	Заселить улей
+Collect hive products	Собрать продукты улья
+Make traction bench	Сделать вытяжной стол
+Make totem	Сделать тотем
+Make charcoal	Выжечь древесный уголь
+Make ash	Получить золу
+Melt a metal object	Переплавить металлическую вещь
+Extract metal strands	Извлечь металлические нити
+Dye thread	Окрасить нить
+Dye cloth	Окрасить ткань
+Dye leather	Окрасить кожу
+Collect webs	Собрать паутину
+Weave metal cloth	Соткать металлическое полотно
+Weave thread into silk	Соткать шёлк
+Weave yarn into cloth	Соткать полотно из пряжи
+Weave thread into cloth	Соткать полотно из нитей
+Harvest plants	Собрать урожай
+Plant seeds	Посеять семена
+Fertilize field	Удобрить грядку
+Link a building to trigger	Подключить постройку
+Pull the lever	Дёрнуть рычаг
+Carve fortification	Вырубить бойницу
+Smooth wall	Сгладить стену
+Smooth floor	Сгладить пол
+Detail wall	Выгравировать рисунок на стене
+Detail floor	Выгравировать рисунок на полу
+Carve track	Проложить рельсы
+Remove stairs/ramps	Убрать лестницы и пандусы
+Remove construction	Разобрать сооружение
+Carve upward staircase	Вырубить лестницу вверх
+Carve downward staircase	Вырубить лестницу вниз
+Carve up/down staircase	Вырубить сквозную лестницу
+Carve ramp	Вырубить пандус
+Dig channel	Выкопать канал
+Fell tree	Срубить дерево
+Gather plants	Собрать растения
+Bring item to shop	Отнести предмет в мастерскую
+Bring item to depot	Отнести предмет на торговый пост
+Get provisions	Взять припасы
+Fill waterskin	Наполнить бурдюк
+Beat criminal	Наказать преступника побоями
+Starting fist fight	Затеять кулачную драку
+Hunt for small creature	Поохотиться на мелкую живность
+Return kill	Принести добычу
+Seek artifact	Найти артефакт
+Seek infant	Найти младенца
+Store owned item	Убрать личную вещь
+Place item in tomb	Положить предмет в гробницу
+Store item in stockpile	Перенести предмет на склад
+Store item in bag	Убрать предмет в мешок
+Store item in barrel	Убрать предмет в бочку
+Store item in bin	Убрать предмет в ящик
+Store item in vehicle	Погрузить предмет в вагонетку
+Store weapon	Убрать оружие
+Store armor	Убрать доспехи
+Store item in location	Отнести предмет в заведение
+Store squad equipment	Убрать снаряжение отряда
+Pickup equipment	Взять снаряжение
+Dump item	Отнести предмет на свалку
+Clean trap	Очистить ловушку
+Fire catapult	Выстрелить из катапульты
+Fire ballista	Выстрелить из баллисты
+Fire bolt thrower	Выстрелить из болтомёта
+Load stone trap	Зарядить ловушку с камнем
+Load cage trap	Зарядить ловушку-клетку
+Operate pump	Работать на насосе
+Load weapon trap	Зарядить ловушку с оружием

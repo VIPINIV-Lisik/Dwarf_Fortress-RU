@@ -4,12 +4,20 @@ The same fact appears under several headings. Original history data,
 English page layout and the new capture of the structure sub-ID each
 contribute an independent part of the key.
 """
+
+import collections
+import re
+import sys
+
+from common import REP, W, read, savejson, to_tsv, write
 from history_rows import glob_pages, page_file
-from leg_corpus import *
-from test_relations_live import TRIALS,load,dates,source_date,pieces
+from leg_corpus import Page
+from staging.generator.survey import TRIALS, load
+from test_chronicle_live import dates
 from test_duels_live import name_case
-from test_site_forms import FORMS,ORIGINS,title
-from test_generated_entities import POSSESSIVES,ACTION_CAPTIONS,action_caption
+from test_generated_entities import ACTION_CAPTIONS, POSSESSIVES, action_caption
+from test_relations_live import pieces, source_date
+from test_site_forms import FORMS, ORIGINS, title
 
 PRIOR={3:'tryWorldBook52',6:'tryWorldBook53',8:'tryWorldBook54',9:'tryBook55'}
 NAMES={3:62,6:61,8:63,9:64}
@@ -25,17 +33,28 @@ ORGANISATIONS={'0':'цивилизация','1':'община','5':'религи
 
 def identify(p,tag,structures):
     text=p.raw
-    if text.endswith('{6} of {6} founded {1}'):kind='founded'
-    elif text.endswith('{6} of {6} constructed {1}'):kind='fort'
-    elif text.endswith('{6} of {6} constructed {7} in {1}'):kind='built'
-    elif text.endswith('{6} constructed {7} in {1}'):kind='independent'
-    elif text.endswith('{0} abducted {0} from {1}'):kind='take'
-    elif text.endswith('{0} was abducted from {1} by {0}'):kind='taken'
-    elif text.endswith('{0} began wandering {4}'):kind='roam'
-    elif text.endswith('{0} settled in {4}'):kind='settle'
-    elif text.endswith('{0} began wandering {5}'):kind='depths'
-    elif text.endswith('{0} began wandering the wilds.'):kind='wild'
-    else:return
+    if text.endswith('{6} of {6} founded {1}'):
+        kind='founded'
+    elif text.endswith('{6} of {6} constructed {1}'):
+        kind='fort'
+    elif text.endswith('{6} of {6} constructed {7} in {1}'):
+        kind='built'
+    elif text.endswith('{6} constructed {7} in {1}'):
+        kind='independent'
+    elif text.endswith('{0} abducted {0} from {1}'):
+        kind='take'
+    elif text.endswith('{0} was abducted from {1} by {0}'):
+        kind='taken'
+    elif text.endswith('{0} began wandering {4}'):
+        kind='roam'
+    elif text.endswith('{0} settled in {4}'):
+        kind='settle'
+    elif text.endswith('{0} began wandering {5}'):
+        kind='depths'
+    elif text.endswith('{0} began wandering the wilds.'):
+        kind='wild'
+    else:
+        return
     t=pieces(p)
     links=[a[1] for a in t if a[0]!='-1']
     if kind in ('built','independent'):
@@ -52,19 +71,25 @@ def identify(p,tag,structures):
 def keys(e,objs):
     kind=e['kind']
     stamp=source_date(e)
-    if kind=='HIST_FIGURE_ABDUCTED':return ('take',stamp,e['snatcher'],e['target'],e['site'])
+    if kind=='HIST_FIGURE_ABDUCTED':
+        return ('take',stamp,e['snatcher'],e['target'],e['site'])
     if kind in ('CREATED_SITE','CREATED_BUILDING') and e['builder_hf']=='-1':
         a,b,place=e['site_civ'],e['civ'],e['site']
         if kind=='CREATED_SITE':
-            if '-1' in (a,b):return
+            if '-1' in (a,b):
+                return
             return ('fort' if objs['site'][place][0]=='8' else 'founded',stamp,a,b,place)
         if '-1' in (a,b):
             return ('independent',stamp,b if a=='-1' else a,place,e['structure'])
         return ('built',stamp,a,b,place,e['structure'])
-    if kind!='CHANGE_HF_STATE' or e['reason']!='-1' or e['site']!='-1':return
-    if e['state'] not in ('0','1'):return
-    if e['layer']!='-1':return ('depths',stamp,e['hfid'],e['layer'])
-    if e['region']=='-1':return ('wild',stamp,e['hfid'])
+    if kind!='CHANGE_HF_STATE' or e['reason']!='-1' or e['site']!='-1':
+        return
+    if e['state'] not in ('0','1'):
+        return
+    if e['layer']!='-1':
+        return ('depths',stamp,e['hfid'],e['layer'])
+    if e['region']=='-1':
+        return ('wild',stamp,e['hfid'])
     return ('roam' if e['state']=='0' else 'settle',stamp,e['hfid'],e['region'])
 
 
@@ -73,12 +98,14 @@ def captions(path,world=None):
     # Keep the independent pre-1.0.3 headings for event checks. Apply only the
     # reviewed possessives and action endings to those historical names.
     for (n,page),expected in POSSESSIVES.items():
-        if n!=world:continue
+        if n!=world:
+            continue
         prefix,old,rest=headers[page].split('"',2)
         assert old.split()[1:]==expected.split()[1:],(n,page,old,expected)
         headers[page]=prefix+'"'+expected+'"'+rest
     for n,page in ACTION_CAPTIONS:
-        if n!=world:continue
+        if n!=world:
+            continue
         prefix,old,rest=headers[page].split('"',2)
         headers[page]=prefix+'"'+action_caption(n,page,old)+'"'+rest
     return headers
@@ -110,7 +137,8 @@ def checks(n,trial):
     index={}
     for i,e in enumerate(events):
         key=keys(e,objs)
-        if not key:continue
+        if not key:
+            continue
         assert key not in index,(key,e)
         if key[0]=='wild':
             b=events[i+1]
@@ -122,12 +150,15 @@ def checks(n,trial):
     errors=[]
     stats=collections.Counter()
     for path in glob_pages(src, 'lex[1256789]p*.txt'):
-        if path.stem not in tags:continue
+        if path.stem not in tags:
+            continue
         data=page_file(path).read_bytes()
-        if not any(w in data for w in (b'founded',b'constructed',b'abducted',b'wandering',b'settled')):continue
+        if not any(w in data for w in (b'founded',b'constructed',b'abducted',b'wandering',b'settled')):
+            continue
         tag=path.stem
         targets=[(i,key) for i,p in enumerate(Page(path).paras) if (key:=identify(p,tag,structure_links))]
-        if not targets:continue
+        if not targets:
+            continue
         old=Page(prior/path.name)
         new=Page(dest/path.name)
         assert len(new.paras)==len(old.paras)
@@ -150,7 +181,8 @@ def checks(n,trial):
                     parts.extend(['основала' if kind=='founded' else 'возвела',FORMS[typ][0].split(' ',1)[1]])
                 else:
                     ident=place,event['structure']
-                    if tag.startswith('lex8'):assert tag==page_by_id[ident],(tag,ident)
+                    if tag.startswith('lex8'):
+                        assert tag==page_by_id[ident],(tag,ident)
                     building=ACCUSATIVE[kind_by_id[ident]]
                     caption=tags[page_by_id[ident]]
                     display=caption.split('"')[1] if '"' in caption else caption.partition(',')[0]
@@ -163,28 +195,36 @@ def checks(n,trial):
                 if sex=='-1':
                     parts.append(objs['race'][objs['hf'][u][1]][1])
                     stats['grammatical gender']+=1
-                elif role:parts.append(role[1])
+                elif role:
+                    parts.append(role[1])
                 parts.append(figures[u])
                 if kind=='take':
                     target,place=args
                     role=re.match('^([а-яё -]+) [А-ЯЁ]',t[3][2])
                     parts.append('похитила' if female else 'похитил')
-                    if role:parts.append(role[1])
+                    if role:
+                        parts.append(role[1])
                     parts.extend([name_case(figures[target],objs['hf'][target][0]=='0',1),
                                   ORIGINS[site_types[place]],sites[place]+'.'])
                 elif kind=='wild' and hits[key]:
                     assert hits[key]==[(tag,i-1)],(tag,i,key)
                     parts.append('стала истребительницей чудовищ.' if female else 'стал истребителем чудовищ.')
                 else:
-                    if kind=='settle':parts.append('поселилась в краю' if female else 'поселился в краю')
+                    if kind=='settle':
+                        parts.append('поселилась в краю' if female else 'поселился в краю')
                     else:
                         parts.append('отправилась странствовать по' if female else 'отправился странствовать по')
-                        if kind=='roam':parts.append('краю')
-                    if kind=='wild':parts.append('диким землям.')
-                    elif kind=='depths':parts.append('глубинам мира.')
-                    else:parts.append('«'+regions[args[0]]+'».')
+                        if kind=='roam':
+                            parts.append('краю')
+                    if kind=='wild':
+                        parts.append('диким землям.')
+                    elif kind=='depths':
+                        parts.append('глубинам мира.')
+                    else:
+                        parts.append('«'+regions[args[0]]+'».')
             required=' '.join(parts)
-            if actual.text!=required:errors.append((tag,i,event['id'],kind,required,actual.text))
+            if actual.text!=required:
+                errors.append((tag,i,event['id'],kind,required,actual.text))
             hits[key].append((tag,i))
             stats[kind]+=1
     counts=collections.Counter()
@@ -194,8 +234,10 @@ def checks(n,trial):
         pages=sorted(t[0][3] for t in views)
         expected={'founded':'2779','fort':'2779','built':'2778','independent':'278',
                   'wild':'11','roam':'15','settle':'15','depths':'16','take':'112'}[kind]
-        if kind=='take' and '9' in pages:expected+='9'
-        if ''.join(pages)!=expected:errors.append(('page count',ev['id'],kind,key,expected,views))
+        if kind=='take' and '9' in pages:
+            expected+='9'
+        if ''.join(pages)!=expected:
+            errors.append(('page count',ev['id'],kind,key,expected,views))
         counts[kind]+=1
     summary=(counts['founded']+counts['fort'],counts['built']+counts['independent'],counts['take'],
              counts['roam']+counts['settle'],counts['depths'],counts['wild'])
@@ -204,7 +246,8 @@ def checks(n,trial):
     write(REP/f'places-{trial}.tsv',to_tsv(errors))
     savejson(REP/f'places-{trial}.json',{'events':counts,'stats':stats})
     print(trial,summary,dict(stats),'failures',len(errors))
-    for problem in errors[:2]:print(problem)
+    for problem in errors[:2]:
+        print(problem)
     assert not errors and summary==EXPECTED[n],(summary,EXPECTED[n])
 
 

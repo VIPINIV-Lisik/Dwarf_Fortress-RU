@@ -21,7 +21,6 @@ def apply(t):
         ('Unconscious', 'Без сознания'), ('Webbed', 'В паутине'),
         # A unit with a local bruise can still have this overall status.
         ('Healthy', 'В норме'),
-        ('You lick the ', 'Вы облизываете '),
         ('Injured', 'Есть ранения'), ('Seriously injured', 'Тяжёлые ранения'),
         ('[C:6:0:1]Ability to grasp lost', '[C:6:0:1]Не может удерживать предметы'),
         ('[C:6:0:1]Ability to grasp somewhat impaired', '[C:6:0:1]С трудом удерживает предметы'),
@@ -32,8 +31,8 @@ def apply(t):
     # One line per injury under the affected tissue. Nouns also work
     # after scrolling the header off the screen. Keep every colour tag.
     wounds = {
-        'Motor nerve severed': 'Разрыв двигательного нерва',
-        'Sensory nerve severed': 'Разрыв чувствительного нерва',
+        'Motor nerve severed': 'Рассечение двигательного нерва',
+        'Sensory nerve severed': 'Рассечение чувствительного нерва',
         'Major artery torn': 'Разрыв крупной артерии',
         'Heavy bleeding': 'Сильное кровотечение',
         'Butchered': 'Разделка туши', 'Gelded': 'Кастрация',
@@ -43,13 +42,14 @@ def apply(t):
         'Smashed open': 'Размозжение', 'Smashed apart': 'Полное размозжение',
         'Broken open': 'Надлом', 'Broken apart': 'Раздробление',
         'Needs setting': 'Требуется вправление',
+        'Extreme pain': 'Сильнейшая боль',
         'Moderate bruising': 'Умеренный ушиб',
         'Moderate burn': 'Умеренный ожог',
         'Minor burn': 'Лёгкий ожог',
         'Moderate frost-bite': 'Умеренное обморожение',
         'Minor frost-bite': 'Лёгкое обморожение',
         'Minor blistering': 'Небольшие волдыри',
-        'Moderate blistering': 'Волдыри',
+        'Moderate blistering': 'Умеренное образование волдырей',
         'Serious blistering': 'Обширные волдыри',
         'Some sluggishness': 'Лёгкая заторможенность',
         'Advanced rot': 'Сильное гниение',

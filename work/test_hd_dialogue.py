@@ -162,7 +162,7 @@ def guide(folder, name):
 
 def archive():
     from leg_corpus import Page
-    from test_chronicle_live import load
+    from staging.generator.survey import load
     from test_grammar import lua_init
 
     root = W / 'screens'

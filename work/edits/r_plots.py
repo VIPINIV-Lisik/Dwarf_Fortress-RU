@@ -1,5 +1,6 @@
-from common import *
 from edits.f_legends import event
+from edits.x_justice import MEETING, OFFICE_PRESSURE, RECRUITMENT
+
 
 def apply(t):
     first=len(t.tprep)
@@ -26,18 +27,29 @@ def apply(t):
         ('любовник','своего возлюбленного'),('любовница','свою возлюбленную'),
         ('наставник','своего наставника'),('ученик','своего ученика'),
         ('друг детства','своего друга детства'),('дружественный верующий','своего единоверца'),
+        ('согильдиец','члена своей гильдии'),('дружественный спортсмен','товарища по спорту'),
         ('товарищ по оружию','своего товарища по оружию'),('мать','свою мать'),('отец','своего отца'),
         ('брат','своего брата'),('сестра','свою сестру'),('сын','своего сына'),('дочь','свою дочь'),
-    ]:t.domain('conspirator',k,target)
-    for action,verb in [('коррумпирован','вовлекает в заговор'),('пытался коррумпировать','пытается вовлечь в заговор')]:
-        for role,ru in [('{K@conspirator} ','{K} '),('','')]:
-            for why,result in [
-                ('для того, чтобы найти исполнителей своих коварных планов в','чтобы найти в {S:pre} исполнителей своих замыслов'),
-                ('чтобы иметь агента в','чтобы обзавестись агентом в {S:pre}'),
-                ('чтобы стража смотрела в другую сторону','чтобы стража в {S:pre} закрыла глаза на происходящее'),
-                ('в целях обеспечения сохранности растраченных средств в','чтобы спрятать в {S:pre} присвоенные деньги')]:
-                event(t,'{A} '+action+' '+role+'{B} '+why+' {S}.',
-                      '{A} '+verb+' '+ru+'{B:acc}, '+result+'.')
+    ]:
+        t.domain('conspirator',k,target)
+    # Saved lines carry the previous exe_dict fragments. In a live game the
+    # action and the purpose both come from the revised justice dictionary.
+    previous = {key: t.value(key, 'exe_dict').strip() for key in RECRUITMENT}
+    for words in (previous, RECRUITMENT):
+        for action, verb in [(' corrupted ', 'вовлекает в заговор'),
+                             (' attempted to corrupt ', 'пытается вовлечь в заговор')]:
+            for role, ru in [('{K@conspirator} ', '{K} '), ('', '')]:
+                for why, result in [
+                    (' in order to have someone to act on plots and schemes in ', 'чтобы найти в {S:pre} исполнителей своих замыслов'),
+                    (' in order to have an agent in ', 'чтобы обзавестись агентом в {S:pre}'),
+                    (' in order to have law enforcement look the other way in ', 'чтобы стража в {S:pre} закрыла глаза на происходящее'),
+                    (' in order to secure embezzled funds in ', 'чтобы спрятать в {S:pre} присвоенные деньги')]:
+                    event(t, '{A} '+words[action]+' '+role+'{B} '+words[why]+' {S}.',
+                          '{A} '+verb+' '+ru+'{B:acc}, '+result+'.')
+    # "Pulled rank" invokes a position already held. The old fragment
+    # "получил звание" only has this meaning in the meeting construction.
+    old_meeting = {key: t.value(key, 'exe_dict') for key in MEETING}
+    rank = (old_meeting['pulled rank'], MEETING['pulled rank'])
     for prefix in ['The ','']:
         for second in ['the ','']:
             who=prefix+'{A} встретился '+second+'{B}'
@@ -48,15 +60,17 @@ def apply(t):
                     t.pattern(who+' '+a+ending+'.','При встрече с {B:ins} {A} '+b+out+'.')
             t.pattern(who+' and сыграв на симпатии апеллируя к общим верованиям {C}.',
                       'При встрече с {B:ins} {A} взывает к сочувствию, напоминая об общей вере в {C:acc}.')
-            for office in ('{R@office}','{R}'):
-                t.pattern(who+' and получил звание as '+office+' of {C}.',
-                          '{A} встречается с {B:ins} и получает звание «{R}» в сообществе «{C}».',promote=True)
+            for lead in (who+' and '+rank[0], who+' and '+rank[1],
+                         prefix+'{A} met with '+second+'{B} and pulled rank'):
+                for office in ('{R@office}','{R}'):
+                    t.pattern(lead+' as '+office+' of {C}.',
+                              '{A} встречается с {B:ins} и '+OFFICE_PRESSURE+' «{C}».',promote=True)
         for word in ('привлек','привлёк'):
             subject=prefix+'{A} '+word+' {B} на встречу с {C}, где последний '
             for ending,out in [
                 ('угрожал','прибегает к угрозам'),
                 (', неправильно оценив ситуацию, угрожал','неверно оценивает обстановку и прибегает к угрозам'),
-                ('получил звание as {R@office} of {D}','получает звание «{R}» в сообществе «{D}»')]:
+                *((action+' as {R@office} of {D}', OFFICE_PRESSURE+' «{D}»') for action in rank)]:
                 t.pattern(subject.rstrip()+('' if ending.startswith(',') else ' ')+ending+'.',
                           '{A} приводит {B:acc} на встречу, где {C} '+out+'.')
     for why,result in [
@@ -74,19 +88,36 @@ def apply(t):
         ('был слишком амбициозен, чтобы принять смерть и согласился',
          'из-за непомерного честолюбия не желает мириться со смертью и соглашается')]:
         t.domain('response',why,result)
+    # The objections after "despite" can arrive before or after exe_dict.
     for reason,out in [
-        ('уважая закон','уважение к закону'),('презирая закон','презрение к закону'),
-        ('не боясь в тот момент','отсутствие страха в тот момент'),('не боясь','отсутствие страха'),
-        ('будучи напуганным','страх'),('не чувствуя жадности','отсутствие корысти'),
-        ('находится под влиянием эмоционального порыва','душевное волнение'),
-        ('будучи незатронутым комментариями','равнодушие к лести'),
-        ('усилия окружающих союзников, чтобы остановить заговор','попытки союзников помешать заговору')]:
+        ('valuing the law','уважение к закону'),('disdaining the law','презрение к закону'),
+        ('loathing the powerful','ненависть к тем, кто у власти'),
+        ('being unafraid in the moment','отсутствие страха в тот момент'),('being unafraid','отсутствие страха'),
+        ('being afraid','страх'),('feeling no avarice','отсутствие корысти'),
+        ('being swayed by the emotional appeal','душевное волнение'),
+        ('being unaffected by the comments','равнодушие к лести'),
+        ('the efforts of surrounding allies to stop the plot','попытки союзников помешать заговору')]:
+        t.domain('resistance',t.value(reason,'exe_dict'),out)
         t.domain('resistance',reason,out)
-    for source,result in [
-      ('{A} доверился {B} и согласился','{A} доверяет {B:dat} и соглашается'),
-      ('{A} согласился из любви к {B}','{A} соглашается из любви к {B:dat}'),
-      ('{A} ненавидел {B} и отказался','{A} из ненависти к {B:dat} отвечает отказом'),
-      ('{A} {K@response}','{A} {K}')]:
+    # Keep both linked people in place. The person refusing is the subject,
+    # and the case of the other participant depends on the verb.
+    responses = [
+        ('{A} доверился {B} и согласился','{A} доверяет {B:dat} и соглашается'),
+        ('{A} согласился из любви к {B}','{A} соглашается из любви к {B:dat}'),
+    ]
+    original = [('{A} trusted {B} and agreed', '{A} доверяет {B:dat} и соглашается')]
+    for action, case in [('distrusted','dat'), ('was unafraid of','gen'), ('had no respect for','acc'),
+                         ('felt no loyalty to','dat'), ('hated','acc')]:
+        result = '{A} '+MEETING[action]+' {B:'+case+'} '+MEETING['and refused']
+        original.append(('{A} '+action+' {B} and refused', result))
+        for words in (old_meeting, MEETING):
+            source = '{A} '+words[action]+' {B} '+words['and refused']
+            responses.append((source, result))
+    for source,result in original:
+        t.pattern(source+', despite {X@resistance}.', result+', несмотря на {X}.')
+        t.pattern(source+'.', result+'.')
+    responses.append(('{A} {K@response}','{A} {K}'))
+    for source,result in responses:
         for tail,meaning in [
           (', несмотря на {X@resistance} and {Y@resistance}',', несмотря на {X} и {Y}'),
           (', несмотря на {X@resistance}',', несмотря на {X}'),('','')]:

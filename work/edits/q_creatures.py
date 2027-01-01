@@ -1,4 +1,5 @@
-from common import *
+from common import enc
+
 
 def apply(t):
     # Nouns used for randomly generated beings, including the heads of
@@ -25,7 +26,8 @@ def apply(t):
 """.strip().splitlines():
         terms=line.split()
         assert len(terms)==6 and enc(line)
-        if terms[0] in used:continue
+        if terms[0] in used:
+            continue
         new.append(['C',*terms])
         t.changes.append((t.mark,'C',terms[0],'',' / '.join(terms)))
     pos=max(i for i,r in enumerate(table) if r[0]=='C')+1

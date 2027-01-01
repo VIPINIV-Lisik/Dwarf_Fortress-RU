@@ -1,0 +1,21 @@
+A manager is required to coordinate	Для распределения заказов
+work orders.	нужен управляющий.
+All work orders must be validated	Управляющий должен утвердить
+by the manager before they become	каждый заказ, прежде чем
+active.	его начнут выполнять.
+Suggested conditions	Готовые условия
+Make the activation of the work order depend on the status of another work order.	Связать запуск заказа с началом или завершением другого заказа.
+0 = Can use any shop	0 — без ограничений
+ shop(s)	 мастерск.
+Amount of 	Что считать — 
+available is 	В наличии 
+at least	не меньше
+at most	не больше
+less than	меньше
+greater than	больше
+One-time order	Разовый заказ
+One-time order, conditions checked daily	Разовый заказ. Проверять условия каждый день
+Satisfied for next check	Сейчас условие выполнено
+Not satisfied for next check	Сейчас условие не выполнено
+must first be activated	Сначала нужно запустить этот заказ
+must first be completed	Сначала нужно завершить этот заказ

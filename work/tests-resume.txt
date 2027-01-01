@@ -317,3 +317,16 @@ test_menu_world.py gameWorld50R114 gameWorld250R114
 test_coin_cards.py mintBase114BS:playMintPre3 mintBase114BW:playMintPreWide3
 test_fort_gallery.py room114BS:fortUIRoom71 room114BW:fortUIRoom72
 test_popup.py popup114BS popup114BW
+test_audit_meaning.py
+test_rebuild.py
+test_legend_tense.py
+test_lua_wording.py
+test_arts.py
+test_glossary.py
+test_legend_grammar_audit.py
+test_term_tables.py
+test_repository.py
+test_imports.py
+test_legend_actors.py
+test_translation_ci.py
+test_audit_screens.py

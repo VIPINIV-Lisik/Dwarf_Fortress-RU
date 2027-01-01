@@ -47,7 +47,8 @@ def check():
             target=before if ident in ('L002','L069') else after
             assert domain('gear_limb',key)==domain('bp',before)==target,(key,before,target)
             assert domain('bp',after)==after,after
-        if 'P13-'+ident in chosen:checked.add('P13-'+ident)
+        if 'P13-'+ident in chosen:
+            checked.add('P13-'+ident)
     assert slots==188
     plural=dict(s.split('\t') for s in (W/'edits/plurals.tsv').read_text('utf8').splitlines())
     pairs={old[0]:new[1] for _,_,_,old,new in limbs()}
@@ -58,7 +59,8 @@ def check():
         elif layer.startswith(('C/','nouns/')):
             pos=('nomn','gent','datv','accs','ablt','loct').index(layer.split('/')[1])
             assert dec(g[b'inflect'](enc(key),pos+1))==value,(key,value)
-            if layer.startswith('nouns/'):assert nouns[key][pos]==value
+            if layer.startswith('nouns/'):
+                assert nouns[key][pos]==value
         elif layer.startswith('agree/'):
             assert [r[4] for r in agree if r[:2]==[layer.split('/')[1],key]]==[value],key
         elif layer=='D/natural/gender':
@@ -70,7 +72,8 @@ def check():
     cases=records('raw120-forms.tsv')
     assert len(cases)==202
     for gender,label,*rest in cases:
-        if gender!='-':assert g[b'gender'][enc(label)]==' mfnp'.index(gender),label
+        if gender!='-':
+            assert g[b'gender'][enc(label)]==' mfnp'.index(gender),label
         assert [dec(g[b'inflect'](enc(label),i)) for i in range(1,7)]==[label,*rest],label
     plants=plant_names()
     for key,(old,new) in legacy_crops().items():
@@ -91,4 +94,5 @@ def check():
           len(cases)*6,'case forms,',len(legacy_crops()),'harvest records OK')
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

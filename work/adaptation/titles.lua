@@ -122,6 +122,8 @@ local ranks={
 function G.legend_office(raw)
     if G.d.office[raw] then return G.d.office[raw] end
     if G.terms.occupation[raw] then return G.terms.occupation[raw] end
+    local key=G.lower(raw)
+    if G.d.office[key] then return G.d.office[key] end
     if raw=='dead хозяин' then return G.terms.occupation['dead master'] end
     if raw=='canyon командир' then return G.terms.occupation['canyon commander'] end
     local original=raw:gsub('^возвышенный ','exalted '):gsub('^высший ','highest '):gsub('^самый высокий ','highest ')
@@ -223,6 +225,30 @@ for part,raw in pairs({
     reviewed[part]=G.terms.work[raw]
     if not part:find('[a-zA-Z]') then variants[G.lower(part)]=reviewed[part] end
 end
+-- The native title generator inserts a nominative topic into a Russian
+-- question. Only a known topic can change the question or its agreement.
+local people={
+    ['автор']='такой',['человек']='такой',['дварф']='такой',['эльф']='такой',
+    ['гоблин']='такой',['кобольд']='такой',['бедные']='такие',['нуждающиеся']='такие',
+    ['главный палач']='такой',['предводительница']='такая',['женщина-келенкен']='такая',
+    ['люди']='такие',['дварфы']='такие',['эльфы']='такие',['гоблины']='такие',['кобольды']='такие',
+}
+local function question(s)
+    local ask=s:match('^Знаете [Лл]и [Вв]ы, [Чч]то [Тт]акое (.+)%?$')
+    local word=ask or s:match('^Спасёт [Лл]и [Мм]ир (.+)%?$')
+    if not word or G.subject_caption(word) then return end
+    local forms=topics[word] or topic_forms[word] or topic_forms[G.uncap(word)]
+    local label=forms and forms[1] or G.uncap(names[word] or word)
+    -- «Глава» can also be a chapter. Only the original Boss key settles this.
+    local who=word=='Boss' and 'такой' or people[label]
+    if label=='глава' and not who then return end
+    if not forms and not who then return end
+    if ask then
+        return 'Знаете ли вы, '..(who and 'кто '..who or 'что такое')..' '..label..'?'
+    end
+    local plural=who=='такие' or forms and forms[7]=='p'
+    return (plural and 'Спасут' or 'Спасёт')..' ли мир '..label..'?'
+end
 local function title(s)
     s=s:gsub('^[Tt]he ([A-Z][a-z]+) язык','%1 язык')
         :gsub('^Elf язык','Эльфийский язык'):gsub('^Dwarf язык','Дварфийский язык')
@@ -233,6 +259,10 @@ local function title(s)
     local original=s
     s=no_article(s)
     if reviewed[s] then return reviewed[s] end
+    if s:sub(-1)=='?' then
+        local corrected=question(s)
+        if corrected then return corrected end
+    end
     if s=='Целый мир: Мензурка' then return 'Целый мир '..topics.Beaker[2] end
     local give=original:match('^Дайте мне (.+)$')
     if give then

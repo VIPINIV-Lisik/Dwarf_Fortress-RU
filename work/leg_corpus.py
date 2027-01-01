@@ -1,6 +1,12 @@
+import collections
+import itertools
+import re
+import sys
+
+from common import REP, W, read, savejson, to_tsv, write
 from history_rows import glob_pages, write_rows
-from common import *
-import argparse
+
+
 class Paragraph:
     def __init__(self,bag):
         self.bag=bag
@@ -13,7 +19,8 @@ class Paragraph:
             if ref!='-1':
                 self.links[(typ,lid)]+=1
                 self.mapped.append('{'+typ+'}')
-            else:self.mapped.append(text)
+            else:
+                self.mapped.append(text)
         self.text=' '.join(self.full)
         self.raw=' '.join(self.mapped)
         self.key=re.sub(r'^In (?:the [^,]*? of )?\d+, ?', '',self.raw)
@@ -34,14 +41,18 @@ class Page:
         self.file=p
         for line in lines[1:]:
             tag=line.split('\t',8)
-            if len(tag)<9:continue
+            if len(tag)<9:
+                continue
             self.slots+=1
             if tag[2]=='1' or tag[3]=='1':
-                if a:self.paras.append(Paragraph(a));a=[]
+                if a:
+                    self.paras.append(Paragraph(a))
+                    a=[]
             if tag[-1]:
                 a.append(tag)
                 self.n+=1
-        if a:self.paras.append(Paragraph(a))
+        if a:
+            self.paras.append(Paragraph(a))
 def files(trial,folder=None):
     for p in sorted(glob_pages(folder or W/'screens'/trial),key=lambda path:path.name):
         yield p.stem,Page(p)
@@ -77,12 +88,18 @@ def _verify(trial,plain,visit,stream):
     for page,p in files(trial):
         flow=widths.get(page,grid-7)
         q=Page(baseline[page]) if page in baseline else None
-        if visit:visit(page,p,q)
-        if plain and q is None:stats['missing_reference']+=1
-        if q and q.title!=p.title:headings.append((page,p.title,q.title))
-        if re.search('[a-zA-Z]',p.title):headlatin.append((page,p.title))
-        if q and len(q.paras)!=len(p.paras):sizes.append((page,len(p.paras),len(q.paras)))
-        if q and abs(len(q.paras)-len(p.paras))>0:q=None
+        if visit:
+            visit(page,p,q)
+        if plain and q is None:
+            stats['missing_reference']+=1
+        if q and q.title!=p.title:
+            headings.append((page,p.title,q.title))
+        if re.search('[a-zA-Z]',p.title):
+            headlatin.append((page,p.title))
+        if q and len(q.paras)!=len(p.paras):
+            sizes.append((page,len(p.paras),len(q.paras)))
+        if q and abs(len(q.paras)-len(p.paras))>0:
+            q=None
         stats['pages']+=1
         stats['words']+=p.n
         for i,b in enumerate(p.paras):
@@ -109,11 +126,13 @@ def _verify(trial,plain,visit,stream):
             if re.search('[a-zA-Z]',b.text):
                 stats['latin']+=1
                 probs.append(r)
-                if a.key not in groups:missing.append((a.key,r))
+                if a.key not in groups:
+                    missing.append((a.key,r))
                 groups[a.key]+=1
             if a.links!=b.links:
                 links.append((page,i,str(a.links-b.links),str(b.links-a.links),a.text,b.text))
-            if re.search(r'[{}]|\[(?:LPAGE|C:|B\])',b.text):tags.append(r)
+            if re.search(r'[{}]|\[(?:LPAGE|C:|B\])',b.text):
+                tags.append(r)
     folder=REP/trial
     write(folder/'miss.tsv',to_tsv(probs))
     write(folder/'issues.tsv',to_tsv((i,groups[k],*r,k) for i,(k,r) in enumerate(sorted(missing,key=lambda x:-groups[x[0]]),start=1)))
@@ -133,5 +152,6 @@ def _verify(trial,plain,visit,stream):
     stats['unique_miss']=len(set(x[2] for x in probs))
     savejson(folder/'summary.json',dict(stats))
     print(trial,dict(stats),sizes[:5])
-if __name__=='__main__':verify(*sys.argv[1:])
+if __name__=='__main__':
+    verify(*sys.argv[1:])
 

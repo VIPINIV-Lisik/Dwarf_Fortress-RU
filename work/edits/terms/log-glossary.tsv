@@ -1,0 +1,213 @@
+dwarf	дварф
+dwarves	дварфы
+human	человек
+humans	люди
+elf	эльф
+elves	эльфы
+goblin	гоблин
+goblins	гоблины
+kobold	кобольд
+kobolds	кобольды
+dog	собака
+cat	кошка
+rat	крыса
+man	мужчина
+woman	женщина
+child	ребёнок
+dwarven child	ребёнок-дварф
+dwarven baby	младенец-дварф
+stray dog	бродячая собака
+stray cat	бродячая кошка
+giant cave spider	гигантский пещерный паук
+building material	строительный материал
+magma-safe rock	магмоупорный камень
+fire-safe rock	огнеупорный камень
+unrotten cookable solid item	свежий твёрдый продукт
+empty food storage item	пустая ёмкость для еды
+empty food storage container	пустая ёмкость для еды
+empty liquid container	пустая ёмкость для жидкости
+empty container	пустая ёмкость
+unfinished item	незаконченное изделие
+log	бревно
+logs	брёвна
+wood log	бревно
+wood logs	брёвна
+rock	камень
+rocks	камни
+wood	древесина
+iron	железо
+silver	серебро
+slade	слейд
+metal ore	металлическая руда
+ore	руда
+gold ore	золотая руда
+iron ore	железная руда
+silver ore	серебряная руда
+copper ore	медная руда
+usable boulder	пригодный валун
+non-economic hard rock	твёрдый камень без особого применения
+non-economic rock	камень без особого применения
+non-economic stone	камень без особого применения
+non-economic hard stone	твёрдый камень без особого применения
+blank slab	плита без надписи
+unengraved slab	плита без надписи
+stunned	оглушение
+interrupted	работа прервана
+no path	нет пути
+combat	бой
+metal bars	металлические слитки
+cloth	ткань
+water	вода
+filth	грязь
+mud	грязь
+blood	кровь
+fire	огонь
+dragonfire	драконье пламя
+fertilizer	удобрение
+sand	песок
+dye	краситель
+coal	уголь
+fuel	топливо
+picks	кирки
+pick	кирка
+bag	мешок
+bags	мешки
+bucket	ведро
+buckets	вёдра
+barrel	бочка
+barrels	бочки
+stone crafts	поделки из камня
+wooden crafts	деревянные поделки
+wood crafts	деревянные поделки
+bone crafts	костяные поделки
+meal	блюдо
+cave fish	пещерная рыба
+mushroom	гриб
+leather	кожа
+armor	доспехи
+knight	рыцарь
+knights	рыцари
+tame dog	ручная собака
+war dog	боевой пёс
+hunting dog	охотничья собака
+mechanism	механизм
+stone block	каменный блок
+stone blocks	каменные блоки
+rock block	каменный блок
+rock blocks	каменные блоки
+one-handed sword	одноручный меч
+two-handed sword	двуручный меч
+cast	гипсовая повязка
+tanned hide	дублёная шкура
+bone bolts	костяные болты
+crossbow bolts	арбалетные болты
+raw fish	сырая рыба
+raw green glass	сырое зелёное стекло
+raw clear glass	сырое прозрачное стекло
+raw crystal glass	сырой хрусталь
+bone	кость
+bones	кости
+animal	животное
+pony	пони
+ponies	пони
+axe	топор
+dead dwarf	погибший дварф
+unconscious dwarf	дварф без сознания
+unconscious dwarves	дварфы без сознания
+left lower arm	левое предплечье
+right lower arm	правое предплечье
+left upper arm	левое плечо
+right upper arm	правое плечо
+left lower leg	левая голень
+right lower leg	правая голень
+left upper leg	левое бедро
+right upper leg	правое бедро
+upper body	верхняя часть тела
+lower body	нижняя часть тела
+left hand	левая кисть
+right hand	правая кисть
+left foot	левая стопа
+right foot	правая стопа
+craftsdwarf	ремесленник
+fisherdwarf	рыбак
+resident	житель
+siege operator	оператор осадных орудий
+artwork	художники
+tell a story	рассказать быль
+aquifer (light)	слабый водонос
+aquifer (heavy)	мощный водонос
+confirmation window for all embarks	всегда подтверждать высадку
+prepare carefully embark confirmation	подтверждать высадку после ручной подготовки
+lead audio programmer	ведущий программист звука
+sieger mill	мельница зигера
+centered on location	к месту события
+swimming preference	стиль плавания
+squad defend burrow	отряд обороняет участок
+squad defend burrow from target	отряд защищает участок от врага
+milling burrow	ожидание на участке
+people	персоны
+right click when done	закончите правой кнопкой
+by obstacle	укрытие рядом
+fishery worker	работник рыбной мастерской
+despairs - hopeful - presumes	уныние — надежда — апломб
+merciful - impartial -  cruel	милосердие — суд — злость
+playing with	играют с
+our	наших
+them	им
+mat	материал
+why wasn't	почему же
+seeking sanctuary	в поисках убежища
+new guildhall	новый зал гильдии
+to cry on a priest	излить душу жрецу
+to vent at a priest	высказать жрецу всё наболевшее
+making suggestions about work allocations	предложения по распределению работы
+after making romance	после свидания
+crash while saving nemeses	сбой при сохранении записей о персонажах
+uploading mod	отправка мода в мастерскую
+is gigantic and muscular	исполинских размеров с развитыми мышцами
+is incredibly muscular and broad-bodied	широкого сложения с необычайно развитыми мышцами
+is lanky with ill-defined muscles	долговязый с едва заметными мышцами
+is very tall yet weak	при очень высоком росте не отличается силой
+deeply respects skill at arms	глубоко уважает мастерство владения оружием
+is swayed by emotional appeals	поддаётся уговорам под влиянием чувств
+is very slow to anger	не сразу выходит из себя
+less vain	меньше заботится о впечатлении на окружающих
+tends to speak very deliberately	обычно говорит неспешно и обдумывает каждое слово
+untroubled by unmet needs	сохраняет спокойствие при неудовлетворённых потребностях
+no grasp to draw	нужна свободная рука
+framr	клеветник
+sabtr	диверсант
+snatc	похититель
+assas	убийца
+crrpt	участник коррупционной сделки
+witnessed item has been moved	предмет сдвинули с места
+witnessed blood drinking in incident	стал свидетелем питья крови
+attacked by zombie possible relative	нападение мертвеца — возможного родственника
+misinformed about taxable room	неверные сведения об облагаемом налогом помещении
+taxable room inaccessible	нет доступа к облагаемому налогом помещению
+lesser has better room	у младшего по званию комната лучше
+syndrome emotion	вызванная синдромом эмоция
+claimed artifact given away	затребованный артефакт отдали другому
+active sermon refuse value	осуждаемая в проповеди ценность
+active story event	событие из рассказа
+active sermon promote value	прославляемая в проповеди ценность
+active performance simulated instrument	имитация звучания инструмента
+boss	руководитель
+corrupt actor's government	подкупить правителей выбранной стороны
+seek ladder to move	найти и перенести стремянку
+seek patient for crutch	найти пациента для выдачи костыля
+seek patient for suturing	найти пациента для наложения швов
+seek fill bucket	найти место для наполнения ведра
+seek patient for carry	найти пациента для переноски
+valid pond dump unit	найти место для сброса существа в пруд
+milling flood	искать проход
+seek animal for unchain	найти животное для снятия с цепи
+seek give water bucket	найти ведро для подачи воды
+seek food for target	найти еду для подопечного
+seek target for food	найти нуждающегося в еде
+flee from opponent (climb)	карабкаться вверх для спасения от противника
+seek building for ammunition	найти нуждающуюся в боеприпасах постройку
+seek blood suck victim	искать жертву для питья крови
+seek infant	найти младенца
+powder grinding receptacle	ступка для растирания в порошок
+powder grinding	пестик для растирания в порошок

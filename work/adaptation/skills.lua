@@ -4,7 +4,7 @@ return function(G)
 local skills={
     MINING='Горное дело',WOODCUTTING='Рубка леса',CARPENTRY='Плотницкое дело',
     ENGRAVE_STONE='Гравировка',MASONRY='Каменная кладка',ANIMALTRAIN='Дрессировка',
-    ANIMALCARE='Уход за животными',DISSECT_FISH='Разделка рыбы',DISSECT_VERMIN='Вскрытие мелких животных',
+    ANIMALCARE='Уход за животными',DISSECT_FISH='Вскрытие рыбы',DISSECT_VERMIN='Вскрытие мелких животных',
     PROCESSFISH='Обработка рыбы',BUTCHER='Разделка туш',TRAPPING='Ловля в силки',TANNER='Дубление кожи',
     WEAVING='Ткачество',BREWING='Пивоварение',CLOTHESMAKING='Портняжное дело',
     MILLING='Помол',PROCESSPLANTS='Обработка растений',CHEESEMAKING='Сыроварение',MILK='Доение',
@@ -34,7 +34,7 @@ local skills={
     KNAPPING='Скалывание камня',MILITARY_TACTICS='Военная тактика',SHEARING='Стрижка животных',
     SPINNING='Прядение',POTTERY='Гончарное дело',GLAZING='Глазурование',PRESSING='Отжим на прессе',
     BEEKEEPING='Пчеловодство',WAX_WORKING='Работа с воском',CLIMBING='Лазание',GELD='Кастрация животных',
-    DANCE='Танец',MAKE_MUSIC='Сочинение музыки',SING_MUSIC='Пение',
+    DANCE='Танец',MAKE_MUSIC='Музыка',SING_MUSIC='Пение',
     PLAY_KEYBOARD_INSTRUMENT='Игра на клавишных',PLAY_STRINGED_INSTRUMENT='Игра на струнных',
     PLAY_WIND_INSTRUMENT='Игра на духовых',PLAY_PERCUSSION_INSTRUMENT='Игра на ударных',
     CRITICAL_THINKING='Критическое мышление',LOGIC='Логика',MATHEMATICS='Математика',

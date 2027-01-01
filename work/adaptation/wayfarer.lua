@@ -12,7 +12,7 @@ return function(G)
     local leads={'Здесь находится ','Солнце ','Вы слышите, как ','Вы чувствуете запах ',
                  'Ясень падает с неба','Путь через ','Вы не можете '}
     function G.combat_preview(s)
-        return s:find(' теряет захват ',1,true) or s:find('^Сила удара ')
+        return s:find(' теряет захват ',1,true) or G.force_preview and G.force_preview(s)
             or s:find('^[Лл]етящ[^ ]+ ') or s:find('^[Вв]ращаясь,? ')
             or (G.combat_status_preview and G.combat_status_preview(s))
     end

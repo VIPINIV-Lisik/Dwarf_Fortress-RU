@@ -1,6 +1,10 @@
 """Replay all three sources of creature introductions in the two native panels."""
-from common import *
-from test_adventure_text import initial,run_panel
+
+import re
+import sys
+
+from common import BUILD, W, dec, enc, read
+from test_adventure_text import initial, run_panel
 
 
 def sections(path,english=False):
@@ -38,7 +42,8 @@ def check():
     for src in ('field_species.tsv','legacy_species.tsv'):
         for row in (W/'edits'/src).read_text('utf8').splitlines():
             old,new=row.split('\t')
-            if old!=new:revised[old]=new
+            if old!=new:
+                revised[old]=new
     update = dict(line.split('\t') for line in (W/'edits/release120_species.tsv').read_text('utf8').splitlines())
     assert len(revised)==168 and len(update)==142 and not revised.keys() & update.keys()
     revised={**{k:update.get(v,v) for k,v in revised.items()},**update}
@@ -101,11 +106,11 @@ def cards(tag):
     assert len(pairs)==1257 and len(summary)==7
     if tag in ('playSpeciesP14','playSpeciesWideP14','liveSpecies2F','liveSpecies2Q'):
         # Historical screens used the original ordering and earlier wording.
-        original={v:k for k,v in (l.split('\t') for l in
+        original={v:k for k,v in (line.split('\t') for line in
                   (W/'edits/release120_species.tsv').read_text('utf8').splitlines())}
         assert len(original)==142 and set(original.values())=={k for k,_ in pairs[:142]}
         pairs=[(k,original.get(v,v)) for k,v in pairs[142:]]
-        summary=dict(l.split('\t') for l in (W/'edits/bestiary_short.tsv').read_text('utf8').splitlines())
+        summary=dict(line.split('\t') for line in (W/'edits/bestiary_short.tsv').read_text('utf8').splitlines())
         assert len(pairs)==1115 and len(summary)==7
     sizes=set()
     for pos in range(0,len(pairs),12):

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Установка и восстановление
+    url: https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/blob/main/docs/install.md
+    about: Проверьте версию игры и найдите подсказку для своего случая.
+  - name: Установщик и контрольная сумма
+    url: https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/releases/latest
+    about: Скачать файлы опубликованной версии DF-RU.

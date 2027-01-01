@@ -33,15 +33,21 @@ local function site(s)
     return civ(s)
 end
 local function holder(s)
-    local person=s:match('^Владелец — (.+)$') or s:match('^Последний владелец: (.+)$') or s:match('^Last held by (.+)$')
-    if person then return 'Владелец — '..title(person) end
+    local person=s:match('^У кого был — (.+)$') or s:match('^Владелец — (.+)$')
+        or s:match('^Последний владелец: (.+)$') or s:match('^Last held by (.+)$')
+    if person then return 'У кого был — '..title(person) end
     local loc=s:match('^Последнее место — (.+)$') or s:match('^Последний за (.+)$') or s:match('^Last in (.+)$')
     if loc then return 'Последнее место — '..strip(loc) end
     return s
 end
 local commands={
     {'Дипломатия at ','Переговоры — '},{'Diplomacy at ','Переговоры — '},{'Raid ','Набег на '},
-    {'Требовать дань от ','Потребовать дань — '},{'Запросить работников — ','Запросить работников — '},
+    {'Совершить набег на ','Набег на '},{'Набег на ','Набег на '},
+    {'Требовать дань от ','Потребовать дань — '},{'Требовать дань с ','Потребовать дань — '},
+    {'Demand tribute from ','Потребовать дань — '},{'Demand Tribute from ','Потребовать дань — '},
+    {'Потребовать дань — ','Потребовать дань — '},{'Запросить работников — ','Запросить работников — '},
+    {'Take over ','Взять под контроль '},{'Take Over ','Взять под контроль '},
+    {'Захватить власть ','Взять под контроль '},{'Взять под контроль ','Взять под контроль '},
     {'Разграбить ','Разграбить '},{'Разорить ','Разорить '},{'Захватить ','Захватить '},
     {'Исследовать ','Исследовать '},{'Занять ','Занять '},{'Напасть на ','Напасть на '},
 }
@@ -57,10 +63,29 @@ local function mission(s,book)
     end
     return s
 end
+-- A faction name can be a whole phrase. Keep it together and let a
+-- generic noun carry the case. Leave an unrecognised clause to event_title.
+local function named(s)
+    if not s then return end
+    s=strip(s)
+    if s:find('[a-zA-Z]') or not s:find('^[А-ЯЁ«]') or s:find('[,;]') then return end
+    return quotes(s)
+end
+local function march(s)
+    local army=s:match('^[Tt]he army of (.+)$') or s:match('^[Аа]рмия (.+)$')
+    if not army then return end
+    local force,place=army:match('^(.-) marched on (.+)$')
+    if not force then force,place=army:match('^(.-) двинулась на (.+)$') end
+    if not force then force,place=army:match('^(.-) марширует по (.+)$') end
+    local faction,site_name=named(force),named(place)
+    if faction and site_name then return 'Армия '..faction..' двинулась на '..site_name end
+end
 local function rumor_sentence(v)
     local pre,raw='',v
     local year,x=v:match('^In (%d+), (.+)$')
     if year then pre,raw=year..' год. ',x end
+    local army=march(raw)
+    if army then return pre..army end
     local victim,where,who=raw:match('^(.-) был украден from (.-) by (.+)$')
     if not who then victim,where,who=raw:match('^(.-) was kidnapped from (.-) by (.+)$') end
     if who then

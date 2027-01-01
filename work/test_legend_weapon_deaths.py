@@ -4,7 +4,7 @@ import re
 
 from common import W, enc, read
 from leg_corpus import Page
-from legend_fixture import fixture, lua, plain, replay
+from legend_fixture import fixture, plain, replay, runtime
 from test_hd_artifacts import check, compare, links
 
 
@@ -54,7 +54,12 @@ def guards():
     row = [plain('Ранней весной 47 года'), (0, 1750, 'сиреневое исчадие Ухо Паутинозанозов — Хмурый'),
            plain('сражает'), (0, 843, 'дварфа Идена Мешкопитова'), plain('в'), (4, 1, 'Бежевых Метелях.'),
            plain('Орудие убийства —'), (2, 30, '«Омытые Шрамы».')]
-    original = ' '.join(v for _, _, v in row)
+    # Without a unique death record only the dated verb changes. The generic
+    # narrator knows the creature's gender but cannot infer names or locations.
+    def fallback(parts):
+        return ' '.join(text for _, _, text in parts).replace(' сражает ', ' сразило ')
+
+    original = fallback(row)
     expected = ('В начале весны 47-го года сиреневое исчадие по имени Ухо Метеапив Вала сразило '
                 'дварфа Идена Фатадага в краю «Бежевые Метели». Орудие убийства — «Омытые Шрамы».')
     assert render(row) == expected, render(row)
@@ -81,7 +86,7 @@ def guards():
                       (7, (3, 30, row[7][2])), (6, plain('Другое оружие —'))]:
         changed = row.copy()
         changed[pos] = part
-        assert render(changed) == ' '.join(v for _, _, v in changed), part
+        assert render(changed) == fallback(changed), part
     assert render(row[:6]) == original.partition(' Орудие')[0]
     assert render(row + [plain('А затем произошло другое событие.')]) == original + ' А затем произошло другое событие.'
     assert render(row) == expected
@@ -91,6 +96,7 @@ def captions(base, card, positions, objects, history):
     """The final list counts slayers, independently of any ownership claims."""
     from copy import deepcopy
 
+    lua, _, _, _ = runtime()
     vector, world = lua.globals().vector, lua.globals().world
     people, events, victims, killers = {}, [], set(), set()
     for _, (event, a, b, where) in history.items():
@@ -218,9 +224,10 @@ def unconfirmed():
 
 def archive(labels=False):
     from history_rows import glob_pages
-    from test_chronicle_live import TRIALS, load
+    from staging.generator.survey import TRIALS, load
     from test_places_live import dates, pieces, source_date
 
+    lua, _, _, _ = runtime()
     setup()
     root = W / 'screens'
     seen, old = {}, {}

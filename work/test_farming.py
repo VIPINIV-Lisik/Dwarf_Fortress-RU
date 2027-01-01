@@ -1,8 +1,12 @@
 """Crop names, four independent seasons, seed availability and fertilizer."""
-from common import BUILD, W, collections, dec, enc, read, re, rows, sys
+
+import collections
+import sys
+
+from common import BUILD, W, dec, enc, read, rows
 from screens import verify_finished, verify_overlay
-from test_grammar import lua_init
 from test_botany import plant_names
+from test_grammar import lua_init
 
 
 def check():
@@ -47,7 +51,8 @@ def check():
         count=f'{have}/{total}'
         old='Количество: '+(count if display is None else display)
         goal='Внесено поташа '+count
-        if len(goal)>23:goal='Поташ '+count
+        if len(goal)>23:
+            goal='Поташ '+count
         put(grid,x-2,40,old)
         put(expect,x-2,40,goal if buttons and display is None else old)
         for surface in (grid,expect):
@@ -70,11 +75,13 @@ def check():
     data=[(many,one[0].upper()+one[1:]) for key,(one,many) in plant_names().items() if key.startswith('PLANT/')]
     assert len(data)==225
     for w in (160,192):
-        for start in range(0,len(data),7):draw(w,data[start:start+7])
+        for start in range(0,len(data),7):
+            draw(w,data[start:start+7])
         draw(w,data[:7],buttons=False)
         draw(w,[('грядки Эммы','грядки Эммы'),('Не засевать','Не засевать')])
         draw(w,[],ratio=(10,101),display='10/10')
-        for n in ((0,12),(12,27),(101,125),(1234,5678)):draw(w,[],n)
+        for n in ((0,12),(12,27),(101,125),(1234,5678)):
+            draw(w,[],n)
     print('Farm plot labels',len(data),'at two widths, count bounds and outside cells checked')
 
 
@@ -131,4 +138,5 @@ def trial(name):
 if __name__=='__main__':
     check()
     runs=[trial(name) for name in sys.argv[1:]]
-    if runs:assert all(x==runs[0] for x in runs)
+    if runs:
+        assert all(x==runs[0] for x in runs)

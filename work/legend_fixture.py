@@ -1,14 +1,21 @@
 """Replay Legends word slots. Only DF's vectors and translation API are simulated."""
-from common import enc, dec
+
+from functools import cache
+
+from common import dec, enc
 from test_grammar import lua_init
 from test_legoffline import page_renderer
 
 
-lua, _, grammar, handlers = lua_init()
-process = page_renderer(lua)
+@cache
+def runtime():
+    """Load the phrase tables on the first replay and share one Lua state per test."""
+    lua, _, grammar, handlers = lua_init()
+    return lua, grammar, handlers, page_renderer(lua)
 
 
 def fixture(setup):
+    lua, grammar, handlers, process = runtime()
     lua.execute(enc("""
         function vector(...)
             local data={...}
@@ -45,6 +52,7 @@ def plain(text):
 
 def replay(rows):
     """Replay consecutive paragraphs with the captured word slots and link targets."""
+    lua, grammar, handlers, process = runtime()
     prepare = lua.eval(b"""function(c,fn)
         c.clear() c.step()
         return function(box)

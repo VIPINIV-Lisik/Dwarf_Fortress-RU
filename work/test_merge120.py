@@ -1,9 +1,10 @@
 """Verify the indexed dictionary merge, older creature names and event variants."""
-from collections import Counter
+
 import re
 import sys
+from collections import Counter
 
-from common import W, BUILD, rows, read, enc, dec
+from common import BUILD, W, dec, enc, rows
 
 
 def source(name):
@@ -17,16 +18,24 @@ def transfer():
     tables=[rows(name,BUILD) for name in ('dictionary','exe_dict')]
     dictionary={key:ru for _,_,d,e,key,_,ru in source('release120_dictionary.tsv')[1:]}
     assert len(dictionary)==366
+    ph=rows('phrases',BUILD)
+    domains={(r[1],r[2]):r[3] for r in ph if r[0]=='D'}
+    neutral=dict(source('terms/personality-ui.tsv'))
     for _,_,d,e,key,old,target in source('release120_dictionary.tsv')[1:]:
+        if key == 'Crash while saving activities':
+            target='Сбой при сохранении '+dict(source('terms/world-progress.tsv'))['activities']
+        if ('shift',key) in domains:
+            # 1.2.0 forms remain readable. The native label also has to fit
+            # characters of any gender, even without the full sentence.
+            assert domains['shift',target]==domains['shift',key]
+            target=neutral.get(key,domains['shift',key].removesuffix(' обычного'))
         for i,slot in enumerate((d,e)):
             if slot:
                 row=tables[i][int(slot)]
                 assert row==[key,target] and old!=target,(i,slot,row,key,target)
                 counts[i]+=1
     assert (counts[0],counts[1])==(361,359)
-    ph=rows('phrases',BUILD)
     phrases={r[1]:r[2] for r in ph if r[0]=='T'}
-    domains={(r[1],r[2]):r[3] for r in ph if r[0]=='D'}
     done=set()
     for layer,key,ru,ident in data:
         if layer in ('dictionary', 'exe_dict', 'dictionary + exe_dict'):

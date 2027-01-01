@@ -1,16 +1,27 @@
-from evidence import *
+import collections
+import re
+import sys
+
+from common import dec
+from evidence import Evidence
 from test_grammar import lua_init
 
+
 def noun(n):
-    if 11<=n%100<=14:return 'очков'
-    if n%10==1:return 'очко'
-    if 2<=n%10<=4:return 'очка'
+    if 11<=n%100<=14:
+        return 'очков'
+    if n%10==1:
+        return 'очко'
+    if 2<=n%10<=4:
+        return 'очка'
     return 'очков'
 def points(n):return f'{n} {noun(n)}'
 def confirm(m,n):
     z=[]
-    if m:z.append(points(m)+' на покупки')
-    if n:z.append(points(n)+' навыков')
+    if m:
+        z.append(points(m)+' на покупки')
+    if n:
+        z.append(points(n)+' навыков')
     return 'Вы уверены?'+(' Осталось '+' и '.join(z)+'.' if z else '')
 
 def offline(tr):
@@ -35,7 +46,8 @@ def check(tag,tr):
     tabs={}
     scores=set()
     for r in team:
-        if r[1]!='P':continue
+        if r[1]!='P':
+            continue
         key,k,off,size,tab,dwarf,avail,budget,total,confirmation,profile=r
         off,size,tab,dwarf,avail,budget,total=map(int,(off,size,tab,dwarf,avail,budget,total))
         w,h,a=t.snap(key)
@@ -60,7 +72,8 @@ def check(tag,tr):
             stats['clicks']+=1
         if key in ['afterBack','afterProfile','returnedDwarf']:
             ok(confirmation=='false' and profile=='0' and avail==0 and dwarf==0,'return',key,dwarf,avail)
-        if key=='otherDwarf':ok(dwarf==1 and avail==10,'new dwarf',dwarf,avail)
+        if key=='otherDwarf':
+            ok(dwarf==1 and avail==10,'new dwarf',dwarf,avail)
         if key=='profile':
             ok(profile!='0' and 'Как назвать профиль экспедиции?' in a[h-6] and 'Записать Отмена' in a[h-5],'profile',a[h-5])
         if key=='bottom':

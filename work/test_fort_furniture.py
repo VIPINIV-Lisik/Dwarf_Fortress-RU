@@ -244,7 +244,10 @@ def display_items(p):
     labels = category_labels(p, 'display', categories)
     assert labels == category_labels(p, 'stores', inventory)
     for key, label in {
-        'ROCK': 'Камешки', 'PANTS': 'Штаны и юбки', 'ARMOR': 'Одежда и доспехи',
+        'ROCK': 'Камешки', 'ARMOR': 'Одежда и доспехи',
+        'PANTS': ('Штаны и юбки' if p.name in ('fortUIRoom89', 'fortUIRoom90', 'fortUIRoom61',
+                                              'fortUIRoom62', 'fortUIRoom51', 'fortUIRoom52')
+                  else 'Штаны, юбки и поножи'),
         'LIQUID_MISC': 'Жидкости', 'CHAIR': 'Кресла и троны', 'ARMORSTAND': 'Доспешные стойки',
         'WEAPONRACK': 'Оружейные стойки', 'TRACTION_BENCH': 'Вытяжные столы',
     }.items():

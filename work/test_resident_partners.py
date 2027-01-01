@@ -1,5 +1,7 @@
 """Cross-check a real couple formed while the QA fortress was running."""
-from common import sys
+
+import sys
+
 from evidence import Evidence
 
 

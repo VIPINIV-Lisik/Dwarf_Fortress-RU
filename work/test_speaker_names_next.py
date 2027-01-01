@@ -198,7 +198,7 @@ def check():
         ('The muscular глазуровщик is enraged.', 'Мускулистый глазуровщик в ярости.'),
         ('The muscular глазуровщик is no longer enraged.', 'Мускулистый глазуровщик больше не в ярости.'),
         ('The muscular глазуровщик has calmed down.', 'Мускулистый глазуровщик успокаивается.'),
-        ('The muscular глазуровщик has been stunned!', 'Мускулистый глазуровщик на время теряет ориентацию!'),
+        ('The muscular глазуровщик has been stunned!', 'Мускулистый глазуровщик оглушён!'),
         ('The Muscular Glazer has become enraged!', 'Muscular Glazer впадает в ярость!'),
         ('The muscular глазуровщик Урист has become enraged!', 'Muscular глазуровщик Урист впадает в ярость!'),
         ('The muscular глазуровщик 2 has become enraged!', 'Muscular глазуровщик 2 впадает в ярость!'),

@@ -1,7 +1,11 @@
+from common import to_tsv
+from edits.p_products120 import order_agreement
 from manager import static
-from music_lex import *
+from music_lex import forms, labels
+
+
 def apply(t):
-    jobs,mat=static(t.tables['agree'])
+    jobs,_=static(order_agreement(t.tables['agree']))
     for k,v in jobs.items():
         if k!=v:
             t.term(k,v,'ui')
@@ -18,40 +22,13 @@ def apply(t):
         t.pattern('{N} '+token,noun+' для «{N}»',front=False)
     for k,v in [('Assemble','Собрать'),('assemble','собрать')]:
         t.pattern(k+' {N}',v+' инструмент «{N}»',front=False)
+    t.term('Can use any shop','Любая мастерская','both')
     t.lines("""
-Can use any shop|Любая мастерская
 Can use any workshop|Любая мастерская
 A manager is required to add work orders to the shop.|Для заказов в мастерской нужен управляющий.
-A manager is required to manage work orders.|Для выполнения заказов нужен управляющий.
-water слой|слой воды
-Water слой|Слой воды
-water layer|слой воды
-Water layer|Слой воды
-water покрытие|следы воды
-salt water слой|слой солёной воды
-mud слой|слой грязи
-ice слой|слой льда
-blood слой|слой крови
-snow слой|слой снега
-sweat слой|слой пота
-magma слой|слой магмы
-tears слой|следы слёз
-vomit слой|следы рвоты
-mucus слой|слой слизи
-slime слой|слой слизи
-salt water layer|слой солёной воды
-mud layer|слой грязи
-ice layer|слой льда
-blood layer|слой крови
-snow layer|слой снега
-sweat layer|слой пота
-magma layer|слой магмы
-tears layer|следы слёз
-vomit layer|следы рвоты
-mucus layer|слой слизи
-slime layer|слой слизи
+A manager is required to manage work orders.|Для ведения заказов нужен управляющий.
 """,layer='ui')
-    t.term('Can use any shop','Любая мастерская','both')
+    t.terms_tsv('surface-layers.tsv', layer='ui')
     for base,dst in [('blood','крови'),('tears','слёз'),('vomit','рвоты'),('sweat','пота')]:
         for end in (' layer',' слой'):
             t.pattern('{C} '+base+end,'следы '+dst+' {C:gen}')

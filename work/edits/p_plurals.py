@@ -1,4 +1,7 @@
-from common import *
+import collections
+import re
+
+from common import BASE, W
 
 # These five raw tokens all have a dedicated plural display field. STP
 # delegates that field to the game's English pluralizer. Do not touch NP,
@@ -24,14 +27,16 @@ def apply(t):
         tag,values=m.groups()
         parts=values.split(':')
         j=fields[tag]
-        if len(parts)<=j or parts[j]!='STP':return m[0]
+        if len(parts)<=j or parts[j]!='STP':
+            return m[0]
         key=parts[j-1]
         new=table[key]
         assert re.fullmatch(r'[а-яё][а-яё -]*[а-яё]',new)
         parts[j]=new
         counts[tag]+=1
         found.add(key)
-        if tag=='GROWTH_NAME':vegetables.add(key)
+        if tag=='GROWTH_NAME':
+            vegetables.add(key)
         replacement='['+tag+':'+':'.join(parts)+']'
         t.changes.append((t.mark,'data',path,m[0],replacement))
         return replacement
@@ -44,7 +49,8 @@ def apply(t):
                 uses+=text.count(gloss)
                 text=text.replace(gloss,fixed)
                 t.changes.append((t.mark,'data',path,gloss,fixed))
-            if raw!=text:t.extra[path]=text
+            if raw!=text:
+                t.extra[path]=text
     assert uses==1
     # English fruit can be a mass noun. In the five records that use
     # identical names, the Russian noun плод needs an explicit plural.

@@ -1,11 +1,15 @@
 """Compare 790 raw entries to real inventory rows, sheets and their containers."""
-from common import W, enc, dec, read, re, sys, collections
+
+import collections
+import re
+import sys
+
+from common import W, dec, enc, read
+from harvest_plan import BAGS, CARDS, HEIGHTS, plan
+from raw120_fixtures import crop_capture, recorded_description, recorded_title
+from screens import verify_finished, verify_overlay
 from test_botany import plant_names
 from test_grammar import lua_init
-from screens import verify_finished, verify_overlay
-from harvest_plan import BAGS, CARDS, HEIGHTS, plan
-from raw120_fixtures import crop_capture, recorded_title, recorded_description
-
 
 COUNTS=(1,2,5,11,21,22)
 KINDS={'S':'SEEDS','P':'PLANT','G':'PLANT_GROWTH'}
@@ -130,7 +134,8 @@ def check(trials):
                 assert phrase=='Это '+caption+'.' and '[' not in caption
             else:
                 assert caption.endswith(f' [{n}]') and phrase.startswith(f'Здесь {n} '),(key,n,phrase)
-            if caption!=name:changes[kind]+=1
+            if caption!=name:
+                changes[kind]+=1
         raw[key]=(kind,one,many,values)
     assert len(raw)==790
     assert collections.Counter(x[0] for x in raw.values())=={'PLANT':225,'SEEDS':165,'PLANT_GROWTH':400}
@@ -171,7 +176,8 @@ def check(trials):
                     want=title(kind,src,indent==0)
                     want=recorded_title(folder.name,kind,src,want,indent==0)
                     assert want and actual==' '*indent+want,(folder.name,idx,kind,off,y,src,actual,want)
-                    if y+off not in seen and want!=src:changed+=1
+                    if y+off not in seen and want!=src:
+                        changed+=1
                     seen.add(y+off)
             assert seen==positions.keys()
         assert checked==stock.keys() and len(checked)==826 and groups==782
@@ -224,7 +230,8 @@ def check(trials):
             assert describe(kind,src,int(n))==rendered
             assert recorded_description(folder.name,key,rendered)==shown and shown,(card,key,src,shown,rendered)
             assert not re.search(r'[a-zA-Z]|\.\.\.|\(\d+ ед\.',caption+shown)
-            if int(n)==1:assert shown=='Это '+caption.strip('()')+'.'
+            if int(n)==1:
+                assert shown=='Это '+caption.strip('()')+'.'
             if case=='bags':
                 link=dict(records(folder,'link'+str(i)))
                 assert link['item']==idx and link['type']=='BAG' and link['parent'] not in parents
@@ -240,8 +247,10 @@ def check(trials):
                 assert 'мешок' in group[6][x:x+40] and '...' not in group[6][x:x+40]
                 for pos in range(24,39,3):
                     assert group[pos][x:x+40].strip()==caption,(i,pos,caption,group[pos])
-        if case=='bags':assert len(parents)==6
-        if case=='refresh':assert set(widths)=={'0','54'}
+        if case=='bags':
+            assert len(parents)==6
+        if case=='refresh':
+            assert set(widths)=={'0','54'}
         print(folder.name,'sheets',len(samples),'parents',len(parents),'native widths',dict(widths))
 
     for trial in trials:
@@ -275,4 +284,5 @@ def check(trials):
             cards(folder,case,stock,ids)
 
 
-if __name__=='__main__':check(sys.argv[1:])
+if __name__=='__main__':
+    check(sys.argv[1:])

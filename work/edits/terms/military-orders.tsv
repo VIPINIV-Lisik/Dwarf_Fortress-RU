@@ -1,0 +1,10 @@
+Assign a patrol order.  The soldiers will walk a specified route repeatedly.	Отправить в патруль. Бойцы будут регулярно обходить указанный маршрут.
+Cancel an order.  Does not affect scheduled orders.	Отменить текущий приказ. Приказы по графику останутся в силе.
+Cancel this position's scheduled orders.	Отменить приказы по графику для этого бойца.
+Cancel this scheduled order.	Убрать этот приказ из графика.
+The soldiers can either keep their equipment on at all times, or only when an order is active.	Выберите, когда бойцам носить снаряжение — всегда или только во время выполнения приказа.
+The soldiers can be allowed to sleep in their rooms whenever they way, or in the barracks either when they want or only when they must.	Выберите условия сна. В своей комнате — по желанию. В казарме — по желанию или только при усталости.
+Squads should be assigned to a barracks.  The squad can be set to train, sleep, and store equipment there.	Закрепите казарму за отрядом. Укажите, можно ли здесь тренироваться, спать и хранить снаряжение.
+Your archers can train in this zone if there is an archery target included.	Чтобы стрелки могли здесь тренироваться, поставьте в этой зоне мишень.
+* Place archery targets for better training	* С мишенями тренировки эффективнее
+* Will also target enemies	* Будет стрелять и по врагам

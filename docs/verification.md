@@ -1,25 +1,29 @@
 # Проверка лаунчера DF-RU
 
+## Выпуск 1.2.1
+
+[Изменения и проверка файлов](release-1.2.1.md) · [Установщик](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/releases/download/v1.2.1/DF-RU-Steam.exe) · [SHA-256](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/releases/download/v1.2.1/DF-RU-Steam.exe.sha256)
+
 ## Выпуск 1.2.0
 
-[Изменения, целевые разрешения и результаты проверок](release-1.2.0.md) · [Установщик](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.2.0/DF-RU-Steam.exe)
+[Изменения, целевые разрешения и результаты проверок](release-1.2.0.md) · [Установщик](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/releases/download/v1.2.0/DF-RU-Steam.exe)
 
 ## Выпуск 1.1.5
 
-28 декабря 2026 года. Dwarf Fortress 53.18 для Windows x64, Steam 27449225. [Описание выпуска](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.1.5) · [Установщик](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.5/DF-RU-Steam.exe) · [Контрольная сумма](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.5/DF-RU-Steam.exe.sha256)
+28 декабря 2026 года. Dwarf Fortress 53.18 для Windows x64, Steam 27449225. [Описание выпуска](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/releases/tag/v1.1.5) · [Установщик](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/releases/download/v1.1.5/DF-RU-Steam.exe) · [Контрольная сумма](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/releases/download/v1.1.5/DF-RU-Steam.exe.sha256)
 
 ### Какие изменения вошли
 
 | Направление | Коммит | Что проверили |
 |---|---|---|
-| Бой | [1dcc776](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/commit/1dcc776339401c423e8586028e27dbef3f5be390) | Захваты, удары, ранения и боевой журнал |
-| Диалоги | [5343174](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/commit/5343174d6842fb8d8f8fb33e24ee560adc5e94f0) | Реплики, поручения и короткие названия историй |
-| Мир | [0cc964b](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/commit/0cc964b17c681ca0b2776ad55adb75a43ac4631a) | Ориентирование, погода, местность и следы |
-| Грамматика | [a3d5d28](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/commit/a3d5d28c3bd1d3a7a9da138f72d75d71258e8795) | Согласование предметов, действий и описаний персонажей |
-| Крепость и «Легенды» | [c1b6625](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/commit/c1b662526ca9b5912312902345b60732fbcdefa3) | Мастерские, заказы, материалы и биографии |
-| Общие строки и сборка | [393f92d](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/commit/393f92dca802c724e83e56821d10161e30a39cf0) | Сведение словарей, сообщения, настройки и пакет 1.1.4 |
-| Генератор «Легенд» | [4f10878](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/commit/4f1087868d0b67303c2aff4f1d75f05590139032) | Праздники, состязания, строительство, заговоры и вымышленные имена |
-| Интерфейс | [98b7198](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/commit/98b71986375d6641d1407230a4e83b0c128c0fd1) | Подписи в 30 элементах интерфейса по замерам пяти разрешений |
+| Бой | [1dcc776](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/commit/1dcc776339401c423e8586028e27dbef3f5be390) | Захваты, удары, ранения и боевой журнал |
+| Диалоги | [5343174](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/commit/5343174d6842fb8d8f8fb33e24ee560adc5e94f0) | Реплики, поручения и короткие названия историй |
+| Мир | [0cc964b](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/commit/0cc964b17c681ca0b2776ad55adb75a43ac4631a) | Ориентирование, погода, местность и следы |
+| Грамматика | [a3d5d28](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/commit/a3d5d28c3bd1d3a7a9da138f72d75d71258e8795) | Согласование предметов, действий и описаний персонажей |
+| Крепость и «Легенды» | [c1b6625](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/commit/c1b662526ca9b5912312902345b60732fbcdefa3) | Мастерские, заказы, материалы и биографии |
+| Общие строки и сборка | [393f92d](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/commit/393f92dca802c724e83e56821d10161e30a39cf0) | Сведение словарей, сообщения, настройки и пакет 1.1.4 |
+| Генератор «Легенд» | [4f10878](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/commit/4f1087868d0b67303c2aff4f1d75f05590139032) | Праздники, состязания, строительство, заговоры и вымышленные имена |
+| Интерфейс | [98b7198](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/commit/98b71986375d6641d1407230a4e83b0c128c0fd1) | Подписи в 30 элементах интерфейса по замерам пяти разрешений |
 
 Шесть переводчиков разобрали 13 751 пример. В 9 664 случаях перевод исправили, в 3 941 случае он уже был готов. Ещё 146 записей оказались служебными. Одна правка могла затронуть сразу несколько примеров.
 
@@ -31,7 +35,7 @@
 
 Для [30 подписей](../work/testplans/labels115.tsv) проверены [150 вариантов расположения](../work/testplans/positions115.tsv) по замерам 1024×768, 1280×720, 1280×800, 1366×768 и 1920×1080. [Тест](../work/test_115_labels.py) сверяет словари, выполняет обработчики подписей и проверяет границы в клетках. На 1024×768 подсказка условий отправления сокращена. В самом окне маршрутов заголовок и строки правил всё ещё могут выходить за границы панели.
 
-В игре на 1280×800 и 1920×1080 проверены обе половины надписей «Здор.», «Память», «Нужды» и «Животные» и статус «Нет дел» на четырёх страницах карточки жителя. Для каждой половины сверены символы, наличие графической плитки и способ размещения текста. [Две строки вкладки](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/commit/772b2e95408d1c2f50507490ceccec543437f5e7) · [Сохранение графики](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/commit/94744953e9201dbdd17486cda27e71080e95f6c9)
+В игре на 1280×800 и 1920×1080 проверены обе половины надписей «Здор.», «Память», «Нужды» и «Животные» и статус «Нет дел» на четырёх страницах карточки жителя. Для каждой половины сверены символы, наличие графической плитки и способ размещения текста. [Две строки вкладки](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/commit/772b2e95408d1c2f50507490ceccec543437f5e7) · [Сохранение графики](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/commit/94744953e9201dbdd17486cda27e71080e95f6c9)
 
 Пройдены все 259 наборов из [списка проверок](../work/tests-resume.txt) с учётом повторных запусков. При первом прогоне обнаружились устаревшие подсказки в справочной памяти OmegaT. Её обновили, сохранив все 1 883 рабочих перевода. После правок повторно прошли 14 наборов, включая проверки OmegaT, вкладок, строительства и общих скриптов.
 
@@ -54,7 +58,7 @@
 
 ## Выпуск 1.1.0
 
-27 декабря 2026 года. Dwarf Fortress 53.18 для Windows x64, Steam 27449225. [Описание выпуска](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.1.0) · [Установщик](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.0/DF-RU-Steam.exe) · [Контрольная сумма](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/download/v1.1.0/DF-RU-Steam.exe.sha256)
+27 декабря 2026 года. Dwarf Fortress 53.18 для Windows x64, Steam 27449225. [Описание выпуска](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/releases/tag/v1.1.0) · [Установщик](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/releases/download/v1.1.0/DF-RU-Steam.exe) · [Контрольная сумма](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/releases/download/v1.1.0/DF-RU-Steam.exe.sha256)
 
 ### Состав выпуска
 

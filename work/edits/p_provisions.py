@@ -1,4 +1,8 @@
-from common import *
+import collections
+import re
+
+from common import BASE
+
 
 def supply_names(source):
     table={}
@@ -7,12 +11,15 @@ def supply_names(source):
     for token,body in re.findall(r'\[PLANT:([^:\]\r\n]+)\](.*?)(?=\[PLANT:|\Z)',source,re.S):
         head=body.split('[GROWTH:',1)[0]
         name=re.search(r'\[(?:NAME_PLURAL|ALL_NAMES):([^\]:]+)\]',head)
-        if name:table[f'PLANT/{token}']=name[1]
+        if name:
+            table[f'PLANT/{token}']=name[1]
         seed=re.search(r'\[SEED:[^:\]]+:([^:\]]+)',head)
-        if seed:table[f'SEEDS/{token}']=seed[1]
+        if seed:
+            table[f'SEEDS/{token}']=seed[1]
         for j,g in enumerate(body.split('[GROWTH:')[1:]):
             form=re.search(r'\[GROWTH_NAME:[^:\]]+:([^:\]]+)',g)
-            if form:table[f'PLANT_GROWTH/{token}/{j}']=form[1]
+            if form:
+                table[f'PLANT_GROWTH/{token}/{j}']=form[1]
     return table
 
 def apply(t):

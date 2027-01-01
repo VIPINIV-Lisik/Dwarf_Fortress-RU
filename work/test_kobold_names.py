@@ -1,8 +1,12 @@
 """Phonetic kobold names: compare separate records with the game's own captions."""
-from test_chronicle_live import TRIALS,load
+
+import collections
+import re
+
+from common import W, dec, enc, read
+from staging.generator.survey import TRIALS, load
 from test_grammar import lua_init
-from test_subjects import records, name
-from common import *
+from test_subjects import name, records
 
 
 def check():
@@ -15,7 +19,8 @@ def check():
         positions={t[3]:t[2] for t in get('properties') if t[:2]==['ui','hf']}
         captions={q.split('\t')[0]:q.split('\t')[-1] for q in read(W/'screens'/base/'pages.txt').split('\n') if q}
         for key,actor in obs['hf'].items():
-            if actor[1] not in obs['race'] or obs['race'][actor[1]][0]!='KOBOLD' or key not in positions:continue
+            if actor[1] not in obs['race'] or obs['race'][actor[1]][0]!='KOBOLD' or key not in positions:
+                continue
             expected=captions['lex1p'+positions[key]].partition(',')[0]
             assert actor[6]==actor[-2]==actor[-1]
             record=L.table_from({b'words':dict.fromkeys(range(7),-1),b'has_name':True,b'language':-1,
@@ -30,8 +35,10 @@ def check():
             stats['captions']+=1
     for ds in range(52,58):
         for row in records(ds):
-            if row[0]!='hf' or row[6:8]!=['-1','-1'] or not re.fullmatch('[A-Z][a-z]+',row[2]):continue
-            if row[4]!=row[2] or row[5]:continue
+            if row[0]!='hf' or row[6:8]!=['-1','-1'] or not re.fullmatch('[A-Z][a-z]+',row[2]):
+                continue
+            if row[4]!=row[2] or row[5]:
+                continue
             n=name(L,row)
             output=render(n,b'KOBOLD')
             assert output and re.fullmatch('[А-ЯЁ][а-яё]+',dec(output)),row
@@ -43,4 +50,5 @@ def check():
     assert stats['captions']==459 and stats['phonetic records']>1400
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

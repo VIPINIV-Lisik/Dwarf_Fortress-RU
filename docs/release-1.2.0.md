@@ -34,4 +34,4 @@ SHA-256 для `DF-RU-Steam.exe` — `243fb1db69da10ec385efeb06ab857c1838444058a
 
 Проверки охватывают выбранные игровые ситуации. В отдельных редких сообщениях возможны английские фрагменты. Проверка обновления касается файлов перевода и не подтверждает совместимость старых миров.
 
-[Сборка и повторная проверка](build.md) · [Выпуск на GitHub](https://github.com/VIPINIV-Lisik/dwarf-fortress-ru/releases/tag/v1.2.0)
+[Сборка и повторная проверка](build.md) · [Выпуск на GitHub](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/releases/tag/v1.2.0)

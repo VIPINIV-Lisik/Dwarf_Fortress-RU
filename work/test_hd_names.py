@@ -129,7 +129,8 @@ def check(case, profile, tag):
     assert seen == set(range(9))
     base = entries(folder/'nameWords.txt')
     assert base == groups[0]
-    fold = lambda word: word.lower().replace('ё', 'е')
+    def fold(word):
+        return word.lower().replace('ё', 'е')
     hits = {}
     for name, query in QUERIES.items():
         selected = entries(folder/f'words{name}.txt')

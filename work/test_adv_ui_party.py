@@ -1,5 +1,7 @@
 """Follow the party roster from three sheets to two distinct starting sites."""
-from common import *
+
+import sys
+
 from evidence import Evidence
 
 
@@ -28,7 +30,8 @@ def check(trial):
         if race=='HUMAN':
             outsider='Вы здесь чужая.' if row[1]=='0' else 'Вы здесь чужак.'
             t.expect(outsider in story,tag,'outsider',story)
-        if row[3] not in homes:homes.append(row[3])
+        if row[3] not in homes:
+            homes.append(row[3])
         for stage in ('skill','appearance','nature','gear','pet'):
             w,h,page=t.snap(stage+str(i))
             t.expect(page[10][10:53].strip()==name and page[10][54:].strip()==nom+',',

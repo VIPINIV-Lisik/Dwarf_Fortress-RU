@@ -1,5 +1,9 @@
 """Live settlements, individual worship, communities and forest spirits."""
-from common import *
+
+import collections
+import re
+import sys
+
 from evidence import Evidence
 
 
@@ -59,7 +63,7 @@ def check(trial):
             kind=grid[tag][y+1][4:49].strip()
             tip=tooltip(tag)
             original=clean(log[tag][10])
-            owner=original.partition('контролируется ')[2].rstrip('.')
+            owner=(original.partition('. Власть — ')[2] or original.partition('контролируется ')[2]).rstrip('.')
             kinds=('Дварфийские пригорки',) if hills else (
                 'Эльфийское лесное убежище','Эльфийское селение','Человеческое селение',
                 'Человеческий городок','Человеческий город','Человеческая крепость')
@@ -185,7 +189,8 @@ def check(trial):
             test.expect(log[tag][3:5]==log['chosen'][3:5] and log[tag][6:8]==log['chosen'][6:8],
                         tag,'changed home, job or patron')
             test.expect(int(log[tag][8])==strength and 'пронизыва' in paragraph and 'божеств' not in paragraph,tag,'strength',paragraph)
-        if not forest:test.expect(test.stats['forces']>0,'worship of a force')
+        if not forest:
+            test.expect(test.stats['forces']>0,'worship of a force')
         test.stats.update(professions=len(titles),faith_levels=len(levels))
     elif not elf and not hills:
         test.expect(test.stats['communities'] and test.stats['deities'],'both organised and personal worship')

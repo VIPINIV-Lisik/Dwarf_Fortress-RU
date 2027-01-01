@@ -9,6 +9,8 @@ for index,group in ipairs({'fort_m','fort_f','fort_n','fort_p'}) do
         buildings[key],buildings[ru]=entry,entry
     end
 end
+-- Historical orders can include the unaccented singular noun.
+buildings['жернов']=buildings.millstone
 -- The site-building list also names workshops by trade. Reuse the job
 -- vocabulary for those labels only (it also contains entire instructions
 -- ending in "workshop"). Keep player-defined workshop names out of this map.
@@ -35,10 +37,10 @@ local mixed={
     ['дерево']='древесина',['зелёное стекло']='green glass',['прозрачное стекло']='clear glass',
     ['хрусталь']='crystal glass',['зелёный стекло']='green glass',['прозрачный стекло']='clear glass',
 }
-local function structure(raw)
+local function building_parts(raw)
     local s=G.lower(G.trim(raw)):gsub('^the ',''):gsub('^an? ','')
     local entry=buildings[s]
-    if entry then return entry[1] end
+    if entry then return entry[1],entry[1] end
     for at in s:gmatch('() ') do
         local head=s:sub(1,at-1)
         local item=buildings[s:sub(at+1)]
@@ -46,10 +48,13 @@ local function structure(raw)
             local m=mixed[head] or G.gear_material(head)
             if materials[m] or G.modifier[m] or m~=head or head:match(' glass$') then
                 local name=G.material_name(m,item[1],item[2])
-                if not name:find('[a-zA-Z]') then return name end
+                if not name:find('[a-zA-Z]') then return name,item[1] end
             end
         end
     end
+end
+local function structure(raw)
+    return (building_parts(raw))
 end
 G.report_structure=structure
 
@@ -230,9 +235,9 @@ for word in ('дварфы|люди|гоблины|эльфы|строители
 end
 local function suspension(s)
     local who,action,tail=s:match('^(.+) suspended (.-) of (.+)$')
-    local source,target,building
+    local source,target,building,base
     if action=='the construction' then
-        building=structure(tail)
+        building,base=building_parts(tail)
         target=building or G.thing(tail)
     else
         who,source,tail=s:match('^(.+) suspended a linkage from (.-) to (.+)$')
@@ -253,7 +258,8 @@ local function suspension(s)
     if source then return prefix..'соединение объектов «'..source..'» и «'..target..'».' end
     if building then
         local gen=G.inflect(target,2)
-        if gen~=target then return prefix..'строительство '..gen..'.' end
+        local act=G.d.fort_work and G.d.fort_work[base] or 'строительство'
+        if gen~=target then return prefix..act..' '..gen..'.' end
     end
     return prefix..'строительство объекта «'..target..'».'
 end
@@ -281,12 +287,13 @@ local function origin(place)
     end
     return gen
 end
+local winter_supply='Although it is a grim reminder of the winter hardships to come, the supply caravan from '
 local departures={
     {'^The merchants from (.+) will be leaving soon$','Торговцы из ',' скоро отправятся в путь.'},
     {'^The merchants from (.+) have embarked on their journey$','Торговцы из ',' отправились в обратный путь.'},
     {'^The annual tribute from (.+) has arrived$','Прибыла ежегодная дань из ','.'},
     {'^The annual tribute from (.+) is a welcome sight$','Как приятно видеть ежегодную дань из ','!'},
-    {'^Although it is a grim reminder of the winter hardships to come, the supply caravan from (.+) is a welcome sight$',
+    {'^'..winter_supply..'(.+) is a welcome sight$',
         'Караван с припасами из ',' радует глаз, хоть и напоминает о тяготах грядущей зимы.'},
 }
 local function absent_delegation(text,ending)
@@ -306,7 +313,6 @@ local function caravan(text,ending)
     if text:find('^No ') or text:find('^Нет ') then return absent_delegation(text,ending) end
     if text:find(' is a welcome sight$') then
         text=text:gsub('^Ежегодная дань из ','The annual tribute from ')
-            :gsub('^Прибыл осенний караван из ','Although it is a grim reminder of the winter hardships to come, the supply caravan from ')
     end
     local envoy,home=text:match('^(.+ diplomat) from (.+) has come$')
     if not envoy then envoy,home=text:match('^(.+ diplomat) from (.+) has arrived$') end
@@ -390,7 +396,23 @@ function G.position_title(raw)
         return G.d.office[key]
     end
 end
+-- The local MAYOR can be a староста even when the generic town title is мэр.
+-- Leave names in the nominative. Decline only a recognised position.
+local ranks={baron=true,baroness=true,count=true,countess=true,duke=true,duchess=true,king=true,queen=true}
 local function appointment(text,ending)
+    local who,action,post=text:match('^(.+) has (.-) the position of ([a-zA-Z -]+)$')
+    local key=post and G.lower(post)
+    local verb=action=='been elected to' and ' побеждает на выборах '
+        or action=='been appointed to' and ' вступает в должность '
+        or action=='claimed' and ranks[key] and ' получает титул '
+    if verb and G.d.office[key] then
+        local label=G.report_occupation(key)
+        local gen=G.inflect(label,2)
+        local actor=G.report_actor(who)
+        if gen~=label and not actor:find('[a-zA-Z]') and not gen:find('[a-zA-Z]') then
+            return G.cap(actor)..verb..gen..ending
+        end
+    end
     local prefix,title=text:match('^(.+ position of )([a-zA-Z -]+)$')
     if not prefix then prefix,title=text:match('^(.+ has been elected )([a-zA-Z -]+)$') end
     local label=title and G.position_title(title)
@@ -430,7 +452,7 @@ local function petition(text)
         return 'Прошение общины '..community_name(name)..' о строительстве храма осталось без ответа.'
     end
     kind,name=text:match("^The ([a-z ]+) of (.+) is ready to be recognized %(from the temple's location menu%.%) This will satisfy the agreement$")
-    local title=kind=='priesthood' and 'духовенство ' or kind=='high priest' and 'верховного жреца общины '
+    local title=kind=='priesthood' and 'жречество общины ' or kind=='high priest' and 'верховного жреца общины '
     if title then return 'Чтобы выполнить соглашение, признайте '..title..community_name(name)..' в меню храма.' end
 end
 -- The food alert is assembled after the individual fragments have passed
@@ -520,6 +542,15 @@ local function royal_notice(s)
 end
 function G.fortress_report(s)
     if s=='A diplomat could not complete a meeting and has left unhappy.' then return G.quotes[s] end
+    -- The lead and the greeting are separate dictionary fragments. Only
+    -- normalise the supply caravan. Let trade_news keep any later notices.
+    if s:find(' радует глаз',1,true) or s:find(' is a welcome sight',1,true) then
+        s=s:gsub('^Прибыл осенний караван из ',winter_supply)
+            :gsub('^Караван с припасами напоминает о тяготах грядущей зимы, но его прибытие из ',winter_supply)
+        if s:find(winter_supply,1,true)==1 then
+            s=s:gsub(' радует глаз([.!])',' is a welcome sight%1',1)
+        end
+    end
     local note=trade_note(s)
     if note then return note end
     if food[s] then return food[s] end

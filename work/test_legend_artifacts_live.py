@@ -54,14 +54,17 @@ def tables(folder):
     parts=collections.defaultdict(list)
     shapes={}
     for line in read(folder/'artRows.txt').split('\n'):
-        if not line.startswith('3\t'):continue
+        if not line.startswith('3\t'):
+            continue
         row=line.split('\t')
         assert row[2]==row[3] and int(row[1]) not in items
         items[int(row[1])]=row
     for line in read(folder/'inlays.txt').split('\n'):
         r=line.split('\t')
-        if r[0]=='shape':shapes[r[1]]=r[2]
-        if r[0]!='im':continue
+        if r[0]=='shape':
+            shapes[r[1]]=r[2]
+        if r[0]!='im':
+            continue
         i=int(r[1])
         assert r[2]==items[i][2] and int(r[3])==len(parts[i])
         parts[i].append((r[5],r[7],r[10],shapes.get(r[11])))
@@ -126,8 +129,10 @@ def check(key,trial):
         label=head.text.partition(' — легендарное изделие: ')[2].removesuffix('.')
         assert label and new.title.endswith('», '+label) and body.text.startswith('Это '+label+'.'),(pg,new.title,head.text)
         short=label
-        if raw[4]=='GEM':short=label.replace(' превосходного качества','')
-        elif raw[4]=='FIGURINE':short=re.split(r', изображающая | с изображением ',label)[0]
+        if raw[4]=='GEM':
+            short=label.replace(' превосходного качества','')
+        elif raw[4]=='FIGURINE':
+            short=re.split(r', изображающая | с изображением ',label)[0]
         if raw[4] in ('TOTEM','INSTRUMENT','TRAPCOMP','FIGURINE','GEM','HELM','BOX','SHIELD') and not raw[9].startswith('small '):
             assert labels[i]==short[0].upper()+short[1:],(pg,labels[i],short)
         if raw[4]=='TOTEM':
@@ -138,23 +143,30 @@ def check(key,trial):
             r'кабошон\b| и украшен|из хрустали|из горного хрустали|грозно торчат|Предмет обвивают|'
             r'череп \S+ тотем|(?<!\S)[.,]|\.\.| {2}|[a-zA-Z]',text),(pg,text)
         assert text.count('«')==text.count('»')
-        for phrase in SAMPLES.get(key,{}).get(i,()):assert phrase in text,(pg,phrase,text)
+        for phrase in SAMPLES.get(key,{}).get(i,()):
+            assert phrase in text,(pg,phrase,text)
         fields=collections.Counter()
         quality=collections.Counter()
         classes=set()
         for kind,token,q,shape in parts[i]:
             stats[kind]+=1
-            if kind not in DESIGN:continue
+            if kind not in DESIGN:
+                continue
             classes.add(kind)
-            if q in ('1','2'):quality[q]+=1
-            if shape:fields[SHAPES[shape]]+=1
+            if q in ('1','2'):
+                quality[q]+=1
+            if shape:
+                fields[SHAPES[shape]]+=1
             if token.startswith('CREATURE_MAT:'):
                 cut=token.rsplit(':',1)[1]
-                if cut=='IVORY':fields['клыка' if any(s in token for s in ('WARTHOG','BOAR')) else 'бивня']+=1
-                else:fields[PARTS[cut]]+=1
+                if cut=='IVORY':
+                    fields['клыка' if any(s in token for s in ('WARTHOG','BOAR')) else 'бивня']+=1
+                else:
+                    fields[PARTS[cut]]+=1
         for kind,word in [('RINGS_HANGING','Подвесные кольца из '),('BANDS','По краю '),('SPIKES','Предмет усажен шипами из ')]:
             assert (kind in classes)==(word in text),(pg,kind,text)
-        for word,count in fields.items():assert text.count(word)>=count,(pg,word,count,text)
+        for word,count in fields.items():
+            assert text.count(word)>=count,(pg,word,count,text)
         for q,prefix in [('1','хорошего'),('2','замечательного')]:
             assert text.count(prefix+' качества')==quality[q],(pg,prefix,quality[q],text)
     verify(trial,origin,visit)
@@ -188,5 +200,7 @@ if __name__=='__main__':
     for arg in sys.argv[1:]:
         key,trial=arg.split(':')
         check(key,trial)
-        if key in pairs:same_cards(key,pairs[key],trial)
-        else:pairs[key]=trial
+        if key in pairs:
+            same_cards(key,pairs[key],trial)
+        else:
+            pairs[key]=trial

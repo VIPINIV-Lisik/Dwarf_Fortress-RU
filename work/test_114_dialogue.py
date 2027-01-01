@@ -143,8 +143,8 @@ def rumor_choices(tr):
         ('Provide the whereabouts of the merchant', 'Сообщить, где купец'),
         ('Спросить о местоположении охотник', 'Узнать, где охотник'),
         ('Спросить о местоположении Урист', 'Узнать, где Урист'),
-        ('Bring up the death of the hunter', 'Заговорить о гибели охотника'),
-        ('Поднять вопрос о смерти графиня', 'Заговорить о гибели графини'),
+        ('Bring up the death of the hunter', 'Заговорить о смерти охотника'),
+        ('Поднять вопрос о смерти графиня', 'Заговорить о смерти графини'),
         ('Lay quest to retrieve Gold Flame', 'Поручить вернуть «Gold Flame»'),
         ('Lay quest to retrieve the missing artifact Светоч', 'Поручить вернуть пропавший артефакт «Светоч»'),
     ])
@@ -216,7 +216,7 @@ def addressed(tr):
         ('The merchant (to the dwarf hunter Моном): Follow me!',
          'Купец (кому — дварфу-охотнику по имени Моном): Следуйте за мной!'),
         ('The soldier says: Please guide me to the priest.',
-         'Солдат: Прошу, проводите меня к священнику.'),
+         'Солдат: Прошу, проводите меня к жрецу.'),
         ('The guide says: What can you tell me about the soldier?',
          'Проводник: Что вы можете рассказать о солдате?'),
         ('The companion says: Can you tell me where I can find the guide?',
@@ -616,9 +616,9 @@ TREASURES = [
     ('Thank you for returning this treasure to my sister.', 'Спасибо, что вернули сокровище моей сестре.'),
     ('Thank you for returning this treasure to your mother.', 'Спасибо, что вернули сокровище своей матери.'),
     ('Thank you for returning this primordial remnant to the queen.',
-     'Спасибо, что вернули эти древние останки королеве.'),
+     'Спасибо, что вернули эту реликвию времён сотворения мира королеве.'),
     ('Спасибо, что вернули сокровище мой отец.', 'Спасибо, что вернули сокровище моему отцу.'),
-    ('Спасибо, что вернули эти древние останки королева.', 'Спасибо, что вернули эти древние останки королеве.'),
+    ('Спасибо, что вернули эти древние останки королева.', 'Спасибо, что вернули эту реликвию времён сотворения мира королеве.'),
     ('Thank you for returning this treasure to him.', 'Спасибо, что вернули сокровище ему.'),
     ('Thank you for returning this treasure to the village.', 'Спасибо, что вернули сокровище в деревню.'),
     ('Rock and Stone is a personal treasure, and I will not part with it.',
@@ -707,6 +707,8 @@ def exchanges_of_goods(grammar, tr):
 
 def treasures(grammar, tr):
     examples = TREASURES + [
+        ('Thank you for returning this treasure to the right owner.',
+         'Спасибо, что вернули сокровище законному владельцу.'),
         ('You are hereby charged to retrieve the treasure and return it to my father.',
          'Вам поручено вернуть сокровище моему отцу.'),
         ('You are hereby charged to retrieve the treasure and return it to your father.',
@@ -722,7 +724,7 @@ def treasures(grammar, tr):
     ]
     check_lines(tr[b'announcement'], examples)
     for unknown in ('I give to you this fine beast, no matter what.', 'This is a treasure of uncertain origin.',
-                    'Thank you for returning this treasure to the right owner.', 'A random family heirloom.'):
+                    'A random family heirloom.'):
         assert not grammar[b'road_speech'](enc(unknown)), unknown
     print('Treasure owners, rescued relatives, gifts and rewards:', len(examples))
 
@@ -862,11 +864,11 @@ MARKETS = [
 
 def lodging(grammar, tr):
     cases = []
-    for room, label in [('a free room', 'свободная комната'), ('free rooms', 'свободные комнаты'),
-                        ('свободная комната', 'свободная комната'), ('свободные комнаты', 'свободные комнаты')]:
+    for room, label in [('a free room', 'бесплатная комната'), ('free rooms', 'бесплатные комнаты'),
+                        ('свободная комната', 'бесплатная комната'), ('свободные комнаты', 'бесплатные комнаты')]:
         for suffix in ('', '  Let me know and you can stay as long as you like.',
                        '  Обратитесь ко мне, если захотите остаться еще на какое-то время.'):
-            answer = 'У нас есть ' + label + '.' + (' Скажите мне и оставайтесь сколько хотите.' if suffix else '')
+            answer = 'У нас есть ' + label + '.' + (' Только дайте знать, и можете оставаться сколько угодно.' if suffix else '')
             cases.append(('We have ' + room + '.' + suffix, answer))
     for room, label in [('a room', 'комнату'), ('комнату', 'комнату'), ('rooms', 'комнаты'), ('комнаты', 'комнаты')]:
         for prefix in ('We rent out ', 'Мы сдаём '):
@@ -879,12 +881,12 @@ def lodging(grammar, tr):
                                   f'Мы сдаём {label}. Цена за ночь — {price}.'))
     cases += [
         ('The innkeeper says: Hello. We rent out rooms for 12 coins a night.  Let me know and you can stay as long as you like.',
-         'Трактирщик: Здравствуйте. Мы сдаём комнаты. Цена за ночь — 12 монет. Скажите мне и оставайтесь сколько хотите.'),
+         'Трактирщик: Здравствуйте. Мы сдаём комнаты. Цена за ночь — 12 монет. Только дайте знать, и можете оставаться сколько угодно.'),
         ('Мы сдаём комнату за 3 монеты за ночь.', 'Мы сдаём комнату. Цена за ночь — 3 монеты.'),
         ('We rent out rooms for 18 a night.  Обратитесь ко мне, если захотите остаться еще на какое-то время.',
-         'Мы сдаём комнаты. Цена за ночь — 18. Скажите мне и оставайтесь сколько хотите.'),
+         'Мы сдаём комнаты. Цена за ночь — 18. Только дайте знать, и можете оставаться сколько угодно.'),
         ('We rent out rooms.', 'Мы сдаём комнаты.'),
-        ('We have a free room. Your room is in the tower.', 'У нас есть свободная комната. Ваша комната в башне.'),
+        ('We have a free room. Your room is in the tower.', 'У нас есть бесплатная комната. Ваша комната в башне.'),
         ("I'd like my room for another night.", 'Можно остаться в этой комнате ещё на ночь?'),
         ("You'll have the room for another day.  I'm glad you're enjoying your stay.",
          'Комната за вами ещё на день. Приятно, что вам у нас нравится.'),
@@ -1143,7 +1145,7 @@ def local_advice(grammar, tr):
             ('my brother', 'с моим братом'), ('her', 'с ней'), ('me', 'со мной'), ('everyone', 'со всеми'),
             ('охотник', 'с охотником'), ('Hunter', 'с тем, кого зовут Hunter')]),
         ('Suggest traveling to ', 'Посоветовать отправиться в ', 'отправиться ', [
-            ('the village', 'в деревню'), ('рынок сыра', 'на рынок сыра'), ('a cloth shop', 'в лавку ткани'),
+            ('the village', 'в деревню'), ('рынок сыра', 'на сырный рынок'), ('a cloth shop', 'в лавку ткани'),
             ('the bridge', 'на мост'), ('Тихокирка', 'в местность «Тихокирка»')]),
     ]:
         for target, result in targets:
@@ -1182,7 +1184,7 @@ def company_jobs(grammar, tr):
         ('surgeons', 'хирурги', 'хирургом', 'хирургами'),
         ('diagnosticians', 'диагносты', 'диагностом', 'диагностами'),
         ('scribes', 'писцы', 'писцом', 'писцами'),
-        ('monster slayers', 'охотники на монстров', 'охотником на чудовищ', 'охотниками на чудовищ'),
+        ('monster slayers', 'охотники на монстров', 'истребителем чудовищ', 'истребителями чудовищ'),
         ('mercenaries', 'наёмники', 'наёмником', 'наёмниками'),
     ]
     examples, labels = [], []
@@ -1254,7 +1256,7 @@ def office_topics(grammar, tr):
         (210, 'Предложить должность королева', 'Предложить собеседнику свою должность королевы'),
         (210, 'Предложить стать охотник', 'Предложить собеседнику стать охотником'),
         (210, 'Invite listener to become an adventurer', 'Предложить собеседнику стать искателем приключений'),
-        (210, 'Refuse listener work as a monster slayer', 'Отказать в приёме на должность охотника на чудовищ'),
+        (210, 'Refuse listener work as a monster slayer', 'Отказать в приёме на должность истребителя чудовищ'),
         (210, 'Grant listener work as a bone doctor', 'Нанять собеседника костоправом'),
     ])
     check_topics(grammar, tr, examples)
@@ -1421,7 +1423,7 @@ def invitations(tr):
 def offices(tr):
     examples = [
         ('The priest says: I am your loyal priest. What do you command?',
-         'Священник: Я ваш верный священник. Что прикажете?'),
+         'Жрец: Я ваш верный жрец. Что прикажете?'),
         ('Gladly. I will be your queen.', 'С радостью! Буду вашей королевой.'),
         ('Gladly. I will be your countess.', 'С радостью! Буду вашей графиней.'),
         ('Gladly. I will be your leader.', 'С радостью! Буду вашим предводителем.'),
@@ -1436,8 +1438,8 @@ def offices(tr):
         ('The merchant says: What can you tell me about the queen consort?',
          'Купец: Что вы можете рассказать о супруге короля?'),
         ('The priestess says: Can you tell me where I can find the leader?',
-         'Священнослужительница: Не подскажете, где найти предводителя?'),
-        ('Урист: What can you tell me about the priestess?', 'Урист: Что вы можете рассказать о священнослужительнице?'),
+         'Жрица: Не подскажете, где найти предводителя?'),
+        ('Урист: What can you tell me about the priestess?', 'Урист: Что вы можете рассказать о жрице?'),
         ('The king says: Please guide me to the guildmaster.', 'Король: Прошу, проводите меня к главе гильдии.'),
         ('The guard says: Where can I find work?', 'Стражник: Где здесь можно найти работу?'),
         ('The woman says to the man: Wait!', 'Женщина (кому — мужчине): Стойте!'),
@@ -1494,7 +1496,7 @@ def professions(grammar, tr):
         ('The bookbinder Urist shouts to the dyer: Help!',
          'Переплётчик (Urist) кричит (кому — красильщику): Помогите!'),
         ('The merchant says: Tell me about the performer.', 'Купец: Расскажите об исполнителе.'),
-        ('The priest says: Tell me about the abbess.', 'Священник: Расскажите об аббатисе.'),
+        ('The priest says: Tell me about the abbess.', 'Жрец: Расскажите об аббатисе.'),
         ('The master thief says: I am an artist.', 'Мастер-вор: Я художник.'),
         ('I am looking for the axe lord.', 'Я ищу лорда топора.'),
         ('The captain says: I am looking for the outpost liaison.', 'Капитан: Я ищу связного с поселением.'),
@@ -1597,7 +1599,7 @@ def shrines(grammar, tr):
                 (f'What can you tell me about {original}?', f'Что вы можете рассказать о святилище {suffix}?'),
                 (f'I hear that the queen is in {original}.', f'Говорят, королева сейчас в святилище {suffix}.'),
                 (f"I'm going to {original}.", f'Я иду в святилище {suffix}.'),
-                (f'The priest lives in {original}.', f'Священник живёт в святилище {suffix}.'),
+                (f'The priest lives in {original}.', f'Жрец живёт в святилище {suffix}.'),
             ])
             labels.append((77, f'Ask for directions to {original}', f'Как добраться до святилища {suffix}?'))
     check_lines(tr[b'announcement'], pairs)
@@ -1658,9 +1660,9 @@ def residents(grammar, tr):
         ('Hunter lives in the village.', 'Hunter живёт в деревне.'),
         ('My brother lives in Тихокирка.', 'Мой брат живёт в местности «Тихокирка».'),
         ('Урист lives in the fortress.', 'Урист живёт в крепости.'),
-        ('Урист живёт в рынок сыра.', 'Урист живёт на рынке сыра.'),
+        ('Урист живёт в рынок сыра.', 'Урист живёт на сырном рынке.'),
         ('They live in the forest.', 'Они живут в лесу.'),
-        ('We live in a hillock.', 'Мы живём на холмике.'),
+        ('We live in a hillock.', 'Мы живём на пригорке.'),
         ('I live in the castle.', 'Я живу в замке.'),
         ('You live in a tree.', 'Вы живёте на дереве.'),
         ('The farmer says: Hello. My mother lives in the tower.', 'Фермер: Здравствуйте. Моя мать живёт в башне.'),
@@ -1688,43 +1690,43 @@ def residents(grammar, tr):
 def shops(grammar, tr):
     labels = [
         ("the fruit and vegetable market", 'рынок', 'овощей и фруктов'),
-        ("the meat market", 'рынок', 'мяса'),
-        ("the processed goods market", 'рынок', 'обработанных товаров'),
-        ("the cheese market", 'рынок', 'сыра'),
-        ("the imported goods market", 'рынок', 'импортных товаров'),
-        ("a metal furniture shop", 'мастерская', 'металлической мебели'),
-        ("the imported clothing market", 'рынок', 'импортной одежды'),
-        ("the imported food market", 'рынок', 'импортной еды'),
-        ("a leather goods shop", 'мастерская', 'кожаных изделий'),
-        ("a metal craft shop", 'мастерская', 'металлических изделий'),
-        ("a stone furniture shop", 'мастерская', 'каменной мебели'),
-        ("a carpenter's shop", 'мастерская', 'плотника'),
-        ("a bowyer's shop", 'мастерская', 'лукодела'),
-        ("a weaponsmith's shop", 'мастерская', 'оружейника'),
-        ("a armorsmith's shop", 'мастерская', 'бронника'),
-        ("a blacksmith's shop", 'мастерская', 'кузнеца'),
-        ("a leather clothing shop", 'мастерская', 'кожаной одежды'),
+        ("the meat market", 'мясной рынок', ''),
+        ("the processed goods market", 'рынок', 'готовых изделий'),
+        ("the cheese market", 'сырный рынок', ''),
+        ("the imported goods market", 'рынок', 'привозных товаров'),
+        ("a metal furniture shop", 'лавка', 'металлической мебели'),
+        ("the imported clothing market", 'рынок', 'привозной одежды'),
+        ("the imported food market", 'рынок', 'привозных продуктов'),
+        ("a leather goods shop", 'лавка', 'кожаных изделий'),
+        ("a metal craft shop", 'лавка', 'металлических изделий'),
+        ("a stone furniture shop", 'лавка', 'каменной мебели'),
+        ("a carpenter's shop", 'лавка', 'плотника'),
+        ("a bowyer's shop", 'лавка', 'лукодела'),
+        ("a weaponsmith's shop", 'лавка', 'оружейника'),
+        ("a armorsmith's shop", 'лавка', 'бронника'),
+        ("a blacksmith's shop", 'лавка', 'кузнеца'),
+        ("a leather clothing shop", 'лавка', 'кожаной одежды'),
         ("a woven clothing shop", 'лавка', 'тканой одежды'),
-        ("a gem cutter's shop", 'мастерская', 'ювелира'),
-        ("a bone carver's shop", 'мастерская', 'резчика по кости'),
-        ("a general imports store", 'склад', 'импортных товаров'),
-        ("a clothing imports store", 'склад', 'иностранной одежды'),
-        ("a leather shop", 'лавка', 'кожи'),
+        ("a gem cutter's shop", 'лавка', 'ювелира'),
+        ("a bone carver's shop", 'лавка', 'резчика по кости'),
+        ("a general imports store", 'лавка', 'привозных товаров'),
+        ("a clothing imports store", 'лавка', 'привозной одежды'),
+        ("a leather shop", 'кожевенная лавка', ''),
         ("a cloth shop", 'лавка', 'ткани'),
         ("a tree", 'дерево', ''),
-        ("a hillock", 'холмик', ''),
-        ("a food imports store", 'склад', 'импортной еды'),
-        ("an abandoned shop", 'заброшенная мастерская', ''),
+        ("a hillock", 'пригорок', ''),
+        ("a food imports store", 'лавка', 'привозных продуктов'),
+        ("an abandoned shop", 'заброшенная лавка', ''),
     ]
     forms = {
         'рынок': ('рынка', 'рынок', 'рынке', 'на', 'с'),
-        'мастерская': ('мастерской', 'мастерскую', 'мастерской', 'в', 'из'),
+        'сырный рынок': ('сырного рынка', 'сырный рынок', 'сырном рынке', 'на', 'с'),
+        'мясной рынок': ('мясного рынка', 'мясной рынок', 'мясном рынке', 'на', 'с'),
         'лавка': ('лавки', 'лавку', 'лавке', 'в', 'из'),
-        'склад': ('склада', 'склад', 'складе', 'на', 'со'),
         'дерево': ('дерева', 'дерево', 'дереве', 'на', 'с'),
-        'холмик': ('холмика', 'холмик', 'холмике', 'на', 'с'),
-        'заброшенная мастерская': ('заброшенной мастерской', 'заброшенную мастерскую',
-                                  'заброшенной мастерской', 'в', 'из'),
+        'пригорок': ('пригорка', 'пригорок', 'пригорке', 'на', 'с'),
+        'заброшенная лавка': ('заброшенной лавки', 'заброшенную лавку', 'заброшенной лавке', 'в', 'из'),
+        'кожевенная лавка': ('кожевенной лавки', 'кожевенную лавку', 'кожевенной лавке', 'в', 'из'),
     }
     pairs = []
     for src, head, detail in labels:
@@ -1750,7 +1752,7 @@ def shops(grammar, tr):
             assert value == expected and keys, (label, dec(value))
             assert tr[b'choice_option'](value, 77, 42, -1) == (value, keys)
     pairs.extend([
-        ("Can you tell me the way to an armorsmith's shop?", 'Подскажете, как добраться до мастерской бронника?'),
+        ("Can you tell me the way to an armorsmith's shop?", 'Подскажете, как добраться до лавки бронника?'),
         ('Can you tell me the way to Meat Market?', 'Подскажете, как добраться до места «Meat Market»?'),
         ('What can you tell me about Tree?', 'Что вам говорит имя «Tree»?'),
     ])
@@ -2517,7 +2519,7 @@ def interference(grammar, tr):
         ('The hunter', 'Охотник', 'пришёл', 'этого труса'),
         ('The queen', 'Королева', 'пришла', 'эту трусиху'),
         ('The guard', 'Стражник', 'пришёл', 'этого труса'),
-        ('The priestess', 'Священнослужительница', 'пришла', 'эту трусиху'),
+        ('The priestess', 'Жрица', 'пришла', 'эту трусиху'),
         ('She', 'Она', 'пришла', 'эту трусиху'),
     ]:
         for ending in (" came try to boss us around, but you'll teach that coward a lesson.",
@@ -2525,8 +2527,8 @@ def interference(grammar, tr):
                        ' является сюда и пытается нами помыкать. Проучите этого труса!'):
             cases.append((src + ending, f'{person} {arrived} сюда, чтобы нами помыкать. Проучите {target}!'))
     for src, who in [('The queen', 'Королева прислала'), ('The king', 'Король прислал'),
-                     ('They', 'Они прислали'), ('Острые Клинки', 'Острые Клинки присылают'),
-                     ('Урист', 'Урист присылает')]:
+                     ('They', 'Они прислали'), ('Острые Клинки', 'Острые Клинки прислали'),
+                     ('Урист', 'Урист — вот кто прислал')]:
         for sent in (' sent ', ' отправляет '):
             for target, whom in [('the hunter', 'охотника'), ('the bandits', 'бандитов'), ('her', 'её')]:
                 for ending in (" to try to boss us around, but you'll show them the true nature of power.",
@@ -2535,7 +2537,7 @@ def interference(grammar, tr):
                                   'Покажите им, что такое настоящая власть!'))
     cases.extend([
         ("Hunter came try to boss us around, but you'll teach that coward a lesson.",
-         'Сюда заявляется Hunter и пытается нами помыкать. Проучите эту трусливую особу!'),
+         'Hunter — вот кто явился сюда, чтобы нами помыкать. Проучите эту трусливую особу!'),
         ("The queen sent Урист to try to boss us around, but you'll show them the true nature of power.",
          'Королева прислала посланца по имени Урист, чтобы нами помыкать. Покажите им, что такое настоящая власть!'),
         ('Урист: Hello. The queen является сюда и пытается нами помыкать. Проучите этого труса!',
@@ -2630,7 +2632,7 @@ def field_orders(grammar, tr):
                                  ('the Синие Мечи', 'войска сообщества «Синие Мечи»'),
                                  ('her', 'её войска'), ('them', 'их войска')]:
                 for source, place in [('the fortress', 'из крепости'), ('the tower', 'из башни'),
-                                      ('the town', 'из города'), ('the hillock', 'с холмика')]:
+                                      ('the town', 'из города'), ('the hillock', 'с пригорка')]:
                     labels.append((115, head + command + target + ' out of ' + source,
                                    f'Приказать вытеснить {army} {place}'))
         for target, whom in [('the monster', 'чудовище'), ('the dragon', 'дракона'), ('the bandits', 'бандитов'),
@@ -3423,7 +3425,7 @@ NATIVE = [
      'С радостью вступлю в труппу «Синие Холмы». Можно выступать с вами?'),
     ('Я настоящий королева.', 'Я настоящая королева.'),
     ('Да, из вас выйдет отличный графиня . Оправдайте наше доверие!',
-     'Да, из вас выйдет отличная графиня. Не подведите нас!'),
+     'Да, здесь из вас выйдет отличная графиня. Дайте нам повод гордиться вами!'),
     ('Расскажите о открытая война.', 'Расскажите об открытой войне.'),
     ('Чем я могу послужить охотник?', 'Как я могу служить охотнику?'),
     ('Я ищу гоблин.', 'Я ищу гоблина.'),
@@ -3479,9 +3481,9 @@ def exchanges(tr):
         ("The bard says: I'm leaving the Поющие Камни.", 'Бард: Я покидаю «Поющие Камни».'),
         ("The bard says: I'm kicking you out of the Поющие Камни.", 'Бард: Я исключаю вас из объединения «Поющие Камни».'),
         ("Yes, you'd make a fantastic hunter here. Make us proud!",
-         'Да, из вас выйдет отличный охотник. Не подведите нас!'),
+         'Да, здесь из вас выйдет отличный охотник. Дайте нам повод гордиться вами!'),
         ("Yes, you'd make a fantastic queen here. Make us proud!",
-         'Да, из вас выйдет отличная королева. Не подведите нас!'),
+         'Да, здесь из вас выйдет отличная королева. Дайте нам повод гордиться вами!'),
         ('Урист: Я ищу Уриста.', 'Урист: Я ищу Уриста.'),
         ('Урист: Мне нужно спасти Тому.', 'Урист: Мне нужно спасти Тому.'),
         ('Урист: Я верну находку Томе.', 'Урист: Я верну находку Томе.'),
@@ -3599,7 +3601,7 @@ def previews(lua, tr):
         ('Вы: Что вы можете рассказать о охотник?', 'Вы: Что вы можете рассказать об охотнике?'),
         ('Купец: Прошу, проводите меня в охотник.', 'Купец: Прошу, проводите меня к охотнику.'),
         ('Урист: Солнце садится на Запад.', 'Урист: Солнце садится на Запад.'),
-        ('Урист живёт в рынок сыра.', 'Урист живёт на рынке сыра.'),
+        ('Урист живёт в рынок сыра.', 'Урист живёт на сырном рынке.'),
         ('Если ищете кого-нибудь из родни, Урист живёт в деревня.',
          'Если ищете кого-нибудь из родни, Урист живёт в деревне.'),
         ('Не возьмёте к себе в семью девочка?', 'Не примете в свою семью девочку?'),
@@ -3675,7 +3677,7 @@ def compact(lua, tr):
         ('The bard says: I would love to join the Серебряные Струны. Can I perform with you?',
          'Бард: Хочу в труппу «Серебряные Струны». Можно выступать с вами?'),
         ("The bard says: If you want to find a relative, the hunter lives in a carpenter's shop.",
-         'Бард: Ищете родных? Охотник живёт в мастерской плотника.'),
+         'Бард: Ищете родных? Охотник живёт в лавке плотника.'),
         ('If you want to offer your condolences, Урист lives in the village.',
          'Хотите выразить соболезнования? Урист живёт в деревне.'),
         ('You must kill the dragon. This great beast threatens our people with its very presence. Enjoy the hunt!',

@@ -261,6 +261,17 @@ function G.correct_saved_title(s)
     if inner and saved_titles[inner] then return '«'..saved_titles[inner]..'»'..stop end
     return s
 end
+-- A name already translated by the game is a form name, not a book title.
+-- For an English name, require a world entry of the indicated category.
+function G.form_topic(kind,name)
+    if name:find('[«»"]') then return end
+    if name:find('[A-Za-z]') then
+        local label=G.book_subject(name,1,true)
+        if label and label:find(types[kind][1]..' «',1,true)==1 then return label end
+    elseif name:match('^[А-ЯЁ]') then
+        return types[kind][1]..' «'..G.correct_saved_title(name)..'»'
+    end
+end
 function G.divine_owner(s)
     if not loaded then G.book_subject('',1) end
     return patrons[s:gsub('^[A-Z]',string.lower)]

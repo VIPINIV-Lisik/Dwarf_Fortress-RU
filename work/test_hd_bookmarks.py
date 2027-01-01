@@ -1,5 +1,8 @@
 """Exercise the bottom map bookmark when QHD gains a visible row."""
-from common import W, dec, enc, read, sys
+
+import sys
+
+from common import W, dec, enc, read
 from test_grammar import lua_init
 
 

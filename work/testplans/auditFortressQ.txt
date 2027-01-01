@@ -1,0 +1,34 @@
+snap title
+click 86 36
+wait 46
+snap local
+click 83 36
+wait 55
+snap detail
+click 83 36
+until dwarfmode/Default 225
+wait 205
+closehelp
+wait 30
+savecheck region1 50
+snap fort
+gps geometry
+frameprobe 120
+frameprobe 120
+key D_NOBLES
+wait 27
+closehelp
+wait 22
+snap noble
+key LEAVESCREEN
+wait 28
+key D_STOCKS
+wait 30
+closehelp
+wait 25
+snap stocks
+key LEAVESCREEN
+wait 24
+snap after
+fixedplots plots
+quit

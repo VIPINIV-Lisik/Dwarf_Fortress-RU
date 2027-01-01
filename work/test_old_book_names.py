@@ -1,10 +1,13 @@
 """Check fixed names in previously generated book titles, without editing the saved work."""
-from common import *
+
+import sys
+
+from common import BASE, W, dec, enc, read, rows
 from leg_corpus import Page
-from screens import verify_finished,verify_overlay
+from screens import verify_finished, verify_overlay
 from test_grammar import lua_init
-from test_subjects import name
 from test_nameforms import ACTION_SLOTS
+from test_subjects import name
 
 CASES={
     'Gold':('lex4p2160','lex7p24',17424,117,'Путь к цели: Злодеяния Рывока',
@@ -126,4 +129,5 @@ def live(tag):
 
 if __name__=='__main__':
     simulated()
-    for trial in sys.argv[1:]:live(trial)
+    for trial in sys.argv[1:]:
+        live(trial)

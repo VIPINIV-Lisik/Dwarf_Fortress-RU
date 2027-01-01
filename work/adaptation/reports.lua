@@ -136,18 +136,37 @@ end
 
 local function translate(input)
     if not input then return end
-    if G.journey_intro and (input:find('^Жители поселения ') or input:find('^The citizens of ')) then
+    if G.journey_intro and (input:find('^Жители поселения ') or input:find('^The citizens of ')
+        or input:find('^Мирный город ') or input:find('^The peaceful town of ')
+        or input:find('^В легендах говорится о ') or input:find('^Legends speak of ')
+        or input:find('^"') or input:find("^Why wasn't ") or input:find('^Почему вы сперва не узнали, ')
+        or input:find("^You've finally got ") or input:find('^Вот вы и собрали ')
+        or input:find('^Ну вот, вы собрали ')) then
         local intro=G.journey_intro(input)
         if intro then return intro end
     end
     if not input:find('[A-Za-z]') then
         if input:find(') было завершено',1,true) then return G.fortress_report(G.clean(input)) end
+        if input:find(' радует глаз[.!]') then
+            local supply=G.fortress_report(G.clean(input))
+            if supply then return supply end
+        end
         if G.combat and G.combat_preview(input) then
             local combat=G.combat(G.clean(input))
             if combat then return combat end
         end
         if G.field_preview(input) then
             return G.field_event(G.clean(input))
+        end
+        -- Earlier saves can hold a fully translated cancellation, including
+        -- a reason from an older dictionary. Do not rewrite current notices.
+        if G.cancellation and input:find('отмен',1,true) then
+            local s=G.clean(input)
+            if s:find(' отменяет задание «',1,true) or s:find('^Вы отменяете задание «')
+               or s:find('^Задание «.-» отменено%. ') then
+                local updated=G.cancellation(s)
+                if updated~=s then return updated end
+            end
         end
         return
     end
@@ -182,6 +201,13 @@ local function translate(input)
         local event=G.inventory_report(s,false)
         if event then return event end
     end
+    -- The generic actor slot can't inflect a multiword office and keep
+    -- its owner's name. Let the combat parser split them first.
+    if G.combat and (s:find(' spotted sneaking around',1,true) or s:find(' no longer stunned',1,true)
+        or s:find(' paralyzed',1,true) or s:find(' overcome the paralysis',1,true)) then
+        local event=G.combat(s,false)
+        if event then return event end
+    end
     local fortress=G.fortress_report(s)
     if fortress then return fortress end
     if G.cancellation then
@@ -200,7 +226,7 @@ local function translate(input)
     local strike=s:find(' batters the ',1,true) or s:find(' convulses and retches',1,true)
     -- One unit in the combat log can require a plural verb in Russian.
     local guts=s:find('[Ff]loating guts') or s:find('[Пп]арящие потроха')
-    if G.combat and (shot or grip or collision or victim or strike or guts
+    if G.combat and (shot or grip or collision or victim or strike or guts or G.force_preview and G.force_preview(s)
         or s:find(' loses hold of ',1,true) or s:find(' lose hold of ',1,true)) then
         local event=G.combat(s)
         if event then return event end

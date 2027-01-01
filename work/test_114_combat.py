@@ -1160,8 +1160,8 @@ def charges(check):
     check('The goblin is knocked over and tumbles forward!', 'Гоблин падает и кувырком катится вперёд!')
     check('You tangle together and tumble forward!', 'Вы сцепляетесь и падаете вперёд!')
     check('They tangle together and tumble forward!', 'Они сцепились и упали вперёд!')
-    check('You tangle together and fall over!', 'Вы сцепляетесь и падаете навзничь!')
-    check('They tangle together and fall over!', 'Они сцепились и упали навзничь!')
+    check('You tangle together and fall over!', 'Вы сцепляетесь и падаете!')
+    check('They tangle together and fall over!', 'Они сцепились и упали!')
     check("You are surprised by the ferocity of the goblin's onslaught!",
           'Яростный натиск гоблина застаёт вас врасплох!')
     check('The goblin is surprised by the ferocity of your onslaught!',
@@ -1215,9 +1215,9 @@ def evasive_steps(check):
         check('The dwarf 2 ' + single + '!', 'Дварф 2 ' + actor + '!')
         check('The floating guts 1 ' + single + '!', 'Парящие потроха 1 ' + plural + '!')
     check('The floating guts 1 jumps away from The spinning iron spear!',
-          'Парящие потроха 1 отпрыгивают, уклоняясь от железного копья!')
+          'Парящие потроха 1 отпрыгивают от вращающегося железного копья!')
     check('The floating guts 1 dodges from The spinning iron spear!',
-          'Парящие потроха 1 уклоняются от железного копья!')
+          'Парящие потроха 1 уклоняются от вращающегося железного копья!')
     check('The dwarf 1 attacks the floating guts 2 but it dodges!',
           'Дварф 1 атакует, но парящие потроха 2 уклоняются!')
     check('The goblin attacks the floating guts 1 but it blocks!',
@@ -1759,9 +1759,13 @@ def projectiles(check):
     check('You prepare to shoot him with the copper bolt in the iron crossbow.',
           'Вы целитесь в него из железного арбалета (медный болт).')
     check('The генерал Зулбан Кибурмим jumps away from The spinning железо боевой молот!',
-          'Генерал (Зулбан Кибурмим) отпрыгивает, уклоняясь от железного боевого молота!')
+          'Генерал (Зулбан Кибурмим) отпрыгивает от вращающегося железного боевого молота!')
     check('Генерал Зулбан Кибурмим jumps away from The spinning железное копьё!',
-          'Генерал (Зулбан Кибурмим) отпрыгивает, уклоняясь от железного копья!')
+          'Генерал (Зулбан Кибурмим) отпрыгивает от вращающегося железного копья!')
+    check('The goblin jumps away from The spinning iron mace!',
+          'Гоблин отпрыгивает от вращающейся железной булавы!')
+    check('The goblin jumps away from your spinning iron bolts [3]!',
+          'Гоблин отпрыгивает от ваших вращающихся железных болтов [3]!')
     check('The goblin dodges away from The flying iron bolt!',
           'Гоблин уклоняется от железного болта!')
     check('You dodge away from The flying iron bolt!',
@@ -1785,7 +1789,7 @@ def owned_projectiles(check):
     check("The goblin jumps away from The flying dwarf 1's +iron bolt+!",
           'Гоблин отпрыгивает, уклоняясь от +железного болта+ дварфа 1!')
     check("You jump away from the goblin 2's spinning iron shield!",
-          'Вы отпрыгиваете, уклоняясь от железного щита гоблина 2!')
+          'Вы отпрыгиваете от вращающегося железного щита гоблина 2!')
     check("The goblin jumps away from your flying iron bolt!",
           'Гоблин отпрыгивает, уклоняясь от вашего железного болта!')
     check("The goblin dodges the flying dwarf 2's +iron bolt+!",
@@ -1853,14 +1857,14 @@ def mixed_projectiles(check):
     check('Вы отбиваете the летящий iron arrow в воздухе!', 'Вы отбиваете железную стрелу на лету!')
     check('You прыгаете прочь от the летящий медь болт!', 'Вы отпрыгиваете, уклоняясь от медного болта!')
     check('The goblin прыгает прочь от the spinning iron dagger!',
-          'Гоблин отпрыгивает, уклоняясь от железного кинжала!')
+          'Гоблин отпрыгивает от вращающегося железного кинжала!')
     check('Вы перекатываетесь прочь от the летящий медь болт!',
           'Вы откатываетесь в сторону, уклоняясь от медного болта!')
     check('The goblin rolls прочь from the летящий *iron bolt*!',
           'Гоблин откатывается в сторону, уклоняясь от *железного болта*!')
     check('You прыгаете away from The flying iron bolt!', 'Вы отпрыгиваете, уклоняясь от железного болта!')
     check('The dwarf прыгает в сторону from The spinning +iron axe+!',
-          'Дварф отпрыгивает в сторону, уклоняясь от +железного топора+!')
+          'Дварф отпрыгивает в сторону от вращающегося +железного топора+!')
     check('You attack the goblin but he прыгает прочь!', 'Вы атакуете гоблина, но он отпрыгивает!')
     check('The goblin атакует you but You прыгаете прочь!', 'Гоблин атакует вас, но вы отпрыгиваете!')
     check('The goblin атакует you but You перекатываетесь прочь!',
@@ -2225,7 +2229,7 @@ def impacts(check):
           'Сила удара тянет правую кисть, разрывая в клочья кожу, ушибая жировую ткань, '
           'разрывая в клочья мышцу правого локтя и ушибая кость!')
     check('Сила удара тянет левое запястье and эта часть тела раскалывается с кровавым хрустом!',
-          'Сила удара тянет левое запястье, и эта часть тела раскалывается с кровавым хрустом!')
+          'Сила удара тянет левое запястье, и эта часть тела раскалывается в брызгах крови!')
 
 
 def spilling(check):
@@ -2338,8 +2342,8 @@ def torn_items(check):
     check('Your left hand is torn apart!', 'Ваша левая кисть разрывается на части!')
     check("The goblin's right hand is torn apart!", 'Правая кисть гоблина разрывается на части!')
     check('Your hands are torn apart!', 'Ваши кисти разрываются на части!')
-    check('Your right wrist is crushed!', 'Ваше правое запястье сминается!')
-    check("The goblin's left wrist is crushed!", 'Левое запястье гоблина сминается!')
+    check('Your right wrist is crushed!', 'Ваше правое запястье раздавлено!')
+    check("The goblin's left wrist is crushed!", 'Левое запястье гоблина раздавлено!')
     check('Your *iron helm* is crushed!', 'Ваш *железный шлем* сминается!')
     check("The elf 2's *iron helm* is crushed!", '*железный шлем* эльфа 2 сминается!')
     check('The injured part is ripped to shreds!', 'Повреждённая часть тела разрывается в клочья!')
@@ -2347,16 +2351,16 @@ def torn_items(check):
     check('The injured part collapses!', 'Повреждённая часть тела разрушается!')
     check('The severed part sails off in an arc!', 'Отсечённая часть отлетает по дуге!')
     check('You strike the goblin in the left hand and the main part is crushed!',
-          'Вы бьёте гоблина в левую кисть, и основная часть тела сминается!')
+          'Вы бьёте гоблина в левую кисть, и основная часть тела раздавлена!')
     check('The dwarf strikes you in the head and the main part is crushed!',
-          'Дварф бьёт вас в голову, и основная часть тела сминается!')
+          'Дварф бьёт вас в голову, и основная часть тела раздавлена!')
     check('The dwarf strikes you in the left hand and the part is ripped to shreds!',
           'Дварф бьёт вас в левую кисть, и эта часть тела разрывается в клочья!')
     check('Your nerves are torn apart!', 'Ваши нервы разрываются на части!')
     check("The goblin's nerves are torn apart!", 'Нервы гоблина разрываются на части!')
     for kind, adj in (('upper', 'верхние'), ('lower', 'нижние'), ('front', 'передние'), ('back', 'коренные')):
-        check(f'Your {kind} teeth are crushed!', f'Ваши {adj} зубы сминаются!')
-        check(f"The goblin's {kind} teeth are crushed!", f'{adj.capitalize()} зубы гоблина сминаются!')
+        check(f'Your {kind} teeth are crushed!', f'Ваши {adj} зубы раздавлены!')
+        check(f"The goblin's {kind} teeth are crushed!", f'{adj.capitalize()} зубы гоблина раздавлены!')
     check('The main part проваливается!', 'Основная часть тела разрушается!')
     check('The injured part проваливается!', 'Повреждённая часть тела разрушается!')
     check('You strike the goblin in the left hand and the main part проваливается!',
@@ -2385,7 +2389,7 @@ def consequences(check):
     check('You strike the goblin in the head, fracturing the skull and bruising the brain and the injured part collapses!',
           'Вы бьёте гоблина в голову, ломая череп и ушибая мозг, и повреждённая часть тела разрушается!')
     check('The goblin strikes you in the head with his iron mace and the part is crushed!',
-          'Гоблин бьёт вас железной булавой в голову, и эта часть тела сминается!')
+          'Гоблин бьёт вас железной булавой в голову, и эта часть тела раздавлена!')
     check('You strike the goblin in the upper body with your iron sword and it is mostly cut away from the rest of the torso!',
           'Вы бьёте гоблина железным мечом в верхнюю часть тела, и эта часть тела почти отделяется от туловища!')
     check('The goblin strikes you in the left hand with his iron sword and the severed part sails off in an arc!',
@@ -2597,9 +2601,9 @@ def awareness(check):
     check('You have sprung from ambush!', 'Вы нападаете из засады!')
     check('The goblin has sprung from ambush!', 'Гоблин нападает из засады!')
     check('They have sprung from ambush!', 'Они нападают из засады!')
-    check('You were spotted sneaking around!', 'Вы пытаетесь пробраться незаметно. Тревога!')
-    check('The goblin was spotted sneaking around!', 'Гоблин пытается пробраться незаметно. Тревога!')
-    check('They were spotted sneaking around!', 'Они пытаются пробраться незаметно. Тревога!')
+    check('You were spotted sneaking around!', 'Вас заметили при попытке прокрасться!')
+    check('The goblin was spotted sneaking around!', 'Гоблина заметили при попытке прокрасться!')
+    check('They were spotted sneaking around!', 'Их заметили при попытке прокрасться!')
     check('You are stunned by divine power!', 'Божественная сила оглушает вас!')
     check('The goblin is stunned by divine power!', 'Божественная сила оглушает гоблина!')
     check('They are stunned by divine power!', 'Божественная сила оглушает их!')
@@ -2688,10 +2692,10 @@ def injuries(check):
     check('A tendon has been bruised!', 'Ушиб сухожилия!')
     check('A sensory nerve has been severed!', 'Рассечение чувствительного нерва!')
     check('A motor nerve in the left leg has been severed!', 'Рассечение двигательного нерва в области левой ноги!')
-    check('Many nerves have been severed!', 'Повреждение множества нервов!')
-    check('A major artery has been opened by the attack!', 'Повреждение крупной артерии!')
+    check('Many nerves have been severed!', 'Рассечение множества нервов!')
+    check('A major artery has been opened by the attack!', 'Разрыв крупной артерии!')
     check('An artery in the right arm has been opened by the attack!',
-          'Повреждение артерии в области правой руки!')
+          'Разрыв артерии в области правой руки!')
     check('A ligament in your left wrist has been sprained!',
           'Растяжение связки в области вашего левого запястья!')
     check("A tendon in the goblin's right hand has been strained!",
@@ -2707,33 +2711,33 @@ def injuries(check):
     check('Связка in the правое запястье has been растянута and сухожилие has been растянуто!',
           'Растяжение связки в области правого запястья и растяжение сухожилия!')
     check('Чувствительный нерв has been отсечены!', 'Рассечение чувствительного нерва!')
-    check('Множество нервов have been отсечены!', 'Повреждение множества нервов!')
+    check('Множество нервов have been отсечены!', 'Рассечение множества нервов!')
     check('A ligament in your first finger, right hand has been sprained!',
           'Растяжение связки в области вашего первого пальца правой кисти!')
     check("A tendon in the генерал Зулбан Кибурмим's right hand has been strained!",
           'Растяжение сухожилия в области правой кисти генерала (Зулбан Кибурмим)!')
     check('Артерия in the левая голень has been opened by the attack, множество нервов have been severed, '
           'связка has been разорвана and сухожилие has been разорвана!',
-          'Повреждение артерии в области левой голени, повреждение множества нервов, разрыв связки и разрыв сухожилия!')
+          'Разрыв артерии в области левой голени, рассечение множества нервов, разрыв связки и разрыв сухожилия!')
 
 
 def injury_chains(check):
     # 3800 and 3802 can replace the participle or the entire predicate.
     for source, diagnosis in (
-        ('An artery in {} рассечено ударом', 'Повреждение артерии'),
-        ('A major artery in {} рассечено ударом', 'Повреждение крупной артерии'),
+        ('An artery in {} рассечено ударом', 'Разрыв артерии'),
+        ('A major artery in {} рассечено ударом', 'Разрыв крупной артерии'),
         ('A sensory nerve in {} has отсечены', 'Рассечение чувствительного нерва'),
         ('A motor nerve in {} имеет отсечены', 'Рассечение двигательного нерва'),
-        ('Many nerves in {} have отсечены', 'Повреждение множества нервов'),
+        ('Many nerves in {} have отсечены', 'Рассечение множества нервов'),
         ('A tendon in {} имеет been bruised', 'Ушиб сухожилия'),
         ('A ligament in {} имеет been растянута', 'Растяжение связки'),
         ('A tendon in {} имеет been растянуто', 'Растяжение сухожилия'),
     ):
         check(source.format('your right wrist') + '!', diagnosis + ' в области вашего правого запястья!')
         check(source.format("the goblin 2's left hand") + '!', diagnosis + ' в области левой кисти гоблина 2!')
-    check('A major artery рассечено ударом!', 'Повреждение крупной артерии!')
-    check('Крупная артерия in the правая рука рассечено ударом!', 'Повреждение крупной артерии в области правой руки!')
-    check('Many nerves have отсечены!', 'Повреждение множества нервов!')
+    check('A major artery рассечено ударом!', 'Разрыв крупной артерии!')
+    check('Крупная артерия in the правая рука рассечено ударом!', 'Разрыв крупной артерии в области правой руки!')
+    check('Many nerves have отсечены!', 'Рассечение множества нервов!')
     check('A motor nerve has отсечены!', 'Рассечение двигательного нерва!')
     check('A ligament in your left wrist has been torn и a tendon has been strained!',
           'Разрыв связки в области вашего левого запястья и растяжение сухожилия!')
@@ -2741,17 +2745,17 @@ def injury_chains(check):
           'Разрыв связки в области правого запястья гоблина и растяжение сухожилия!')
     check('Артерия in the левая голень рассечено ударом, множество нервов have отсечены, '
           'связка has been разорвана and сухожилие has been разорвана!',
-          'Повреждение артерии в области левой голени, повреждение множества нервов, разрыв связки и разрыв сухожилия!')
+          'Разрыв артерии в области левой голени, рассечение множества нервов, разрыв связки и разрыв сухожилия!')
     check('An artery in your right arm рассечено ударом и many nerves have been severed!',
-          'Повреждение артерии в области вашей правой руки и повреждение множества нервов!')
+          'Разрыв артерии в области вашей правой руки и рассечение множества нервов!')
     check('A tendon has been torn and a ligament in your first finger, left hand has been sprained!',
           'Разрыв сухожилия и растяжение связки в области вашего первого пальца левой кисти!')
     check("A tendon has been torn and a ligament in the dwarf 1's second finger, right hand has been sprained!",
           'Разрыв сухожилия и растяжение связки в области второго пальца правой кисти дварфа 1!')
     check('An artery in your left arm has been opened by the attack, and a tendon in your left wrist has been torn!',
-          'Повреждение артерии в области вашей левой руки и разрыв сухожилия в области вашего левого запястья!')
+          'Разрыв артерии в области вашей левой руки и разрыв сухожилия в области вашего левого запястья!')
     check("An artery in the dwarf's left arm has been opened by the attack, и a ligament in his left hand has been torn!",
-          'Повреждение артерии в области левой руки дварфа и разрыв связки в области его левой кисти!')
+          'Разрыв артерии в области левой руки дварфа и разрыв связки в области его левой кисти!')
 
 
 def injury_sites(check):
@@ -2773,9 +2777,9 @@ def injury_sites(check):
     check('Your правое свободное реброs have been broken!', 'Переломы ваших правых свободных рёбер!')
     check("The goblin's левое свободное реброs have been broken!", 'Переломы левых свободных рёбер гоблина!')
     check('Артерия in the низ тела has been opened by the attack!',
-          'Повреждение артерии в области нижней части тела!')
+          'Разрыв артерии в области нижней части тела!')
     check('Артерия in the верх тела has been opened by the attack!',
-          'Повреждение артерии в области верхней части тела!')
+          'Разрыв артерии в области верхней части тела!')
     for source, diagnosis, yours, theirs in (
         ('chest has been bruised', 'Ушиб', 'вашей груди', 'груди'),
         ('spine has been broken', 'Перелом', 'вашего позвоночника', 'позвоночника'),
@@ -2785,7 +2789,7 @@ def injury_sites(check):
         ('ribs have been fractured', 'Трещины', 'ваших рёбер', 'рёбер'),
         ('ligaments have been torn', 'Разрыв', 'ваших связок', 'связок'),
         ('tendons have been strained', 'Растяжение', 'ваших сухожилий', 'сухожилий'),
-        ('arteries have been opened by the attack', 'Повреждение', 'ваших артерий', 'артерий'),
+        ('arteries have been opened by the attack', 'Разрыв', 'ваших артерий', 'артерий'),
         ('vein has been torn', 'Разрыв', 'вашей вены', 'вены'),
         ('veins have been torn', 'Разрыв', 'ваших вен', 'вен'),
         ('bones have been broken', 'Переломы', 'ваших костей', 'костей'),
@@ -3118,7 +3122,7 @@ def named_units(check):
     check('The floating guts 1 vomits!', 'Парящие потроха 1 страдают от рвоты!')
     check('Парящие потроха 2 retches.', 'Парящие потроха 2 испытывают рвотные позывы.')
     check('The floating guts 2 is unable to break the grip!', 'Парящие потроха 2 не могут вырваться из захвата!')
-    check('The floating guts 1 is partially paralyzed!', 'Парящие потроха 1 почти не могут двигаться!')
+    check('The floating guts 1 is partially paralyzed!', 'У парящих потрохов 1 частичный паралич!')
     # The Russian name of this species is always plural, but there is
     # only one fighter and the species and number must both survive.
     for cause, finding in (
@@ -3150,7 +3154,7 @@ def named_units(check):
     check('They have been found dead, frozen!', 'Найдены их замёрзшие тела!')
     check('They are partially webbed!', 'Они частично опутаны паутиной!')
     check('They vomit!', 'Их рвёт!')
-    check('They retch!', 'Их тошнит!')
+    check('They retch!', 'У них рвотные позывы!')
     check('You are partially webbed!', 'Вы частично опутаны паутиной!')
     check('The goblin is partially webbed!', 'Паутина частично опутывает гоблина!')
 
@@ -3418,8 +3422,8 @@ def recovery_ends(check):
     check('You are no longer numb.', 'У вас восстанавливается чувствительность.')
     check('The goblin is no longer numb.', 'У гоблина восстанавливается чувствительность.')
     check('You are no longer paralyzed.', 'Паралич полностью прошёл.')
-    check('The goblin is no longer paralyzed.', 'Гоблин снова свободно двигается.')
-    check('They are no longer paralyzed.', 'Они снова свободно двигаются.')
+    check('The goblin is no longer paralyzed.', 'У гоблина полностью прошёл паралич.')
+    check('They are no longer paralyzed.', 'У них полностью прошёл паралич.')
     check('You are no longer dizzy.', 'У вас прошло головокружение.')
     check('She is no longer dizzy.', 'У неё прошло головокружение.')
     check('You are no longer nauseated.', 'У вас прошла тошнота.')
@@ -3431,20 +3435,20 @@ def recovery_ends(check):
     check('You vomit.', 'Вас рвёт.')
     check('The goblin vomits.', 'Гоблин страдает от рвоты.')
     check('They vomit!', 'Их рвёт!')
-    check('You retch.', 'Вас тошнит.')
+    check('You retch.', 'У вас рвотные позывы.')
     check('The goblin retches.', 'Гоблин испытывает рвотные позывы.')
-    check('They retch!', 'Их тошнит!')
+    check('They retch!', 'У них рвотные позывы!')
 
 
 def conditions(check):
     # Keep the existing reports.tsv phrasing where a complete sentence exists.
     for player, other, player_ru, other_ru in (
-        ('have been stunned!', 'has been stunned!', 'Вы оглушены!', 'Гоблин на время теряет ориентацию!'),
-        ('are stunned.', 'is stunned.', 'Вы оглушены.', 'Гоблин на время теряет ориентацию.'),
+        ('have been stunned!', 'has been stunned!', 'Вы оглушены!', 'Гоблин оглушён!'),
+        ('are stunned.', 'is stunned.', 'Вы оглушены.', 'Гоблин оглушён.'),
         ('have been stunned again!', 'has been stunned again!',
-         'Вы снова оглушены!', 'Гоблин снова теряет ориентацию!'),
+         'Вы снова оглушены!', 'Гоблин снова оглушён!'),
         ('are no longer stunned.', 'is no longer stunned.',
-         'Вы приходите в себя.', 'Гоблин приходит в себя после оглушения.'),
+         'У вас прошло оглушение.', 'У гоблина прошло оглушение.'),
         ('have become enraged!', 'has become enraged!', 'Вы впадаете в ярость!', 'Гоблин впадает в ярость!'),
         ('are enraged.', 'is enraged.', 'Вы в ярости.', 'Гоблин в ярости.'),
         ('are no longer enraged.', 'is no longer enraged.', 'Ярость отступает.', 'Гоблин больше не в ярости.'),
@@ -3457,10 +3461,10 @@ def conditions(check):
          'Вы приходите в сознание.', 'Гоблин приходит в сознание.'),
         ('pass out.', 'passes out.', 'Вы теряете сознание.', 'Гоблин теряет сознание.'),
         ('pass out from exhaustion.', 'passes out from exhaustion.',
-         'Вы теряете сознание от истощения.', 'Гоблин теряет сознание от истощения.'),
-        ('give in to pain.', 'gives in to pain.', 'Вы не выдерживаете боли.', 'Гоблин теряет сознание от боли.'),
+         'Вы теряете сознание от изнеможения.', 'Гоблин теряет сознание от изнеможения.'),
+        ('give in to pain.', 'gives in to pain.', 'Вы не выдерживаете боли.', 'Гоблин не выдерживает боли.'),
         ('collapse and fall to the ground from over-exertion.', 'collapses and falls to the ground from over-exertion.',
-         'Вы падаете на землю без сил.', 'Гоблин падает на землю без сил.'),
+         'Вы падаете на землю от перенапряжения.', 'Гоблин падает на землю от перенапряжения.'),
         ('are having trouble breathing!', 'is having trouble breathing!', 'Вы тяжело дышите!', 'Гоблин тяжело дышит!'),
         ('are having more trouble breathing!', 'is having more trouble breathing!',
          'Вы дышите всё тяжелее!', 'Гоблин дышит всё тяжелее!'),
@@ -3476,21 +3480,21 @@ def conditions(check):
          'Вы мёртвой хваткой вцепляетесь в цель!', 'Гоблин мёртвой хваткой вцепляется в цель!'),
         ('have been struck down.', 'has been struck down.', 'Вы погибаете в бою.', 'Гоблин погибает в бою.'),
         ('are partially paralyzed!', 'is partially paralyzed!',
-         'Часть вашего тела парализована!', 'Гоблин почти не может двигаться!'),
+         'У вас частичный паралич!', 'У гоблина частичный паралич!'),
         ('are completely paralyzed!', 'is completely paralyzed!',
-         'Вы не можете пошевелиться!', 'Гоблин не может пошевелиться!'),
+         'У вас полный паралич!', 'У гоблина полный паралич!'),
         ('have partially overcome the paralysis.', 'has partially overcome the paralysis.',
-         'Вы понемногу обретаете способность двигаться.', 'Гоблин понемногу обретает способность двигаться.'),
+         'У вас частично прошёл паралич.', 'У гоблина частично прошёл паралич.'),
         ('have fully overcome the paralysis.', 'has fully overcome the paralysis.',
-         'Паралич полностью прошёл.', 'Гоблин снова свободно двигается.'),
+         'Паралич полностью прошёл.', 'У гоблина полностью прошёл паралич.'),
         ('are feeling sluggish!', 'is feeling sluggish!',
          'Ваши движения замедляются!', 'Гоблин двигается всё медленнее!'),
-        ('are numb!', 'is numb!', 'Вы ничего не чувствуете!', 'Гоблин теряет чувствительность!'),
+        ('are numb!', 'is numb!', 'Вы теряете чувствительность!', 'Гоблин теряет чувствительность!'),
     ):
         check('You ' + player, player_ru)
         check('The goblin ' + other, other_ru)
     check('You have снова оглушены!', 'Вы снова оглушены!')
-    check('Дварф 2 has снова оглушены!', 'Дварф 2 снова теряет ориентацию!')
+    check('Дварф 2 has снова оглушены!', 'Дварф 2 снова оглушён!')
     check('They have been stunned again!', 'Они снова оглушены!')
     check('They have been knocked unconscious!', 'Они теряют сознание!')
     check('You are с трудом дышит!', 'Вы тяжело дышите!')
@@ -4228,20 +4232,20 @@ def lesson_rows(lua, handlers, f):
         grid = [bytearray(b' ' * width) for _ in range(66)]
         panel = width - 89
 
-        def put(l, y, value):
-            assert 0 <= y < 66 and 0 <= l <= width - len(value)
-            grid[y][l:l+len(value)] = value
+        def put(left, y, value):
+            assert 0 <= y < 66 and 0 <= left <= width - len(value)
+            grid[y][left:left+len(value)] = value
 
-        def text(l, y, n):
-            return bytes(grid[y][l:l+n])
+        def text(left, y, n):
+            return bytes(grid[y][left:left+n])
 
-        def paint(l, y, old, new, *style):
-            assert y > 32 and text(l, y, len(old)) == old
-            put(l, y, new.ljust(len(old)))
+        def paint(left, y, old, new, *style):
+            assert y > 32 and text(left, y, len(old)) == old
+            put(left, y, new.ljust(len(old)))
 
-        def key(pen, l, y, value, _):
+        def key(pen, left, y, value, _):
             assert y > 32 and pen[b'fg'] == 2 and pen[b'bg'] == 3 and pen[b'bold']
-            put(l, y, value)
+            put(left, y, value)
 
         lua.globals()[b'dfhack'][b'screen'][b'paintString'] = key
         put(panel, 11, enc('Здесь можно схватить противника и провести один из'))
@@ -4306,18 +4310,18 @@ def attack_rows(lua, handlers, f):
         x = width // 2 - 49
         grid = [bytearray(b' ' * width) for _ in range(height)]
 
-        def text(l, y, n):
-            return bytes(grid[y][l:l+n])
+        def text(left, y, n):
+            return bytes(grid[y][left:left+n])
 
-        def put(l, y, value):
-            assert 0 <= y < height and 0 <= l <= width - len(value)
-            grid[y][l:l+len(value)] = value
+        def put(left, y, value):
+            assert 0 <= y < height and 0 <= left <= width - len(value)
+            grid[y][left:left+len(value)] = value
 
-        def paint(l, y, old, new, *style):
-            assert text(l, y, len(old)) == old
+        def paint(left, y, old, new, *style):
+            assert text(left, y, len(old)) == old
             if y % 3 == 1:
                 assert style == (x + 5, y - 1)
-            put(l, y, new.ljust(len(old)))
+            put(left, y, new.ljust(len(old)))
 
         put(x, 30, enc('Атаковать верх тела:'))
         put(x + 92, 30, enc('Готово'))

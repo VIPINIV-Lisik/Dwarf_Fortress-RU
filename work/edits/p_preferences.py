@@ -1,5 +1,3 @@
-from common import *
-
 def apply(t):
     # A colour named with a genitive phrase already has 'цвета' in its raw.
     # This rule is specific to lists of preferences.

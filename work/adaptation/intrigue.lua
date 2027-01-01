@@ -19,7 +19,7 @@ local outcomes={
     ['был охвачен жадностью']='поддаётся жадности',
     ['был под влиянием эмоциональных порывов']='действует под влиянием чувств',
     ['был слишком завистливым, чтобы принять смерть и согласился']='из зависти не желает мириться со смертью и соглашается',
-    ['не боялся']='не боится',['доверился']='доверяется',['испытывал отвращение к']='испытывает отвращение к',
+    ['не боялся']='не боится',['доверился']='доверяет',['испытывал отвращение к']='испытывает отвращение к',
     ['уважал закон и отказался.']='уважает закон и отказывается.',
     ['не был затронут комментариями и отказался.']='не поддаётся на уговоры и отказывается.',
     ['не боялся и отказался.']='не поддаётся страху и отказывается.',
@@ -53,6 +53,28 @@ local feelings={
     ["'s страх"]={'боится',2,'испытывает страх'},
     ["'s ненависть к"]={'ненавидит',4,'испытывает ненависть'},
 }
+-- In the old "distrusted ... and refused" line the verb lost its negation.
+-- Match it only between two people when the refusal follows the second link.
+local refused={}
+for _,entry in ipairs({
+    {'distrusted','доверяли','не доверяет',3}, {'was unafraid of','не боялся','не боится',2},
+    {'had no respect for','не уважал','не уважает',4}, {'hated','ненавидел','ненавидит',4},
+    {'felt no loyalty to','не был предан','не испытывает преданности к',3},
+}) do
+    local raw,old,current,index=table.unpack(entry)
+    local verb={current,index}
+    refused[raw],refused[old],refused[current]=verb,verb,verb
+end
+local resistance=G.d.resistance or {}
+local function meeting_reply(verb,tail)
+    local agreement=verb=='trusted' or verb=='доверился'
+    if not agreement and not refused[verb] then return end
+    local response=agreement and 'and agreed' or 'and refused'
+    local answer=agreement and 'и соглашается' or 'и отказывается'
+    if tail==response..'.' then return answer..'.' end
+    local reason=tail:match('^'..response..', despite (.+)%.$')
+    if reason and resistance[reason] then return answer..', несмотря на '..resistance[reason]..'.' end
+end
 local function reasons(s)
     local outcome,objections=s:match('^(.-)несмотря на(.*)$')
     if not outcome then return outcomes[s] or s end
@@ -64,21 +86,28 @@ local function reasons(s)
     local stop=args:match('%.$') or ''
     local items={}
     for part in (args:gsub('%.$','')..' and '):gmatch('(.-) and ') do
-        items[#items+1]=causes[part] or part
+        items[#items+1]=causes[part] or resistance[part] or part
     end
     local result=table.concat(items,' и ')
     if #items>2 then result=table.concat(items,', ',1,#items-1)..' и '..items[#items] end
     return opener..'несмотря на '..result..stop
 end
-local purpose={
-    ['в целях обеспечения сохранности растраченных средств в']='чтобы спрятать присвоенные средства в ',
-    ['чтобы иметь агента в']='чтобы обзавестись агентом в ',
-    ['чтобы стража смотрела в другую сторону']='чтобы стража закрыла глаза на происходящее в ',
-    ['для того, чтобы найти исполнителей своих коварных планов в']='чтобы найти исполнителей своих замыслов в ',
-}
+-- The linked text may come from a saved page or the current exe_dict.
+local purpose={}
+for old,current in pairs({
+    ['в целях обеспечения сохранности растраченных средств в']='чтобы спрятать присвоенные средства в',
+    ['чтобы иметь агента в']='чтобы обзавестись агентом в',
+    ['чтобы стража смотрела в другую сторону']='чтобы стража закрыла глаза на происходящее в',
+    ['для того, чтобы найти исполнителей своих коварных планов в']='чтобы найти исполнителей своих замыслов в',
+}) do
+    purpose[old],purpose[current]=current..' ',current..' '
+end
+local subordinates={['подчинялся']=true,['подчиняет себе']=true}
+local plot_goal={['к выполнению замышляемых планов в']=true,['ради осуществления своих замыслов в']=true}
 local relative={
     ['дружественный верующий']={'своего единоверца','свою единоверку'},
     ['дружественный спортсмен']={'товарища по спорту','подругу по спорту'},
+    ['согильдиец']={'члена своей гильдии','члена своей гильдии'},
     ['друг детства']={'друга детства','подругу детства'},['супруг']={'мужа','жену'},
     ['любовник']={'своего возлюбленного','свою возлюбленную'},['бывший супруг']={'бывшего мужа','бывшую жену'},
     ['отец']={'отца','отца'},['мать']={'мать','мать'},
@@ -348,6 +377,8 @@ local function disguise(s)
 end
 local partners={
     ['своего единоверца']={'своего единоверца','свою единоверку'},
+    ['члена своей гильдии']=relative['согильдиец'],
+    ['товарища по спорту']=relative['дружественный спортсмен'],
     ['своего друга детства']={'своего друга детства','свою подругу детства'},
     ['своего бывшего супруга']={'своего бывшего супруга','свою бывшую супругу'},
     ['своего возлюбленного']={'своего возлюбленного','свою возлюбленную'},
@@ -436,7 +467,7 @@ end
 -- Match a quoted identity against the profession, given name and home
 -- of this event's persona. Its translated surname can change between
 -- launches. Use the actual name only after the whole report matches.
-local printed={MONSTER_SLAYER='охотник на монстров',BEAST_HUNTER='охотник на чудовищ',
+local printed={MONSTER_SLAYER='истребитель чудовищ',BEAST_HUNTER='охотник на чудовищ',
     BARD='бард',PROPHET='пророк',PILGRIM='паломник',DANCER='танцор',MERCENARY='наёмник',
     POET='поэт',SCHOLAR='учёный'}
 local function known_label(w,find,proper,id,owner,text)
@@ -455,14 +486,17 @@ local function known_label(w,find,proper,id,owner,text)
     if not label or origin~=G.gen(place) then return end
     local name,species=label:match('^([^,]+)(, .+)$')
     if species and species~=', '..race.name[0] then return end
-    local start=job..' '..given..' '
     name=name or label
+    if role=='MONSTER_SLAYER' and name:find('^охотник на монстров ') then job='охотник на монстров' end
+    local start=job..' '..given..' '
     if name:sub(1,#start)~=start or not name:sub(#start+1):match('^[А-ЯЁ][абвгдеёжзийклмнопрстуфхцчшщъыьэюя%-]+$') then return end
     return true
 end
 -- Histories of people and sites sometimes put the two speakers in
 -- opposite orders. Keep the link slots and inflect the speaker in each.
 local relations={
+    ['члена своей гильдии']=relative['согильдиец'],
+    ['товарища по спорту']=relative['дружественный спортсмен'],
     ['своего друга детства']={'своего друга детства','свою подругу детства'},
     ['подругу детства']={'своего друга детства','свою подругу детства'},
     ['дружественный спортсмен']={'товарища по спорту','подругу по спорту'},
@@ -559,7 +593,8 @@ local function details(p,w,find,proper,figure,failed)
     -- speaker invoked an existing office. No appointment took place.
     if #p==15 and not failed and p[7].link<0 and p[7].new=='исполнителей своих замыслов.'
        and p[8].id==first and p[9].link<0 and p[9].new=='встречается с' and p[10].id==other
-       and p[11].link<0 and p[11].new=='и получает звание «хранитель печати» в сообществе'
+       and p[11].link<0 and (p[11].new=='и получает звание «хранитель печати» в сообществе'
+           or p[11].new=='и пользуется полномочиями на посту «хранитель печати» в сообществе')
        and p[12].kind==6 and p[13].link<0 and p[14].id==other and p[15].link<0
        and p[15].new=='под впечатлением от чужого могущества даёт согласие.' then
         local speaker,female=repeat_name(w,find,figure,p[8],1)
@@ -653,8 +688,8 @@ local function named_cover(index,p,page,w,find,proper,figure)
              or (verb=='изображает дружбу с' and p[5].new:find('»%. Цель — выведать сведения в '))) then return end
         kind='friend'
     elseif #p==8 then
-        if not has_left or has_right or verb~='подчинялся' or p[5].new~='в качестве члена'
-           or p[6].kind~=6 or p[7].link>=0 or p[7].new~='к выполнению замышляемых планов в' then return end
+        if not has_left or has_right or not subordinates[verb] or p[5].new~='в качестве члена'
+           or p[6].kind~=6 or p[7].link>=0 or not plot_goal[p[7].new] then return end
         kind='recruited'
     elseif verb:find('^вовлекает в заговор') then kind='recruited'
     elseif verb:find('^пытается вовлечь в заговор') then kind='attempt'
@@ -713,8 +748,8 @@ local function recruit(p,j,actor,site,bare)
     if #p<6 or p[2].kind~=0 or p[4].kind~=0 or p[6].kind~=1 or p[3].link>=0 or p[5].link>=0 then return end
     local left,s=disguise(p[3].new)
     local right,goal=disguise(p[5].new)
-    local invite=s:match('^пытался коррумпировать *(.*)$')
-    local whom=invite or s:match('^коррумпирован *(.*)$')
+    local invite=s:match('^пытался коррумпировать *(.*)$') or s:match('^пытается склонить к сговору *(.*)$')
+    local whom=invite or s:match('^коррумпирован *(.*)$') or s:match('^склоняет к сговору *(.*)$')
     if not whom or not purpose[goal] or (whom~='' and not relative[whom]) then return end
     local how=invite and 'пытается вовлечь в заговор' or 'вовлекает в заговор'
     actor(j,p[2],1)
@@ -727,10 +762,14 @@ local function recruit(p,j,actor,site,bare)
     else
         local title=({['дружественный верующий']='единоверца',['дружественный спортсмен']='товарища по спорту',
             ['друг детства']='друга детства',['отец']='отца',['мать']='мать',['любовник']='возлюбленного',
+            ['согильдиец']='члена своей гильдии',
             ['супруг']='супруга',['бывший супруг']='бывшего супруга'})[whom]
         p[3].new=left..how..(title and ' '..title or ' другого персонажа')..'. Это'
         p[4].new=bare(p[4].new)..(right=='' and '.' or ',')
-        p[5].new=right:gsub(', $','. ')..'Замысел в том, '..purpose[goal]..site(j,p[6])
+        local aim=purpose[goal]
+        if aim:find('^чтобы найти ') then aim=aim:gsub('^чтобы ','Цель — ')
+        else aim='Замысел в том, '..aim end
+        p[5].new=right:gsub(', $','. ')..aim..site(j,p[6])
     end
     for i=7,#p do
         if p[i].kind==0 and p[i-1].new:find('%.$') then actor(j,p[i],1) end
@@ -738,30 +777,118 @@ local function recruit(p,j,actor,site,bare)
     return true
 end
 
+-- Some saved pages already contain a fully translated meeting. An ordinary
+-- appointment also says "получает звание". Only revisit this clause when
+-- the speaker and listener are the same linked figures from the deal.
+local function responding_to(p,i,leader,listener)
+    local other=p[i+1].id
+    if not other or other<0 or other==listener then return false end
+    if other==leader then return true end
+    -- A go-between can be the one who actually spoke to the target.
+    for k=7,i-3 do
+        if p[k].link<0 and G.trim(p[k].new):find('При встрече с$')
+            and p[k+1].kind==0 and p[k+1].id==listener
+            and p[k+2].kind==0 and p[k+2].id==other then return true end
+    end
+    return false
+end
+function G.old_plot_reply(p)
+    if #p<10 or p[2].kind~=0 or p[3].link>=0 or p[4].kind~=0 or not p[2].id or not p[4].id
+        or p[2].id<0 or p[4].id<0 or p[2].id==p[4].id then return end
+    local action=G.trim(p[3].new)
+    local speaker,listener
+    if action=='начинает передавать' and p[5].link<0 and G.trim(p[5].new)=='часть незаконно полученных денег.' then
+        speaker,listener=p[4].id,p[2].id
+    elseif p[6].kind==1 and (action:find('^вовлекает в заговор') or action:find('^пытается вовлечь в заговор')) then
+        local title=action:match('в заговор (.+)$')
+        if (title=='согильдиец' or title=='дружественный спортсмен') and p[5].new:find('^чтобы ') then
+            return p[3]
+        end
+        speaker,listener=p[2].id,p[4].id
+    else return end
+    for i=8,#p-1 do
+        if p[i].link<0 and p[i-1].kind==0 and p[i-1].id==listener then
+            local word=G.trim(p[i].new)
+            if p[i+1].kind==6 and p[i-3].kind==0 and p[i-3].id==speaker and p[i-2].link<0 then
+                local meeting=G.trim(p[i-2].new)
+                if meeting=='встречается с' and word:match('^и получает звание «[^«»]+» в сообществе$') then
+                    return p[i]
+                end
+                if (meeting=='встретился' or meeting=='проводит встречу. Собеседник —')
+                    and word:find('^Инициатор встречи пользуется полномочиями на посту «') then return p[i] end
+            end
+            if refused[word] and p[i+1].kind==0 and p[i+2] and p[i+2].link<0 then
+                local reply=G.trim(p[i+2].new)
+                if (reply:find('^и отказался') or word=='доверяли' and reply:find('^и отказывается'))
+                    and responding_to(p,i,speaker,listener) then return p[i] end
+            end
+        end
+    end
+end
+local function meeting_case(j,person,index,actor)
+    if actor(j,person,index) then return true end
+    local label=G.displayed_person and G.displayed_person(person.new,index)
+    if not label then return end
+    person.new=label..(person.new:match('[.,]$') or '')
+    return true
+end
 local function recruitment(p,j,quote,bare,actor,site)
-    local active=recruit(p,j,actor,site,bare)
+    local previous=G.old_plot_reply(p)
+    local active=recruit(p,j,actor,site,bare) or previous
+    if previous==p[3] then
+        local action,role=G.trim(previous.new):match('^(.-в заговор) (.+)$')
+        local known,female=actor(j,p[4],4)
+        previous.new=action..' '..relative[role][female and 2 or 1]..(known and '' or ' —')
+    end
     for i,word in ipairs(p) do
         if word.link<0 then
             local s=word.new
             local left,right=p[i-1],p[i+1]
             if s:find('При встрече с$') or s:find('Собеседник —',1,true) or s:find('на встречу с$') then active=true end
-            if left and left.kind==0 and right and right.kind==0 and s=='встретился' and p[i+2] and p[i+2].new:find('^and') then
-                active=true
-                word.new='проводит встречу. Собеседник —'
+            if left and left.kind==0 and right and right.kind==0 and p[i+2] and p[i+2].link<0 then
+                -- legends.lua can have localized the office before the
+                -- linked figures have been put into their grammatical cases.
+                local tail=p[i+2].new
+                local rank=tail:match('^and pulled rank as (.+) of$')
+                    or tail:match('^and получил звание as (.+) of$')
+                    or tail:match('^and пользуется своими полномочиями as (.+) of$')
+                    or tail:match('^Инициатор встречи пользуется полномочиями на посту «(.+)» в сообществе$')
+                if rank and (s=='met with' or s=='встретился' or s=='проводит встречу. Собеседник —')
+                    and p[i+3] and p[i+3].kind==6 then
+                    active=true
+                    word.new=meeting_case(j,right,5,actor) and 'встречается с' or 'встречается с персонажем по имени'
+                    s=word.new
+                    right.new=bare(right.new)
+                    p[i+2].new='и пользуется полномочиями на посту «'..G.legend_office(rank)..'» в сообществе'
+                    quote(p[i+3],'.')
+                elseif s=='встретился' and p[i+2].new:find('^and') then
+                    active=true
+                    word.new='проводит встречу. Собеседник —'
+                else
+                    local response=meeting_reply(s,tail)
+                    if response then
+                        active=true
+                        if s=='trusted' then s='доверился' end
+                        p[i+2].new=response
+                    end
+                end
             end
             if left and left.kind==0 and right and right.kind==0 and s=='via' and p[i-2] and p[i-2].new=='начинает передавать' then
                 word.new=actor(j,right,4) and 'через' or 'через посредника по имени'
             end
             if left and left.kind==0 and right and right.kind==6 then
                 local position=s:match('^.-шантажировал раскрытием растраты используя должность (.+) of$')
-                local grant=s:match('^где последний получил звание as (.+) of$')
+                local office=s:match('^где последний получил звание as (.+) of$')
+                    or s:match('^где последний пользуется своими полномочиями as (.+) of$')
                 if position and G.terms.occupation[position] then
                     word.new=(s:find('^and ') and 'Инициатор встречи грозит' or 'где звучит угроза')..
                         ' раскрыть растрату на посту «'..G.terms.occupation[position]..'» в сообществе'
                     quote(right,'.')
-                elseif grant then
-                    word.new='где собеседник получает звание «'..G.legend_office(grant)..'» в сообществе'
+                elseif office then
+                    word.new='где собеседник пользуется полномочиями на посту «'..G.legend_office(office)..'» в сообществе'
                     quote(right,'.')
+                elseif word==previous then
+                    word.new=s:gsub('^и получает звание «','и пользуется полномочиями на посту «')
                 elseif s:find('должность «',1,true) or s:find('пост «',1,true) or s:find('титул «',1,true) then
                     word.new=s:gsub('«([^«»]+)»',function(n) return '«'..G.legend_office(n)..'»' end)
                 end
@@ -782,11 +909,21 @@ local function recruitment(p,j,quote,bare,actor,site)
                 elseif s=='согласился будучи верным' and right and right.kind==0 then
                     if actor(j,right,3) then word.new='соглашается из верности'
                     else word.new='соглашается из верности персонажу' quote(right,',') end
+                elseif refused[s] and right and right.kind==0 and p[i+2] and p[i+2].link<0
+                    and (p[i+2].new:find('^и отказался') or p[i+2].new:find('^и отказывается')) then
+                    local verb,case=table.unpack(refused[s])
+                    word.new=verb
+                    if not meeting_case(j,right,case,actor) then
+                        word.new=verb..(case==3 and ' персонажу' or ' персонажа')
+                        quote(right,right.new:match(',$'))
+                    end
                 elseif s=='желал мести и охотно подчинился.' then word.new='жаждет мести и охотно подчиняется.'
                 elseif s=='and сыграв на симпатии апеллируя к общим верованиям' then
                     word.new='Инициатор встречи '..mistakes[s:sub(5)]
                 elseif s=='and предложил месть против преследователя' then
                     word.new='Инициатор встречи предлагает отомстить за преследования. Цель мести —'
+                elseif s=='где последний предложил месть против преследователя' and right and right.kind==0 then
+                    word.new='где последний предложил отомстить за преследования. Цель мести —'
                 elseif feelings[s] and right and right.kind==0 and p[i-2] then
                     local a,b,c=table.unpack(feelings[s])
                     local prev=p[i-2]
@@ -794,6 +931,7 @@ local function recruitment(p,j,quote,bare,actor,site)
                     if prev.new~='' then prev.new=prev.new:gsub('%.?$','.')..' При этом' else prev.new='При этом' end
                     actor(j,left,1)
                     if actor(j,right,b) then word.new=a
+                    elseif b==3 then word.new=a..' персонажу' quote(right,right.new:match('%.$'))
                     else word.new=c..'. Речь идёт о персонаже' quote(right,right.new:match('%.$')) end
                     if p[i+2] and p[i+2].new=='и усилия окружающих союзников, чтобы остановить заговор.' then
                         right.new=right.new..'.'
@@ -802,7 +940,7 @@ local function recruitment(p,j,quote,bare,actor,site)
                 elseif s:find('несмотря на',1,true) or outcomes[s] then
                     word.new=reasons(s)
                     if right and right.kind==0 and (s=='не боялся' or s=='доверился' or s=='согласился из любви к') then
-                        if not actor(j,right,s=='не боялся' and 2 or 3) then
+                        if not meeting_case(j,right,s=='не боялся' and 2 or 3,actor) then
                             word.new=word.new..(s=='не боялся' and ' персонажа' or ' персонажу')
                             quote(right)
                         end
@@ -820,6 +958,13 @@ local offences={
     ['was convicted as a go-between in a conspiracy to commit treason by']='за посредничество в заговоре с целью измены',
     ['was convicted as a go-between in a conspiracy to commit attempted theft by']='за посредничество в заговоре с целью кражи',
     ['was convicted as a go-between in a conspiracy to commit attempted murder by']='за посредничество в заговоре с целью убийства',
+}
+local partial='При этом допрашиваемый рассказывает не всё.'
+local testimony_tail={
+    ['during interrogation.']='', ['во время допроса.']='', ['на допросе.']='',
+    ['during interrogation but did not reveal everything.']=partial,
+    ['во время допроса но не раскрыл все.']=partial,
+    ['на допросе и сообщает лишь часть сведений.']=partial,
 }
 local function testimony(p,j,quote,bare,actor,dated)
     local n=#p
@@ -852,12 +997,13 @@ local function testimony(p,j,quote,bare,actor,dated)
                     if tenure then p[i+2].new='Срок заключения — '..tenure..'.'
                     elseif t=='и sentenced to death.' then p[i+2].new='Наказание — смертная казнь.' end
                 end
-            elseif s=='implicated' and i>=3 and p[i-1].kind==0 and p[i+1] and p[i+1].kind==0 and
-                (p[n].new=='during interrogation.' or p[n].new=='during interrogation but did not reveal everything.') then
+            elseif (s=='implicated' or s=='замешан' or s=='называет в числе причастных')
+                and i>=3 and p[i-1].kind==0 and p[i+1] and p[i+1].kind==0
+                and p[n].link<0 and testimony_tail[p[n].new] then
                 if i+2==n then word.new='на допросе называет сообщника. Это'
                 else word.new='на допросе называет сообщников. Это' end
                 p[n-1].new=bare(p[n-1].new)..'.'
-                p[n].new=p[n].new=='during interrogation.' and '' or 'Однако раскрыть удаётся не всё.'
+                p[n].new=testimony_tail[p[n].new]
             end
         end
     end
@@ -899,9 +1045,9 @@ end
 -- verb reverses their roles. Match the entire, unmasked plot only.
 local function subordination(p,j,shape,quote,actor,site)
     if not shape(p,-1,0,-1,0,-1,6,-1,1) or not p[1].new:match('^В %d+ году$')
-        or (p[3].new~='подчинялся' and p[3].new~='subordinated')
+        or (not subordinates[p[3].new] and p[3].new~='subordinated')
         or (p[5].new~='в качестве члена' and p[5].new~='as a member of')
-        or (p[7].new~='к выполнению замышляемых планов в' and p[7].new~='toward the fulfillment of plots and schemes in')
+        or (not plot_goal[p[7].new] and p[7].new~='toward the fulfillment of plots and schemes in')
         or p[2].id==p[4].id then return end
     for i=2,8,2 do
         if not p[i].id or p[i].id<0 or p[i].link<0 or not p[i].new:find('[^ ]') then return end

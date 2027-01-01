@@ -1,12 +1,41 @@
-from common import *
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import time
+import zipfile
+from pathlib import Path
+
+from common import BASE, BUILD, GAMEHASH, REP, TEST, W, digest, enc, read, savejson, write
 from history_rows import PAGE, write_pages
-import subprocess, time, socket, argparse
+
 QA=W/'uitest'
+
+
+def read_plan(name):
+    """Keep the original run name even when several runs share their steps."""
+    root = W / 'testplans'
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', name):
+        raise ValueError(f'Invalid plan name: {name}')
+    path = root / (name + '.txt')
+    if not path.is_file():
+        aliases = (root / 'aliases.tsv').read_text('ascii').splitlines()
+        target = dict(line.split('\t') for line in aliases).get(name)
+        if target and re.fullmatch(r'[A-Za-z0-9_-]+', target):
+            path = root / (target + '.txt')
+    return path.read_text('ascii')
+
+
 def verify_overlay(folder):
     """A completed input script can still be running without the translation."""
     for filename in ('stderr.log','capture.log'):
         path=folder/filename
-        if not path.is_file():continue
+        if not path.is_file():
+            continue
         for row in path.read_bytes().split(b'\n'):
             if re.search(rb'(?:ru-(?:local|view)(?:\.lua:\d+)?: |df-ru/adaptation/[^\r\n]+\.lua:\d+: )',row):
                 raise RuntimeError(f'{path}: {row.decode("utf8",errors="replace")}')
@@ -27,7 +56,7 @@ def legend_counts(trial):
 
 def legend_plan(counts,sections=None,pages=None,wide=False):
     """Recreate a Legends walk at 160 or 192 columns from an existing index."""
-    plan=(W/'testplans/inspectEnglish.txt').read_text('ascii').split('tab 0')[0].splitlines()
+    plan=read_plan('inspectEnglish').split('tab 0')[0].splitlines()
     # The menu and index are centred. Entries in the opened list stay left aligned.
     offset=16 if wide else 0
     if wide:
@@ -36,21 +65,27 @@ def legend_plan(counts,sections=None,pages=None,wide=False):
         plan=[s.replace('choose_game_type 420','choose_game_type 9000').replace('legends/Default 420','legends/Default 9000') for s in plan]
         plan.insert(plan.index('snap homeL'),'wait 350')
     for i in range(9,0,-1):
-        if sections and i not in sections:continue
-        if pages and i not in pages:continue
+        if sections and i not in sections:
+            continue
+        if pages and i not in pages:
+            continue
         n=counts[i]
-        if not n:continue
+        if not n:
+            continue
         mode={6:12,7:6}.get(i,i)
         # The tab changes before the previous category has been repainted.
         # Let both the home grid and the section heading settle before capture.
         plan.extend(['tab 0','wait 16',f'snap homeAt{i}',f'click {55+offset} {15+3*i}','wait 36',f'snap listL{i}'])
         for j in (sorted(pages[i]) if pages else range(n)):
-            if not 0<=j<n:raise ValueError((i,j,n))
+            if not 0<=j<n:
+                raise ValueError((i,j,n))
             pos=max(0,min(j//17*17,n-17))
             plan.append(f'legpos {mode} {pos}')
-            if j%17==0 or j==n-1:plan.append(f'snap L{i}at{pos}i{j}')
+            if j%17==0 or j==n-1:
+                plan.append(f'snap L{i}at{pos}i{j}')
             plan.extend([f'click 9 {13+3*(j-pos)}',f'legend lex{i}p{j} {mode} {j}'])
-            if pages or j==0 or j==n-1:plan.append(f'snap opened{i}p{j}')
+            if pages or j==0 or j==n-1:
+                plan.append(f'snap opened{i}p{j}')
     return '\n'.join(plan+['quit'])
 
 def folder(world):
@@ -80,34 +115,42 @@ def prep(game,world,local,lean=False,generated=None):
             for i in archive.infolist():
                 if lean:
                     from runtime import runtime_file
-                    if not runtime_file(i.filename):continue
+                    if not runtime_file(i.filename):
+                        continue
                 assert (QA/i.filename).resolve().is_relative_to(QA)
                 archive.extract(i,QA)
     if world==91:
         path=W/'QAone/DF-RU-53.18/Game/save/region1'
         assert (path/'world.sav').is_file(),path
-        if not (QA/'save'/path.name).exists():shutil.copytree(path, QA/'save'/path.name)
+        if not (QA/'save'/path.name).exists():
+            shutil.copytree(path, QA/'save'/path.name)
     elif generated:
         assert generated.resolve().is_relative_to(W/'staging/world-check') or (
             generated.resolve()==generated and generated.parents[2]==W and generated.parent.name=='save'
             and re.fullmatch('leanqa_empty_gameWorld[0-9]+[A-Za-z0-9]+',generated.parents[1].name))
         target=QA/'save'/generated.name
-        if not target.is_dir():shutil.copytree(generated,target)
+        if not target.is_dir():
+            shutil.copytree(generated,target)
         assert digest(target/'world.dat')==digest(generated/'world.dat')
     elif world:
         path=TEST/'save'/('region'+str(world))
-        if not path.is_dir():path=W/'test-test/save'/path.name
+        if not path.is_dir():
+            path=W/'test-test/save'/path.name
         assert (path/'world.dat').is_file(),path
-        if not (QA/'save'/path.name).exists():shutil.copytree(path, QA/'save'/path.name)
+        if not (QA/'save'/path.name).exists():
+            shutil.copytree(path, QA/'save'/path.name)
     root=BUILD if game=='build' else BASE
     if game!='vanilla':
         for p in root.rglob('*'):
-            if not p.is_file():continue
+            if not p.is_file():
+                continue
             r=p.relative_to(root)
-            if r.parts[0] not in ('df-ru','data','dfhooks_dfru.dll') or p.suffix=='.log':continue
+            if r.parts[0] not in ('df-ru','data','dfhooks_dfru.dll') or p.suffix=='.log':
+                continue
             dst=QA/r
             dst.parent.mkdir(exist_ok=True,parents=True)
-            if not dst.exists() or digest(p)!=digest(dst):shutil.copyfile(p,dst)
+            if not dst.exists() or digest(p)!=digest(dst):
+                shutil.copyfile(p,dst)
     for init in ('default.dfhack.init','default.onLoad.init','default.onMapLoad.init'):
         write(QA/'dfhack-config/init'/init,'# Test with DFHack defaults disabled\n')
     (QA/'hack/scripts').mkdir(exist_ok=True,parents=True)
@@ -133,7 +176,8 @@ def collect_frames(bench,out,started,completed):
         raise ValueError('Unexpected capture path')
     pages=[]
     for path in (bench/'qa').glob('*.txt'):
-        if path.name!='plan.txt' and path.stat().st_mtime<=started:continue
+        if path.name!='plan.txt' and path.stat().st_mtime<=started:
+            continue
         dest=out/path.name
         if move_pages and PAGE.fullmatch(path.name) and not path.is_symlink():
             path.rename(dest)
@@ -166,9 +210,12 @@ def run(trial,limit):
         si.wShowWindow=subprocess.SW_HIDE
         proc=subprocess.Popen([str(QA/'Dwarf Fortress.exe')],stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,env=env,cwd=QA,creationflags=subprocess.CREATE_NO_WINDOW|subprocess.BELOW_NORMAL_PRIORITY_CLASS,startupinfo=si)
         print('DF SDL-dummy test',proc.pid,'trial',trial,flush=True)
-        try: rc=proc.wait(timeout=limit)
+        try:
+            rc=proc.wait(timeout=limit)
         except subprocess.TimeoutExpired:
-            proc.terminate();proc.wait(timeout=12);rc='probe-timeout'
+            proc.terminate()
+            proc.wait(timeout=12)
+            rc='probe-timeout'
     summary=dict(trial=trial,rc=rc,elapsed=round(time.monotonic()-start,2))
     print(summary)
     status_path=QA/'qa/status.txt'
@@ -176,8 +223,10 @@ def run(trial,limit):
     collect_frames(QA,out,start_wall,rc==666 and status.rstrip().endswith('test finished'))
     for n in ['stdout.log','stderr.log','errorlog.txt','gamelog.txt','df-ru/hook.log']:
         p=QA/n
-        if p.exists():shutil.copyfile(p,out/p.name)
-    if not status_path.is_file():raise FileNotFoundError(status_path)
+        if p.exists():
+            shutil.copyfile(p,out/p.name)
+    if not status_path.is_file():
+        raise FileNotFoundError(status_path)
     print(status[-660:])
     savejson(out/'summary.json',summary)
 if __name__=='__main__':
@@ -202,7 +251,9 @@ if __name__=='__main__':
     a.add_argument('--verify-local',action='store_true',help='Check the portable save location and loaded region before replaying Legends')
     a.add_argument('--legend-facts',nargs='+',choices=('aliases','inlays'),
                    help='Record the original world facts alongside a local Legends replay')
-    a.add_argument('--legend-fps',type=int,choices=(16,48,96),help='Temporary graphics frame cap for the local Legends replay')
+    cap=a.add_mutually_exclusive_group()
+    cap.add_argument('--legend-fps',type=int,choices=(16,48,96),help='Temporary graphics frame cap for the local Legends replay')
+    cap.add_argument('--frame-cap',type=int,choices=(16,48,96),help='Temporary graphics frame cap in an isolated lean test')
     a.add_argument('--sections',type=int,nargs='+',choices=range(1,10),help='Limit a diagnostic walk to selected list IDs')
     a.add_argument('--pages',nargs='+',help='Inspect individual Legends entries such as lex2p31 lex1p412')
     a.add_argument('--menu-years',type=int,choices=(5,50,100,250,500),help='Generate and reopen a world in the fresh test menu')
@@ -214,15 +265,20 @@ if __name__=='__main__':
         a.error('--legend-facts needs --index-from, --lean and --local')
     if args.legend_fps and not (args.index_from and args.lean):
         a.error('--legend-fps needs --index-from and --lean')
+    if args.frame_cap and not args.lean:
+        a.error('--frame-cap needs --lean')
     pages={}
     if args.pages:
-        if not args.index_from or args.sections:a.error('--pages needs --index-from without --sections')
+        if not args.index_from or args.sections:
+            a.error('--pages needs --index-from without --sections')
         for key in args.pages:
             m=re.fullmatch(r'lex([1-9])p([0-9]+)',key)
-            if not m:a.error('Invalid page name '+key)
+            if not m:
+                a.error('Invalid page name '+key)
             pages.setdefault(int(m[1]),set()).add(int(m[2]))
     QA=folder(args.world)
-    if args.lean:QA=W/('leanqa'+str(args.world))
+    if args.lean:
+        QA=W/('leanqa'+str(args.world))
     generated=None
     if args.generated:
         assert args.lean and not args.fresh and args.generated.isalnum() and args.world>91
@@ -234,14 +290,17 @@ if __name__=='__main__':
         QA=W/('leanqa_world_'+args.generated)
         # A long control capture and its localised counterpart must not
         # replace each other's plan, log or game files.
-        if args.index_from and args.local:QA=QA.with_name(QA.name+'_ru')
-        if pages:QA=QA.with_name(QA.name+'_inspect')
+        if args.index_from and args.local:
+            QA=QA.with_name(QA.name+'_ru')
+        if pages:
+            QA=QA.with_name(QA.name+'_inspect')
     if args.menu_source:
         name=args.menu_source
         assert args.lean and not args.fresh and not args.generated
         generated=menu_save(name)
         QA=W/('leanqa_menu_'+name+('_ru' if args.local else ''))
-        if pages:QA=QA.with_name(QA.name+'_inspect')
+        if pages:
+            QA=QA.with_name(QA.name+'_inspect')
     if args.fresh:
         assert args.lean and not args.world and re.fullmatch('[A-Za-z0-9]+',args.trial)
         QA=W/('leanqa_empty_'+args.trial)
@@ -292,7 +351,7 @@ if __name__=='__main__':
     if args.menu_years:
         assert args.fresh and not args.file and not args.index_from and args.x==1280 and args.y==800
         x=6+22*(5,50,100,250,500).index(args.menu_years)
-        template=(W/'testplans/gameWorld50.txt').read_text('ascii')
+        template=read_plan('gameWorld50')
         assert template.count('click 28 9')==1
         args.plan=template.replace('click 28 9',f'click {x} 9').replace('snap gen50',f'snap gen{args.menu_years}')
     if args.index_from:
@@ -316,7 +375,7 @@ if __name__=='__main__':
             args.plan=args.plan.replace('snap homeL','\n'.join(steps))
     if args.file:
         assert args.file.isalnum()
-        args.plan=(W/'testplans'/(args.file+'.txt')).read_text('ascii').rstrip('\r\n')
+        args.plan=read_plan(args.file).rstrip('\r\n')
     if args.finish and not args.plan.strip().endswith('quit'):
         args.plan=args.plan.rstrip()+'\nquit'
     if 'samples facets ' in args.plan:
@@ -369,10 +428,11 @@ if __name__=='__main__':
             return {f.relative_to(p):digest(f) for f in p.rglob('*') if f.is_file() and f.suffix!='.log'}
         initial=hashes(generated)
         assert initial==hashes(path)
-    if args.legend_fps:
+    frame_cap=args.frame_cap or args.legend_fps
+    if frame_cap:
         prefs=QA/'prefs/init.txt'
         original=prefs.read_bytes()
-        adjusted,n=re.subn(rb'\[G_FPS_CAP:\d+\]',b'[G_FPS_CAP:%d]'%args.legend_fps,original)
+        adjusted,n=re.subn(rb'\[G_FPS_CAP:\d+\]',b'[G_FPS_CAP:%d]'%frame_cap,original)
         assert n==1
         try:
             prefs.write_bytes(adjusted)

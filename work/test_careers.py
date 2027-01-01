@@ -1,9 +1,13 @@
 """Read the paired game captures and check job identity, case and direction of change."""
-from history_rows import open_rows
-from beast_forms import morph
-from common import *
+
+import collections
+import re
+import sys
 from functools import lru_cache
 
+from beast_forms import morph
+from common import REP, to_tsv, write
+from history_rows import open_rows
 
 FEMALE={'преступник':'преступница','прядильщик':'прядильщица','трактирщик':'трактирщица',
         'травник':'травница','охотник':'охотница','монах':'монахиня','паломник':'паломница',
@@ -17,10 +21,13 @@ def matches(origin,label,case):
     origin='разведчик' if origin=='scout' else origin.lower()
     head,_,tail=label.partition(' ')
     for parse in morph.parse(head):
-        if parse.tag.number!='sing' or parse.tag.case!=case:continue
+        if parse.tag.number!='sing' or parse.tag.case!=case:
+            continue
         term=(parse.normal_form+' '+tail).strip()
-        if term==origin:return 'regular'
-        if term==FEMALE.get(origin):return 'feminine'
+        if term==origin:
+            return 'regular'
+        if term==FEMALE.get(origin):
+            return 'feminine'
     return ''
 
 
@@ -32,7 +39,8 @@ def check(trial):
         for line in f:
             page,i,t,orig,s=line.rstrip('\n').split('\t',4)
             ref=re.search(r'\{0\} (became|stopped being|gave up being) an? (.+?) in \{1\}$',s)
-            if not ref:continue
+            if not ref:
+                continue
             action,body=ref.groups()
             roles.update(re.split(r' to become an? ',body))
             stats[action]+=1
@@ -45,12 +53,16 @@ def check(trial):
                 token='(?:становится|стал|стала)' if action=='became' else 'переста(?:ёт|ла?) (?:быть|работать)'
                 out=re.search(' '+token+' (.+?) (?:в|на пригорках) ',t)
                 slots=[(body,out[1],'ablt')] if out else []
-            if not slots or 'титул «' in t:invalid=True
+            if not slots or 'титул «' in t:
+                invalid=True
             for source,form,case in slots:
                 found=matches(source,form,case)
-                if not found:invalid=True
-                else:stats[found]+=1
-            if invalid:errors.append((page,i,orig,t))
+                if not found:
+                    invalid=True
+                else:
+                    stats[found]+=1
+            if invalid:
+                errors.append((page,i,orig,t))
     print(trial,dict(stats),'distinct jobs',len(roles),'errors',len(errors))
     write(REP/f'career-{trial}.tsv',to_tsv(errors))
     assert not errors,errors[:2]
@@ -60,4 +72,5 @@ def check(trial):
 
 if __name__=='__main__':
     assert sys.argv[1:]
-    for trial in sys.argv[1:]:check(trial)
+    for trial in sys.argv[1:]:
+        check(trial)

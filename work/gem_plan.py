@@ -1,5 +1,8 @@
 """Emit an ASCII --plan argument for a disposable copy of QA world 91."""
-from common import W, sys
+
+import sys
+
+from common import W
 
 KINDS=('ROUGH','SMALLGEM','GEM')
 
@@ -28,7 +31,8 @@ def plan(case,wide=False):
         for i in range(2):
             commands+=[f'samples facets sent{i} {15*i} {15*i+15}',
                        'wait 9','key D_ANNOUNCE','wait 15']
-            if i==0:commands+=['closehelp','wait 14']
+            if i==0:
+                commands+=['closehelp','wait 14']
             commands+=[f'snap msg{i}','key LEAVESCREEN','wait 12']
     else:
         n=0
@@ -37,7 +41,8 @@ def plan(case,wide=False):
         x=(144 if wide else 112)+(2 if stacks else 0)
         for kind in KINDS:
             for j in range(6 if stacks else 9):
-                if n:commands+=['key LEAVESCREEN','wait 9']
+                if n:
+                    commands+=['key LEAVESCREEN','wait 9']
                 commands+=start+['wait 8']+tab(kind)
                 offset=6 if j==8 else 0
                 y=13+(j//2)*9+(j%2)*3 if stacks else 13+j*6-offset

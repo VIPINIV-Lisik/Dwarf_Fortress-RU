@@ -1,6 +1,13 @@
 """Verify relationship blocks against both biographies and their underlying links."""
-from leg_corpus import *
-from test_relations_live import pieces,TRIALS,load
+
+import collections
+import re
+import sys
+
+from common import REP, W, read, savejson, to_tsv, write
+from leg_corpus import Page
+from staging.generator.survey import TRIALS, load
+from test_relations_live import pieces
 
 PROBES={3:62,6:61,8:63,9:64}
 BEFORE={3:'tryWorldBook37',6:'tryWorldBook38',8:'tryWorldBook39',9:'tryBook47'}
@@ -21,7 +28,8 @@ def records(n):
     size={}
     ids=set()
     for v in read(real/'relations.txt').split('\n'):
-        if not v:continue
+        if not v:
+            continue
         row=v.split('\t')
         if row[0]=='block':
             _,key,_,used,capacity=row
@@ -46,7 +54,8 @@ def inspect(n,trial):
     pages={s.split('\t')[0]:s.split('\t')[-1] for s in read(ref/'pages.txt').split('\n') if s}
     source_ids=collections.defaultdict(list)
     for eid,kind,u,v,y in records(n):
-        if u not in figures or v not in figures:continue
+        if u not in figures or v not in figures:
+            continue
         key=(kind,u,v,y)
         source_ids[key].append(eid)
     assert all(len(value)==1 for value in source_ids.values())
@@ -56,16 +65,21 @@ def inspect(n,trial):
     errors=[]
     for key,ids in source_ids.items():
         kind,u,v,y=key
-        for viewer in (u,v):cases[viewer].append((key,ids[0]))
+        for viewer in (u,v):
+            cases[viewer].append((key,ids[0]))
     def linked_name(hf,shown,accusative=False):
         name=pages['lex1p'+figures[hf]].partition(',')[0]
         if accusative:
             def acc(s):
-                if s.endswith('а') and s[-2] in 'бвгджзклмнпрстфхцчшщ':return s[:-1]+'у'
-                if s.endswith('я'):return s[:-1]+'ю'
+                if s.endswith('а') and s[-2] in 'бвгджзклмнпрстфхцчшщ':
+                    return s[:-1]+'у'
+                if s.endswith('я'):
+                    return s[:-1]+'ю'
                 if objects['hf'][hf][0]=='1':
-                    if s[-1] in 'бвгджзклмнпрстфхцчшщ':return s+'а'
-                    if s[-1] in 'ьй':return s[:-1]+'я'
+                    if s[-1] in 'бвгджзклмнпрстфхцчшщ':
+                        return s+'а'
+                    if s[-1] in 'ьй':
+                        return s[:-1]+'я'
                 return s
             name=' '.join(acc(w) for w in name.split())
         descriptor=re.match('^([а-яё -]+) [А-ЯЁ]',shown)
@@ -78,9 +92,11 @@ def inspect(n,trial):
         assert len(src.paras)==len(out.paras)==len(prior.paras)
         mapping=collections.defaultdict(list)
         for i,p in enumerate(src.paras):
-            if len(p.links)!=2 or not p.raw.startswith('In '):continue
+            if len(p.links)!=2 or not p.raw.startswith('In '):
+                continue
             u=pieces(p)
-            if len(u) in (4,5):mapping[p.raw,u[1][:2],u[3][:2]].append(i)
+            if len(u) in (4,5):
+                mapping[p.raw,u[1][:2],u[3][:2]].append(i)
         for (kind,u,v,y),eid in checks:
             mutual=kind in ENDINGS
             suffix='and {0} '+ENDINGS[kind][0] if mutual else 'became infatuated with {0}'
@@ -103,9 +119,12 @@ def inspect(n,trial):
                 phrase=f'{first} {verb} {prep} {second}.'
             text=f'В {y}-м году '+phrase
             got=out.paras[i].text
-            if got!=text:errors.append(('text',f,i,eid,kind,text,got))
-            if got!=prior.paras[i].text:counts['updated']+=1
-            if viewer!=u:counts['second figure']+=1
+            if got!=text:
+                errors.append(('text',f,i,eid,kind,text,got))
+            if got!=prior.paras[i].text:
+                counts['updated']+=1
+            if viewer!=u:
+                counts['second figure']+=1
             counts[kind]+=1
             seen[eid].add(viewer)
     counts['both pages']=sum(len(s)==2 for s in seen.values())
@@ -113,7 +132,8 @@ def inspect(n,trial):
     print(trial,dict(counts),'failures',len(errors))
     write(REP/f'bonds-{trial}.tsv',to_tsv(errors))
     savejson(REP/f'bonds-{trial}.json',counts)
-    for row in errors[:3]:print(row)
+    for row in errors[:3]:
+        print(row)
     return not errors and counts['both pages']==counts['unique']==EXPECTED[n]
 
 

@@ -26,6 +26,9 @@ def verify_tables():
         layer, en, ru, uid = row.split('\t')
         if layer.startswith('legend_terms/'):
             group = layer.split('/')[1]
+            if uid == 'P05-B21802':
+                # Correct the original typo without rewriting the release manifest.
+                ru = 'Системные искажения'
             assert source.get((group,en)) == ru, (uid, en, ru)
             if group == 'topic':
                 forms, gender = topic_entry(ru)

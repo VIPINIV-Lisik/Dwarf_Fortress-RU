@@ -1,5 +1,9 @@
 """English and mixed Adventure labels, actions, winter terrain and item cards."""
-from common import *
+
+import re
+import sys
+
+from common import BUILD, W, dec, enc, load_terms, read, rows
 from test_adventure_text import initial
 
 JOURNAL = {
@@ -40,11 +44,12 @@ CARDS = {
 
 
 def checks(g,f):
-    from edits.y_winter import WEATHER,tiles
+    from edits.y_winter import tiles
     dictionary=dict(rows('dictionary',BUILD))
     def run(method,source,*args):
         x=g[method.encode()](enc(source),*args)
-        if isinstance(x,tuple):x=x[0]
+        if isinstance(x,tuple):
+            x=x[0]
         return dec(x) if x else None
     events={
         'You pick up the iron sword and the copper shield.':'Вы подбираете железный меч и медный щит.',
@@ -85,7 +90,7 @@ def checks(g,f):
         'You pick up a pair of sheep wool socks.':'Вы подбираете пару носков из шерсти овцы.',
         'You see the snow-covered grass.':'Вы видите заснеженную траву.',
     }
-    weather=dict(line.split('|') for line in WEATHER.strip().splitlines())
+    weather = load_terms('winter-reports.tsv')
     events.update((key,value) for key,value in JOURNAL.items() if key not in weather)
     for source,expected in {**events,**weather}.items():
         if source in weather:
@@ -166,7 +171,8 @@ def paired_names(f):
     count=0
     for i,(en,_,one,p1,n) in enumerate(samples):
         for j,(_,native,two,p2,m) in enumerate(samples):
-            if i==j:continue
+            if i==j:
+                continue
             link,ru=((' and ',' и '),(' or ',' или '),(' и ',' и '),(' as well as ',', а также '))[(i+j)%4]
             source='You pick up your +snow-covered '+en+'+'+n+link+'your *Заснеженный '+native+'*'+m+'.'
             target='Вы подбираете '+p1+' +'+one+'+'+n+ru+p2+' *'+two+'*'+m+'.'
@@ -216,7 +222,8 @@ def screens(folder,g,f):
         rows=wrap(g,expected)
         assert lines.split('|')[:len(rows)]==rows and not any(lines.split('|')[len(rows):]),(tag,lines,rows)
         cols,other=visible(folder,'initialMint' if tag=='original' else 'mint'+tag,rows)
-        if outside is None:outside=other
+        if outside is None:
+            outside=other
         assert outside==other,(tag,other)
     before,after=[r.split('\t') for r in read(folder/'cardmemory.txt').splitlines()]
     assert before[1]==after[1] and before[3]==after[3]==original
@@ -234,5 +241,6 @@ if __name__=='__main__':
         got=f('item_desc',source)
         assert got==expected,(source,expected,got)
     widths=[screens(W/'screens'/name,g,f) for name in sys.argv[1:]]
-    if len(widths)>1:assert len(set(widths))==len(widths)
+    if len(widths)>1:
+        assert len(set(widths))==len(widths)
     print(len(CARDS),'card descriptions')

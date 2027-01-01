@@ -1,5 +1,9 @@
-from beast_forms import *
 import functools
+import re
+
+from beast_forms import match, names
+from common import BASE, REP, rows, to_tsv
+
 manual={x.split()[0]:x.split() for x in """
 большая большой большой большую большой большой большие больших большим больших большими больших
 курица курицы курице курицу курицей курице куры кур курам кур курами курах
@@ -20,17 +24,21 @@ manual={x.split()[0]:x.split() for x in """
 """.strip().splitlines()}
 @functools.lru_cache(None)
 def forms(a,b):
-    if a in manual and manual[a][6]==b:return manual[a]
-    if a==b:return [a]*12
+    if a in manual and manual[a][6]==b:
+        return manual[a]
+    if a==b:
+        return [a]*12
     if a.endswith('пёс'):
         base=a[:-3]+'пс'
         return [a,base+'а',base+'у',base+'а',base+'ом',base+'е',b,base+'ов',base+'ам',base+'ов',base+'ами',base+'ах']
-    if (t:=match(a,b)):return t
+    if (t:=match(a,b)):
+        return t
     if a.endswith(('ый','ий','ая')) and b.endswith(('ые','ие')):
         stem=a[:-2]
         pl=b[:-2]
         soft=b.endswith('ие')
-        if a.endswith('ая'):s=[a]+[stem+'ой']*2+[stem+'ую']+[stem+'ой']*2
+        if a.endswith('ая'):
+            s=[a]+[stem+'ой']*2+[stem+'ую']+[stem+'ой']*2
         else:
             h='е' if stem[-1] in 'чшщж' else 'о'
             s=[a,stem+h+'го',stem+h+'му',stem+h+'го',stem+('им' if soft else 'ым'),stem+h+'м']
@@ -49,7 +57,8 @@ def forms(a,b):
     gen=a+('ей' if a[-1] in 'шжчщ' else 'ов')
     return [a,a+'а',a+'у',a+'а',a+('ем' if a=='сасквоч' else 'ом'),a+'е',b,gen,a+'ам',gen,a+'ами',a+'ах']
 def combine(aa,bb):
-    seg=lambda q:re.split('([- ])',q)
+    def seg(q):
+        return re.split('([- ])',q)
     whole=['']*12
     assert len(seg(aa))==len(seg(bb))
     for a,b in zip(seg(aa),seg(bb)):
@@ -75,15 +84,18 @@ def run():
                 continue
             new[k]=record
     for a,b in pairs:
-        if not a.startswith('человек-'):continue
+        if not a.startswith('человек-'):
+            continue
         for suffix,forms1 in [('женщина',('женщина','женщины','женщине','женщину','женщиной','женщине')),('мужчина',('мужчина','мужчины','мужчине','мужчину','мужчиной','мужчине'))]:
             for n,row,head in [(a,new[a],forms1),(b,new[b],('женщины','женщин','женщинам','женщин','женщинами','женщинах') if suffix=='женщина' else ('мужчины','мужчин','мужчинам','мужчин','мужчинами','мужчинах'))]:
                 key=head[0]+'-'+n.split('-',1)[1]
-                if key in cur or suffix=='женщина':new[key]=[x+'-'+y.split('-',1)[1] for x,y in zip(head,row)]
+                if key in cur or suffix=='женщина':
+                    new[key]=[x+'-'+y.split('-',1)[1] for x,y in zip(head,row)]
     new['чернопёрая рифовая акула'],new['чернопёрые рифовые акулы']=combine('чернопёрая рифовая акула','чернопёрые рифовые акулы')
     assert all(r[0]==k and len(r)==6 for k,r in new.items())
     print('forms',len(new),'updated',sum(k in cur and cur[k]!=r for k,r in new.items()),'new',len(set(new)-set(cur)))
     (REP/'animal-cases.tsv').write_text(to_tsv(sorted(new.values())),encoding='utf8')
     (REP/'animals-diff.txt').write_text('\n'.join(k+' '+' '.join(str(i)+'='+u+'>'+v for i,(u,v) in enumerate(zip(cur[k],r)) if u!=v) for k,r in sorted(new.items()) if k in cur and cur[k]!=r),encoding='utf8')
     print('groups',len(pairs))
-if __name__=='__main__':run()
+if __name__=='__main__':
+    run()

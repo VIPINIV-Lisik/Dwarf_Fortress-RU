@@ -1,8 +1,11 @@
 """Filter by visible Russian terms, buy each item and verify it by id in the left pane."""
-from common import *
+
+import collections
+import re
+import sys
+
 from evidence import Evidence
 from test_adv_ui_gear import data
-
 
 DEER=[
     ('hideElk',0,78,'SKIN_TANNED',10,'кожа вапити'),
@@ -91,7 +94,8 @@ def search(test,catalog,expected):
         want=[(k,i) for k,options in catalog.items() for i,r in enumerate(options) if match(r)]
         diff=set(want)^set(actual)
         test.expect(want and actual==want,tag,'filter',len(actual),len(want),sorted(diff)[:4])
-        if not want:continue
+        if not want:
+            continue
         test.expect(states==[[term,str(want[0][0]),'0']],tag,'search box',states)
         w,h,page=test.snap(tag)
         count=sum(k==want[0][0] for k,i in want)
@@ -116,17 +120,20 @@ def inspect_pack(test,history,items,added):
         price=w//2-42
         by_category=collections.defaultdict(list)
         for r in history:
-            if r[:2]==[tag,'I']:by_category[int(r[3])].append(r)
+            if r[:2]==[tag,'I']:
+                by_category[int(r[3])].append(r)
         actual={r[9]:r[5:13] for group in by_category.values() for r in group}
         test.expect(actual==items,tag,'inventory changed')
         y=18-int(offset)
         for k,group in sorted(by_category.items()):
             y+=2
-            if group[0][10]=='0':continue
+            if group[0][10]=='0':
+                continue
             for r in group:
                 pos=y+1
                 y+=3
-                if r[9] not in added or not 19<=pos<h-9:continue
+                if r[9] not in added or not 19<=pos<h-9:
+                    continue
                 title=' '.join(s[7:price].strip() for s in page[pos-1:pos+2] if s[7:price].strip())
                 cost=page[pos][price:price+10].strip()
                 name,points=added[r[9]]

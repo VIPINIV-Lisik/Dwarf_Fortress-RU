@@ -1,8 +1,12 @@
 """Reconstruct the candidates available to a Legends page in an English save."""
+
+import re
+
+from common import W, dec, enc
 from history_rows import glob_pages, page_file
-from test_subjects import lua_init,records,name
-from common import *
 from leg_corpus import Page
+from test_grammar import lua_init
+from test_subjects import name, records
 
 
 def world(probe=70):
@@ -12,7 +16,8 @@ def world(probe=70):
     for v in rows:
         if v[0] in ('site','building','region','entity'):
             g[b'register_subject'](enc(v[0]),name(L,v),enc(v[3]))
-        if v[0]!='hf' or not v[4] or len(v[3].split())!=2:continue
+        if v[0]!='hf' or not v[4] or len(v[3].split())!=2:
+            continue
         n=name(L,v)
         n[b'label'],n[b'native']=enc(v[3]),enc(v[2])
         actors[v[1]]=L.table_from({b'name':n,b'id':int(v[1]),b'sex':int(v[8])})
@@ -24,7 +29,8 @@ def world(probe=70):
 
 def check():
     L,g,h,actors=world()
-    prose=lambda s:dec(g[b'english_prose'](enc(s)))
+    def prose(s):
+        return dec(g[b'english_prose'](enc(s)))
     raw='This night creature was first created by the dwarvennecromancer Asmel Tombcircled of Trampledpaint after horrible experiments on the elf Acithi Hailedhills in Waxedend in the year 75.'
     expect=('В 75-м году дварф-некромант Асмел Ракустошур из поселения «Растоптанная Краска» провела '
             'чудовищные опыты над эльфом по имени Акити Билилема в поселении «Навощённый Конец». '
@@ -38,10 +44,12 @@ def check():
     data=W/'screens/classicPeopleDetail1'
     texts={}
     for file in glob_pages(data, 'lex1p*.txt'):
-        if b'created' not in page_file(file).read_bytes():continue
+        if b'created' not in page_file(file).read_bytes():
+            continue
         result=Page(file).paras[0].text
         parts=re.findall(r'This (?:ночное создание|night creature) was first created[^.]+\.',result)
-        if not parts:continue
+        if not parts:
+            continue
         for part in parts:
             translated=prose(part)
             assert not re.search('[a-zA-Z]',translated),(file.name,part,translated)
@@ -55,10 +63,12 @@ def check():
     # A nickname must not be mistaken for the historical creator's name.
     g[b'clear_subjects']()
     for v in records(70):
-        if v[0]=='site':g[b'register_subject'](enc('site'),name(L,v),enc(v[3]))
+        if v[0]=='site':
+            g[b'register_subject'](enc('site'),name(L,v),enc(v[3]))
     actors['684'][b'name'][b'nickname']=enc('Авторское имя')
     assert prose(raw)==raw
     print('Origins with named creators, subjects, places and dates',len(texts),'OK')
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

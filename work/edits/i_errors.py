@@ -1,4 +1,6 @@
-from common import *
+from common import load_terms
+
+
 def apply(t):
     # Steam Workshop and save diagnostics. Keep raw file keys, paths and
     # diagnostic names in the game's logs unchanged.
@@ -17,18 +19,22 @@ def apply(t):
         for info,r in failures.items():
             t.term(k+': '+info+'.',v+' Steam. '+r[0].upper()+r[1:]+'.','both')
         t.term(k+'. (code ',v+' Steam (код ','both')
+    # Use the same genitive as in the corresponding progress message.
+    progress=load_terms('world-progress.tsv')
+    def saved(section):
+        return section,progress[section]
     for section,ru in [
-        ('adventure','приключения'),('general variables','общих параметров'),('artifacts','артефактов'),('nemeses','исторических личностей'),
-        ('cultural identities','культур'),('agreements','договоров'),('army controllers','командования армиями'),('army tracking info','перемещений армий'),
+        ('adventure','приключения'),('general variables','общих параметров'),('artifacts','артефактов'),('nemeses','записей Nemesis'),
+        saved('cultural identities'),saved('agreements'),('army controllers','командования армиями'),('army tracking info','перемещений армий'),
         ('dance forms','танцев'),('scales','музыкальных гамм'),('poetic forms','поэтических форм'),('musical forms','музыкальных форм'),
-        ('belief systems','верований'),('image sets','изображений'),('rhythms','ритмов'),('occupations','занятий'),
-        ('plot info','сведений о заговорах'),('world','мира'),('divination sets','способов гадания'),('announcements','оповещений'),
-        ('events','событий'),('mandates','указов'),('effects','эффектов'),('entities','организаций'),('coins','монет'),
-        ('squads','отрядов'),('work quotas','норм выработки'),('plot events','хода заговоров'),('interaction instances','взаимодействий'),
-        ('written content','письменных трудов'),('formations','построений'),('activities','занятий'),('vehicles','транспорта'),
-        ('armies','армий'),('incidents','происшествий'),('crimes','преступлений'),('random objects','случайных объектов'),
-        ('jobs','заданий'),('schedules','расписаний'),('items','предметов'),('units','существ'),('machines','машин'),
-        ('flow guides','направлений потоков'),('projectiles','снарядов'),('buildings','построек')]:
+        saved('belief systems'),saved('image sets'),('rhythms','ритмов'),saved('occupations'),
+        ('plot info','сведений о заговорах'),('world','мира'),saved('divination sets'),saved('announcements'),
+        ('events','событий'),saved('mandates'),('effects','эффектов'),saved('entities'),('coins','монет'),
+        ('squads','отрядов'),saved('work quotas'),('plot events','хода заговоров'),('interaction instances','взаимодействий'),
+        saved('written content'),saved('formations'),saved('activities'),('vehicles','транспорта'),
+        ('armies','армий'),saved('incidents'),('crimes','преступлений'),('random objects','случайных объектов'),
+        ('jobs','заданий'),('schedules','расписаний'),saved('items'),('units','существ'),saved('machines'),
+        saved('flow guides'),('projectiles','снарядов'),saved('buildings')]:
         t.term('Crash while saving '+section,'Сбой при сохранении '+ru,'ui')
     for key,v in [('closing files','закрытие файлов'),('offloading units','выгрузка существ'),('creating directories','создание папок'),('allocating space','выделение места'),('offloading art','выгрузка изображений'),('setting up the save game','подготовка файлов')]:
         t.term('Crash while saving ('+key+')','Сбой при сохранении ('+v+')','ui')
@@ -40,12 +46,6 @@ def apply(t):
         t.term('Failed to find vanilla '+part+' header.','Не найден заголовок основных данных '+ru+'.','ui')
         if part in ('plants','descriptors','buildings','items','creatures','interactions','extinct creatures'):
             t.term('Failed to find vanilla '+part+' graphics header.','Не найден заголовок графических данных '+ru+'.','ui')
-    t.lines("""
-SDL initialization failure|Не удалось запустить SDL
-SDL initialization failure, trying windowed mode|Не удалось запустить SDL. Пробуем оконный режим.
-Warning Modal|Предупреждение
-Crashed before main menu. Yikes!|Сбой при запуске игры, до появления главного меню.
-Error 1|Ошибка 1
-Error 2|Ошибка 2
-""",'ui')
+    t.terms_tsv('errors.tsv', layer='ui')
+    t.terms_tsv('definition-errors.tsv', layer='existing')
 

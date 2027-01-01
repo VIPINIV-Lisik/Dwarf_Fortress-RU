@@ -1,6 +1,11 @@
+import sys
+
+from common import W
 from history_rows import glob_pages, page_file
-from leg_corpus import *
+from leg_corpus import verify
 from test_grammar import lua_init
+
+
 def page_renderer(L):
     return L.eval(rb'''function(source,fn)
     local box={word={},link={},current_width=153}
@@ -23,7 +28,7 @@ def page_renderer(L):
         end
     end
     for i=0,highest+1 do if not box.link[i] then box.link[i]={type=-1} end end
-    fn(box)
+    fn(box,nil,nil,nil,out[1])
     for i,w in ipairs(box.word) do out[#out+1]=w.raw..w.str end
     return table.concat(out,'\n')
     end''')
@@ -36,5 +41,6 @@ def check(trial,plain=None):
         z.parent.mkdir(exist_ok=True,parents=True)
         z.write_bytes(process(page_file(f).read_bytes().replace(b'\r',b''),t[b'translate']))
     verify('offline_'+trial,plain or trial)
-if __name__=='__main__':check(*sys.argv[1:])
+if __name__=='__main__':
+    check(*sys.argv[1:])
 

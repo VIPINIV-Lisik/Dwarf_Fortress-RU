@@ -3,10 +3,17 @@
 The inputs are the 1.0.0 display strings after the native hook. A replay is
 not a fresh in-game run, nor does it test names fetched from a live artifact.
 """
+
+import collections
+import itertools
+import re
+
+from common import REP, W, savejson, to_tsv, write
 from history_rows import glob_pages, page_file
-from leg_corpus import *
+from leg_corpus import Page
 from test_grammar import lua_init
 from test_legoffline import page_renderer
+
 
 def check():
     L,_,G,T=lua_init()
@@ -56,4 +63,5 @@ def check():
     ]:
         assert text in all_text[key],(key,text,all_text[key])
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

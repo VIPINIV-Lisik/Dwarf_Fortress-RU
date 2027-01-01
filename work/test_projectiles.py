@@ -1,8 +1,11 @@
 """Russian labels and messages for the Adventure Mode aiming screen."""
-from test_adventure_text import initial
+
+import re
+import sys
+
+from common import dec, enc
 from evidence import Evidence
-from common import enc,dec
-import re,sys
+from test_adventure_text import initial
 
 
 def cases(f):
@@ -30,7 +33,8 @@ def cases(f):
     for src,native,limit,want in options:
         got=f('projectile_choice',src,native,limit)
         assert got==want,(src,got,want)
-        if got:assert len(got)<=limit
+        if got:
+            assert len(got)<=limit
     wrong=f('projectile_choice',options[0][0],'зулбан кибурмим',55)
     assert 'Зулбан' not in (wrong or '') and 'Ликотэстил' not in (wrong or '')
     reports=[
@@ -196,7 +200,8 @@ def live(t,f):
     t.stats['targets']=len(seen)
     entries={}
     for _,kind,idx,msg,raw,shown in t.table('extendedRows'):
-        if kind!='2' or not raw.startswith(('You begin to throw ','Spinning ')):continue
+        if kind!='2' or not raw.startswith(('You begin to throw ','Spinning ')):
+            continue
         entries.setdefault((msg,raw),[]).append(shown.strip())
     assert len(entries)>=4,len(entries)
     for (msg,raw),lines in entries.items():
@@ -215,7 +220,8 @@ def bow(t,f,before=False):
         for tag in ('releaseFirst','advanceShot1','advanceShot2','nock','advanceNock1','advanceNock2'):
             _,_,screen=t.snap(tag)
             label=screen[11][1:15].strip()
-            if not label:continue
+            if not label:
+                continue
             match=re.fullmatch(r'Зарядка +(\d+)',label)
             assert match,(tag,label)
             digits.add(match[1])
@@ -224,7 +230,8 @@ def bow(t,f,before=False):
     rows=t.table('reportDataFinish')
     originals={}
     for _,kind,idx,msg,raw,shown in rows:
-        if kind!='2' or ': ' in raw:continue
+        if kind!='2' or ': ' in raw:
+            continue
         originals.setdefault((msg,raw),[]).append(shown.strip())
     assert any('заряжать the ' in raw for _,raw in originals),t.trial
     assert any('shoot the ' in raw for _,raw in originals),t.trial
@@ -243,14 +250,18 @@ def bow(t,f,before=False):
         width,h,screen=t.snap(tag)
         if tag.startswith('shot'):
             assert screen[h-11].strip()==expected,(tag,screen[h-11])
-            assert screen[h-9].strip()=='Сначала нужно зарядить оружие. Это займёт время.',screen[h-9]
-            assert screen[h-8].strip()=='Зарядить заранее можно клавишей n или через инвентарь.',screen[h-8]
+            assert (screen[h-9].strip(),screen[h-8].strip()) in (
+                ('Сначала нужно зарядить оружие. Это займёт время.',
+                 'Зарядить заранее можно клавишей n или через инвентарь.'),
+                ('Выстрел задержится. Нужно зарядить оружие или наложить стрелу.',
+                 'Подготовьтесь заранее клавишей n или через инвентарь.'),
+            ),screen[h-9:h-7]
         else:
             assert screen[h-8].strip()==expected,(tag,screen[h-8])
             assert 'оружие' not in screen[h-9],screen[h-9]
     ink=t.raw('shotInk')
     assert ':2/0/true}n{' in ink and ':2/0/true}Enter{' in ink,ink[-500:]
-    assert ':6/0/true}Сначала' in ink,ink[-500:]
+    assert any(':6/0/true}'+start in ink for start in ('Сначала','Выстрел')),ink[-500:]
     for tag in ('targetOne','targetTwo','confirm'):
         _,_,screen=t.snap(tag)
         picked=[s.strip() for s in screen if re.search('выстрел|Прицельно —|Быстро —|[Tt]he ',s)]
@@ -289,7 +300,11 @@ if __name__=='__main__':
     print('Projectile text:',cases(f))
     spatter_edge(lua,commands)
     for tag in sys.argv[1:]:
-        if tag.startswith('before='):replay(Evidence(tag.split('=',1)[1]),lua,commands,f)
-        elif tag.startswith('bow-src='):bow(Evidence(tag.split('=',1)[1]),f,True)
-        elif tag.startswith('combatUIBolt'):bow(Evidence(tag),f)
-        else:live(Evidence(tag),f)
+        if tag.startswith('before='):
+            replay(Evidence(tag.split('=',1)[1]),lua,commands,f)
+        elif tag.startswith('bow-src='):
+            bow(Evidence(tag.split('=',1)[1]),f,True)
+        elif tag.startswith('combatUIBolt'):
+            bow(Evidence(tag),f)
+        else:
+            live(Evidence(tag),f)

@@ -1,13 +1,22 @@
 """One complete Legends world. Compare navigation, text, links and numbers."""
+
+import collections
+import itertools
+import json
+import re
+import sys
+
+from common import REP, W, read
 from evidence import Evidence
-from leg_corpus import *
+from leg_corpus import Page, files, verify
 
 COUNTS=(0,346,18,1,2,20,12,21,4,2)
 MODES={6:12,7:6}
 def navigation(t,counts=COUNTS,partial=False):
     listing={}
     for s in t.raw('pages').split('\n'):
-        if not s:continue
+        if not s:
+            continue
         k,kind,ordinal,mode,index,words,title=s.split('\t',6)
         position=int(k[3])
         t.expect(kind==mode==str(MODES.get(position,position)) and
@@ -31,10 +40,12 @@ def compare(trial,reference,counts=COUNTS):
     if reference=='tryBook5':
         for line in read(W/'screens/tryGenAccess9/properties.txt').split('\n'):
             row=line.split('\t')
-            if row[:2]!=['ui','hf']:continue
+            if row[:2]!=['ui','hf']:
+                continue
             title=expected['lex1p'+row[2]]
             m=re.match('^([^,]+), "([^"]+)", ',title)
-            if m:people[row[3]]=m.groups()
+            if m:
+                people[row[3]]=m.groups()
     verify(trial,reference)
     summary=json.loads((REP/trial/'summary.json').read_text('utf8'))
     t.stats.update({k:summary[k] for k in ('pages','paragraphs','links')})
@@ -80,7 +91,8 @@ def compare(trial,reference,counts=COUNTS):
                         label=' и '.join(a[2] for a in new)
                         ok(f'{owner} родители — {label}. {pronoun} их {rank}.' in r,'family',tag,e,r)
                         t.stats['parent pairs']+=1
-                    else:ok(False,'unexpected relationship',tag,parentage)
+                    else:
+                        ok(False,'unexpected relationship',tag,parentage)
             for raw,part,metric in [
                 ('became lovers','влюбляются друг в друга','romances'),
                 ('broke up','расстаются','breakups'),
@@ -99,14 +111,17 @@ def compare(trial,reference,counts=COUNTS):
                 (' after a nightmare.','вдохновляет кошмар.','nightmares'),
                 ('was most often depicted as','Этот образ связывали','depictions'),
                 ('recruited монахs','привлекает монахов','recruits')]:
-                if raw not in e:continue
+                if raw not in e:
+                    continue
                 matched=part in r
                 if not matched and re.match(r'^В \d+-м году ',r):
                     past={'romances':'влюбились друг в друга.','breakups':'расстались.',
                           'childhood':'подружились ещё в детстве.',
                           'battle friends':'скрепили дружбу в пылу сражения.'}
-                    if metric in past:matched=r.endswith(past[metric]) and ' и ' in r
-                    if metric=='infatuation':matched=bool(re.search(r' влюбил(?:ся|ась) во? ',r))
+                    if metric in past:
+                        matched=r.endswith(past[metric]) and ' и ' in r
+                    if metric=='infatuation':
+                        matched=bool(re.search(r' влюбил(?:ся|ась) во? ',r))
                 if metric=='identities' and (not matched or (t.path/'aliases.txt').exists()):
                     # The native alias replaces its translated surname. Compare
                     # the civilisation, claimed occupation and first name as

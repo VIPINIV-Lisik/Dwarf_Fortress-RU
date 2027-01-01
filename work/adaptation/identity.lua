@@ -4,14 +4,12 @@ local specialties={
     BLOWGUNMAN='Стрелок из духовой трубки',MASTER_BLOWGUNMAN='Мастер духовой трубки',
     MASTER_SPEARMAN='Мастер копья',MASTER_MACEMAN='Мастер булавы',MASTER_HAMMERMAN='Мастер молота',
     MASTER_AXEMAN='Мастер топора',MASTER_WRESTLER='Элитный борец',MERCENARY='Наёмник',
-    STONECRAFTER='Резчик по камню',STONE_CARVER='Камнерез',STONECUTTER='Камнетёс',
-    SUTURER='Специалист по наложению швов',BOWYER='Лучный мастер',PAPERMAKER='Бумажный мастер',
-    LASHER='Воин с хлыстом',TRADER='Торговый посредник',MERCHANT='Купец',
-    STRAND_EXTRACTOR='Добытчик нитей',MECHANIC='Механик',CLERK='Писарь',
+    LASHER='Воин с хлыстом',
+    STRAND_EXTRACTOR='Добытчик нитей',MECHANIC='Механик',
     MONSTER_SLAYER='Истребитель чудовищ',BEAST_HUNTER='Охотник на чудовищ',
 }
 local function profession(job,raw)
-    return specialties[job] or G.cap(G.lower(raw))
+    return specialties[job] or G.cap(G.adventure_profession(job,G.lower(raw)))
 end
 local function surname(s,race,caste)
     if not race or race<0 or caste==nil or caste<0 then return s end
@@ -51,6 +49,7 @@ local function alternate(s)
     if s:find('ё',1,true) then return (s:gsub('ё','е')) end
     return ''
 end
+local old_search={TRADER='торговый посредник',MONSTER_SLAYER='охотник на монстров'}
 local function prepare(m)
     if not m.open or m.mode==1 then return end
     for _,it in ipairs(m.base_choice) do
@@ -60,6 +59,9 @@ local function prepare(m)
         elseif m.mode==0 then dest=alias(src,it.iden)
         else dest=src end
         local old=it.simple_filter_name
+        -- Earlier saves and search habits use the original profession labels.
+        local alias=m.mode==2 and old_search[df.profession[it.prof]]
+        if alias and not old:find(alias,1,true) then old=old..' '..alias end
         local norm=G.lower(dest)
         local extra=alternate(norm)
         if not old:find(norm,1,true) then old=old..' '..norm end

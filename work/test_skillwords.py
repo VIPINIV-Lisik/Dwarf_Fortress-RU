@@ -1,5 +1,11 @@
-from evidence import *
+import collections
+import re
+import sys
+
+from common import BUILD, W, dec, enc, rows
+from evidence import Evidence
 from test_grammar import lua_init
+
 
 def run(tag):
     t=Evidence(tag)
@@ -51,8 +57,10 @@ def run(tag):
     ok(len(english)==280 and not base.keys()-english.keys(),'aliases',base.keys()-english.keys())
     stats['different captions']=len(english)
     groups=collections.defaultdict(set)
-    for key,word in base.items():groups[word.lower()].add(english[key])
-    for key,word in names.items():groups[word.lower()].add(key)
+    for key,word in base.items():
+        groups[word.lower()].add(english[key])
+    for key,word in names.items():
+        groups[word.lower()].add(key)
     for ru,values in groups.items():
         if len(values)>1:
             ok(ru not in codes,'ambiguous caption',ru,values)

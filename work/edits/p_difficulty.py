@@ -1,5 +1,3 @@
-from common import *
-
 def apply(t):
     # Tier numbers are part of the key for enemy and economy triggers.
     # Land-holder levels are appended by the game, including its mod flag.

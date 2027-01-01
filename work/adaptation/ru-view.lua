@@ -489,24 +489,56 @@ local function world_labels()
         end
     end
 end
-local shop_pos={}
+local tasks,workers,crafts,shop_pos
+local function boundary(s,at)
+    local c=s:sub(at,at)
+    return c=='' or c==' ' or c=='|' or c=='[' or c==']'
+end
+local function exact(s,start,label)
+    return (start==1 or boundary(s,start-1)) and boundary(s,start+#label)
+        and s:sub(start,start+#label-1)==label
+end
+local function next_label(s,labels,first,last)
+    local pos,word
+    for _,label in ipairs(labels) do
+        local at=s:find(label,first,true)
+        while at and at+#label-1<=last and (not pos or at<pos) do
+            if exact(s,at,label) then pos,word=at,label break end
+            at=s:find(label,at+1,true)
+        end
+    end
+    return pos,word
+end
 local function anchor(w,h)
     if w<86 or h<24 then return end
     local c=shop_pos
-    if c.w==w and c.h==h and text(c.x,c.y,6)=='Задачи' then return c.x,c.y end
+    if c and c.w==w and c.h==h then
+        local header=text(c.x-1,c.y,c.other-c.x+#c.right+2)
+        if exact(header,2,c.left) and exact(header,c.other-c.x+2,c.right)
+            and not next_label(header,tasks,2+#c.left,c.other-c.x+1) then return c.x,c.y end
+    end
+    shop_pos=nil
     -- Sidebar position depends on the window and interface scale.
     for y=7,math.min(24,h-12) do
         local header=text(0,y,w)
-        local j=header:find('Задачи',1,true)
-        if j and j>25 and j+54<=w and header:find('Работники',j+6,true) then
-            shop_pos={w=w,h=h,x=j-1,y=y}
-            return j-1,y
+        local j,left=next_label(header,tasks,26,w)
+        while j and j+54<=w do
+            local other,right=next_label(header,workers,j+#left+1,j+53)
+            if other and not next_label(header,tasks,j+#left,other-1) then
+                shop_pos={w=w,h=h,x=j-1,y=y,left=left,other=other-1,right=right}
+                return j-1,y
+            end
+            j,left=next_label(header,tasks,j+#left,w)
         end
     end
 end
 local function craft_header(x,y)
-    local label='Ремесленник'
-    if text(x,y,#label+2)==label..'  ' then paint(x,y,label,'Ремесленная мастерская') end
+    for _,label in ipairs(crafts) do
+        if text(x,y,#label+2)==label..'  ' then
+            paint(x,y,label,'Ремесленная мастерская')
+            return
+        end
+    end
 end
 local function draw_workshop(mi,w,h,scr)
     if mi.help.open or mi.create_work_order.open then return end
@@ -999,6 +1031,10 @@ end
 OVERLAY_WIDGETS={labels=TranslationLabels,reports=ReportLabels,map=MapLabels,pack=PackLabels}
 function attach(grammar,functions)
     G,handlers=grammar,functions
+    tasks=G.labels('Tasks',{'Задания','Задачи'},'185A59')
+    workers=G.labels('Workers',{'Работники'})
+    crafts=G.labels('Craftsman',{'Ремесленник'})
+    shop_pos=nil
     local f=assert(io.open('df-ru/adaptation/names.tsv','rb'))
     for l in f:lines() do
         local x=G.words(l:gsub('\r$',''),'\t')

@@ -1,5 +1,8 @@
 """Exact gem names and cuts used by item descriptions in 53.18."""
-from common import re, to_tsv
+
+import re
+
+from common import to_tsv
 from edits.y_botany import write_cases
 
 
@@ -38,9 +41,11 @@ def apply(t):
            'crystal glass':' из хрусталя'}
     found=set()
     for row in t.tables['jobitems']:
-        if row[0]!='N':continue
+        if row[0]!='N':
+            continue
         match=re.fullmatch(r'cut (?:(.+) )?gems?',row[1])
-        if not match or (match[1] or '') not in tails:continue
+        if not match or (match[1] or '') not in tails:
+            continue
         en=row[1]
         tail=tails[match[1] or '']
         for i,v in enumerate(('огранённый самоцвет'+tail,'огранённые самоцветы'+tail,'m'),2):

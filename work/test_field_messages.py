@@ -1,13 +1,17 @@
 """Check native keys, compact reports and real adventure screens."""
-from common import *
-from edits.y_field import MESSAGES
+
+import collections
+import re
+import sys
+
+from common import BUILD, dec, enc, load_terms, rows
 from evidence import Evidence
 from test_adventure_text import initial
 
 
 def static():
     lua,g,h,f=initial()
-    keys=dict(x.split('|') for x in MESSAGES.splitlines())
+    keys = load_terms('adventure-reports.tsv')
     assert len(keys)==102
     # Keep these independent of the translation table. In particular, entering
     # a tunnel permits travel. The old caption incorrectly prohibited it.
@@ -70,7 +74,8 @@ def field(tag):
                      ('ACTION',['Разделать тушу','Собрать каменный топор'])]:
         grid=test.snap('out'+key)[2]
         text=' '.join(' '.join(s[20:] for s in grid[2:]).split())
-        for msg in msgs:test.expect(msg in text,key,msg)
+        for msg in msgs:
+            test.expect(msg in text,key,msg)
         test.expect(not re.search('[a-zA-Z]{2,}',text.replace('Enter','')),key,'latin')
     src={r[4]:r[5] for r in test.table('hints') if len(r)>=6 and r[5]}
     test.expect(src.get('You need a free grasp to hold the terrain.')==hold,'original hold')
@@ -85,7 +90,8 @@ def diary(tag):
     test.expect(all(label in rows[0] for label in headers),'tabs',rows[0])
     data=collections.defaultdict(list)
     for section,i,name,title,body in test.table('peopleData'):
-        if body:data[section].append((int(i),name,title,body.rstrip('|')))
+        if body:
+            data[section].append((int(i),name,title,body.rstrip('|')))
         test.expect(not re.search('[a-zA-Z]',name+title+body),'untranslated',section,i,body)
     test.expect(sum(map(len,data.values()))==67,'visible cached entries')
     for (_,_,_,details),nation in zip(data['entity_entry'],['Кобольды','Люди','Дварфы','Гоблины',
@@ -99,10 +105,14 @@ def diary(tag):
     for i,name,title,body in data['adventure_log_event']:
         # A single-line title uses p_list_name only. The optional text box
         # is allocated for a wrapped name or when DF pre-wrapped the source.
-        if title:test.expect(' '.join(title.split('|'))==name,'event box',name,title)
-        else:test.expect(len(name)<=49,'unwrapped event title',name)
+        if title:
+            test.expect(' '.join(title.split('|'))==name,'event box',name,title)
+        else:
+            test.expect(len(name)<=49,'unwrapped event title',name)
         cells=' '.join(s[:50].strip() for s in event_grid[2+5*i:2+5*i+(1 if not title else len(title.split("|")))]).strip()
-        test.expect(cells==name and 'Место встречи' in name,'event name',i,cells,name)
+        # Archived captures use the earlier label for a known presence.
+        current=name.replace('Место встречи — ', 'Место пребывания — ', 1)
+        test.expect(cells==name and 'Место пребывания — ' in current,'event name',i,cells,name)
         test.expect(re.match(r'Это случилось [0-9]+ Гранита 30-го года\.',body),'date',body)
     for i,_,_,body in data['bestiary_entry']:
         lines=body.split('||')[0].split('|')
@@ -117,5 +127,7 @@ def diary(tag):
 if __name__=='__main__':
     static()
     for tag in sys.argv[1:]:
-        if tag.startswith('playDiary'):diary(tag)
-        else:field(tag)
+        if tag.startswith('playDiary'):
+            diary(tag)
+        else:
+            field(tag)

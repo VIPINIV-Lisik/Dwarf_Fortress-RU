@@ -1,5 +1,6 @@
-from common import *
 def apply(t):
+    # Dents in metal are also reported for weapons without a biting edge.
+    t.term('denting','сминая','existing')
     t.add_indexed("c_combat", r"""
 1816 скульптура растаяла!
 1817 Загон
@@ -132,8 +133,8 @@ def apply(t):
 У них есть
 там, в
 Злобные разбойники сеют ужас у самых наших ворот.
-К нашим воротам пришёл грозный воинский орден.
-Нас терзает чудовище из мрачных глубин у самого подземного мира.
+У наших ворот сеет ужас воинский орден.
+Нас терзает мерзкая тварь из мрачных глубин у самой Преисподней.
 Я —
 [Вы получаете подробное описание.]
 Мы в
@@ -150,7 +151,7 @@ def apply(t):
 что
 быть
 плохо
-1990 Поддаться ужасу
+1990 Сдаться в ужасе
 Не совладать с леденящим ужасом
 1993 возраст
 конец
@@ -215,14 +216,14 @@ def apply(t):
 получит признание.
 Теперь я могу жить в
 получает официальное признание.
-Соглашение об основании гильдии для
+Соглашение о строительстве зала гильдии для
 Мне отказывает
 оставлено.
 Прошение о строительстве зала гильдии для
 оставлено без ответа.
 Соглашение о возведении храма для
 2071 теперь в изгнании.
-В месте под названием
+Научная лекция состоялась в
 Представление состоялось в
 отдано в подарок.
 Теперь у меня есть
@@ -258,9 +259,11 @@ def apply(t):
 2108 Эй
 потерянный
 Как поживаешь, мой
-""","both","review")
-    t.term('There was a scholarly lecture in ', 'Научная лекция состоялась в ')
-    t.term('The agreement to establish a guildhall for ','Соглашение о строительстве зала гильдии для ')
+""","both","review",standalone={"try":"попытка", "I have":"У меня"})
+    # These two review slots are UI-only. Insert their executable aliases
+    # in the original order so later positional edits still address the same keys.
+    for key in ('There was a scholarly lecture in ', 'The agreement to establish a guildhall for '):
+        t.term(key,t.value(key))
     t.add_indexed('c_combat_ui',"""
 1859 здесь.
 1860 ,

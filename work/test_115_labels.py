@@ -1,5 +1,8 @@
 """Replay the caption measurements from five window sizes on the built translation."""
-from common import BUILD, W, dec, enc, os, rows
+
+import os
+
+from common import BUILD, W, dec, enc, rows
 from test_grammar import lua_init
 
 

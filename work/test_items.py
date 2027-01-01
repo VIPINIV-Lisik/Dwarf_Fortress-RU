@@ -1,14 +1,21 @@
-from test_grammar import *
+import re
+
+from common import REP, W, dec, enc, read, to_tsv
+from test_grammar import lua_init
+
+
 def clothcorpus(trial='rerun1'):
     d=W/'screens'/trial
     samples=[]
     for f in list(d.glob('gear*UD.txt'))+[d/'shirtD.txt']:
-        for l in read(f).splitlines():
-            item,width,src,rend=l.split('\t')
+        for line in read(f).splitlines():
+            item,width,src,rend=line.split('\t')
             img=d/(f.stem[:-1]+'Desc'+item+'.txt')
-            if not img.exists():continue
+            if not img.exists():
+                continue
             screen=read(img).splitlines()
-            if '/ViewSheets/ITEM' not in screen[0]:continue
+            if '/ViewSheets/ITEM' not in screen[0]:
+                continue
             body=' '.join(s.strip() for s in screen[11:17] if s.strip())
             samples.append([f.stem,item,src,rend,body])
     return samples
@@ -42,7 +49,9 @@ def test():
     assert lines and all(not re.search('[a-zA-Z?]',ru) for ru in unique)
     print('sample',len(lines),'distinct',len(unique))
     for ru in sorted(unique):
-        if re.search('[a-zA-Z?]',ru):print('FAIL',ru)
+        if re.search('[a-zA-Z?]',ru):
+            print('FAIL',ru)
     for n in ('перчатка','красители','краситель из коры гранатового','боевой','кирка','парящих потрохов'):
         print(next((s for s in sorted(unique) if n in s),'-'))
-if __name__=='__main__':test()
+if __name__=='__main__':
+    test()

@@ -312,11 +312,12 @@ def discovered_sites(event, call, show):
             ('Underground Fortress', 'подземная крепость', 'подземной крепости', 'подземную крепость'),
             ('Fruit and vegetable market', 'рынок овощей и фруктов', 'рынку овощей и фруктов', ''),
             ('Cheese market', 'сырный рынок', 'сырному рынку', ''),
+            ('Meat market', 'мясной рынок', 'мясному рынку', ''),
             ('Ruined houses', 'развалины домов', 'развалинам домов', ''),
             ('Ruined hillock', 'разрушенный пригорок', 'разрушенному пригорку', ''),
-            ('Abandoned house', 'брошенный дом', 'брошенному дому', ''),
+            ('Abandoned house', 'заброшенный дом', 'заброшенному дому', ''),
             ('Ruined hillocks', 'разрушенные пригорки', 'разрушенным пригоркам', ''),
-            ('Abandoned houses', 'брошенные дома', 'брошенным домам', ''),
+            ('Abandoned houses', 'заброшенные дома', 'заброшенным домам', ''),
             ('Abandoned hillock', 'заброшенный пригорок', 'заброшенному пригорку', ''),
             ('House', 'дом', 'дому', ''),
             ('Abandoned hillocks', 'заброшенные пригорки', 'заброшенным пригоркам', ''),
@@ -337,7 +338,7 @@ def discovered_sites(event, call, show):
             ('Counting House', 'счётный двор', 'счётному двору', ''),
             ('Guildhall', 'зал гильдии', 'залу гильдии', ''),
             ('Tower', 'башня', 'башне', 'башню'),
-            ('Abandoned shop', 'брошенная мастерская', 'брошенной мастерской', 'брошенную мастерскую'),
+            ('Abandoned shop', 'заброшенная лавка', 'заброшенной лавке', 'заброшенную лавку'),
             ('Leather shop', 'кожевенная лавка', 'кожевенной лавке', 'кожевенную лавку'),
             ('Sewer Access', 'спуск в канализацию', 'спуску в канализацию', ''),
             ('Castle Mound', 'холм-крепость', 'холму-крепости', ''),
@@ -359,10 +360,10 @@ def discovered_sites(event, call, show):
         event(f'You see the {raw.lower().removeprefix("the ")} to the west.', f'Вы видите {acc} на западе.')
         assert show('near_action', f'Look at {raw} (E)', 64) == f'Осмотреть {acc} (Восток)'
         assert show('near_action', f'Move to {raw} (NW)', 64) == f'Перейти к {dat} (Северо-запад)'
-    for raw, noun in [('Processed goods market', 'рынок обработанных товаров'),
-                      ('Imported clothing market', 'рынок импортной одежды'),
-                      ('Meat market', 'рынок мяса'), ('Imported goods market', 'рынок импортных товаров'),
-                      ('Imported food market', 'рынок импортной еды'),
+    for raw, noun in [('Processed goods market', 'рынок готовых изделий'),
+                      ('Imported clothing market', 'рынок привозной одежды'),
+                      ('Imported goods market', 'рынок привозных товаров'),
+                      ('Imported food market', 'рынок привозных продуктов'),
                       ('Stone furniture shop', 'лавка каменной мебели'),
                       ('Metal furniture shop', 'лавка металлической мебели'),
                       ('Leather goods shop', 'лавка кожаных изделий'),
@@ -410,8 +411,8 @@ def shop_signs(event, call, show):
     # in Russian when a mixed observation reaches the journal or action list.
     ui = dict(rows('exe_dict', BUILD))
     for kind, title in [
-            ('general imports', 'Импортные товары'), ('food imports', 'Импортная еда'),
-            ('clothing imports', 'Импортная одежда'), ('cloth shop', 'Лавка ткани'),
+            ('general imports', 'Лавка привозных товаров'), ('food imports', 'Лавка привозных продуктов'),
+            ('clothing imports', 'Лавка привозной одежды'), ('cloth shop', 'Лавка ткани'),
             ('leather shop', 'Кожевенная лавка'), ('woven clothing shop', 'Лавка тканой одежды'),
             ('leather goods shop', 'Лавка кожаных изделий'), ("carpenter's shop", 'Лавка плотника'),
             ('stone furniture shop', 'Лавка каменной мебели'), ('metal furniture shop', 'Лавка металлической мебели'),
@@ -500,8 +501,8 @@ def named_sites(event, call, show):
     event('Вы обнаружили «Север», Шпиль подземного мира.', 'Вы обнаружили шпиль преисподней «Север».')
     event('Вы обнаружили «Река», Святыня.', 'Вы обнаружили святилище «Река».')
     # Locale-dependent Lua %c can classify Cyrillic font bytes as controls.
-    for initial in 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ':
-        name = 'Знак ' + initial
+    for first_letter in 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ':
+        name = 'Знак ' + first_letter
         event(f'Вы обнаружили «{name}», дом.', f'Вы обнаружили дом «{name}».')
     for raw in ('You have located "Tower", a wolf.', 'You have located "House", a cave bear.',
                 'You have located "Tower", a tavern sign.', 'You have located "Снег", a forest of mist.',
@@ -657,6 +658,7 @@ def audible_clues(event, call, show):
             for key in [raw + en, raw + ru, ui[raw] + en, ui[raw] + ru]:
                 assert call('field_tile', key) == title + ru, key
                 assert show('near_action', key + ' (SW)', 70) == title.capitalize() + ru + ' (Юго-запад)', key
+    event('You hear nearby singing from the east.', 'Поблизости, к востоку от вас, слышно пение.')
     event('You hear distant music from the north.', 'С севера доносится далёкая музыка.')
     event('You hear distant singing from the west.', 'С запада доносится далёкое пение.')
     event('You hear distant light combat from the east.', 'С востока доносятся далёкие звуки схватки.')
@@ -666,7 +668,7 @@ def audible_clues(event, call, show):
         assert call('field_tile', raw) is None, raw
     for raw in ('You hear the Music of the Mountains.', 'You hear a voice named North.',
                 'You hear a quiet movement from the Sea of Salt.', 'You hear a singing sword.',
-                'You hear nearby singing from the east.', 'You hear a dancer telling a story.'):
+                'You hear nearby singing from the Sea of Salt.', 'You hear a dancer telling a story.'):
         assert call('field_event', raw) is None, raw
 
 
@@ -1435,9 +1437,9 @@ def action_limits(event, call, show):
         assert show('near_action', 'Jump to the ' + part, 54) == show('near_action', ui['Jump to the '] + part, 54)
     for raw, expected in [('You cannot jump while wrestling.', 'Во время борьбы прыгать нельзя.'),
                           ('There is nowhere to jump.', 'Здесь некуда прыгнуть.'),
-                          ('You cannot jump while in the air.', 'Вы уже в воздухе.'),
+                          ('You cannot jump while in the air.', 'Пока вы в воздухе, прыгнуть нельзя.'),
                           ('You are too injured to jump.', 'Раны не дают вам прыгнуть.'),
-                          ('You cannot jump while swimming.', 'На плаву прыгнуть нельзя.'),
+                          ('You cannot jump while swimming.', 'Пока вы плывёте, прыгнуть нельзя.'),
                           ('You cannot jump while prone.', 'Чтобы прыгнуть, нужно встать.')]:
         assert call('translate_report', raw) == show('announcement', raw, False) == ui[raw] == expected
 
@@ -1881,7 +1883,8 @@ def crossings(event, call, show):
             ('Climb down (East)', 'Спуститься (Восток)'),
             ('Climb down the birch tree (NW)', 'Спуститься с берёзы (Северо-запад)'),
             ('Climb down the slope (North)', 'Спуститься по склону (Север)'),
-            ('Go below hatch (N)', 'Спуститься в люк (Север)'),
+            ('Go below hatch (N)', 'Спуститься через люк (Север)'),
+            ('Спуститься в люк (Север)', 'Спуститься через люк (Север)'),
             ('Развести костер (NE)', 'Развести костёр (Северо-восток)'),
             ('Идти на oak tree (север)', 'Перейти к дубу (Север)'),
             ('Осмотреть oak tree (северо-запада)', 'Осмотреть дуб (Северо-запад)'),
@@ -2038,7 +2041,7 @@ def travel_omens(lua, handlers, show):
         ("Explore today.", 'Сегодня исследуйте окрестности.'),
         ("Be mindful of others around you.", 'Будьте внимательны к окружающим.'),
         ("Prepare for disappointment.", 'Приготовьтесь к разочарованию.'),
-        ("The enterprise will be a failure.", 'Предприятие закончится неудачей.'),
+        ("The enterprise will be a failure.", 'Затея обернётся неудачей.'),
         ("Accept a defeat.", 'Признайте поражение.'),
         ("Do not keep everything for yourself.", 'Не забирайте всё себе.'),
         ("The situation cannot get worse.", 'Хуже уже некуда.'),
@@ -2048,7 +2051,7 @@ def travel_omens(lua, handlers, show):
         ("Beware a rival.", 'Опасайтесь соперника.'),
         ("Bring comfort to someone today.", 'Утешьте кого-нибудь сегодня.'),
         ("Now is a time for calm.", 'Сейчас важно сохранять спокойствие.'),
-        ("Be generous today.", 'Будьте щедры сегодня.'),
+        ("Be generous today.", 'Сегодня будьте щедры.'),
         ("If you accept the gift, one will be expected in return.", 'Если примете подарок, от вас будут ждать ответного дара.'),
         ("Consider the consequences carefully.", 'Тщательно обдумайте последствия.'),
         ("Act quickly today.", 'Сегодня действуйте быстро.'),
@@ -2076,12 +2079,12 @@ def chosen_guidance(ui):
     # gender from the name of the deity. Leave both names in the nominative.
     for name in ('Муп', 'Засин', 'Урист Седая Скала'):
         greeting = ui['"Greetings.  I am '] + name + ui[', and I have chosen you'] + ui[' as my instrument of ']
-        assert greeting == f'«Приветствую вас.  Моё имя — {name}.  Мой выбор пал на вас — вам суждено стать орудием ', greeting
+        assert greeting == f'«Приветствую вас.  Моё имя — {name}. Мой выбор пал на вас — вам суждено стать орудием ', greeting
         advice = ui["Why wasn't "] + name + ui[', a jealous deity, consulted first?']
-        assert advice == f'Почему вы сперва не узнали, что скажет {name}?  Это божество не терпит соперников!', advice
+        assert advice == f'Почему вы сперва не узнали, что скажет {name}? Это божество не терпит соперников!', advice
         other = ui["Don't you know that "] + name + ui[' is a jealous deity?  Why consult another?']
         assert other == f'Разве вы не знаете, что {name} не терпит соперников? Зачем же вопрошать другое божество?'
-    assert ui[', belong with my followers, '] == ', ваше место среди моих последователей, '
+    assert ui[', belong with my followers, '] == ', должны быть у моих последователей, '
     goal = ui['Seek out '] + 'храм' + ui[' and fulfill your destiny."']
     assert goal == 'Разыщите храм и исполните своё предназначение».', goal
     end = ui["!  See to yourself before you face what's ahead."] + ui['  Remember that ice and snow can be heated by a campfire.']
@@ -2101,7 +2104,7 @@ def chosen_guidance(ui):
             ('"Congratulations, my faithful chosen!' + service, 'Поздравляю, мой верный избранник!'),
             ('"My other worshippers?  As you wish, my faithful chosen!' + service, 'Как пожелаете, мой верный избранник!'),
             ('"You may return the object to the faithful by gifting it to one of the priests, '
-             'or you may simply drop it in this structure wherever you see fit."', 'подарите его одному из священников')]:
+             'or you may simply drop it in this structure wherever you see fit."', 'подарите его одному из жрецов')]:
         value = ui[key]
         assert value.startswith('«') and value.endswith('».') and phrase in value, value
         assert ' ты ' not in value.lower() and ' тебя' not in value.lower() and '"' not in value
@@ -2113,10 +2116,10 @@ def journey_guidance(ui):
     """Reassemble the Chosen route instructions without changing the saved names."""
     for site in ('Силообиталище', 'Редкие Пальцы'):
         advice = ui['The journey is long.  Be sure to travel to '] + site + ui[', rather than walking leisurely."']
-        assert advice == f'Путь неблизкий.  Ваша цель — {site}.  Чтобы не идти пешком, выберите быстрое перемещение."', advice
+        assert advice == f'Путь неблизкий.  Ваша цель — {site}. Чтобы не идти весь путь пешком, перейдите в режим путешествия."', advice
     address = ui['"You\'ve found '] + 'моих последователей' + ui[
         '!  My chosen, you must speak to them and offer your service."']
-    assert address == '«Вам удалось найти моих последователей!  Мой избранник, поговорите с ними и предложите свои услуги».'
+    assert address == '«Вам удалось найти моих последователей!  Мой избранник, начните разговор и предложите свои услуги».'
     prefix = ui['"You are close.  Follow your senses to the entrance.'] + ui['  But my chosen, you are ']
     assert prefix == '"Вы близко.  Доверьтесь чутью, и оно приведёт вас ко входу.  Но, избранник мой, вам '
     for condition, expected in [
@@ -2157,7 +2160,7 @@ def travel_restrictions(event, call):
             ('sleep', 'заснуть', 'спать'), ('wait', 'подождать', 'ждать'),
             ('build a fire', 'развести костёр', 'развести костёр'), ('fell trees', 'рубить деревья', 'рубить деревья'),
             ('write', 'писать', 'писать'), ('compose', 'сочинять', 'сочинять')]:
-        expected = f'У вас чужие товары. Чтобы {ru}, купите их или отойдите подальше отсюда.'
+        expected = f'У вас чужие товары. Чтобы {ru}, купите их или отойдите подальше от этого места.'
         for src in ['You cannot ' + action + goods, "You can't " + action + goods.replace('  ', ' '),
                     'Вы не можете ' + action + native, 'Вы не можете ' + fragment + native,
                     'Вы не можете ' + fragment + shorter]:
@@ -2254,7 +2257,7 @@ def camping(event, report, call, show):
             ('You wait until dawn.', 'Вы ждёте до рассвета.'),
             ('You cannot see in the dark.', 'В темноте вам ничего не видно.'),
             ('You can barely see in the darkness.', 'В темноте вы едва различаете предметы.'),
-            ('It is noon.', 'Полдень.'), ('Dawn is breaking.', 'Начинается рассвет.'),
+            ('It is noon.', 'Полдень.'), ('Dawn is breaking.', 'Рассветает.'),
             ('Night is falling.', 'Наступает ночь.'),
             ('The cackling fades away.', 'Хихиканье затихает.'),
             ('You are surrounded by incessant cackling.', 'Со всех сторон доносится непрерывное хихиканье.'),
@@ -2277,7 +2280,7 @@ def camping(event, report, call, show):
             ('The vegetation is submerged.', 'Растения под водой.'),
             ('The vegetation is too wet.', 'Растения слишком мокрые.'),
             ('You must move away from the river before you can travel.', 'Чтобы отправиться в путь, отойдите от реки.'),
-            ('You cannot jump while swimming.', 'На плаву прыгнуть нельзя.'),
+            ('You cannot jump while swimming.', 'Пока вы плывёте, прыгнуть нельзя.'),
             ('You need a free grasp to climb.', 'Чтобы карабкаться, нужна свободная рука.'),
             ('You will wait, staying awake until dawn.', 'Вы дождётесь рассвета без сна.'),
             ('You will sleep as necessary until dawn.', 'Вы отдохнёте до рассвета и поспите, если понадобится.'),

@@ -1,8 +1,13 @@
 """Verify old and current item cards, count agreement and the original dates."""
-from common import *
+
+import collections
+import re
+import sys
+
 from coin_samples import coin_samples
+from common import BUILD, W, dec, enc, read, rows
+from screens import verify_finished, verify_overlay
 from test_adventure_text import initial
-from screens import verify_overlay, verify_finished
 
 Q=W/'screens'
 
@@ -100,8 +105,10 @@ def contents():
             head=f'Это пачка {n} Кирарлимул 30 {raw} монета. Это {raw} валюта Кирарлимул с года 30.'
             form='ых монет'
             if not 11<=n%100<=14:
-                if n%10==1:form='ая монета'
-                if n%10 in (2,3,4):form='ые монеты'
+                if n%10==1:
+                    form='ая монета'
+                if n%10 in (2,3,4):
+                    form='ые монеты'
             expected=f'В стопке {n} {one[:-2]+form}. Валюта «Кирарлимул». Год чеканки — 30.'
             assert f('item_desc',head)==expected,(head,f('item_desc',head),expected)
     results=[f('item_desc',s) for s in cards]
@@ -186,14 +193,16 @@ def recorded(folder,cards,results,g,f,prior):
         stored=lines.split('|')
         assert len(stored)>=len(rows) and rows+['']*(len(stored)-len(rows))==stored,(folder.name,tag,lines)
         width,other=visible(folder,'initialMint' if tag=='original' else 'mint'+tag,rows)
-        if edges is None:edges=other
+        if edges is None:
+            edges=other
         assert other==edges,(tag,other)
         bottom,actual,settled=cursors[i]
         assert bottom==actual==max(0,len(stored)-8)
         if len(stored)>8:
             assert settled>=5
             assert visible(folder,'endMint'+tag,stored,len(stored)-8)[1]==edges
-        if len(rows)>8:long+=1
+        if len(rows)>8:
+            long+=1
     assert long>=3
     assert 'dwarfmode/Default' in read(folder/'leftMint.txt').split('\n')[0]
     print(folder.name,width,'columns,',len(cards),'examples,',long,'long descriptions, original restored')
@@ -220,8 +229,10 @@ def inventory(folder,g,f):
             name=f('pack_label',raw[11],None,'COIN')
             assert header[0].strip()==name and 'Владелец: ' in header[1],(tag,name,header)
             assert result.count('Год чеканки — 30.')==1 and result.count('На лицевой стороне')==1
-            if tag=='gold':assert result.startswith('В стопке 13 золотых монет.')
-            else:assert result.startswith('Серебряная монета.')
+            if tag=='gold':
+                assert result.startswith('В стопке 13 золотых монет.')
+            else:
+                assert result.startswith('Серебряная монета.')
         if tag=='water':
             assert header[1].strip()=='вода [3]' and result=='Здесь 3 порции воды.'
         if tag!='bag':

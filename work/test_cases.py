@@ -1,4 +1,9 @@
-from test_grammar import *
+import sys
+
+from common import BUILD, dec, enc, read
+from test_grammar import lua_init
+
+
 def verify():
     L,m,G,tr=lua_init()
     nouns=read(BUILD/'df-ru/adaptation/nouns.tsv').splitlines()
@@ -25,7 +30,8 @@ def verify():
         for i,correct in enumerate(v,1):
             actual=dec(G[b'inflect'](enc(v[0]),i))
             total+=1
-            if actual!=correct:failed.append((v[0],i,correct,actual))
+            if actual!=correct:
+                failed.append((v[0],i,correct,actual))
     # The same surface form can be a noun or qualifier. Use an inanimate
     # head for each agreement class so that the accusative is unambiguous.
     heads={k:s.split() for k,s in {
@@ -43,9 +49,11 @@ def verify():
             correct=case+' '+heads[g][j-1]
             actual=dec(G[b'inflect'](enc(label),j))
             total+=1
-            if actual!=correct:failed.append((label,j,correct,actual))
+            if actual!=correct:
+                failed.append((label,j,correct,actual))
     print('nouns',len(nouns),'adj',len(mods),'manual',len(compound),'tests',total,'failure',len(failed))
     print(failed[:10])
     return len(failed)
-if __name__=='__main__':sys.exit(bool(verify()))
+if __name__=='__main__':
+    sys.exit(bool(verify()))
 

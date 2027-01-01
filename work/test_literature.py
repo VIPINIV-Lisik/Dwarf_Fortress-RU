@@ -1,7 +1,8 @@
 """Declensions and saved-world book titles, including unknown player labels."""
-from common import *
-from test_grammar import lua_init
+
+from common import dec, enc
 from edits.t_english import topic_forms
+from test_grammar import lua_init
 
 
 def check():
@@ -60,4 +61,5 @@ def check():
     print('Book subjects, case selection, quoted names and custom titles passed')
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

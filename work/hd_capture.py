@@ -53,7 +53,7 @@ def verify_profile(out, profile):
 
 
 def plan(name):
-    return [s.strip() for s in re.split(r'[;\n]', (W/'testplans'/(name+'.txt')).read_text('ascii')) if s.strip()]
+    return [s.strip() for s in re.split(r'[;\n]', sc.read_plan(name)) if s.strip()]
 
 
 def fingerprint(qa):
@@ -235,4 +235,5 @@ if __name__=='__main__':
             traceback.print_exc()
             failed.append(arg)
             break
-    if failed:sys.exit('Incomplete: '+str(failed))
+    if failed:
+        sys.exit('Incomplete: '+str(failed))

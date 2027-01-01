@@ -1,8 +1,12 @@
 """Verify old-save colours, dye mixtures and the exact names of stain sources."""
-from common import *
+
+import re
+import sys
+
+from common import BUILD, W, dec, enc, read
+from screens import verify_overlay
 from test_adventure_text import initial
 from test_item_refresh import DRESS, NORMAL, item_text
-from screens import verify_overlay
 
 EXAMPLES=[
     'Цвет нити — розовато-лиловый. Смешаны красители из коры ясеня, листьев красного шпината, ягод восковницы и клюквы.',
@@ -16,7 +20,7 @@ EXAMPLES=[
     'На поверхности налёт снега.',
     'На поверхности слой стоячей воды.',
     'На поверхности кровь курицы.',
-    'На поверхности брызги крови (Cog Helmsmith).',
+    'На поверхности брызги крови дварфа (Cog Helmsmith).',
     'На поверхности слой крови детёныша гигантского чёрного ворона.',
     'На поверхности слой сукровицы огрихи.',
     'На поверхности капли воды.',

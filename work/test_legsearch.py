@@ -1,8 +1,13 @@
 """Cyrillic text in the native Legends filter, its results and real clicks.
 The test writes text to the open field, then uses Backspace to trigger the
 game's own search. It does not simulate the OS keyboard layout."""
-from leg_corpus import *
+
+import re
+import sys
+
 from evidence import Evidence
+from leg_corpus import Page
+
 
 def run(tag):
     a=Evidence(tag)

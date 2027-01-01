@@ -1,129 +1,99 @@
 """Use the same action text for native prompts, the HUD and the adventure journal."""
-from common import to_tsv
+from common import load_terms, to_tsv
 
-MESSAGES = """
-You awaken from your slumber.|Вы просыпаетесь.
-Your sleep has been interrupted!|Ваш сон прерван!
-You've assumed tactical control as nobody else is available.|Других героев нет. Вы берёте управление на себя.
-Your most trusted local companions are meeting you here today.|Сегодня здесь вас встречают самые верные из местных спутников.
-Your most trusted companions have made the journey to meet you here today.|Ваши верные спутники проделали долгий путь, чтобы сегодня встретиться с вами.
-Your wanderings have brought you to this place after a long journey.|После долгих странствий вы добрались сюда.
-In the rush of excitement, you've forgotten where you were going to go.|От волнения вы забыли, куда собирались идти.
-After a long journey, you are here to meet your most trusted companion.|После долгого пути вы здесь. Вас ждёт встреча с самым верным спутником.
-Your most trusted companion has made the journey to meet you here today.|Ваш верный спутник проделал долгий путь, чтобы сегодня встретиться с вами.
-You no longer assume a submissive posture.|Вы больше не выражаете покорности.
-You must move away from the river before you can travel.|Чтобы отправиться в путь, отойдите от реки.
-You assume a submissive posture.|Вы принимаете покорную позу.
-You can't travel until you emerge from underground or enter a tunnel.|Чтобы отправиться в путь, выйдите на поверхность или войдите в туннель.
-You must move away from surrounding obstacles such as the site's walls and rivers before you can travel.|Чтобы отправиться в путь, отойдите от препятствий, например от стен и рек.
-The webs make it impossible to stand.|Паутина не даёт вам встать.
-You are too tired to stand.|Вы слишком устали, чтобы встать.
-You have nothing left to draw or put away.|Нечего доставать или убирать.
-You are riding and cannot lie down.|Чтобы лечь, сначала спешьтесь.
-The signs lead southeast.|Следы ведут на юго-восток.
-The signs lead southwest.|Следы ведут на юго-запад.
-The signs lead northeast.|Следы ведут на северо-восток.
-The signs lead northwest.|Следы ведут на северо-запад.
-The vegetation is broken here.|Здесь поломаны растения.
-The vegetation is bent here.|Здесь примяты растения.
-The vegetation has been slightly perturbed here.|Растения здесь слегка примяты.
-The signs lead east.|Следы ведут на восток.
-The signs lead west.|Следы ведут на запад.
-The signs lead north.|Следы ведут на север.
-The signs lead south.|Следы ведут на юг.
-This is an unintelligible mess.|Следы так перепутаны, что ничего не разобрать.
-The vegetation is heavily damaged here.|Растения здесь сильно повреждены.
-You are too injured to climb.|Раны не дают вам карабкаться.
-You can't stand up -- somebody is in the way.|Кто-то мешает вам встать.
-You aren't wielding a ranged weapon.|У вас в руках нет стрелкового оружия.
-Your intense search turns up nothing.|Вы всё тщательно обыскали, но ничего не нашли.
-You need a free grasp to climb.|Чтобы карабкаться, нужна свободная рука.
-You've found a small creature.|Вы нашли маленькое существо.
-You've found some small creatures.|Вы нашли несколько маленьких существ.
-You've already searched this area recently.|Вы недавно обыскивали это место.
-You do not have a free grasp.|У вас нет свободной руки.
-No recent announcements.|Новых сообщений нет.
-You do not have a free grasp and your pack is full.|Руки заняты, а рюкзак полон.
-You do not have a free grasp and your quivers are full.|Руки заняты, а колчаны полны.
-You do not have a free grasp and your quiver is full.|Руки заняты, а колчан полон.
-You do not have a free grasp and your quivers and pack are full.|Руки заняты, а колчаны и рюкзак полны.
-You do not have a free grasp and your quiver and pack are full.|Руки заняты, а колчан и рюкзак полны.
-You do not have a free grasp and your quiver and packs are full.|Руки заняты, а колчан и рюкзаки полны.
-The steam around the vegetation stops you from setting the fire.|Пар не даёт поджечь растения.
-The vegetation is submerged.|Растения под водой.
-You cannot fell the trees here.|Здесь нельзя рубить деревья.
-You make a campfire.|Вы разводите костёр.
-You need to be holding an axe.|Нужно взять в руки топор.
-You need to be holding an axe with a sharp edge.|Нужно взять в руки острый топор.
-You cannot fell trees in the arena.|На арене нельзя рубить деревья.
-The vegetation is too wet.|Растения слишком мокрые.
-You set a fire.|Вы разводите огонь.
-You cannot read.|Вы не умеете читать.
-You cannot see.|Вам ничего не видно.
-You bash the door down!|Вы выбиваете дверь!
-The door is operated by a remote mechanism.  You cannot proceed.|Дверь управляется дистанционно. Пройти нельзя.
-The hatch is operated by a remote mechanism.  You cannot proceed.|Люк управляется дистанционно. Пройти нельзя.
-You pick the lock!|Вы вскрываете замок!
-You pull the lever.|Вы тянете за рычаг.
-You break the hatch in!|Вы выбиваете люк!
-You raise the bucket.|Вы поднимаете ведро.
-You lower the bucket.|Вы опускаете ведро.
-You topple the statue!|Вы опрокидываете статую!
-You have nothing to examine.|Вам нечего осмотреть.
-There is nothing to pick up here.|Здесь нечего подобрать.
-You have nothing with which to interact.|Вам не с чем взаимодействовать.
-You have nothing left to throw.|Вам больше нечего метнуть.
-You have nothing to put inside a container or on a pack animal.|Вам нечего уложить в ёмкость или навьючить на животное.
-You have nothing left to eat or drink.|У вас не осталось ни еды, ни питья.
-You have nothing left to wear.|Вам больше нечего надеть.
-You have nothing left to remove.|Вам больше нечего снять.
-You are too injured to hold the terrain.|Из-за ран вы не можете ухватиться за опору.
-There is no furniture, building, or vehicle to interact with here.|Поблизости нет подходящей мебели, построек или транспорта.
-You need a free grasp to hold the terrain.|Чтобы ухватиться за опору, нужна свободная рука.
-You cannot climb or mount while prone.|Лёжа нельзя карабкаться или садиться верхом.
-There is nothing to hold here.|Здесь не за что ухватиться.
-You have nothing left to drop.|Вам больше нечего выбросить.
-You must compose a piece first (or learn an improvisational form).|Сначала сочините произведение или освойте форму, допускающую импровизацию.
-You cannot speak.|Вы не можете говорить.
-You have nothing to fire with.|Вам не из чего стрелять.
-You feel really full.|Вы наелись досыта.
-You are starting to feel full.|Вы уже почти сыты.
-You cannot jump while wrestling.|Во время борьбы прыгать нельзя.
-There is nowhere to jump.|Здесь некуда прыгнуть.
-You cannot jump while in the air.|Вы уже в воздухе.
-You are too injured to jump.|Раны не дают вам прыгнуть.
-You cannot jump while swimming.|На плаву прыгнуть нельзя.
-You cannot jump while prone.|Чтобы прыгнуть, нужно встать.
-You have nothing left to fire.|Боеприпасы закончились.
-It's too much!  You feel even more sick.|Слишком много! Вас тошнит ещё сильнее.
-It's too much!  You might not be able to keep it down.|Слишком много! Вас вот-вот стошнит.
-They look sick suddenly.|Похоже, внезапно стало плохо.
-It makes them look even more sick.|Похоже, от этого стало ещё хуже.
-No.  That's disgusting.|Нет. Какая гадость.
-You just can't fit any more.|Больше в вас не влезет.
-You lie on the ground.|Вы лежите на земле.
-You stand up.|Вы встаёте.
-You fail to dismount in time.|Вы не успеваете спешиться.
-""".strip()
+
+def opening_fragments(t):
+    # Reports reuse L24732-61 as individual sentences, sometimes with
+    # only one of the two parts of the rescue request already in Russian.
+    def add(source, target):
+        t.domain('adventure_intro', ' '.join(source.split()), ' '.join(target.split()))
+
+    def native(key):
+        value = t.value(key, 'exe_dict')
+        assert value, key
+        return value
+
+    for key in (
+        '  Perhaps some of your friends here can remind you.',
+        '  Perhaps some of the people here will be worth talking to before you continue on your way.',
+        '  Perhaps some of your friends here have ideas.',
+        'Your most trusted local companions are meeting you here today.',
+        'Your most trusted companions have made the journey to meet you here today.',
+        'Your wanderings have brought you to this place after a long journey.',
+        'Just reunited after a long journey, you are together with your companions again.  ',
+        '  Let the party venture forth!',
+        "In the rush of excitement, you've forgotten where you were going to go.",
+        'After a long journey, you are here to meet your most trusted companion.',
+        'Your most trusted companion has made the journey to meet you here today.',
+        ' is from here and might have some local information.',
+        ' will have no mercy.  There is little time -- you must flee.  Perhaps your family and friends can be convinced to leave.',
+    ):
+        add(key, native(key))
+    phrase = "You've finally got your equipment together, such as it is.  Now it's time for action and adventure!  "
+    add(phrase, native(phrase))
+    add('В порыве азарта вы забыли, куда вы хотели отправиться.',
+        native("In the rush of excitement, you've forgotten where you were going to go."))
+    rescue = '  A foolhardy soul might try to rescue the '
+    for child, verb in (('child','has'), ('children','have')):
+        end = f'{child} that {verb} been kidnapped.'
+        result = native(rescue) + native(end)
+        for start in (rescue, native(rescue), 'Если хватит отваги, попробуйте спасти '):
+            add(start + end, result)
+            add(start + 'kidnapped ' + child + '.', result)
+        add(rescue + native(end), result)
+
+
+def divine_guidance(t):
+    # Some adventure reports use two language layers around a generated
+    # name or state. Store only fixed fragments, never the substituted text.
+    parts = load_terms('divine-quests.tsv')
+    ice = '  Remember that ice and snow can be heated by a campfire.'
+    parts = {**parts, ice: t.value(ice, 'exe_dict')}
+    starts = ('"You are close.', 'in need of ', 'in a state', '  But my chosen, ',
+              '!  See to yourself ', 'The journey is long. ', ', rather than walking ',
+              "Why wasn't ", ', a jealous deity,')
+    for key, text in parts.items():
+        quoted = key.startswith('"') and key.endswith('"')
+        if quoted or key == ice or key.startswith(starts):
+            t.domain('adventure_guidance', ' '.join(key.split()), ' '.join(text.split()))
 
 
 def apply(t):
+    # DF uses the trailing space for the quality of an imprint (L24808-21).
+    # In particular, "light" without a space can still mean illumination.
+    for raw,ru in (('shallow','неглубокий'), ('light','лёгкий'),
+                   ('faint','едва заметный'), ('vague','нечёткий')):
+        t.term(raw+' ',ru+' ','exe')
+    # Shrine to a deity and the name of a shrine have different titles.
+    t.term('a shrine','святилище','existing')
+    t.term('Shrine of ','Святилище — ','existing')
+    t.term('Shrine to ','Святилище божества по имени ','existing')
     t.term('Site government','Власти поселения','existing')
     t.term('People','Личности','existing')
     t.term('The abduction of ','Похищение — ','existing')
     t.term('Your abduction','Ваше похищение','existing')
+    # X569–570 and X573–574. A possessive ending touches the name in
+    # English. Its Russian replacement needs a space before the verb.
+    t.term('Your possession of ','У вас есть ','existing')
+    t.term("'s possession of ",' владеет ','existing')
+    t.term('Your lack of possession of ','У вас нет ','existing')
+    t.term("'s lack of possession of ",' не владеет ','existing')
+    t.term(' is rumored to be in ',', по слухам, находится в ','existing')
+    # X13368 is the coloured task entry for the expulsion order
+    # (X579, X8127–8128). Its target follows the final space.
+    t.term('[C:2:0:1]You have been ordered to drive ','[C:2:0:1]Вам поручено прогнать ','existing')
     t.term('Centered on location','В центре','existing')
     t.term(': Toggle line',' Показать путь','existing')
     path='df-ru/adaptation/reports.tsv'
     # Existing reports and the character HUD use different hooks. An English
     # parent text is present even when DF has translated the rendered line.
     static=dict(row.split('\t',1) for row in t.extra[path].splitlines() if row)
-    seen=set()
-    for line in MESSAGES.splitlines():
-        key,ru=line.split('|')
-        assert key in t.data['exe_dict'] and key not in seen,key
-        seen.add(key)
+    for key, ru in load_terms('adventure-reports.tsv').items():
+        assert key in t.data['exe_dict'], key
         t.term(key,ru,'existing')
-        if key in static:assert static[key]==ru,key
+        if key in static:
+            assert static[key]==ru,key
         static[key]=ru
     t.extra[path]=to_tsv(static.items())
+    opening_fragments(t)
+    divine_guidance(t)

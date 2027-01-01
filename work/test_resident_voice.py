@@ -1,5 +1,9 @@
 """The Overview quote may wrap before the translation hook sees a sentence."""
-from common import BUILD, W, dec, enc, re, rows, sys
+
+import re
+import sys
+
+from common import BUILD, W, dec, enc, rows
 from evidence import Evidence
 from test_grammar import lua_init
 
@@ -103,7 +107,8 @@ def colored_frames(lua,handlers):
                     def paint(col,i,old,new,style=None,sy=None):
                         assert text(col,i,len(old))==old
                         assert sy is None or sy==y
-                        if old==new:return
+                        if old==new:
+                            return
                         size=max(len(old),len(new))
                         assert col-x+size<=54
                         source=ink[(col if style is None else style)-x]

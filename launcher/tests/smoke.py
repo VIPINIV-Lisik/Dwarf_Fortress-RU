@@ -1,15 +1,22 @@
 """Run the locally installed payload in a disposable Lab directory with an isolated test world."""
+
+import collections
+import json
+import re
+import shutil
+import sys
+import time
 from pathlib import Path
-import sys,shutil,time,re,json
-from uuid import uuid4  # Also used by the local multi-mode release runner.
+from uuid import uuid4 as uuid4  # Used by the local multi-mode release runner.
+
 from fixtures import fixture
-base=Path(__file__).resolve().parents[2]/'work'
-sys.path.insert(0,str(base))
-from common import *
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'work'))
 import screens
-from leg_corpus import Page
+from common import BUILD, DF, GAMEHASH, ROOT, TEST, W, digest, read, write
 from hd_capture import PROFILES, verify_profile
 from hd_scenarios import MODES, scenario
+from leg_corpus import Page
 
 # Resolve saves here, before the screen collector switches to launcher/test-output.
 WORLDS={
@@ -57,7 +64,8 @@ def gameplay_checks(mode,q,expected_width):
         assert 'Год чеканки — 30.' in visible('gold') and 'Здесь 3 порции воды.' in visible('water')
     elif mode=='items':
         from test_item_refresh import NORMAL, item_text
-        from test_pigments import DRESS, EXAMPLES
+        from test_item_refresh import DRESS
+        from test_pigments import EXAMPLES
         assert item_text(q/'detail0.txt')[1]==item_text(q/'dye0.txt')[1]==NORMAL
         for i,sample in enumerate(EXAMPLES,1):
             assert item_text(q/f'dye{i}.txt')[1]==DRESS+' '+sample,(i,sample)
@@ -95,8 +103,10 @@ def smoke(fixture,mode='legends',profile='F'):
     for ln in (W/'game.tsv').read_text('utf8').splitlines():
         sha,name=ln.split('\t')
         path=Path(name)
-        if path.parts[0]=='licenses' or name.startswith('data/sound/'):continue
-        if name=='Dwarf Fortress.exe':continue
+        if path.parts[0]=='licenses' or name.startswith('data/sound/'):
+            continue
+        if name=='Dwarf Fortress.exe':
+            continue
         assert path.parts[0]=='data' or len(path.parts)==1
         assert (qa/name).resolve().is_relative_to(qa)
         if (qa/name).exists():
@@ -106,7 +116,8 @@ def smoke(fixture,mode='legends',profile='F'):
         (qa/name).parent.mkdir(exist_ok=True,parents=True)
         shutil.copyfile(DF/name,qa/name)
     for s in (BUILD/'data').rglob('*'):
-        if not s.is_file():continue
+        if not s.is_file():
+            continue
         rel=s.relative_to(BUILD)
         if not (qa/rel).exists():
             assert digest(DF/rel)==digest(s),rel
@@ -123,7 +134,8 @@ def smoke(fixture,mode='legends',profile='F'):
         assert count==1
     init.write_bytes(prefs)
     assert '[SOUND:NO]' in read(init) and '[MASTER_VOLUME:0]' in read(init)
-    for name in ('qa','temp','user','data/sound','mods','save/current'):(qa/name).mkdir(exist_ok=True,parents=True)
+    for name in ('qa','temp','user','data/sound','mods','save/current'):
+        (qa/name).mkdir(exist_ok=True,parents=True)
     source=WORLDS[world]
     assert source.resolve()==source and source.is_relative_to(W)
     save=qa/'save'/source.name

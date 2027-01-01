@@ -1,7 +1,15 @@
 """Verify the same political relationship from both linked pages in four worlds."""
-from leg_corpus import *
-from test_relations_live import TRIALS,load,dates,source_date,pieces
+
+import collections
+import re
+import sys
+
+from common import REP, W, read, savejson, to_tsv, write
+from leg_corpus import Page
+from staging.generator.survey import TRIALS, load
+from test_chronicle_live import dates
 from test_places_live import captions
+from test_relations_live import pieces, source_date
 
 PRIOR={3:'tryWorldBook43',6:'tryWorldBook44',8:'tryWorldBook45',9:'tryBook54'}
 EXPECTED={3:(1246,89),6:(1340,97),8:(323,41),9:(233,13)}
@@ -32,9 +40,11 @@ def check(n,trial):
     checked=collections.defaultdict(set)
     unknown=set()
     for e in events:
-        if e['kind']!='ADD_HF_ENTITY_LINK':continue
+        if e['kind']!='ADD_HF_ENTITY_LINK':
+            continue
         kind=props['histfig_entity_link_type'][e['link_type']]
-        if kind not in LINKS:continue
+        if kind not in LINKS:
+            continue
         u,v=e['histfig'],e['civ']
         for tag in ('lex1p'+idx['hf'][u],'lex7p'+idx['entity'][v]):
             views[tag].append((e,kind,u,v))
@@ -44,7 +54,8 @@ def check(n,trial):
         assert len(original.paras)==len(old.paras)==len(new.paras)
         mapping=collections.defaultdict(list)
         for i,p in enumerate(original.paras):
-            if len(p.links)!=2 or not p.raw.endswith('{6}'):continue
+            if len(p.links)!=2 or not p.raw.endswith('{6}'):
+                continue
             pp=pieces(p)
             if len(pp)==4 and pp[1][0]=='0' and pp[3][0]=='6':
                 mapping[p.raw,pp[1][1],pp[3][1]].append(i)
@@ -71,7 +82,8 @@ def check(n,trial):
             action=fem if actor[0]=='0' else masc
             required=f'{date} {who} {action} {noun} «{group_name}».'
             actual=new.paras[i].text
-            if required!=actual:errors.append(('text',tag,i,kind,e['id'],required,actual))
+            if required!=actual:
+                errors.append(('text',tag,i,kind,e['id'],required,actual))
             stats[kind]+=1
             checked[e['id']].add(tag)
     stats['both sides']=sum(len(s)==2 for s in checked.values())
@@ -80,7 +92,8 @@ def check(n,trial):
     print(trial,dict(stats),'failures',len(errors))
     write(REP/f'communities-{trial}.tsv',to_tsv(errors))
     savejson(REP/f'communities-{trial}.json',stats)
-    for problem in errors[:2]:print(problem)
+    for problem in errors[:2]:
+        print(problem)
     return not errors and stats['both sides']==stats['unique'] and (len(checked),len(unknown))==EXPECTED[n]
 
 

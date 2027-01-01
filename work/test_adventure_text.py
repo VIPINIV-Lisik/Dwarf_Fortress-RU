@@ -1,8 +1,11 @@
 """Regression cases for adjacent actions, wound and spatter labels and coloured thoughts."""
-from common import *
+
+import re
+from textwrap import wrap
+
+from common import BUILD, dec, enc, read
 from test_grammar import lua_init
 from test_sheets import colors
-from textwrap import wrap
 
 OWNER='Нор Волнистоковов'
 BLOOD=OWNER+"'s кровь человека"
@@ -22,7 +25,8 @@ def initial():
         method=h[enc(name)]
         assert method is not None,name
         value=method(*(enc(a) if isinstance(a,str) else a for a in args))
-        if isinstance(value,tuple):value=value[0]
+        if isinstance(value,tuple):
+            value=value[0]
         return dec(value) if value else None
     return lua,g,h,f
 
@@ -39,7 +43,8 @@ def vocabulary(g):
             assert g[b'd'][b'bp'][enc(label)],label
             assert g[b'gender'][enc(label)] in (1,2,3,4),label
         assert g[b'gender'][enc(many)]==4,many
-        if word!=many:assert g[b'gender'][enc(word)]!=4,word
+        if word!=many:
+            assert g[b'gender'][enc(word)]!=4,word
     assert g[b'gender'][enc('левая булава щупальца')]==2
     assert g[b'gender'][enc('второй палец ноги')]==1
     for raw,shown,number in [
@@ -243,7 +248,8 @@ def displays(lua,h):
     dfhack={gui={matchFocusString=function(expected,actual) return expected==actual end}}
     dfhack.items={getDescription=function(item) return item.label end}
     """))
-    table=lambda **kw:lua.table_from({k.encode():v for k,v in kw.items()})
+    def table(**kw):
+        return lua.table_from({k.encode():v for k,v in kw.items()})
     for w,height in [(160,66),(192,67)]:
         grid=[bytearray(b' '*w) for _ in range(height)]
         def put(x,y,val):
@@ -269,7 +275,7 @@ def displays(lua,h):
         a=table(open=True,context=7,option=options,scroll_position=1)
         attack=table(open=True,mode=3)
         mi=table(adventure=table(option_list=a,attack=attack),view_sheets=table(open=False),help=table(open=True))
-        before=[bytes(l)for l in grid]
+        before=[bytes(grid_row)for grid_row in grid]
         h[b'inventory_ground'](mi,b'dungeonmode/OptionList',w,height,text,paint)
         assert before==grid
         mi[b'help'][b'open']=False
@@ -311,7 +317,8 @@ def item_people(lua,h):
                   getHolderUnit=function(o) return o.carrier end}
     dfhack.units={getProfessionName=function(p) return p.job end}
     """))
-    table=lambda **kw:lua.table_from({k.encode():v for k,v in kw.items()})
+    def table(**kw):
+        return lua.table_from({k.encode():v for k,v in kw.items()})
     def person(n=0,job='',custom=''):
         return table(profession=n,job=enc(job),custom_profession=enc(custom))
     for w,height in [(160,66),(192,67)]:
@@ -383,7 +390,8 @@ def inventory_edges(lua,h):
                 put(x-shift,y,enc(native))
                 put(x-3,y,b'!')
                 put(x+40,y,b'|')
-                if not shift:put(x-1,y,b'#')
+                if not shift:
+                    put(x-1,y,b'#')
                 if parent:
                     put(x-shift,20,enc('In бурдюк из кожи скунса'))
                     put(x-3,20,b'!')

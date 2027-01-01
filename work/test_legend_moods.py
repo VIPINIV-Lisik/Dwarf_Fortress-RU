@@ -4,7 +4,7 @@ from collections import Counter
 
 from common import W, enc
 from leg_corpus import Page
-from legend_fixture import fixture, lua, plain, replay
+from legend_fixture import fixture, plain, replay, runtime
 from test_hd_artifacts import check, compare, links
 
 
@@ -39,34 +39,45 @@ def guards():
     run, render = setup()
     row = [plain('В 41 году'), (0, 901, 'Уваш Конадоддом'),
            plain('удаляется от общества и живёт в уединении в'), (1, 26, 'Грубом Натиске.')]
+    def fallback(parts):
+        text = ' '.join(value for _, _, value in parts)
+        # An unknown subject cannot supply the gender for the dated verbs.
+        if parts[1][1] != 901:
+            return text
+        return text.replace(' удаляется ', ' удалилась ').replace(' живёт ', ' жила ')
+
     original = ' '.join(text for _, _, text in row)
+    past = fallback(row)
     expected = 'В 41-м году Уваш Конадоддом уединилась в крепости Мотдастдумат.'
     assert render(row) == expected, render(row)
     run('page.mode=2')
     assert render(row) == expected.replace(' уединилась', ' (дварф) уединилась')
     run('page.mode=1')
-    assert render(row, repeat=2) == original + ' ' + original
+    assert render(row, repeat=2) == past + ' ' + past
+    run('actor.sex=-1')
+    assert render(row) == original
+    run('actor.sex=0')
     for bad, reset in [
         ('event.mood=0', 'event.mood=1'), ('event.mood=14', 'event.mood=1'),
         ('event.reason=64', 'event.reason=-1'), ('event.year=40', 'event.year=41'),
         ('event.site=27', 'event.site=26'), ('event.histfig=902', 'event.histfig=901'),
         ('scr.histfigs[0]=902', 'scr.histfigs[0]=901'),
-        ('actor.sex=-1', 'actor.sex=0'), ('actor.name.nickname="Player"', 'actor.name.nickname=""'),
+        ('actor.name.nickname="Player"', 'actor.name.nickname=""'),
         ('town.name.nickname="Player"', 'town.name.nickname=""'),
         ('world.history.events=vector(event,event)', 'world.history.events=vector(event)'),
     ]:
         run(bad)
-        assert render(row) == original, bad
+        assert render(row) == past, bad
         run(reset)
     for pos, part in [(1, (0, 902, row[1][2])), (3, (1, 27, row[3][2])),
                       (3, (4, 26, row[3][2])), (2, plain('удаляется от общества в')),
                       (3, (1, 26, 'Грубом Натиске. Иное событие.'))]:
         other = row.copy()
         other[pos] = part
-        assert render(other) == ' '.join(text for _, _, text in other), part
+        assert render(other) == fallback(other), part
     run('event.mood=7')
     failed = [plain('В 41 году ' + FAILED), row[1], plain('впадает в буйство в'), row[3]]
-    assert FAILED in render(failed) and 'впала' not in render(failed)
+    assert render(failed) == 'В 41 году ' + FAILED + ' Уваш Конадоддом впала в буйство в Грубом Натиске.'
     run('event.reason=64')
     assert render(failed) == 'В 41-м году ' + FAILED + ' Уваш Конадоддом впала в буйство в крепости Мотдастдумат.'
     assert render([row[0], *failed[1:]]).startswith('В 41 году ')
@@ -96,9 +107,10 @@ def expected(mood, stamp, name, female, site, on_site):
 
 
 def archive():
-    from test_chronicle_live import TRIALS, load
+    from staging.generator.survey import TRIALS, load
     from test_places_live import pieces, source_date, dates
 
+    lua, _, _, _ = runtime()
     run, _ = setup()
     counts = Counter()
     root = W / 'screens'

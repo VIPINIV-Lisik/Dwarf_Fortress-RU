@@ -1,5 +1,8 @@
 """Check Adventure values, independent cultural defaults and personal choices."""
-from common import *
+
+import re
+import sys
+
 from evidence import Evidence
 
 
@@ -24,7 +27,8 @@ def check(trial):
     _,_,reopened=test.snap('reopened')
     for y in range(19,52):
         test.expect(rows[y][1:79]==reopened[y][1:79],'return',y)
-        if y>19:test.expect(rows[y][1:79]==offset[y-1][1:79],'scroll',y)
+        if y>19:
+            test.expect(rows[y][1:79]==offset[y-1][1:79],'scroll',y)
     test.expect([rows[j][1:29].strip() for j in (30,39,41,42,47)]==
                 ['Искусство','Ремесло','Мастерство','Трудолюбие','Торговля'],'distinct values')
     for key in ('neutral','power','detail','offset','reopened','bottom'):
@@ -34,7 +38,8 @@ def check(trial):
     for page,first in [(rows,0),(offset,1),(bottom,104-h)]:
         for y in range(19,h-2):
             i=y+first-52
-            if i<0:continue
+            if i<0:
+                continue
             label=page[y][1:29].rstrip()
             test.expect(label and page[y][29]==' ' and not label.endswith(('—','-','...')),
                         i,'facet label',label)

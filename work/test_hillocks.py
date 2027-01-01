@@ -1,6 +1,10 @@
 """Read the same hillocks in the home list, the biography and four tooltips."""
-from common import *
-from screens import verify_finished,verify_overlay
+
+import re
+import sys
+
+from common import W, read
+from screens import verify_finished, verify_overlay
 
 PLACES={19:('Миф Катит','Сине-Зелёное Аббатство'),
         22:('Стрелоброшенный','Далёкое Судно'),
@@ -31,15 +35,19 @@ def check(tag):
         if frame.startswith('place'):
             assert int(sid)==sites[frame[5:]]
             for i,k,pid,y,*rest in choices:
-                if k!='S':continue
+                if k!='S':
+                    continue
                 assert PLACES[int(pid)][0] in page[int(y)][:52]
                 assert page[int(y)+1][4:50].strip()=='Дварфийские пригорки'
             size='Несколько десятков жителей' if sid=='15' else 'Около 100 жителей'
             original=' '.join(tip.replace('|',' ').split())
-            prefix,sep,government=original.partition(' контролируется ')
+            prefix,sep,government=original.partition('. Власть — ')
+            if not sep:
+                prefix,sep,government=original.partition(' контролируется ')
             assert sep and prefix.startswith(title+' is a дварфийский пригорки.') and government.endswith('.')
             # The authority of site 15 changes when the world is advanced for the hero.
-            if ruler is not None:assert government==ruler+'.'
+            if ruler is not None:
+                assert government==ruler+'.'
             ruler=government[:-1]
             assert ruler and ruler[0].isupper()
             expected=f'{title} — дварфийские пригорки. {size}. Власть — {ruler}.'

@@ -1,6 +1,10 @@
 """Follow the fifteen links in a five-chapter chronicle by clicking its text."""
-from leg_corpus import *
+
+import re
+import sys
+
 from evidence import Evidence
+from leg_corpus import Page
 
 SOURCES={
     (0,217):'Страл Рамкалори', (6,109):'Любопытная Злоба', (0,310):'Тур Краснохватова',

@@ -1,4 +1,3 @@
-from common import *
 def apply(t):
     t.add_indexed("i_sites", r"""
 4053 рабочие ямы (50,30,20)

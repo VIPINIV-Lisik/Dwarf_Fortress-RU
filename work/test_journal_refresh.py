@@ -1,5 +1,11 @@
 """Follow the first frames of item actions and the adventure message history."""
-from common import *
+
+import collections
+import re
+import sys
+from pathlib import Path
+
+from common import W, dec, enc, read
 from screens import verify_finished, verify_overlay
 from test_adventure_text import initial
 
@@ -138,9 +144,12 @@ def live(trial, trace=False):
                 if visible not in expected or abs(2*line.index(visible)+len(visible)-98)>2:
                     issues.append((key,repr(line),memory[key]))
                 labels['top Russian']+=1
-                if phase=='drop':labels['top drop']+=1
-                elif expected[1] in lines[7]:labels['top pickup']+=1
-            if phase!='journal':continue
+                if phase=='drop':
+                    labels['top drop']+=1
+                elif expected[1] in lines[7]:
+                    labels['top pickup']+=1
+            if phase!='journal':
+                continue
             log_rows=[r for r in memory[key] if r[0]=='2']
             if len(log_rows)==2 and any(r[4]=='' for r in log_rows):
                 labels['empty preview']+=1
@@ -167,7 +176,8 @@ def live(trial, trace=False):
 if __name__=='__main__':
     args=sys.argv[1:]
     trace='--trace' in args
-    if not trace: replay()
+    if not trace:
+        replay()
     runs=[live(t,trace) for t in args if t!='--trace']
     if len(runs)>=2:
         assert {w for w,_ in runs}=={160,192}

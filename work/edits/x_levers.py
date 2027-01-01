@@ -1,22 +1,11 @@
 """Material agreement and controls for lever-operated buildings."""
+from common import load_terms
 
 
 def apply(t):
     # The two action buttons are only 12 cells apart. "Pull the lever"
-    # is the separate, longer job description used in the task list.
-    for key, label in {
-        'Link lever': 'Соединить',
-        'Link plate': 'Соединить',
-        'Pull lever': 'Дёрнуть',
-        ' Lever': ' рычаг',
-        'Show linked buildings': 'Связанные постройки',
-        'Need accessible mechanisms.': 'Нужны два доступных механизма.',
-        'Click a building to link to ': 'Выберите постройку. Источник сигнала — ',
-        'will be installed at ': 'Место установки — ',
-        'will be installed at target': 'Место установки — выбранная постройка',
-        'Link a building to trigger': 'Подключить постройку',
-        'No mechanism for trigger': 'Нет механизма для источника сигнала',
-    }.items():
+    # is the separate, longer job description supplied by w_jobs.
+    for key, label in load_terms('levers.tsv').items():
         assert key in t.data['exe_dict'] or key in t.data['dictionary'], key
         t.term(key, label, 'existing')
 

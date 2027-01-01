@@ -1,7 +1,13 @@
 """Verify old-save unnamed figures, with their original clickable targets."""
+
+import collections
+import json
+import re
+import sys
+
+from common import REP, W, read
 from history_rows import glob_pages
-from leg_corpus import Page, verify
-from common import *
+from leg_corpus import verify
 
 
 def check(tag):
@@ -27,7 +33,8 @@ def check(tag):
             if ' у ' in after.text and '-зомби' in after.text:
                 assert after.text.endswith((' у эльфа-зомби.',' у гоблина-зомби.')),after.text
                 totals['wounds']+=1
-            if '-зомби участвовал в сражении' in after.text:totals['battles']+=1
+            if '-зомби участвовал в сражении' in after.text:
+                totals['battles']+=1
             totals['mentions']+=after.text.count('-зомби')
         result[key]=(page.title,tuple(p.text for p in page.paras))
     verify(tag,'classicPeople1',compare)

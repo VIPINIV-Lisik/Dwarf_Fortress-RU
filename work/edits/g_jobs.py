@@ -1,46 +1,15 @@
-from common import *
+import re
+
+
 def apply(t):
     t.exe_rows("""
 2399 Выкопано клеток (
-Вы сами выбираете цель игры. Для начала можно примкнуть к сельской общине и заслужить уважение соседей.
-В этих руководствах вы найдёте и другие идеи.
+2401 В этих руководствах вы найдёте и другие идеи.
 И помните, [21]проигрывать весело! Теперь это личное!#
-Вы сами выбираете цель игры. Попробуйте превратить поселение в баронство, а затем основать Горную обитель.
-Хотя, если пропустить первые разделы справки, ваши дварфы, скорее всего, умрут с голоду!
+2404 Хотя, если пропустить первые разделы справки, ваши дварфы, скорее всего, умрут с голоду!
 И помните, [21]проигрывать весело!#
 """)
-    t.lines("""
-Information sheets|Карточки
-Information and guides|Справка и руководства
-Click the help button|Нажмите «Справка»
-Help|Справка
-Open mining mode|Откройте раскопки
-Finish mining|Завершите раскопки
-Offices and administrative work|Кабинеты и управление
-Bins, bags, and barrels|Ящики, мешки и бочки
-Meeting areas and locations|Места встреч и заведения
-Handling light aquifers|Слабые водоносные слои
-Craftsdwarfship|Мастерство дварфов
-Fisherman|Рыбак
-fisherman|рыбак
-Spearman|Копейщик
-spearman|копейщик
-Maceman|Булавоносец
-maceman|булавоносец
-Crossbowman|Арбалетчик
-Legendary bard|Легендарный бард
-legendary bard|легендарный бард
-Legendary storyteller|Легендарный рассказчик
-legendary storyteller|легендарный рассказчик
-Trapping|Ловчее дело
-Pressing|Отжим
-Fish Dissection|Вскрытие рыбы
-Animal Dissection|Вскрытие животных
-Skinning|Снятие шкур
-Record Keeping|Ведение учёта
-Very Rusty|Почти забытый
-Somewhat Rusty|Подзабытый
-""", 'existing')
+    t.terms_tsv('help-jobs.tsv', layer='existing')
     path='data/vanilla/vanilla_creatures/objects/creature_standard.txt'
     data=t.text(path)
     terms={
@@ -74,10 +43,6 @@ Somewhat Rusty|Подзабытый
             if label:
                 t.term(row[0],'Подсказка — '+label,'existing')
     t.lines("""
-to paint the burrow.|для разметки участка.
-Squad Defend Burrow|Отряд обороняет участок
-Squad Defend Burrow From Target|Отряд защищает участок от врага
-Milling Burrow|Ожидание на участке
 Libraries|Библиотеки
 Guildhalls|Залы гильдий
 """)
@@ -85,10 +50,12 @@ Guildhalls|Залы гильдий
     skills=['Discipline','Concentration','Observation','Leadership','Tactics','Teaching','Appraisal','Intimidation','Judging Intent','Critical Thinking','Military Tactics','Negotiation','Record Keeping','Reading','Writing','Persuasion','Swimming','Balance','Coordination','Comedy']
     for i,rank in enumerate(ranks):
         rating=t.value(rank)
-        if not rating:continue
+        if not rating:
+            continue
         for skill in skills:
             label=t.value(skill)
-            if not label:continue
+            if not label:
+                continue
             for src in (rank+' '+skill,rating+' '+label):
                 t.term(src,label+' — ур. '+str(i),'ui')
         for profid,(single,many) in terms.items():

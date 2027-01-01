@@ -181,4 +181,5 @@ def check():
     print('Legends artifact labels, protected captions and links OK')
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

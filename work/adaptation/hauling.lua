@@ -34,7 +34,7 @@ local function find(list,id)
 end
 local function draw(mi,scr,w,h,text,paint)
     local a=mi.hauling_stop_conditions
-    if w<132 or h<37 or not a.open or mi.help.open then return end
+    if w<128 or h<37 or not a.open or mi.help.open then return end
     if not dfhack.gui.matchFocusString('dwarfmode/HaulingStopConditions',scr) then return end
     -- Leave the short dictionary caption in place beside the Done button
     -- when the full hint cannot fit between columns 62 and w-48.
@@ -54,12 +54,18 @@ local function draw(mi,scr,w,h,text,paint)
     local route=find(df.global.plotinfo.hauling.routes,a.route_id)
     local stop=route and find(route.stops,a.stop_id)
     if not stop then return end
-    local title=G.trim(text(62,6,52))
-    local name=title:match('^Set conditions for (.+)%.$')
+    -- The Done button moves left with the window. Keep it out of the
+    -- title match, even if a generated stop name was cut off before it.
+    local width=math.min(52,w-47-62)
+    local title=G.trim(text(62,6,width))
+    local name=title:match('^Set conditions for (.+)%.$') or title:match('^Настроить условия (.+)%.$')
+    local generated=stop.name=='' and (title:find('^Set conditions for') or title:find('^Настроить условия'))
+    if generated then name='Остановка '..stop.id end
     if name then
         local v=name..'. Условия отправления'
-        if #v>51 then v='Отправление — '..name end
-        if #v<=51 then paint(62,6,title,v) end
+        if #v>width then v='Отправление — '..name end
+        if #v>width and generated then v='Ост. '..stop.id..'. Условия' end
+        if #v<=width then paint(62,6,title,v) end
     end
     local rows=stop.conditions
     local first=math.max(0,a.scroll_position)

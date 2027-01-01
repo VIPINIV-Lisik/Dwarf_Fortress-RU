@@ -17,20 +17,6 @@ def apply(t):
     for key,label in clouds.items():
         assert key in t.data['exe_dict'],key
         t.term(key,label,'existing')
-    t.lines("""
-Set the weather, temperature, and time.|Погода, температура и время суток
-Side #|Сторона №
-Adding water|Добавить воду
-Adding magma|Добавить магму
-Adding snow|Добавить снег
-Adding mud|Добавить грязь
-Removing fluids and spatter|Убрать жидкости и брызги
-Change the weather, temperature, and time.|Изменить погоду, температуру и время суток.
-Create a tree to place in the arena.|Посадить дерево на арене.
-Tame/mountable|Приручить и разрешить езду верхом
-Early afternoon|После полудня
-Late afternoon|Ближе к вечеру
-Late night|Глубокая ночь
-""",'existing')
+    t.terms_tsv('arena.tsv', layer='existing')
     for key,label in [('Dawn','Рассвет'),('Dusk','Сумерки'),('Midnight','Полночь'),('Cool','Прохладно')]:
         t.term(key,label,'ui')

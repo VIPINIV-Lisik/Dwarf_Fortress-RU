@@ -1,0 +1,46 @@
+name: Проблема с установкой или запуском
+description: Лаунчер, обновление, совместимость, запуск или удаление перевода
+title: "[Лаунчер] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Загляните в [инструкцию по установке](https://github.com/VIPINIV-Lisik/Dwarf_Fortress-RU/blob/main/docs/install.md). Скройте имя пользователя Windows в путях. Не прикладывайте сохранения, папку восстановления, исполняемые файлы или полный архив игры.
+  - type: input
+    id: versions
+    attributes:
+      label: Версии DF-RU, Dwarf Fortress и Windows
+      description: Если знаете номер сборки Steam, добавьте его. Неизвестные версии можно так и обозначить.
+      placeholder: DF-RU 1.2.1, DF 53.18, Steam 27449225, Windows 11 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: На каком этапе возникла проблема
+      options:
+        - Выбор игры или проверка файлов
+        - Первая установка
+        - Обновление перевода
+        - Запуск игры
+        - Восстановление или удаление
+        - Другое
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Что вы сделали и что произошло
+      description: Опишите действия по порядку и укажите ожидаемый результат.
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Сообщение лаунчера
+      description: Приведите точный текст и имя файла, если оно упомянуто. Можно приложить снимок без личных данных.
+  - type: input
+    id: modifications
+    attributes:
+      label: Другие переводы и модификации
+      placeholder: DFINT, отдельный DFHack, другой перевод, моды или чистая игра

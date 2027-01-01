@@ -1,9 +1,15 @@
 """Cross-check authors, works, places, dedications and dreams in both Legends views."""
-from test_chronicle_live import dates,links,load,Page,PREVIOUS,TRIALS
+
+import re
+import sys
+from collections import Counter
+
+from common import REP, W, dec, enc, read, savejson
+from leg_corpus import Page
+from staging.generator.survey import TRIALS, load
+from test_chronicle_live import PREVIOUS, dates, links
 from test_grammar import lua_init
 from test_site_forms import places
-from common import *
-from collections import Counter
 
 
 def check(trial,n,sequence,old,canonical):
@@ -49,18 +55,24 @@ def check(trial,n,sequence,old,canonical):
         date=dates(evt['y'],evt['s'])[1]
         female=objects['hf'][u][0]=='0'
         expected=Counter([('0',u),('1',v)])
-        if praise!='-1':expected['0',praise]+=1
-        if subject!='-1':expected['0',subject]+=1
+        if praise!='-1':
+            expected['0',praise]+=1
+        if subject!='-1':
+            expected['0',subject]+=1
         for site in (False,True):
             typ,key=('site',v) if site else ('hf',u)
             a,b=visit(typ,key)
             first=date+' '+figure(u,site)+' '
-            if mood=='181':first+='после молитвы божеству по имени '+name('hf',subject)+' '
-            if mood=='209':first+='после сна о божестве по имени '+name('hf',subject)+' '
+            if mood=='181':
+                first+='после молитвы божеству по имени '+name('hf',subject)+' '
+            if mood=='209':
+                first+='после сна о божестве по имени '+name('hf',subject)+' '
             first+=('написала ' if female else 'написал ')
             book='сочинение «'+title+'»' if title else 'сочинение без названия'
-            if praise!='-1':text=first+where(v)+' '+book+'. В нём прославляется '+name('hf',praise)+'.'
-            else:text=first+book+' '+where(v)+'.'
+            if praise!='-1':
+                text=first+where(v)+' '+book+'. В нём прославляется '+name('hf',praise)+'.'
+            else:
+                text=first+book+' '+where(v)+'.'
             if mood in ('210','211'):
                 text+=(' Её ' if female else ' Его ')+'вдохновил '+('сон.' if mood=='210' else 'кошмар.')
             candidates=[i for i,p in enumerate(b.paras) if p.text==text and p.links==expected]
@@ -74,19 +86,23 @@ def check(trial,n,sequence,old,canonical):
             seen.add((typ,key,i))
             stats[typ]+=1
         stats[{'181':'prayer','209':'dream about a figure','210':'dream','211':'nightmare','-1':'ordinary'}[mood]]+=1
-        if praise!='-1':stats['praise']+=1
-        if not title:stats['untitled']+=1
+        if praise!='-1':
+            stats['praise']+=1
+        if not title:
+            stats['untitled']+=1
     raw=read(here/f'tryGenAccess{sequence}/booklinks.txt')
     reported=set()
     for line in raw.split('\n'):
-        if not line.startswith('entry\t'):continue
+        if not line.startswith('entry\t'):
+            continue
         row=line.split('\t')[1:]
         assert row[0] not in reported
         reported.add(row[0])
         article(*row)
     assert reported==set(records)
     print(trial,dict(stats),'failures',len(bad))
-    for error in bad[:3]:print(error)
+    for error in bad[:3]:
+        print(error)
     savejson(REP/f'writing-{trial}.json',{'counts':dict(stats),'issues':bad})
     return not bad and stats['hf']==stats['site']==len(records)
 

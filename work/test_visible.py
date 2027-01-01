@@ -1,5 +1,7 @@
 """Screen audit must retain short words, including those split across lines."""
-from scan_visible import *
+
+from common import REP, W, dec, enc, read
+from scan_visible import audit
 from test_grammar import lua_init
 
 
@@ -37,7 +39,8 @@ def redraw():
             if view=='listL9':
                 scr=L.eval(b'{active_page_index=0,page=setmetatable({[0]={mode=9,index=-1}},{__len=function() return 1 end})}')
                 tr[b'legend_list'](scr,w,h,text,paint)
-            else:tr[b'generation_draw'](w,h,text,paint)
+            else:
+                tr[b'generation_draw'](w,h,text,paint)
         draw()
         before=grid.copy()
         draw()
@@ -51,7 +54,8 @@ def redraw():
     assert changed==[18,19],changed
     phrase=' '.join(s.strip() for s in grid[18:20])
     assert phrase=='В середине зимы 249 года человек Монг Питорадостнова создаёт «Молчаливое Королевство: природа или чудо?» в поселении Датоотряды.',phrase
-    for trial in ('gameWorld50C','tryAges5','tryAges6'):assert not replay(trial,'worldDone')[1]
+    for trial in ('gameWorld50C','tryAges5','tryAges6'):
+        assert not replay(trial,'worldDone')[1]
     print('Redraw: era list, event counts, wrapped chronicle, adjacent rows and buttons OK')
 
 

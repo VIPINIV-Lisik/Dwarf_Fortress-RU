@@ -1,4 +1,5 @@
-from common import *
+import collections
+
 
 def apply(t):
     # Keep translations keyed by the original event, independent of the order
@@ -23,11 +24,11 @@ def apply(t):
         'after being unable to practice a martial art': 'Не удаётся оттачивать боевые приёмы',
         'after being unable to practice a skill': 'Не хватает практики',
         'after being unable to take it easy': 'Не удаётся отдохнуть',
-        'after being unable to make romance': 'Нет романтических отношений',
+        'after being unable to make romance': 'Не удаётся сходить на свидание',
         'after being away from animals': 'Рядом нет животных',
         'after being away from great beasts': 'Не встречает могучих зверей',
         'after being unable to acquire something': 'Не удаётся обзавестись чем-то новым',
-        'after a lack of decent meals': 'Не хватает хорошей еды',
+        'after a lack of decent meals': 'Не удаётся как следует поесть',
         'after being unable to fight': 'Не доводится подраться',
         'after a lack of trouble-making': 'Не удаётся пошалить',
         'after being unable to argue': 'Не доводится спорить',
@@ -85,6 +86,9 @@ def apply(t):
             t.domain(domain,key,text)
     t.pattern('{P} is {L@lostfocus} {W@needlack}.','{W}, {L}.')
     replacements={
+        'needcause':{
+            'after a lack of decent meals':'без возможности как следует поесть',
+        },
         'needlvl':{
             'unfettered':'ни о чём не тревожится',
             'level-headed':'мыслит ясно',
@@ -105,11 +109,13 @@ def apply(t):
     }
     found=collections.defaultdict(set)
     for r in data:
-        if r[0]!='D' or r[1] not in replacements:continue
+        if r[0]!='D' or r[1] not in replacements:
+            continue
         group,key=r[1:3]
         if key in replacements[group]:
             t.change(r,3,replacements[group][key],'D/'+group,key)
             found[group].add(key)
-    for group,names in replacements.items():assert set(names)==found[group],(group,set(names)-found[group])
+    for group,names in replacements.items():
+        assert set(names)==found[group],(group,set(names)-found[group])
     t.pattern('Overall, {p} is {N@needsum}.','{N}.')
     t.pattern('{P} is {L@needlvl} {W@needplus}.','{W} {он|она|оно} {L}.')

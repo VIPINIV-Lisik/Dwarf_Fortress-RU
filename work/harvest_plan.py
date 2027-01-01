@@ -1,5 +1,8 @@
 """Emit an ASCII --plan argument for a disposable copy of QA world 91."""
-from common import W, sys
+
+import sys
+
+from common import W
 
 HEIGHTS={'PLANT':1368,'SEEDS':1056,'PLANT_GROWTH':2400}
 CARDS={
@@ -34,21 +37,28 @@ def plan(case,wide=False):
                 commands.append(f'harvestpage {kind} {offset}')
     else:
         sets=CARDS
-        if case=='bags':sets=BAGS
-        if case=='refresh':sets={'SEEDS':('S/BUCKWHEAT',)}
-        if case=='wrap':sets={'SEEDS':BAGS['SEEDS'][:1]}
+        if case=='bags':
+            sets=BAGS
+        if case=='refresh':
+            sets={'SEEDS':('S/BUCKWHEAT',)}
+        if case=='wrap':
+            sets={'SEEDS':BAGS['SEEDS'][:1]}
         n=0
         for kind,keys in sets.items():
             for key in keys:
-                if n:commands+=['key LEAVESCREEN','wait 10']+start
+                if n:
+                    commands+=['key LEAVESCREEN','wait 10']+start
                 commands+=tab(kind)+[f'harvestpick stock{n} {key}','wait 19',
                                       f'untiltile {x} 7 text 12','wait 5']
-                if case!='wrap':commands.append(f'cardframe card{n}')
+                if case!='wrap':
+                    commands.append(f'cardframe card{n}')
                 if case in ('wrap','bags'):
                     commands+=[f'fortparent link{n}',f'click {x+44} 20','wait 20',
                                f'untiltile {x} 7 text 12','wait 5']
-                    if case=='wrap':commands.append('cardframe card0')
-                    else:commands+=[f'snap parent{n}',f'game box{n} view_sheets']
+                    if case=='wrap':
+                        commands.append('cardframe card0')
+                    else:
+                        commands+=[f'snap parent{n}',f'game box{n} view_sheets']
                 n+=1
         if case in ('refresh','wrap'):
             commands+=[f'cardframe card{i} steady' for i in range(1,120)]

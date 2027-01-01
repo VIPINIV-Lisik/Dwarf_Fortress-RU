@@ -1,0 +1,23 @@
+Caste Selection Fails: 	Не удалось выбрать касту: 
+Custom butcher object shape not found: 	Не найдена заданная форма предмета после разделки: 
+: No tissue thickness	: не указана толщина ткани
+: Tissue 	: ткань 
+ was not found, using first tissue instead	 не найдена. Вместо неё используется первая ткань в списке
+--- Logging Creature 	--- Запись данных о существе 
+ : Special attack material missing state -- set to liquid	 : не указано состояние материала особой атаки. Выбрано жидкое состояние
+ : Numbered body parts cannot have children -- number set to 1 (make individual parts if possible)	 : у пронумерованных частей тела не может быть дочерних частей. Количество уменьшено до 1. По возможности опишите каждую часть отдельно
+Custom tissue shape not found: 	Не найдена заданная форма ткани: 
+Creature Tissue Material Failure: 	Ошибка в описании материала ткани существа: 
+ Was Not Used	 не используется
+ Shearable Tissue 	 Ткань, пригодная для стрижки: 
+) Was Not Used	) не используется
+ Color Mod Ending With (	 Модификатор окраски с окончанием (
+ BP Mod 	 Модификатор части тела 
+ missing plural string	 — не указана форма множественного числа
+Tissue Definition 	Описание ткани 
+Attribute range greater than 	Диапазон характеристики превышает 
+, repaired	, диапазон исправлен
+Attribute range less than 	Диапазон характеристики меньше 
+Attribute range not in increasing order, repaired	Значения характеристики шли не по возрастанию. Порядок исправлен
+Body detail plan not found:	Не найдена схема строения тела:
+Tissue Template 	Шаблон ткани 

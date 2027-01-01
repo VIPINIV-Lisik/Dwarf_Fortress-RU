@@ -1,7 +1,11 @@
 """Verify visible book titles, search indices, clicks and optional full pages."""
-from evidence import Evidence
-from leg_corpus import *
 
+import re
+import sys
+
+from common import W
+from evidence import Evidence
+from leg_corpus import Page
 
 CASES={
     160:(42,40,'из гарниерита',{'future':[39],'scroll':[7],'many':[24,40],

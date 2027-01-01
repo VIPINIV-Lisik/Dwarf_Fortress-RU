@@ -1,5 +1,7 @@
-from common import *
-from edits.f_legends import event
+from edits._glossary import office
+from edits.f_legends import credited_titles, event
+
+
 def officials(t):
     objects={
         'building':'строительства','road':'дорог','fire':'пожарной службы','harvest':'сбора урожая','grain':'зерновых запасов',
@@ -30,9 +32,9 @@ def officials(t):
     for k,obj in objects.items():
         for role,title in titles.items():
             name=k+' '+role
-            if name in known:continue
-            val=unique.get(name,title+' '+obj)
-            t.domain('office',name,val)
+            if name in known:
+                continue
+            val=office(t,name,unique.get(name,title+' '+obj))
             t.term(name,val,'ui',replace=False)
 def histories(t):
     for k,v in [
@@ -60,7 +62,8 @@ def histories(t):
         ('{A} of {B} persecuted {C} in {S}.','{A} из {B:gen} устраивает гонения на {C:acc} в {S:pre}.'),
         ('{A} assumed the identity "{X}".','{A} принимает чужое имя «{X}».'),
         ('{A} held a ceremony in {B} as part of {C}.','в {B:pre} на празднике «{C}» проходит обряд. Его устраивает сообщество «{A}».'),
-    ]:event(t,k,v)
+    ]:
+        event(t,k,v)
     for k,v in [('dozens of','десятки'),('hundreds of','сотни'),('thousands of','тысячи'),('several','несколько')]:
         event(t,k+' {R} from {S} joined with {B} at {D}.',v+' представителей народа «{R}» из {S:gen} присоединяются к {B:dat} в {D:pre}.')
     for k,v in [
@@ -82,13 +85,14 @@ def histories(t):
         ('{A} is окружены the {B}.','{A:acc} окружают {B}.'),
         ('Работа относится к the appointment of {A} to the position of {R} of {B} in {Y}.','Работа посвящена тому, как в {Y} году {A} получает должность «{R}» в {B:pre}.'),
         ('Произведение связано с the acceptance of {A} as a member of {B} in {Y}.','В произведении рассказано, как в {Y} году {A} вступает в ряды {B:gen}.'),
-        ('На предмете написано a {X} , озаглавленный как {T}за авторством {A}.','На предмете записан текст «{T}». Жанр — {X}. Автор — {A}.'),
+        *credited_titles('На предмете написано a {X}','На предмете записан текст «{T}». Жанр — {X}. Автор — {A}.'),
         ('It is обвит полосами {M} рог.','Предмет обвит полосками из рога {M:gen}.'),
         ('It is обвит полосами {M}.','Предмет обвит полосками из {M:gen}.'),
         ('Все ремесленникство высшего качества.','Все детали выполнены с непревзойдённым мастерством.'),
         ('В целом, данное произведение можно в лучшем случае назвать любительским.','В целом работа едва дотягивает до любительского уровня.'),
         ('Произведение не имеет конкретной темы.','У произведения нет определённой темы.'),
-    ]:t.pattern(k,v,promote=True)
+    ]:
+        t.pattern(k,v,promote=True)
     for kind in ['ямы','крепость','лесное убежище','стоянка','село','город','лагерь','башня','поселение','замок','храм','логово','деревня','монастырь','столица','тёмная крепость','курган']:
         t.pattern('Произведение связано с the '+kind+' {A}.','Тема произведения — '+kind+' «{A}».')
     for noun in ('предметs','предметы','items','objects'):

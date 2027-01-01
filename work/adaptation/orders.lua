@@ -167,17 +167,22 @@ end
 -- is a trait prefix here, not a setting, and "leaf" can be an instrument.
 local type_labels={
     ['Предмет']='Любой предмет',['Маленький камень']='Мелкие камни',
-    ['Вытяжной столы']='Вытяжные столы',['Головной убор']='Головные уборы',
-    ['Деталь ловушки']='Детали ловушек',['Дублёная шкура']='Дублёные шкуры',
+    ['Вытяжной столы']='Вытяжные столы',['Головной убор']='Головные уборы и шлемы',
+    ['Брюки']='Штаны, юбки и поножи',['Броня']='Одежда и доспехи',['Обувь']='Обувь и носки',
+    ['Деталь ловушки']='Детали ловушек',['Дублёная шкура']='Выделанные шкуры',
+    ['Дублёные шкуры']='Выделанные шкуры',
     ['Доспешная стойка']='Стойки для доспехов',['Оружейная стойка']='Стойки для оружия',
     ['Жидкий']='Жидкости',['Конечность/тело гипс']='Гипсовые повязки',
-    ['Лист бумаги']='Листы бумаги',['Ловушка для зверей']='Ловушки для зверей',
+    ['Лист бумаги']='Бумага и пергамент',['Ловушка для зверей']='Ловушки для зверей',
     ['Наконечник стрелы баллисты']='Наконечники стрел баллисты',
     ['Небольшое животное']='Мелкие животные',['Небольшое ручное животное']='Ручные мелкие животные',
-    ['Ручной жёрнов']='Ручные жернова',['Растение']='Растения',['Сырой рыба']='Сырая рыба',
-    ['Труба']='Трубы',['Труп']='Трупы',['Тотем']='Тотемы',['Часть тела']='Части тела',
+    ['Ручной жёрнов']='Ручные жернова',['Растение']='Растения',
+    ['Рыба']='Разделанная рыба',['Сырой рыба']='Неразделанная рыба',['Сырая рыба']='Неразделанная рыба',
+    ['Труба']='Секции труб',['Труп']='Трупы',['Тотем']='Тотемы',['Часть тела']='Части тела',
     ['Щитs/bucklers']='Щиты и баклеры',['Приготовленное блюдо']='Готовые блюда',
-    ['Инструмент']='Инструменты',
+    ['Инструмент']='Инструменты',['Музыкальный инструмент']='Музыкальные инструменты',
+    ['Нить']='Нити и пряжа',['Слитки']='Слитки и бруски',['Троны']='Стулья и троны',
+    ['Цепи']='Цепи и верёвки',['Порошок']='Порошки',['Плиты']='Каменные плиты',
 }
 local irregular={bodies='body',plectra='plectrum'}
 function G.order_part(word)
@@ -201,26 +206,67 @@ local trait_labels={
     ['Жирные предметы']='Сырьё для мыла',['Жировые предметы']='Жир',
     ['Сальные предметы']='Топлёный жир',['Молочные предметы']='Молоко',['Мыльные предметы']='Мыло',
     ['Восковые предметы']='Воск',['Жемчужные предметы']='Жемчуг',
-    ['Винтовые предметы']='Винты',['Гипсовые предметы']='Гипс',
+    ['Винтовые предметы']='Винты',['Гипсовые предметы']='Сырьё для гипсового порошка',
+    ['Масличные предметы']='Сырьё для отжима масла',['Роговые предметы']='Предметы из рога',
+    ['Исписанные предметы']='Предметы с текстом',
+    ['Непромокаемые предметы']='Предметы, не впитывающие жидкости',
+    ['Не впитывающие жидкость предметы']='Предметы, не впитывающие жидкости',
+    ['Отмеченные на переплавку предметы']='Предметы, отмеченные для переплавки',
     ['Красильные предметы']='Красители',['Песчаные предметы']='Песок',
     ['Глазурные предметы']='Сырьё для глазури',['Глиняные предметы']='Сырьё для обжига',
     ['Флюсовые предметы']='Флюсы',
-    ['Предметы с гипсом']='Ёмкости с гипсом',['Предметы со щёлоком']='Ёмкости со щёлоком',
+    ['Предметы с гипсом']='Ёмкости с гипсовым порошком',['Предметы со щёлоком']='Ёмкости со щёлоком',
     ['Предметы с песком']='Ёмкости с песком',['Предметы с мёдом']='Соты с мёдом',
+    -- Tool uses, not the contents of the tools. CONTAIN_WRITING applies
+    -- to scrolls and quires, DISPLAY_OBJECT to display cases and pedestals.
+    ['Предметы для растирания (ступка)']='Ступки для растирания в порошок',
+    ['Предметы для растирания (пестик)']='Пестики для растирания в порошок',
+    ['Предметы для работы на высоте']='Стремянки для работы на высоте',
+    ['Предметы для записей']='Свитки и тетради для записей',
+    -- Older pages still contain the former jobitems suffixes.
+    ['Предметы для работы стоя']='Стремянки для работы на высоте',
+    ['Предметы для письменных принадлежностей']='Свитки и тетради для записей',
+    ['Предметы для показа']='Витрины и постаменты',
+    ['Предметы для свитков']='Валики для свитков',
+    ['Предметы для кодексов']='Книжные переплёты',
+    ['Предметы для книг']='Книжные шкафы',
+    ['Предметы для подношений']='Алтари для подношений',
+    ['Предметы для гнездовья']='Гнездовые ящики',
+    ['Предметы для улья']='Ульи',
+    ['Предметы для хранения еды']='Ёмкости для хранения еды',
+    ['Предметы для подачи еды']='Посуда для подачи еды',
+    ['Предметы для жидкостей']='Сосуды для жидкостей',
+    ['Предметы для варки жидкостей']='Котлы для варки жидкостей',
+    ['Предметы для черпания жидкостей']='Половники для жидкостей',
+    ['Предметы для мелких вещей']='Мешочки для мелких вещей',
+    ['Предметы для разделки мяса']='Разделочные ножи',
+    ['Предметы для удержания мяса при разделке']='Разделочные вилки',
+    ['Предметы для нарезки мяса']='Ножи для нарезки мяса',
+    ['Предметы для рубки мяса']='Тесаки для мяса',
+    ['Предметы для обвалки мяса']='Обвалочные ножи',
     ['Предметы для путей']='Вагонетки для рельсовых путей',
-    ['Предметы для перевозки тяжестей']='Средства для перевозки тяжестей',
+    ['Предметы для перевозки тяжестей']='Тачки для тяжёлых грузов',
+    ['Предметы для варки стекла']='Сырьё для варки стекла',
+    ['Предметы для изготовления бумаги']='Сырьё для изготовления бумаги',
     ['Предметы для бумажной массы']='Сырьё для бумажной массы',
     ['Предметы из бумажной массы']='Бумажная масса',
     ['Предметы для пергамента']='Сырьё для пергамента',
     ['Пригодные для брожения предметы']='Сырьё для брожения',
     ['Пригодные для глазури предметы']='Изделия под глазурь',
     ['Пригодные для дубления предметы']='Шкуры для дубления',
+    ['Пригодные для разделки предметы']='Останки для разделки',
+    ['Пригодные для заточки предметы']='Предметы, которые можно заточить',
+    ['Пригодные для украшения предметы']='Предметы, которые можно украсить',
+    ['Пригодные для окраски предметы']='Материалы, которые можно окрасить',
     ['Пригодные для тотема предметы']='Материалы для тотемов',
     ['Пригодные для помола предметы']='Сырьё для помола',
     ['Пригодные для погребения предметы']='Останки, которые можно похоронить',
-    ['Пригодные для обработки (в бочку) предметы']='Для переработки нужна бочка',
-    ['Пригодные для обработки (во флакон) предметы']='Для переработки нужен флакон',
-    ['Пригодные для обработки в мешке предметы']='Для переработки нужен мешок',
+    ['Пригодные для готовки предметы']='Продукты для готовки',
+    ['Пригодные для перетопки предметы']='Сырьё для перетопки',
+    ['Пригодные для обработки предметы']='Сырьё для переработки',
+    ['Пригодные для обработки (в бочку) предметы']='Сырьё для переработки (в бочку)',
+    ['Пригодные для обработки (во флакон) предметы']='Сырьё для переработки (во флакон)',
+    ['Пригодные для обработки в мешке предметы']='Сырьё для переработки (в мешок)',
 }
 local function property(old,info)
     local color=old:match('^Color (.+) предметы$')
@@ -264,6 +310,23 @@ for _,s in ipairs({
     tissues[fold(s)]=true
 end
 local function material_label(old,search,kind,forms)
+    -- The first work-order option clears the material restriction. It
+    -- says nothing about whether the workshop has enough supplies.
+    if kind==-1 and search=='no material' and
+        (old=='Нет материала' or old=='Нет материалов' or G.lower(old)==search) then
+        return 'Любой материал'
+    end
+    -- In the material list, "ash" (9, -1) is the powder used to make
+    -- potash. The tree has a plant material and a separate search entry.
+    if kind==9 and search=='ash' and (old=='Ясень' or old=='Ash' or old=='ash') then
+        return 'Зола'
+    end
+    -- MAKE_PLASTER_POWDER consumes a GYPSUM-class stone. Its product
+    -- is a bag of INORGANIC:PLASTER, not the mineral INORGANIC:GYPSUM.
+    if kind==0 and search=='гипсовая штукатурка' and G.lower(old)==search then
+        return 'Гипсовый порошок'
+    end
+    if kind==19 and search=='губка губка' and G.lower(old)==search then return 'Ткань губки' end
     if old=='Mud' then return 'Грязь' end
     if old=='Salt' then return 'Соль' end
     if not kind or kind<19 or (kind>=219 and kind<419) then return end
@@ -299,15 +362,24 @@ local aliases={
     ['скипетрs']='скипетры',['статуэткаs']='статуэтки',['статуяs']='статуи',['столs']='столы',
     ['сундукs']='сундуки',['тронs']='троны',['флягаs']='фляги',['цепьs']='цепи',['шинаs']='шины',
     ['шкафs']='шкафы',['шлюзs']='шлюзы',['окноs']='окна',['оружиеs']='оружие',['питьеs']='питьё',
-    ['плитаs']='плиты',['no material']='нет материала',['amber']='янтарь',['ash']='ясень',
+    ['плитаs']='плиты',['amber']='янтарь',
     ['clear glass']='прозрачное стекло',['coal']='уголь',['coral']='коралл',['crystal glass']='хрусталь',
     ['green glass']='зелёное стекло',['lye']='щёлок',['mud']='грязь',['pearlash']='перлаш',
     ['potash']='поташ',['salt']='соль',['vomit']='рвота',['water']='вода',
 }
 for src,dst in pairs(type_labels) do aliases[fold(src)]=dst end
-local function type_alias(raw)
+-- GLOVES includes three kinds of handwear. Only the unrestricted type
+-- shares a name with the ordinary glove subtype in the Russian catalog.
+local handwear='перчатки, варежки и рукавицы'
+local function all_gloves(p,i)
+    return p.item_type_master and p.item_subtype_master
+        and i<#p.item_type_master and i<#p.item_subtype_master
+        and p.item_type_master[i]==df.item_type.GLOVES and p.item_subtype_master[i]==-1
+end
+local function type_alias(raw,p,i)
+    if raw=='перчатки' and all_gloves(p,i) then return handwear end
     local direct=aliases[raw] or aliases[(raw:gsub('e?s$',''))]
-    if direct then return direct end
+    if direct then return type_labels[G.cap(direct)] or direct end
     local part=music_piece(raw)
     if part then return part end
     -- In the game font the letter а occupies byte 0xA0. Match ASCII
@@ -349,7 +421,7 @@ local function condition_filter(p)
         if kind==2 then active=mask[i].on else active=mask[i] end
         if not active and ru then
             local name
-            if kind==0 then name=type_alias(p.compare_master[i].value)
+            if kind==0 then name=type_alias(p.compare_master[i].value,p,i)
             elseif kind==1 then name=material_keys[i]
             else name=property(mask[i].display_string,mask[i]) end
             if name and (kind==1 and name or fold(name)):find(key,1,true) then
@@ -365,6 +437,7 @@ local function condition_filter(p)
 end
 local function option(p,i,old)
     if p.change_type==0 then
+        if old=='Перчатки' and all_gloves(p,i) then return G.cap(handwear) end
         local part=music_piece(old)
         if part then return G.cap(part) end
         -- A procedural instrument called "лист" is sometimes interpreted
@@ -401,6 +474,31 @@ local function part_name(s,c)
     return s:sub(1,i-1)..name..s:sub(j+1)
 end
 local function description(s,c)
+    if c and c.mat_type==9 then
+        if s=='ясень' or s=='ash' then return 'зола' end
+        s=s:gsub(' %(ясень%)$', ' (зола)'):gsub(' %(ash%)$', ' (зола)')
+    elseif c and c.mat_type==0 then
+        if s=='гипсовая штукатурка' then return 'гипсовый порошок' end
+        s=s:gsub(' %(гипсовая штукатурка%)$', ' (гипсовый порошок)')
+    end
+    -- «(ступка)» and «(пестик)» are part of the trait itself.
+    local exact=trait_labels[G.cap(s)]
+    if exact then return G.uncap(exact) end
+    -- Other selected conditions can include a material in parentheses.
+    -- Keep it when expanding an unrestricted category.
+    local base,suffix=s:match('^(.-)( %([^()]+%))$')
+    base,suffix=base or s,suffix or ''
+    if c and c.item_type and c.item_type>=0 and c.item_subtype==-1 then
+        -- «плиты (камень)» already identifies both object and material.
+        local title=not (base=='плиты' and suffix~='') and type_labels[G.cap(base)]
+        if base=='перчатки' and c.item_type==df.item_type.GLOVES then title=handwear end
+        if title then s=G.uncap(title)..suffix end
+    end
+    -- A selected trait can be the entire condition. Match before removing
+    -- "color" so pearl-coloured items stay distinct from pearls.
+    local name=G.cap(base)
+    local trait=trait_labels[name] or name:find('^Color ') and property(name)
+    if trait then s=G.uncap(trait)..suffix end
     s=s:gsub('^неценные твёрдые валуны$', 'обычные твёрдые валуны')
        :gsub('^color ',''):gsub('^щитs/bucklers$', 'щиты и баклеры')
     s=part_name(s,c)
@@ -410,7 +508,7 @@ local function description(s,c)
         local b=rest:find(' для «',1,true) or (#rest+1)
         s=prefix..rest:sub(1,b-1)..material..rest:sub(b)
     end
-    if s:find('[a-zA-Z]') then
+    if s:find('[a-zA-Z]') or c and c.mat_type==9 then
         local label=G.condition_item(s)
         if label then return label end
     end

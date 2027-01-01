@@ -1,10 +1,12 @@
 """Individual mechanism names in stocks, item sheets and installed components."""
+
 import sys
 
 from common import BUILD, W, dec, enc, read, rows
 from screens import verify_finished, verify_overlay
-from test_fort_levers import MECHANISM, records, screen
+from test_fort_levers import MECHANISM, records
 from test_fort_materials import sheet
+from test_fort_production import screen
 from test_grammar import lua_init
 
 

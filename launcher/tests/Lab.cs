@@ -86,6 +86,13 @@ namespace FortressRu {
                 Assert(image.PixelHeight>0,"Icon failed to load");
             }
             var view=new View(pack,null);
+            // Catch a silent Windows fallback if the font resource or its URI changes.
+            var sample=new System.Windows.Controls.TextBlock {
+                FontFamily=((System.Windows.Controls.TextBlock)view.Root.FindName("Location")).FontFamily,
+                FontSize=24,Text="Ёёоп «DF-RU»"
+            };
+            sample.Measure(new System.Windows.Size(double.PositiveInfinity,double.PositiveInfinity));
+            Assert(Math.Abs(sample.DesiredSize.Width-16*sample.Text.Length)<1,"Expected 8x12 tiles at double size");
             Func<string,System.Windows.Controls.Button> button=k=>(System.Windows.Controls.Button)view.Root.FindName(k);
             Func<string,string> label=k=>((System.Windows.Controls.TextBlock)view.Root.FindName(k)).Text;
             Func<bool> modal=()=>((System.Windows.Controls.Grid)view.Root.FindName("Shade")).Visibility==System.Windows.Visibility.Visible;
@@ -116,7 +123,9 @@ namespace FortressRu {
             Assert(!modal() && label("PrimaryText")=="Играть через Steam","UI install");
             Installed(root,engine,pack);
             click("Verify");wait();Assert(label("StateTitle")=="Проверка пройдена","UI verify");
-            click("Remove");Assert(modal(),"Removal warning"); click("Cancel");Installed(root,engine,pack);
+            click("Remove");Assert(modal() && button("Confirm").Style==view.Root.FindResource("Danger"),"Removal warning");
+            click("Cancel");Installed(root,engine,pack);
+            click("Help");Assert(button("Confirm").Style==view.Root.FindResource("Accept"),"Removal style leaked into Help");click("Confirm");
             Console.WriteLine("Confirming uninstall");
             click("Remove");click("Confirm");wait();Assert(modal() && label("DialogTitle")=="Готово","Uninstall status");
             click("Confirm");
@@ -224,15 +233,26 @@ namespace FortressRu {
                 var file=At(root,"data/init/globals.lua");
                 var data=File.ReadAllBytes(file);
                 File.WriteAllText(file,"edited");
-                Assert(engine.Inspect().Mode==Mode.Conflict,"External mod check");
+                var modified=engine.Inspect();
+                Assert(modified.Mode==Mode.Conflict && modified.Reason.Contains("globals.lua") &&
+                    modified.Advice.Contains("целостность"),"External mod check");
                 Reject(()=>engine.Execute(r,false),"base file mismatch");
                 File.WriteAllBytes(file,data);
                 File.WriteAllText(At(root,"dfhooks_other.dll"),"test");
-                Assert(engine.Inspect().Mode==Mode.Conflict,"Unexpected hook");
+                var hook=engine.Inspect();
+                Assert(hook.Mode==Mode.Conflict && hook.Reason.Contains("dfhooks_other.dll") &&
+                    hook.Advice.Contains("менеджере модов"),"Unexpected hook");
                 File.Delete(At(root,"dfhooks_other.dll"));
+                File.WriteAllText(At(root,"dfhooks_dfhack.ini"),"test");
+                var duplicate=engine.Inspect();
+                Assert(duplicate.Mode==Mode.Conflict && duplicate.Reason.Contains("dfhooks_dfhack.ini") &&
+                    duplicate.Advice.Contains("DFHack"),"Existing DFHack");
+                File.Delete(At(root,"dfhooks_dfhack.ini"));
                 var acf=Steam.Acf(root);var original=File.ReadAllBytes(acf);
                 File.WriteAllText(acf,File.ReadAllText(acf).Replace("27449225","99999999"));
-                Assert(engine.Inspect().Mode==Mode.Unsupported,"Future Steam build");
+                var future=engine.Inspect();
+                Assert(future.Mode==Mode.Unsupported && future.Reason.Contains(Package.Version) &&
+                    future.Reason.Contains(Package.Build),"Future Steam build");
                 Reject(()=>engine.Execute(r,false),"new Steam build");
                 File.WriteAllBytes(acf,original);
                 var exe=At(root,Package.Game);
@@ -291,10 +311,22 @@ namespace FortressRu {
                         r.Mode=Mode.Installed;r.Token=new string('a',64);
                         v.Render(At(dir,"installed.png"),r,"");
                         v.Render(At(dir,"remove.png"),r,"remove");
+                        r.Mode=Mode.Update;
+                        v.Render(At(dir,"update.png"),r,"");
+                        r.Mode=Mode.Repair;
+                        v.Render(At(dir,"repair.png"),r,"");
+                        r.Mode=Mode.Interrupted;
+                        r.Reason="Нужно завершить восстановление файлов. Игра должна быть закрыта.";
+                        v.Render(At(dir,"interrupted.png"),r,"");
                         v.Render(At(dir,"missing.png"),new Report(Mode.Missing,null,""),"");
+                        var other=@"D:\Игры\Моя библиотека Steam\Стратегии\Дополнительная библиотека\steamapps\common\Dwarf Fortress";
+                        v.Render(At(dir,"unsupported.png"),new Report(Mode.Unsupported,other,
+                            "Выберите Dwarf Fortress "+Package.Version+" для Windows x64.\nНужна сборка Steam "+Package.Build+"."),"");
                         r.Mode=Mode.Conflict;r.Compatible=false;
-                        r.Reason="Исходный файл отличается от версии Steam. Проверьте целостность игры.\ndata/vanilla/vanilla_procedural/scripts/generators/interactions/disturbance.lua";
+                        r.Reason="Файл игры отличается от оригинала.\ndata/vanilla/vanilla_procedural/scripts/generators/interactions/disturbance.lua";
                         v.Render(At(dir,"conflict.png"),r,"");
+                        r.Reason="Не удалось проверить файлы.\n\n"+string.Join("\n",Enumerable.Range(1,24).Select(n=>"Файл "+n+" — проверка не завершена."));
+                        v.Render(At(dir,"details.png"),r,"confirm");
                     }
                     Console.WriteLine("Rendered WPF states"); return 0;
                 }

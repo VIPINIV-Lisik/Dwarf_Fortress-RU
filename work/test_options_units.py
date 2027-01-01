@@ -1,5 +1,9 @@
 """Verify the arena creature chooser against DF's raw IDs, castes and gender tiles."""
-from common import enc, dec, re, sys
+
+import re
+import sys
+
+from common import dec, enc
 from evidence import Evidence
 from screens import verify_overlay
 
@@ -12,7 +16,8 @@ MOOSE={'MOOSE','MOOSE, GIANT','MOOSE MAN'}
 
 def translated(entry):
     _,_,_,code,_,name,sex=entry
-    if code=='ELK_MAN' and sex=='0':return 'женщина-вапити'
+    if code=='ELK_MAN' and sex=='0':
+        return 'женщина-вапити'
     return ELK.get(code,name)
 
 
@@ -22,7 +27,8 @@ def fold(s):
 
 def matches(entry,word):
     species=entry[3]
-    if fold(word) in fold(translated(entry)):return True
+    if fold(word) in fold(translated(entry)):
+        return True
     if species in ELK or species in MOOSE:
         return fold(word) in fold(ELK.get(species,entry[4]))
     return False
@@ -45,7 +51,8 @@ def compare(t,where,entry,codes):
     t.expect(expected==actual,where,entry[3],expected,actual)
     t.expect(all(x in (0,32) for x in values[len(expected):len(expected)+3]),where,'tail')
     t.stats['labels']+=1
-    if entry[6] in ('0','1'): t.stats['gender_tiles']+=1
+    if entry[6] in ('0','1'):
+        t.stats['gender_tiles']+=1
 
 
 def check(trial):

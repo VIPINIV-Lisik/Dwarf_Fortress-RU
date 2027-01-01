@@ -1,5 +1,5 @@
-from common import *
 from edits.f_legends import event
+
 
 def apply(t):
     first=len(t.tprep)
@@ -12,7 +12,7 @@ def apply(t):
           ('unable to face any possible judgment and the afterlife','не в силах принять мысль о загробной жизни и возможном суде'),
           ('due to panic about what happens after death','испытывает ужас при мысли о том, что ждёт после смерти'),
           ('having ambitions for which death was only a small obstacle','считает смерть лишь мелкой помехой своим честолюбивым планам'),
-          ('due to envy of those that live on','завидует бессмертным')]:
+          ('due to envy of those that live on','завидует тем, кто продолжает жить')]:
             event(t,head+reason+'.','{A} '+target+'. Мысль о том, как любой ценой продлить жизнь, становится навязчивой.')
     for tense in ('is','was'):
         for art in ('a','an'):
@@ -26,5 +26,6 @@ def apply(t):
     for k,v in [
         ('horribly mutilated','зверски уродует тела {L}'),
         ('impaled on {R}','насаживает тела {L} на {R:acc}'),
-    ]:event(t,'the bodies of {L@ent_gen*} were '+k+' by {A} in {B}.','{A} '+v+' в {B:pre}.')
+    ]:
+        event(t,'the bodies of {L@ent_gen*} were '+k+' by {A} in {B}.','{A} '+v+' в {B:pre}.')
     t.tprep[:]=t.tprep[first:]+t.tprep[:first]

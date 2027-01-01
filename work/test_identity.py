@@ -1,21 +1,36 @@
-from evidence import *
+import collections
+import re
+import sys
+
+from common import W, dec, enc, read
+from evidence import Evidence
 from test_grammar import lua_init
+
 
 def check(trial):
     test=Evidence(trial)
     ok,stats=test.expect,test.stats
     header,choices={},collections.defaultdict(list)
     for r in test.table('masks'):
-        if r[1]=='P':header[r[0]]=r
-        elif r[1]=='M':choices[r[0]].append(r)
+        if r[1]=='P':
+            header[r[0]]=r
+        elif r[1]=='M':
+            choices[r[0]].append(r)
     baseline=[r for r in (s.split('\t') for s in read(W/'screens/tryTalk1/masks.txt').splitlines()) if r[:2]==['maskCareer','M']]
     _,_,_,tr=lua_init()
     expected={r[3]:(r[4],dec(tr[b'identity_job'](enc(r[4]),enc(r[6])))) for r in baseline}
+    if re.fullmatch(r'mask114S|tryMask[1-5]',trial):
+        # Original captions are fixed in the captures. Keep the ID and
+        # the profession token from the unmodified game for every row.
+        for key,caption in {'11':'Ветеринар','64':'Артиллерист',
+                            '68':'Торговый посредник','111':'Кастратор'}.items():
+            expected[key]=(expected[key][0],caption)
     jobs=set()
     seen=collections.defaultdict(set)
     full={}
     for tag,hdr in header.items():
-        if hdr[2]!='true':continue
+        if hdr[2]!='true':
+            continue
         mode,offset,count=map(int,hdr[3:6])
         w,h,a=test.snap(tag)
         x=w//2-49
@@ -44,7 +59,8 @@ def check(trial):
                 jobs.add((r[3],label))
                 ok(expected[r[3]]==(r[4],label),tag,'job',r[3],r[4],label,expected[r[3]])
                 ok(r[7]==label and label.lower() in r[8],tag,'lookup',r)
-            else:seen[mode].add(r[5])
+            else:
+                seen[mode].add(r[5])
             stats['rows']+=1
         if mode==2 and hdr[6]:
             stats['queries']+=1
@@ -67,4 +83,5 @@ def check(trial):
     stats.update(jobs=len(jobs),profiles=len(seen[0]),origins=len(seen[4]),deities=len(seen[3]))
     return test.result('identity')
 
-if __name__=='__main__':sys.exit(not all([check(k) for k in sys.argv[1:]]))
+if __name__=='__main__':
+    sys.exit(not all([check(k) for k in sys.argv[1:]]))

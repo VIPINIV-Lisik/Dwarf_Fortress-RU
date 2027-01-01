@@ -1,7 +1,13 @@
+import collections
+import re
+import sys
+
+from common import dec, enc
 from evidence import Evidence
+from leg_corpus import files
+from test_chronicle import segments
 from test_grammar import lua_init
-from test_chronicle import segments, CASES
-from leg_corpus import *
+from test_legends import CASES
 
 original=['tryChronicle5','tryChronicle6','tryChronicle7','tryChronicle8']
 gen={'исчадие':'исчадия','чудище':'чудища','громила':'громилы','зверь':'зверя','человек':'человека',
@@ -13,7 +19,8 @@ def expected(text,action):
         action=prefix.rstrip()
         text=text[len(prefix):]
     m=re.match(r'([а-яё-]+) ('+'|'.join(gen)+r')\b',text)
-    if not m:return
+    if not m:
+        return
     adj,noun=m.groups()
     if action=='случайно встречает' and noun=='чудище' and adj=='угрюмого':
         return 'угрюмое чудище'
@@ -46,23 +53,28 @@ def live(tag,index):
             new=list(segments(b))
             raw=list(segments(source[key].paras[j]))
             for i,(typ,ident,label) in enumerate(raw):
-                if typ not in (1,7) or not i or raw[i-1][0]!=-1 or not raw[i-1][2].endswith(('constructed','founded')):continue
+                if typ not in (1,7) or not i or raw[i-1][0]!=-1 or not raw[i-1][2].endswith(('constructed','founded')):
+                    continue
                 name=label.strip('«».')
                 target=revised.get(name,name)
                 t.expect(new[i][:2]==(typ,ident) and new[i][2].strip('«».')==target,'nominative',key,j,name,new[i])
                 t.stats['object links']+=1
-                if target!=name:t.stats['corrected agreement']+=1
+                if target!=name:
+                    t.stats['corrected agreement']+=1
             for i,(typ,ident,s) in enumerate(old):
                 if typ==0 and i>0 and old[i-1][0]==-1:
                     action=old[i-1][-1]
                 elif typ==-1 and s.startswith('гибнет от руки '):
                     action=''
-                else:continue
+                else:
+                    continue
                 target=expected(s,action)
-                if not target:continue
+                if not target:
+                    continue
                 t.expect(new[i][:2]==(typ,ident) and new[i][2].startswith(target),'head',key,j,s,target,new[i])
                 t.stats['creatures']+=1
-                if typ>=0:t.stats['linked creatures']+=1
+                if typ>=0:
+                    t.stats['linked creatures']+=1
             if re.search(r'основыва(?:ет|ют) ',a.text):
                 t.expect(re.search(r'основыва(?:ет|ют) поселение «[^«»]+»\.',b.text),'settlement title',key,j,b.text)
                 t.stats['foundations']+=1
@@ -111,4 +123,5 @@ if __name__=='__main__':
         assert total['creatures']==123 and total['linked creatures']==76
         assert total['foundations']==514 and total['buildings']==200 and total['object links']==714
         assert total['corrected agreement']==7
-    if not all(results):sys.exit(1)
+    if not all(results):
+        sys.exit(1)

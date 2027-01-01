@@ -2,8 +2,9 @@
 -- selection. Never write back a translated material, colour or subtype.
 return function(G)
 local slots={[0]='armor','helms','pants','gloves','shoes','shields','weapons','ammo'}
-local plain={[0]={'доспехи',4},{'головной убор',1},{'штаны',4},{'перчатки',4},
+local plain={[0]={'доспехи',4},{'головной убор',1},{'защита ног',2},{'защита рук',2},
     {'обувь',2},{'щит или баклер',1},{'оружие',3},{'боеприпасы',4}}
+local choice={[1]='оружие на выбор бойца',[2]='оружие ближнего боя на выбор',[4]='оружие дальнего боя на выбор'}
 local families={Leather='кожа',Metal='металл',Armor='металл',Wood='дерево',PlantFiber='растительное волокно',
                 Silk='шёлк',Wool='пряжа',Yarn='пряжа',Bone='кость',Shell='панцирь'}
 local gender={['шоссы']=4,['поножи']=4,['трусы']=4,['штаны']=4,['гамаши']=4,['порты']=4,
@@ -21,7 +22,7 @@ local function model(cat,name,plural,ad,flag)
     if not plain[cat] then return end
     if not name or name=='' then
         if cat==6 and flag~=0 then
-            return ({[1]='оружие на выбор',[2]='ближний бой на выбор',[4]='дальний бой на выбор'})[flag] or 'оружие',3
+            return choice[flag] or 'оружие',3
         end
         return table.unpack(plain[cat])
     end
@@ -48,6 +49,10 @@ local function describe(name,g,mat,tint)
 end
 local function compact(s,name,g,mat,tint,cap)
     if #s<=cap then return s end
+    if mat=='' and tint=='' and (name==choice[2] or name==choice[4]) then
+        local short=(name==choice[2] and 'ближний' or 'дальний')..' бой, выбор бойца'
+        if #short<=cap then return short end
+    end
     s=s:gsub('растительного волокна','раст. волокна'):gsub('головной убор','голов. убор')
     if #s<=cap then return s end
     if mat~='' and s:find(' из ',1,true) then
@@ -127,6 +132,61 @@ local function row(p,i,cap)
     end
     return label(cat,name,plural,ad,p.cs_icp_flag[i],mat,tint,cap)
 end
+-- Unrestricted entries and specific subtypes can have identical captions.
+-- "Перчатки" occurs twice in the same list. The separate entry opening
+-- the specific-item picker has a negative type as well as a negative subtype.
+local general={
+    [0]={'броня','любая одежда или броня для тела'},
+    {'головной убор','любой головной убор или шлем'},
+    {'брюки','любая одежда или защита для ног'},
+    {'перчатки','любые перчатки, варежки или рукавицы'},
+    {'обувь','любая обувь или носки'},
+    {'щиты и баклеры','любой щит или баклер'},
+}
+local function equipment_choices(p,w,h,text,paint)
+    if p.cs_adding_specific_item or p.cs_setting_material or p.cs_setting_color_pattern then return end
+    local x=w-121
+    local cat=p.cs_adding_new_entry_category
+    if cat<0 then
+        local title=G.trim(text(x,21,24))
+        local position=title:match('^Должность (%d+)$') or title:match('^Position (%d+)$')
+        if position then paint(x,21,title,'Место в отряде № '..position) end
+        local off=math.max(p.scroll_position_cs,0)
+        for y=24,h-7,3 do
+            if off>=#p.cs_assigned_item_number then break end
+            if p.cs_assigned_item_number[off]>0 then
+                local raw=G.trim(text(x+32,y,28))
+                local n=raw:match('^(%d+) назначенные предметы$') or raw:match('^(%d+) assigned items$')
+                if n and tonumber(n)==p.cs_assigned_item_number[off] then
+                    local form=G.fort_count_form(n)
+                    local word=({'предмет','предмета','предметов'})[form]
+                    paint(x+32,y,raw,(form==1 and 'Назначен ' or 'Назначено ')..n..' '..word)
+                end
+            end
+            off=off+1
+        end
+        return
+    end
+    local off=math.max(0,p.scroll_position_cssub)
+    for y=24,h-7,3 do
+        if off>=#p.cs_add_list_type or off>=#p.cs_add_list_subtype then break end
+        local old=G.trim(text(x,y,66))
+        local new
+        if p.cs_add_list_type[off]>=0 and p.cs_add_list_subtype[off]<0 then
+            local group=general[cat]
+            if group and old==group[1] then new=group[2] end
+            if cat==6 and off<#p.cs_add_list_flag and p.cs_add_list_flag[off]==1 and
+                (old=='на выбор бойца, оружие' or old=='individual choice, weapon') then
+                new=choice[1]
+            end
+        elseif off<#p.cs_add_list_is_foreign and p.cs_add_list_is_foreign[off] then
+            -- Foreign refers to the type, not to the item's owner.
+            new=old:gsub(' %(чужое%)$',' (иноземный образец)'):gsub(' %(foreign%)$',' (иноземный образец)')
+        end
+        if new and new~=old and #new<=66 then paint(x,y,old,new) end
+        off=off+1
+    end
+end
 -- Old fortresses can retain the original four routine labels. Translate
 -- only complete preset labels in their own fields, never the saved names,
 -- a partially typed name or the neighbouring "Done" button.
@@ -136,15 +196,6 @@ local routines={
     ['Постоянная учёба']='Учения весь год',['Constant training']='Учения весь год',
     ['Готово']='Готовность',['Ready']='Готовность',
 }
--- "Background" names a layer of the squad emblem. The same key is
--- also used for a character's biography during Adventure creation.
-local function insignia(w,h,text,paint)
-    if h<=37 or text(w-61,23,20)~='Выбрать знак отряда.' then return end
-    if text(w-62,37,4)=='Знак' and text(w-51,37,9)=='Биография' then
-        paint(w-51,37,'Биография','   Фон')
-    end
-end
-
 -- Keep names and nicknames as entered. Restore only a clipped native
 -- forename/surname when its owner really occupies this position.
 local function member_label(old,unit)
@@ -191,12 +242,29 @@ local function squad_members(pane,w,h,text,paint)
         end
     end
 end
-local function routine_draw(mi,scr,w,h,text,paint)
-    if w<150 or h<44 or mi.help.open then return end
-    if mi.squads.open and dfhack.gui.matchFocusString('dwarfmode/CustomSymbol',scr) then
-        insignia(w,h,text,paint)
-        return
+local function equipment(p,scr,w,h,text,paint)
+    if not p or not p.open then return end
+    if p.customizing_equipment and dfhack.gui.matchFocusString('dwarfmode/Squads/Equipment/Customizing/Default',scr) then
+        equipment_choices(p,w,h,text,paint)
+    elseif p.setting_supplies and dfhack.gui.matchFocusString('dwarfmode/Squads/Equipment/Default',scr) then
+        -- These buttons select a loadout, not a shortage in the fortress.
+        for y=24,h-7,3 do
+            if text(w-63,y,7)=='Нет еды' then paint(w-63,y,'Нет еды','Без еды') end
+            if text(w-39,y,8)=='Нет воды' then paint(w-39,y,'Нет воды','Без воды') end
+        end
+    elseif p.setting_ammo and p.setting_ammo_new_type and dfhack.gui.matchFocusString('dwarfmode/Squads/Equipment/Default',scr) then
+        for y=24,h-7,3 do
+            local old=G.trim(text(w-125,y,56))
+            local name=old:match('^(.+) %(чужое%)$') or old:match('^(.+) %(foreign%)$')
+            if name and #name<=36 then paint(w-125,y,old,name..' (иноземный образец)') end
+        end
     end
+end
+local function routine_draw(mi,scr,w,h,text,paint)
+    if w<128 or h<44 or mi.help.open then return end
+    equipment(mi.squad_equipment,scr,w,h,text,paint)
+    if w<150 then return end
+    if mi.squads.open and dfhack.gui.matchFocusString('dwarfmode/CustomSymbol',scr) then return end
     if mi.squads.open and dfhack.gui.matchFocusString('dwarfmode/Squads/Default',scr) then
         squad_members(mi.squads,w,h,text,paint)
     end

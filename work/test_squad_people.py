@@ -1,5 +1,8 @@
 """Definition of an office, military appointment and the citizen's occupation."""
-from common import *
+
+import sys
+
+from common import dec, enc
 from evidence import Evidence
 from test_grammar import lua_init
 
@@ -44,7 +47,8 @@ def check(pair):
         ok(rows[0][1:]==['P','true','17','20'] and rows[1][1:4]==['B','0','57'],tag,'tutorial')
         ok('счетов. Назначив' in before[20],tag,'missing reproduction')
         for row in rows:
-            if row[1]!='W':continue
+            if row[1]!='W':
+                continue
             _,_,panel,_,x,y,link,word=row
             left=w-89+int(x)
             line=screen_now[11+int(y)]
@@ -75,7 +79,8 @@ def check(pair):
     installed=screen('both')
     for y,what,who in [(12,'Лидер экспедиции','Стодир Идтад'),(15,role.capitalize(),unit)]:
         ok(' '.join(installed[y].split())==what+' '+who,'office or duplicate',installed[y])
-        if w==192:ok(who+', '+what.lower() in screen('both',old)[y],'reproduce duplicate',y)
+        if w==192:
+            ok(who+', '+what.lower() in screen('both',old)[y],'reproduce duplicate',y)
     ok(dict(test.table('squadState'))['viewing_squad_index']=='0','wrong squad')
     for tag in ('squadMember','namesAgain'):
         now,then=screen(tag),screen(tag,old)
@@ -92,8 +97,10 @@ def check(pair):
         stats['portraits']+=1
     residents=screen('residents')
     ok(stats['portraits']==2 and unit in residents[16] and role.capitalize() in residents[17],'residents')
-    for source in ('workerIDs','shopWorkers'):ok(test.table(source)==[['0','830']],source)
-    for tag in ('assigned','placesWorks'):ok(caption in screen(tag)[12],tag,caption)
+    for source in ('workerIDs','shopWorkers'):
+        ok(test.table(source)==[['0','830']],source)
+    for tag in ('assigned','placesWorks'):
+        ok(caption in screen(tag)[12],tag,caption)
     raw=[r[-1] for r in test.table('reportsLog') if 'CANCEL_JOB' in r]
     ok(len(raw)==1 and raw[0].startswith(caption+' cancels ') and raw[0].endswith(' in linked stockpile.'),'job',raw)
     expected=role.capitalize()+' '+unit+' отменяет задание «Изготовить деревянную бочку». На связанном складе нужны брёвна.'

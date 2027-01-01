@@ -262,8 +262,13 @@ local function draw(mi,scr,w,h,text,paint)
         end)
     elseif df.abstract_building_hospitalst:is_instance(ab) then
         field(49,11,75,function(s)
-            if G.lower(s):find('^вам нужно назначить главный лекарь') then
-                return 'Для работы лечебницы назначьте главного лекаря.'
+            local label=G.lower(s):match('^вам нужно назначить (.+)$')
+            local title=G.d.office['chief medical dwarf']
+            if not label or not title then return end
+            for _,variant in ipairs(G.labels('Chief Medical Dwarf',{'главный лекарь',title})) do
+                if label:sub(1,#variant)==G.lower(variant) then
+                    return 'Для работы лечебницы назначьте '..G.inflect(title,4)..'.'
+                end
             end
         end)
     end

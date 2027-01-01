@@ -1,10 +1,13 @@
-from common import *
-from music_lex import labels,forms
+import re
+
+from common import BUILD, INPUTS, REP, rows, to_tsv
+
 # Labels collected from the work-order editor in a disposable 53.18 world.
 # No reaction tokens or materials in game data are edited.
 def samples():
-    d=W/'screens/tryOrders1/ordersList.txt'
-    return [s.split('\t') for s in read(d).splitlines() if s.count('\t')==8]
+    # Keep only the labels used by static(). The generated instrument names
+    # (job 209) and all world-specific fields have already been excluded.
+    return (INPUTS/'orders.txt').read_text('utf8').splitlines()
 fixed={
 'Milk животный':'Подоить животное','Mix dye':'Смешать красители','Варить сыр':'Сварить сыр','Варить щёлок':'Приготовить щёлок',
 'Варить поташ из золы':'Получить поташ из золы','Варить поташ из щёлока':'Получить поташ из щёлока',
@@ -58,17 +61,22 @@ glass={'clear glass':'прозрачное стекло','green glass':'зелё
 extra_adj={'rock':'каменн','деревянный':'деревянн','шёлк':'шёлков','пряжа':'вязан','кость':'костян','кожа':'кожан','crystal glass':'хрустальн'}
 def build_materials(agree):
     mat={x[1]:(x[3],list(x[5:9])) for x in agree if x[0]=='M' and x[3]}
-    for m,g in extra_gen.items():mat[m]=g,['']*4
+    for m,g in extra_gen.items():
+        mat[m]=g,['']*4
     for m,a in extra_adj.items():
         mat[m]=(mat[m][0],[a+x for x in ('ый','ая','ое','ые')])
     return mat
 def category(s):
-    if s in fem:return 1
-    if s in neut:return 2
-    if s in plural:return 3
+    if s in fem:
+        return 1
+    if s in neut:
+        return 2
+    if s in plural:
+        return 3
     return 0
 def combine(materials,m,s,g=None):
-    if m not in materials:raise KeyError(m,s)
+    if m not in materials:
+        raise KeyError(m,s)
     c=category(s) if g is None else g
     gen,adj=materials[m]
     if not adj[c] or m in ('ткань','пряжа','жемчуг','панцирь','рог') or ' учебн' in ' '+s:
@@ -79,7 +87,8 @@ def combine(materials,m,s,g=None):
         a=re.sub('яя$','юю',a)
     return a+' '+s
 def transform(src,mat,mats):
-    if src in fixed:return fixed[src]
+    if src in fixed:
+        return fixed[src]
     if src.startswith('Плавить ') and src.endswith(' ore'):
         ore=src[8:-4]
         ore=re.sub('^самородная (.+)а$',r'самородную \1у',ore).replace('самородная медь','самородную медь')
@@ -103,31 +112,39 @@ def transform(src,mat,mats):
     verb={'Ковать':'Выковать','Изготовить:':'Изготовить','Собирать':'Собрать'}[action]
     lead=re.match('^(пара|three|five|двадцать пять|4|большой зубчатый|гигантский|грозный|огромный|шипастый) (.+)$',name)
     num=''
-    if lead:num,name=lead.groups()
+    if lead:
+        num,name=lead.groups()
     for m in mats:
         if name.startswith(m+' '):
             q=name[len(m)+1:]
             obj=changes.get(q,q)
             if num:
-                if num=='пара':obj='пару '+pairs[q]
-                elif num=='three':obj='три '+amount3[q]
-                elif num=='five':obj='пять болтов'
-                elif num=='двадцать пять':obj='25 болтов'
-                elif num=='4':obj='четыре блока'
-                elif num=='гигантский':obj='гигантское лезвие топора'
-                else:obj=num+' '+obj
+                if num=='пара':
+                    obj='пару '+pairs[q]
+                elif num=='three':
+                    obj='три '+amount3[q]
+                elif num=='five':
+                    obj='пять болтов'
+                elif num=='двадцать пять':
+                    obj='25 болтов'
+                elif num=='4':
+                    obj='четыре блока'
+                elif num=='гигантский':
+                    obj='гигантское лезвие топора'
+                else:
+                    obj=num+' '+obj
                 return f'{verb} {obj} из {mat[m][0]}'
             if m in glass and obj in ('трубку','ларец','статую','террариум','окно','чашку','кубок'):
                 verb='Выдуть' if obj not in ('ларец','статую','окно') else 'Изготовить'
-            if obj in ('мешок','рюкзак','плащ','мантия','рубашка','штаны','колчан','гамаши','жилет','накидка','платье','капюшон','набедренную повязку') and m in ('кожа','пряжа','ткань','шёлк'):verb='Сшить'
+            if obj in ('мешок','рюкзак','плащ','мантия','рубашка','штаны','колчан','гамаши','жилет','накидка','платье','капюшон','набедренную повязку') and m in ('кожа','пряжа','ткань','шёлк'):
+                verb='Сшить'
             return verb+' '+combine(mat,m,obj)
     raise ValueError((src,name))
 def static(agree):
     mat=build_materials(agree)
     mats=sorted(mat,key=lambda s:-len(s))
     out={}
-    for i,k,r,ty,st,mt,mi,src,cmp in samples():
-        if k=='209':continue
+    for src in samples():
         dst=transform(src,mat,mats)
         assert not re.search('[a-zA-Z]',dst),(src,dst)
         out[src]=dst

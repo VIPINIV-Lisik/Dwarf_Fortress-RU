@@ -1,5 +1,9 @@
 """Short Adventure event captions must distinguish the stories they select."""
-from common import *
+
+import re
+import sys
+
+from common import W, dec, enc, read
 from evidence import Evidence
 from test_grammar import lua_init
 from test_theatre import corpus
@@ -14,9 +18,11 @@ def reference(tr):
     for s in sorted(raw):
         data=enc(s)
         full=tr[b'event_title'](data,False)
-        if isinstance(full,tuple):full=full[0]
+        if isinstance(full,tuple):
+            full=full[0]
         short=tr[b'event_short'](data,78,full)
-        if isinstance(short,tuple):short=short[0]
+        if isinstance(short,tuple):
+            short=short[0]
         full,short=dec(full),dec(short)
         assert 0<len(short)<=78 and '...' not in short,(s,short)
         for label in (full,short):

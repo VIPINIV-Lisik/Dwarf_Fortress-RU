@@ -206,7 +206,7 @@ def current_caption(tr, raw):
 
 
 def archive():
-    from test_chronicle_live import load
+    from staging.generator.survey import load
     from test_grammar import lua_init
 
     _, _, _, tr = lua_init()
@@ -269,16 +269,35 @@ def archive():
                 if len(row) == 7 and row[2] == '12' and (family, row[3]) in candidates:
                     if re.search('[a-zA-Z]', row[4]):
                         original.add((family, row[3], row[4]))
+    # These two recordings predate the distinction between an offer and
+    # a completed gift. Check the full identity and both versions of the
+    # caption, including the intended recipient on the smaller screen.
+    offers = {
+        '4305': ('30 г. Домас предлагает в дар «Богомолеупадки — Чистые Стихи». Адресат — Рег',
+                 '30 г. Подношение «Богомолеупадки». Домас Мосточасовнова и Рег Пикожарова'),
+        '9892': ('54 г. Добар предлагает в дар «Оскалопут — Соразмерное Эхо». Адресат — Ател',
+                 '54 г. Подношение «Оскалопут». Добар Кобальтоныров и Ател Миростолбова'),
+    }
     replayed = set()
     for family, event, source in original:
         title = dec(tr[b'event_title'](enc(source)))
         key = family, event, title
+        if family == 'theatre114Big2' and event in offers and source.startswith('The offering of '):
+            expected, recorded = offers.pop(event)
+            old = title.replace(' предлагает в дар «', ' преподносит «').replace(
+                '». Адресат — ', '» в дар. Получатель — ')
+            key = family, event, old
+            assert key in paired and later[key] == {recorded}, key
+            _, variants = current_caption(tr, source)
+            assert variants == {expected}, (source, variants)
+            replayed.add(key)
+            continue
         if key in clipped:
             _, variants = current_caption(tr, source)
             replayed.add(key)
             if key in paired:
                 assert later[key] <= variants, (key, later[key], variants)
-    assert len(replayed) == 322 and len(replayed & paired) == 265
+    assert not offers and len(replayed) == 322 and len(replayed & paired) == 265
     assert len(clipped.keys() - (paired | replayed)) == 567
     print('Replayed from original source:', len(replayed), 'also paired:', len(replayed & paired),
           'neither verified by a later frame nor replayed:', len(clipped.keys() - (paired | replayed)))

@@ -228,7 +228,8 @@ def recordings(render):
 
 def catalogue(render):
     """Generated requests using complete item labels recorded in the gear list."""
-    from test_adv_ui_gear import Evidence, data, read_pages
+    from evidence import Evidence
+    from test_adv_ui_gear import data, read_pages
 
     recording = Evidence('playGearFull110OW')
     labels = read_pages(recording, data(recording))

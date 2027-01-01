@@ -1,12 +1,11 @@
-from common import *
-
 def apply(t):
     first=len(t.tprep)
     for key,ru in [
         ('дварфийский','дварфов'),('человеческий','людей'),
         ('эльфийский','эльфов'),('кобольдский','кобольдов'),
         ('гоблинский','гоблинов'),('гномий','гномов'),
-    ]:t.domain('peoples',key,ru)
+    ]:
+        t.domain('peoples',key,ru)
     for tense in ('is','was'):
         for src,kind in [('группа из','сообщество'),('цивилизация','цивилизация')]:
             t.pattern('{A} '+tense+' a {K@peoples} '+src+' {W}.',

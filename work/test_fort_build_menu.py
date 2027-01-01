@@ -28,6 +28,7 @@ def choices(p, localized=True):
         rows = screen(p, stem)
         assert read(p/(stem+'.txt')).splitlines()[0].endswith('dwarfmode/Building')
         expected = {}
+        next_left = None
         for record in read(p/('grid'+stem+'.txt')).splitlines():
             kind, *data = record.split('\t')
             if kind == 'page':
@@ -38,8 +39,9 @@ def choices(p, localized=True):
                 if page == 0:
                     left = width//2-total//2+1
                 else:
-                    left += advance
-                advance = 11 if hidden else columns*size+1
+                    assert next_left is not None, (stem, 'missing root page', page)
+                    left = next_left
+                next_left = left + (11 if hidden else columns * size + 1)
                 layout[stem, page] = (category, hidden, columns, height, offset, top)
                 continue
             assert kind == 'button' and int(data[0]) == page

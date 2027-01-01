@@ -1,0 +1,94 @@
+Undyed	Неокрашенные
+Weapons/trap comps	Оружие, части ловушек
+Furniture/siege ammo	Мебель, осад. снаряды
+Click an icon to add a new zone.	Чтобы добавить зону, нажмите значок.
+Children do chores	Дети помогают дома
+Children don't do chores	Дети не помогают дома
+large pots/food storage	большие горшки и ёмкости для еды
+Click an icon to set stockpile type.	Выберите тип склада.
+Warning: stockpile has no type.	У склада пока нет типа.
+Click in the play area	Щёлкните на карте,
+to paint the zone.	чтобы разметить зону.
+You must appoint a	Сначала нужен
+to create a squad.	для нового отряда.
+Bars: metal	Металлические слитки
+Bars: other materials	Бруски других материалов
+Blocks: stone/clay	Каменные и глиняные блоки
+Blocks: metal	Металлические блоки
+Blocks: other materials	Блоки из других материалов
+Rough gem	Самоцветы без огранки
+Cut gem	Огранённые самоцветы
+Cut glass	Гранёное стекло
+Cut stone	Огранённые камни
+Metal ores	Руды металлов
+Unprepared fish	Неразделанная рыба
+Raw fish	Неразделанная рыба
+Cheese (animal)	Сыр из молока
+Drink (plant)	Напитки из растений
+Drink (animal)	Прочие напитки
+Economic stone	Ценные породы
+Other stone	Прочие породы
+Select to use in non-economic jobs.	Разрешить для обычных работ
+Economic uses	Особое применение
+Stone type	Порода
+Only selected do this	Только выбранные
+Everybody does this	Работают все
+Nobody does this	Никто
+Meeting area	Место встреч
+Select a type below to add a zone.	Выберите тип новой зоны.
+to paint the burrow.	чтобы разметить участок.
+You do not have any locations.	У вас пока нет заведений.
+Locations can be created from zones.	Чтобы открыть заведение, назначьте ему зону.
+You do not have any siege engines.	У вас пока нет осадных машин.
+Zones can be added using the zone menu at the bottom of the screen.	Чтобы разметить зону, откройте меню зон внизу экрана.
+Stockpiles can be placed using the stockpile menu at the bottom of the screen.	Чтобы разметить склад, откройте меню складов внизу экрана.
+Workshops are placed using the building menu at the bottom of the screen.	Мастерскую можно построить через меню строительства внизу экрана.
+Farm plots are placed using the building menu at the bottom of the screen.	Разбить грядку можно через меню строительства внизу экрана.
+Siege engines are placed using the building menu at the bottom of the screen.	Осадные машины размещают через меню строительства внизу экрана.
+Automatically weave all thread	Автоматически ткать из всех нитей
+Automatically weave dyed thread	Автоматически ткать только из крашеных нитей
+No automatic weaving	Не ткать автоматически
+Automatically collect webs	Автоматически собирать паутину
+No automatic web collection	Не собирать паутину автоматически
+Slaughter any marked animal	Автоматически забивать помеченных животных
+No automatic slaughter	Не забивать животных автоматически
+Automatically clean fish	Автоматически разделывать рыбу
+No automatic fish cleaning	Не разделывать рыбу автоматически
+Automatically butcher carcasses	Автоматически разделывать туши
+No automatic butchery	Не разделывать туши автоматически
+Automate kitchen	Автоматизировать кухню
+Do not automate kitchen	Не автоматизировать кухню
+Automate tannery	Автоматически выделывать шкуры
+Do not automate tannery	Не выделывать шкуры автоматически
+Automate smelter	Автоматизировать плавильню
+Do not automate smelter	Не автоматизировать плавильню
+Automate kiln	Автоматизировать печь для обжига
+Do not automate kiln	Не автоматизировать печь для обжига
+Automate other shops	Автоматизировать прочие мастерские
+Do not automate other shops	Не автоматизировать прочие мастерские
+Prefer zones for fishing	Предпочитать зоны рыбалки
+Fish only in designated zones	Рыбачить только в зонах рыбалки
+Prefer zones for water drinking	Брать питьевую воду прежде всего в зонах
+Drink water only from designed zones	Брать питьевую воду только в зонах
+Mix similar foods in barrels	Хранить похожие продукты в одной бочке
+Do not mix similar food in barrels	Хранить похожие продукты в разных бочках
+Everybody harvests	Урожай собирают все
+Only farmers harvest	Урожай собирают только земледельцы
+Mining cancelled near new warm stone	Отменять копку при обнаружении тёплой породы
+Mining continues through new warm stone	Продолжать копку в тёплой породе
+Mining cancelled near new damp stone	Отменять копку при обнаружении сырой породы
+Mining continues through new damp stone	Продолжать копку в сырой породе
+Digging designation cancelled: warm stone located.	Приказ на копку отменён. Обнаружена тёплая порода.
+Digging designation cancelled: damp stone located.	Приказ на копку отменён. Обнаружена сырая порода.
+Announce all job cancellations	Сообщать обо всех отменённых заданиях
+Announce no job cancellations	Не сообщать об отменённых заданиях
+Announce some job cancellations	Сообщать о некоторых отменённых заданиях
+Announce most job cancellations	Сообщать о большинстве отменённых заданий
+There are no children	Нет детей, которые могли бы
+to do your chores.	помогать по хозяйству.
+Forbidding of death objects occurs at time of death.	Запрет на вещи погибших вступает в силу в момент гибели.
+Start Pump Manually	Начать ручную перекачку
+Stop Pumping Manually	Прекратить ручную перекачку
+Seek Trigger for Mechanism	Найти источник сигнала для механизма
+Seek Mechanism for Trigger	Найти механизм для источника сигнала
+Total Power Needed: 	Требуемая мощность: 

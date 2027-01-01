@@ -1,0 +1,69 @@
+Display all errorlogs on screen	Показывать на экране все сообщения об ошибках
+Scale interface to fit grid height/width	Подбирать масштаб интерфейса по размеру сетки
+ Desired grid width for scaling (default = 170)	 Ширина сетки в клетках (по умолчанию 170)
+ Desired grid height for scaling (default = 64)	 Высота сетки в клетках (по умолчанию 64)
+ Interface scaling percentage if not fitting width	 Масштаб при отключённой подгонке под сетку, %
+Initial window width (if windowed)	Ширина окна при запуске
+Initial window height (if windowed)	Высота окна при запуске
+Window is resizable (takes effect on restart)	Разрешить менять размер окна после перезапуска
+Maximum interface percentage (not counting minimap/elevation)	Макс. ширина интерфейса без мини-карты и шкалы высот, %
+Graphical FPS cap (default 50)	Предел кадров в секунду (по умолчанию 50)
+Use Classic ASCII glyphs	Использовать символы ASCII из классической версии
+Nearest-neighbor	По ближайшему пикселю
+Lanczos	Фильтр Ланцоша
+Autosave the game after embark	Сохранять игру сразу после высадки
+Announcements show oldest first	Показывать старые сообщения первыми
+Confirmation window for all embarks	Всегда просить подтвердить выбор места высадки
+Prepare carefully embark confirmation	Подтверждать высадку после подбора отряда и снаряжения
+Enable caveins	Разрешить обвалы
+Enable artifact moods	Странные настроения и создание артефактов
+Enable testing arena (on next title)	Показывать арену при возврате в главное меню
+Walking spreads spatter	Разносить следы грязи и брызг при ходьбе
+Walking spreads spatter (adv mode)	Разносить следы грязи и брызг при ходьбе (приключения)
+Keyboard cursor enabled	Управлять курсором с клавиатуры
+Default embark width	Начальная ширина участка высадки
+Default embark height	Начальная высота участка высадки
+Default high traffic path cost	Шагов за клетку на предпочтительном пути
+Default normal traffic path cost	Шагов за клетку на обычном пути
+Default low traffic path cost	Шагов за клетку на нежелательном пути
+Default restricted traffic path cost	Шагов за клетку на пути с ограниченным движением
+Storage path decrease (# of contained item cap)	Сколько вещей учитывать при оценке пути до тары
+Storage path decrease (seed bag combine)	На сколько клеток считать мешок с теми же семенами ближе
+Storage path decrease (bin combine)	На сколько клеток считать ящик с такими же вещами ближе
+Storage path decrease (bucket combine)	На сколько клеток считать ведро с тем же содержимым ближе
+Storage path decrease (barrel combine)	На сколько клеток считать бочку с тем же содержимым ближе
+Population cap	Предел численности населения
+Strict population cap (includes births)	Строгий предел населения с учётом рождаемости
+Baby+child cap (percentage of total)	Предел числа детей и младенцев, % от числа взрослых
+Baby+child cap	Предел числа детей и младенцев
+Visitor cap	Максимальное число посетителей
+Cull dead units at	Порог числа существ для удаления записей об умерших
+Seed cap (per species)	Максимальный запас семян каждого вида
+Total seed cap	Общий предел запаса семян
+Engravings start obscured	Скрывать изображения на новых гравюрах
+Show improvement quality in item names	Отмечать качество отделки в названиях предметов
+Show numeric liquid levels	Показывать глубину жидкости цифрами
+Show up/down arrows on ramps at current elevation	Показывать стрелки на пандусах текущего уровня
+Show all historical events in engravings etc.	Показывать полную историю сцен на гравюрах и вещах
+Nickname position (fort mode)	Как показывать прозвища в крепости
+Nickname position (adv mode)	Как показывать прозвища в приключениях
+Nickname position (legends mode)	Как показывать прозвища в «Легендах»
+Replace first	Вместо имени
+Centralize	Между именем и фамилией
+Replace all	Только прозвище
+Grazing coefficient (higher = less grass)	Коэффициент выпаса (чем выше, тем меньше нужно травы)
+Show frames-per-second	Показывать частоту кадров
+Game frames-per-second cap (default 100)	Предел тактов игры в секунду (по умолчанию 100)
+Key hold milliseconds before repeat	Задержка до первого повтора клавиши, мс
+Milliseconds for each key repeat	Интервал между повторами клавиши, мс
+Number of key repeats before accelerating	Число повторов до ускорения
+Maximum key repeat acceleration multiplier	Во сколько раз можно ускорить повтор клавиши
+Milliseconds interface shutdown after recenter	Задержка ввода после перемещения камеры к цели, мс
+Maximum embark dimension	Максимальная длина стороны участка высадки
+Display worn clothing dyes (fort mode)	Цвет одежды вместо цвета профессии (крепость)
+Display worn clothing dyes (adv mode)	Цвет одежды вместо цвета профессии (приключения)
+Classic varied ground tiles	Разные символы для почвы в классическом режиме
+Show rectangle dimensions	Показывать размеры выделенной области
+Compressed saves (recommended!)	Сжимать файлы сохранений (рекомендуется)
+Average Seconds Between Tracks/Interludes (Fortress): 	Средняя пауза между композициями (крепость), с: 
+Audio has been manually disabled.	Звук отключён в настройках игры.

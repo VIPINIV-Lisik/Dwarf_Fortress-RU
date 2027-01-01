@@ -1,7 +1,14 @@
 """Read the three paths and difficulty note as the player sees them."""
-from common import *
+
+import re
+import sys
+
 from evidence import Evidence
 
+CURRENT=(
+    'Вас всегда направляет божественный родитель или покровитель.',
+    'Проще получать сведения и находить спутников. Компас укажет путь.')
+# Captures from before the return-to-play clarification have both older descriptions.
 PATHS=(
     'Вас ведёт по жизни божественный родитель или покровитель.',
     'Проще узнать новости и найти спутников. Компас укажет путь.',
@@ -31,22 +38,28 @@ def check(trial):
                                  ('chosen_destiny',path),('chosen_difficulty',level),('want_tutorial',str(tutorial).lower())]:
                 t.expect(state[key]==str(expected),tag,key,state[key],expected)
                 t.stats['state']+=1
-        title=next((i for i,l in enumerate(page) if 'Герой' in l),-1)
+        title=next((i for i,line in enumerate(page) if 'Герой' in line),-1)
         t.expect(title>0 and page[title].split()==['Избранник','Герой','Странник'],tag,'paths')
+        content='\n'.join(page)
+        notice='(Сложность не влияет на героев, которых вы вернули в игру.)'
         texts=list(PATHS)
-        if not available:texts[0]=LOCKED
+        if notice in content:
+            texts[:2]=CURRENT
+        else:
+            notice='(На героев, вернувшихся в отряд, это не повлияет.)'
+        if not available:
+            texts[0]=LOCKED
         for n,expected in enumerate(texts):
             x=w//2-9+(n-1)*(w//4)
-            lines=[l[x:x+15].strip() for l in page[title+3:title+12]]
+            lines=[line[x:x+15].strip() for line in page[title+3:title+12]]
             label=' '.join(s for s in lines if s)
             t.expect(label==expected,tag,n,label,expected)
             t.stats['paths']+=1
-        row=next((i for i,l in enumerate(page) if 'Сложность' in l),-1)
-        effect=' '.join(l[w//2+16:w//2+31].strip() for l in page[row:row+4])
+        row=next((i for i,line in enumerate(page) if 'Сложность' in line),-1)
+        effect=' '.join(line[w//2+16:w//2+31].strip() for line in page[row:row+4])
         t.expect(row>0 and effect==EFFECT,tag,'difficulty message',effect)
-        content='\n'.join(page)
         for label in ('Выберите судьбу своего героя','Пройти обучение','Легко','Обычно','Сложно',
-                      '(На героев, вернувшихся в отряд, это не повлияет.)','Перейти к созданию персонажа'):
+                      notice,'Перейти к созданию персонажа'):
             t.expect(re.search(r'(?<!\S)'+re.escape(label)+r'(?!\S)',content),tag,'missing',label)
         t.expect(not re.search('[a-zA-Z]',content),tag,'English')
     return t.result('adv-fate')

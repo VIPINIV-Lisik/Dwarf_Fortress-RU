@@ -1,5 +1,9 @@
 """Descriptions on the Adventure Mode skill and attribute panels."""
-from common import *
+
+import re
+import sys
+
+from common import BUILD, enc, rows
 from evidence import Evidence
 
 
@@ -12,7 +16,7 @@ def descriptions():
             ('засад','ловуш','натиск','атак'),
         'Affects wrestling and charging.':('борьб','натиск'),
         'Affects charging, your combat opportunities, and enemy combat opportunities.':('натиск','противник'),
-        'Not useful unless you retire and subsequently become a resident in Fortress mode.':('крепост','приключен'),
+        'Not useful unless you retire and subsequently become a resident in Fortress mode.':('крепост','отойдёт от дел'),
         'Partially used in place of low musical performance skills.':('частич','музык'),
         'Partially used in place of low melee skills.':('частич','ближн'),
         'Partially used in place of low ranged skills.':('частич','дальн'),
@@ -28,12 +32,14 @@ def descriptions():
     errors=[]
     for key,stems in groups.items():
         value=terms[key]
+        # Reject «пенсия» and its forms, but keep «компенсирует» in skill hints.
         if (not all(x in value.lower() for x in stems)
-                or re.search('замах|пенси|каких-либо|\\bатрибут|барахта|интерпретир',value)
+                or re.search(r'замах|\bпенси|каких-либо|\bатрибут|барахта|интерпретир',value.lower())
                 or len(enc(value))!=len(value)):
             errors.append((key,value))
     print('description checks',len(groups),'failures',len(errors))
-    for k,v in errors[:4]:print(k,v)
+    for k,v in errors[:4]:
+        print(k,v)
     assert not errors
 
 

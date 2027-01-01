@@ -1,5 +1,8 @@
 """Adventure creation. Check what is visible after choosing and editing a build."""
-from common import *
+
+import re
+import sys
+
 from evidence import Evidence
 
 
@@ -66,7 +69,8 @@ def check(trial):
         [11,16,16,16,16,16,13,9,14,8,10,10,10,12,11,0])):
         page=summary('preset'+str(i))
         test.expect(len(page)==count,i,'lines',len(page))
-        if name:test.expect(any(s.startswith(name+' — ур. ') for s in page),i,'specialty',name)
+        if name:
+            test.expect(any(s.startswith(name+' — ур. ') for s in page),i,'specialty',name)
         test.stats['presets']+=1
     test.expect(summary('extremes')==['Сила — превосходная','Ловкость — очень низкая','Арбалеты — ур. 10'],
                 'extreme values')

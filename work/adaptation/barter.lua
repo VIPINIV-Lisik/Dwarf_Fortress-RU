@@ -1,8 +1,10 @@
 -- Only the rendered captions of an adventure-mode exchange are changed here.
 return function(G)
 local function contents(s)
-    local n=s:match('^Содержит (%d+) items?$') or s:match('^Contains (%d+) items?$')
-    if not n then return end
+    local n,unit=s:match('^Содержит (%d+) ([^ ]+)$')
+    if not n then n,unit=s:match('^Contains (%d+) ([^ ]+)$') end
+    if not n or not (unit=='item' or unit=='items' or unit=='предмет' or unit=='предметы'
+        or unit=='предмета' or unit=='предметов') then return end
     local i=tonumber(n)
     local a,b=i%10,i%100
     local word='предметов'
@@ -16,9 +18,9 @@ end
 local genitive={['шёлка']='шёлк',['шерсти']='шерсть',['кожи']='кожа',['ткани']='ткань',
     ['кости']='кость',['ногтя']='ноготь',['зуба']='зуб',['рога']='рог'}
 local function alternative(s)
-    local left,body,right=s:match('^([«%+%*%-=]*)(.-)([»%+%*%-=]*)$')
+    local body,left,right,stack=G.gear_marks(s)
     local name,kind,mat=body:match('^(.-) из ([^ ]+) (.+)$')
-    if name and genitive[kind] then return left..genitive[kind]..' '..mat..' '..name..right end
+    if name and genitive[kind] then return left..genitive[kind]..' '..mat..' '..name..right..stack end
 end
 local cache={}
 local function candidates(b,side)
@@ -76,7 +78,11 @@ local function draw(b,w,h,text,paint)
     local y=h-7
     local show=half+28
     if text(show,y,4)=='Show' then paint(show,y,'Show','Показать') end
-    if text(half+3,y,8)=='Торговля' then paint(half+3,y,'Торговля','Обменять') end
+    -- Give transfers the selected goods or money. Show leaves the
+    -- offer open. Keep the shared 'Give' label unchanged in other menus.
+    local commit=G.trim(text(half+3,y,8))
+    if commit=='Торговля' or commit=='Trade' then paint(half+3,y,commit,'Обменять')
+    elseif commit=='Дать' or commit=='Give' then paint(half+3,y,commit,'Отдать') end
     for side=0,1 do
         local x=19+side*step
         local edge=step*(side+1)

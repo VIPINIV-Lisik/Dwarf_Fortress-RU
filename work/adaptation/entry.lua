@@ -29,6 +29,7 @@ use('festivals')(G)
 use('festival_stories')(G)
 use('roads')(G)
 use('chronicle')(G)
+use('legend_past')(G)
 use('long_history')(G)
 use('intrigue')(G)
 use('annals')(G)
@@ -63,12 +64,16 @@ end
 local memo={}
 local function adapt(box,key,width,sex)
     local s=lines(box)
-    if not s or #s==0 or memo[key]==s or not handlers[key] then return end
+    if not s or #s==0 or not handlers[key] then return end
+    -- A new companion can have the same home and occupation. Even a
+    -- fully translated biography may need another form of the title.
+    local biography=key=='background_text'
+    if memo[key]==s and (not biography or memo.background_sex==sex) then return end
     local target={}
     local temp=s:gsub('\n[ \t]*\n','\1')
     for part in (temp..'\1'):gmatch('(.-)\1') do
         local original=G.clean(part)
-        if original:find('[A-Za-z]') then
+        if biography or original:find('[A-Za-z]') then
             local ru=handlers[key](original,sex)
             target[#target+1]=ru or original
         else
@@ -78,6 +83,7 @@ local function adapt(box,key,width,sex)
     local res=table.concat(target,'\n\n')
     if G.clean(res)~=G.clean(s) then setbox(box,res,width) end
     memo[key]=lines(box) or s
+    if biography then memo.background_sex=sex end
 end
 local function setup(scr)
     local i=scr.active_sheet_index

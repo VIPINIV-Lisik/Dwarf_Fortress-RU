@@ -1,1 +1,0 @@
-snap title;click 73 36;wait 22;click 59 36;until choose_game_type;wait 200;snap mode;instruments music;world sfMusic raws itemdefs instruments 1;world sfRaw raws;quit

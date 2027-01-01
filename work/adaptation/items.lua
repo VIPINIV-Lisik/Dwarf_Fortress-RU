@@ -634,6 +634,19 @@ local function known_material(s)
     return tissue_heads[kind] and animal_genitives[source]
 end
 local function numbered_item(s,number)
+    -- In "13 Кирарлимул 30 золотой монетаs" the first number counts
+    -- the coins. The second belongs to the mint and must stay in the name.
+    if G.coin_title and (s:find(' %d+ .+ монет[аы]s?$') or s:find(' монет[аы] %([^()]+, %d+%)$')
+        or s:find(' %d+ [^ ]+ coins?$')) then
+        local title=G.coin_title(s)
+        if title then
+            local unit,issue=title:match('^(.- монет[аы])( %(.+%))$')
+            if unit then
+                local name,g=article(unit,number)
+                if name then return name..issue,g end
+            end
+        end
+    end
     local single,gender=harvest_word(s,'1')
     local one=single and single:match('^1 (.+)$')
     if not one then
@@ -742,15 +755,6 @@ local function dye_text(s)
     if #all>1 then return 'Смешаны '..G.list(all) end
     if #all==1 then return 'Использован '..all[1] end
 end
-local function tinted(thread,c,d)
-    local colour=G.d.item_tint and G.d.item_tint[c] or c
-    if colour:find('[a-zA-Z]') then return end
-    local dyes=dye_text(d)
-    if not dyes then return end
-    local lead=thread and 'Цвет нити — ' or 'Цвет — '
-    if colour:match('^цвета ') then lead=thread and 'Нить ' or 'Предмет ' end
-    return lead..colour..'. '..dyes
-end
 local wet={
     ['water']='На поверхности капли воды',['вода']='На поверхности капли воды',
     ['dirty water']='На поверхности капли грязной воды',['mud']='На поверхности грязь',
@@ -768,13 +772,29 @@ local function deposit(s)
     if s=='ice' or s=='лёд' then return 'лёд' end
     local detail=G.winter_tile(s)
     if detail and not s:find('dusting of ',1,true) then return detail end
-    return G.encounters.spatter_label(s,math.huge) or G.encounters.substance(s,false,false)
+    return G.encounters.spatter_label(s) or G.encounters.substance(s,false,false)
+end
+-- A list can name several owners. Keep their names out of the generic
+-- list renderer, which rejects Latin letters in translated labels.
+local function surface_list(s,resolve)
+    if not s:find("'s ",1,true) then return G.gear_series(s,resolve) or resolve(s) end
+    local labels={}
+    local list=G.gear_series(s,function(mark)
+        local label=resolve(mark)
+        if not label then return end
+        labels[#labels+1]=label
+        return tostring(#labels)
+    end)
+    if list then return (list:gsub('%d+',function(n) return labels[tonumber(n)] end)) end
+    return resolve(s)
 end
 local function coated(s)
     if wet[s] then return wet[s] end
+    local water=G.water_label and G.water_label(s,2)
+    if water then return 'На поверхности капли '..water end
     local e=G.encounters
     if e then
-        local label=G.gear_series(s,deposit) or deposit(s)
+        local label=surface_list(s,deposit)
         if label then return 'На поверхности '..label end
     end
     for _,q in ipairs({{'blood','кровь'},{'кровь','кровь'},{'pus','гной'},{'sweat','пот'},{'vomit','рвотные массы'},{'tears','слёзы'},{'ichor','сукровица'},{'spittle','слюна'},{'venom','яд'},{'slime','слизь'},{'goo','слизь'}}) do
@@ -1012,7 +1032,7 @@ function G.fort_uses(v,x,h,text,paint)
 end
 local colours={}
 for source,name in pairs(G.d.item_tint or {}) do colours[source],colours[name]=name,name end
-local function plain_colour(s)
+local function colour_sentence(s)
     local raw=s:match('^The thread is (.+)$') or s:match('^Нить (.+)$')
     local lead,short='Цвет нити — ','Нить '
     if not raw then
@@ -1023,8 +1043,15 @@ local function plain_colour(s)
         raw=s:match('^The object is (.+)$') or s:match('^The item is (.+)$') or s:match('^Этот предмет %- (.+)$')
         lead,short='Цвет — ','Предмет '
     end
-    local name=colours[raw]
-    if name then return (name:find('^цвета ') and short or lead)..name end
+    if not raw then return end
+    local colour,dye=raw:match('^(.-) with (.+)$')
+    local name=colours[colour or raw]
+    if not name and colour and not colour:find('[a-zA-Z]') then name=colour end
+    if not name then return end
+    local label=(name:find('^цвета ') and short or lead)..name
+    if not dye then return label end
+    local dyes=dye_text(dye)
+    if dyes then return label..'. '..dyes end
 end
 local harvest={}
 for _,name in pairs(G.d.harvest or {}) do harvest[name]=true end
@@ -1176,6 +1203,21 @@ local states={full={'полон','полна','полно','полны'},empty={
     ['too hot']={'слишком горяч','слишком горяча','слишком горячо','слишком горячи'},
     ['too cold']={'слишком холоден','слишком холодна','слишком холодно','слишком холодны'},
     ['too salty']={'слишком солёный','слишком солёная','слишком солёное','слишком солёные'}}
+-- DF can translate a predicate separately, before the subject and its
+-- gender are known. Both the inventory log and the card use these suffixes.
+local native_states={[' уже полон']='already full',[' уже заполнено']='already full',[' пусто']='empty',
+    [' уже достаточно горячо']='hot enough already',[' слишком холодно']='too cold',
+    [' слишком солёное']='too salty',[' слишком горячо']='too hot'}
+function G.gear_predicate(raw)
+    local vessel,predicate=raw:match('^(It) is (.+)$')
+    if not vessel then vessel,predicate=raw:match('^(They) are (.+)$') end
+    if not vessel then vessel,predicate=raw:match('^(.+) is (.+)$') end
+    if not vessel then vessel,predicate=raw:match('^(.+) are (.+)$') end
+    if vessel then return vessel,predicate end
+    for ending,key in pairs(native_states) do
+        if raw:sub(-#ending)==ending then return raw:sub(1,-#ending-1),key end
+    end
+end
 function G.gear_state(raw,g)
     if raw=='hot enough already' and g then
         return 'уже достаточно '..({'горяч','горяча','горячо','горячи'})[g]
@@ -1214,7 +1256,12 @@ local function sized_relic(s)
     if restore then return restore(text) end
     return text
 end
-local reading={
+local card_sentences={
+    ['This object is showing some wear']='Заметны следы износа',
+    ['This object is threadbare']='Вещь протёрлась',
+    ['This object is in tatters']='Вещь изодрана в клочья',
+    ['This object is heavily worn']='Этот предмет сильно изношен',
+    ['This object is mangled']='Этот предмет искромсан',
     ['You have not read this book']='Вы ещё не читали эту книгу',
     ['There is writing in the book, but you cannot read']='В книге что-то написано, но вы не умеете читать',
     ['There is writing on this item which you have not read']='На предмете есть текст, который вы ещё не читали',
@@ -1222,7 +1269,7 @@ local reading={
     ['There is writing on this item, but you cannot read']='На предмете есть текст, но вы не умеете читать',
 }
 local function sentence(s,ctx)
-    if reading[s] then return reading[s] end
+    if card_sentences[s] then return card_sentences[s] end
     local size=sized_for(s)
     if size then return size end
     local decor=improvement(s)
@@ -1257,9 +1304,9 @@ local function sentence(s,ctx)
         quality=quality..creator
         local gem=G.gem_name(item)
         if gem then return 'Это '..gem..quality end
-        local container,contents=filled(item)
+        local container,contents,kind=filled(item)
         if container then
-            ctx.first=container
+            ctx.first,ctx.g=container,noun[kind][2]
             return 'Это '..container..quality..'. Внутри — '..contents
         end
         local ru,g=article(item)
@@ -1291,9 +1338,11 @@ local function sentence(s,ctx)
         local name,g=article(mass)
         if name then ctx.first=name ctx.g=g return 'Это '..name end
         if mat[mass] and mat[mass][3] and mat[mass][3]~='' then return 'Это '..mat[mass][3] end
-        local label=G.supply_text and G.supply_text(mass)
+        local label,g
+        if G.supply_parts then label,g=G.supply_parts(mass) end
+        if not label and G.supply_text then label=G.supply_text(mass) end
         if label then
-            ctx.first,ctx.g=label,plural and 4 or nil
+            ctx.first,ctx.g=label,g or (plural and 4 or nil)
             return 'Это '..label
         end
     end
@@ -1306,7 +1355,8 @@ local function sentence(s,ctx)
     end
     if ctx.first and ctx.g then
         local subject=({'Он','Она','Оно','Они'})[ctx.g]
-        local predicate=s:match('^It is (.+)$') or s:match('^They are (.+)$')
+        local pronoun,predicate=G.gear_predicate(s)
+        if pronoun~='It' and pronoun~='They' then predicate=nil end
         local state=predicate and G.gear_state(predicate,ctx.g)
         if state then return subject..' '..state end
         local fills=predicate and predicate:match('^filled with (.+)$')
@@ -1318,7 +1368,7 @@ local function sentence(s,ctx)
             elseif label then return 'Внутри — '..label end
         end
     end
-    local colour=plain_colour(s)
+    local colour=colour_sentence(s)
     if colour then return colour end
     if ctx.music and G.music_phrase then
         local line=G.music_phrase(s)
@@ -1333,17 +1383,20 @@ local function sentence(s,ctx)
         end
         if not m:find('[A-Za-z]') then return 'Ткань из '..gen(m) end
     end
-    local c,d=s:match('^Нить (.-) with (.+)$')
-    if not c then c,d=s:match('^The thread is (.-) with (.+)$') end
-    if c then return tinted(true,c,d) end
-    c,d=s:match('^Этот предмет %- (.-) with (.+)$')
-    if not c then c,d=s:match('^The object is (.-) with (.+)$') end
-    if not c then c,d=s:match('^The item is (.-) with (.+)$') end
-    if c then return tinted(false,c,d) end
+    -- Spatters and uniform coatings are different marks on the same garment.
+    local splash=s:match('^It is spattered with (.+)$') or s:match('^They are spattered with (.+)$')
+        or s:match('^It is забрызганный with (.+)$') or s:match('^They are забрызганный with (.+)$')
+        or s:match('^It is забрызганный с (.+)$') or s:match('^They are забрызганный с (.+)$')
+    if splash and G.encounters then
+        local function stain(raw) return G.encounters.substance(raw,true,false) end
+        local label=surface_list(splash,stain)
+        if label then return 'На поверхности брызги '..label end
+    end
     local substance=s:match('^It is покрытый with (.+)$') or s:match('^It is covered with (.+)$')
         or s:match('^It is covered in (.+)$') or s:match('^It is coated with (.+)$')
         or s:match('^They are covered with (.+)$') or s:match('^They are covered in (.+)$')
-        or s:match('^It is покрытый с (.+)$') or s:match('^Он покрыт (.+)$')
+        or s:match('^They are coated with (.+)$') or s:match('^They are покрытый with (.+)$')
+        or s:match('^It is покрытый с (.+)$') or s:match('^They are покрытый с (.+)$') or s:match('^Он покрыт (.+)$')
     if substance then return coated(substance) end
     local handle=s:match('^The handle is made from (.+)$') or s:match('^Ручка сделана из (.+)$')
     local rollers=s:match('^The rollers are made from (.+)$') or s:match('^Валки сделаны из (.+)$')
@@ -1685,7 +1738,7 @@ local function description(s,kind,count)
         local art=statue_text(s)
         if art then return art end
     end
-    if G.coin_description and s:find(' валюта ',1,true) then
+    if G.coin_description and (s:find(' валюта ',1,true) or s:find(' currency of ',1,true)) then
         local money=G.coin_description(s)
         if money then return money end
     end
@@ -1738,7 +1791,9 @@ local function card(p)
             last.text=res
             last.lines=G.wrap(res,w-1)
             last.long=s:find('статуя of ',1,true) or
-                (s:find(' валюта ',1,true) and s:find(' с года %d+%.') and s:find(' стороне монеты ',1,true))
+                ((s:find(' валюта ',1,true) or s:find(' currency of ',1,true))
+                 and res:find('Валюта «',1,true) and (s:find(' стороне монеты ',1,true)
+                    or s:find('On the front of the coin ',1,true) or s:find("On the coin's back ",1,true)))
         end
     end
     return last

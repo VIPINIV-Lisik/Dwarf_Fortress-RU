@@ -1,7 +1,11 @@
 """Performance menus in a real adventure. Check captions against native
 choice IDs, compare scrolling to the last row and keep tutorial text intact.
 """
-from common import *
+
+import collections
+import re
+import sys
+
 from evidence import Evidence
 
 HEAD={
@@ -70,13 +74,15 @@ def popup(name):
             size=int(pre['choice'].split('len=')[-1])
             ok(size==len(FIXED[mode]) if mode in FIXED else 0<size<=8,key,size)
             _,_,panel=t.snap('panel'+key)
-            for view in a,b,panel:check_header(t,key,w,view,mode)
+            for view in a,b,panel:
+                check_header(t,key,w,view,mode)
             for i in range(size):
                 y=19+3*i
                 s=panel[y][x:x+83].rstrip()
                 expected=chr(97+i)+' '
                 ok(s.startswith(expected) and s[2:].strip()==s[2:] and not re.search('[a-zA-Z]',s[2:]),key,'key',i,s)
-                if mode in FIXED:ok(s[2:]==FIXED[mode][i],key,i,s)
+                if mode in FIXED:
+                    ok(s[2:]==FIXED[mode][i],key,i,s)
                 for view in a,b:
                     actual=view[y][x-9:left].rstrip()
                     ok(actual==' '*9+s,key,'overlap',i,actual,s)
@@ -130,13 +136,15 @@ def pages(pair):
         ok(mode==baseline[tag][0] and int(info['mode'])==mode,tag,'mode',mode)
         known.add(mode)
         if not n:
-            ok(mode==6 and 'Вам об этом почти ничего не известно.' in screen[18],tag,'no events')
+            ok(mode==6 and any(s in screen[18] for s in (
+                'Вам об этом почти ничего не известно.', 'Вы не знаете об этом ничего определённого.')),tag,'no events')
             continue
         check_header(t,tag,w,screen,mode)
         first=int(info['scroll_position_choice'])
         capacity={66:12,67:13}[h]
         start=min(first,max(0,n-capacity))
-        if first:stats['scrolled pages']+=1
+        if first:
+            stats['scrolled pages']+=1
         x=w//2-45
         if mode in (0,1,11,13,14,15):
             previous=baseline[tag][2]
@@ -147,7 +155,8 @@ def pages(pair):
         for i,row in enumerate(rows[start:start+capacity]):
             index=int(row[3])
             title=row[5]
-            if mode in FIXED:title=FIXED[mode][i]
+            if mode in FIXED:
+                title=FIXED[mode][i]
             if mode in (14,15):
                 title=labels[index]
                 ok(int(row[2])==mode+13,tag,'preach choice',row[:4])
@@ -157,7 +166,8 @@ def pages(pair):
             actual=screen[19+3*i][x-9:x+83].rstrip()
             ok(actual==' '*9+label and not re.search('[a-zA-Z]',title),tag,i,'caption',actual,label)
             stats['shortcuts']+=1
-            if mode==6:stats['events']+=1
+            if mode==6:
+                stats['events']+=1
     ok(known==set(HEAD),'submenu coverage',known)
     ok(set(found[14])==set(range(33)) and found[14]==found[15],'opposing positions')
     ok(len(found[13])==130,'topics',len(found[13]))
@@ -169,4 +179,5 @@ def pages(pair):
 if __name__=='__main__':
     assert sys.argv[1:]
     results=[pages(arg) if ':' in arg else popup(arg) for arg in sys.argv[1:]]
-    if not all(results):sys.exit(1)
+    if not all(results):
+        sys.exit(1)

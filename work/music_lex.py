@@ -1,4 +1,3 @@
-from common import *
 # Singular and plural labels, cases for details, workshop jobs and counts.
 TABLE="""
 keyboard|клавиатура|клавиатуры|клавиатуру|клавиатурой|клавиатуре|2|клавиатуры|клавиатур

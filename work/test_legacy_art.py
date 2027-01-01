@@ -1,9 +1,13 @@
 """Replay old-world descriptions with clickable names, quotes and mixed scripts."""
-from common import *
-from test_subjects import lua_init,records,populate,name
+
+import itertools
+import re
+
+from common import W, dec, enc
 from history_review import formatter
 from leg_corpus import Page
-import itertools
+from test_grammar import lua_init
+from test_subjects import name, populate, records
 
 
 def check():
@@ -25,7 +29,8 @@ def check():
         new=plain(s)
         assert not re.search('[a-zA-Z]',new),new
         assert new.count('«')==new.count('»'),new
-        for token in tokens:assert token in new,(token,new)
+        for token in tokens:
+            assert token in new,(token,new)
         assert plain(new)==new,(new,plain(new))
     verify('— легендарное изделие: аргиллитовая статуэтка of Tumwist Boldbreaches.',
            'аргиллитовая статуэтка','Тумвист Рингостси')
@@ -83,7 +88,8 @@ def check():
                for key,group in itertools.groupby(p.bag,lambda x:tuple(x[5:8]))]
         result=render(parts)
         assert not re.search('[a-zA-Z]',result),(k,result)
-        for word in terms:assert word in result,(k,word,result)
+        for word in terms:
+            assert word in result,(k,word,result)
     g[b'clear_subjects']()
     who[b'nickname']=enc('Имя игрока')
     unknown='Это статуэтка of Tumwist Boldbreaches.'
@@ -91,4 +97,5 @@ def check():
     print('Old figurines, instruments, chapters and book titles OK')
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

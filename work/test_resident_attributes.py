@@ -1,8 +1,12 @@
 """Regression coverage for the first, two-colour paragraph of Personality/Traits."""
-from common import BUILD, dec, re, rows, sys
-from test_memories import gender
+
+import re
+import sys
+
+from common import BUILD, dec, rows
 from evidence import Evidence
-from test_sheets import readpanels, colors
+from test_memories import gender
+from test_sheets import colors, readpanels
 
 # Seven residents of region1 span both sexes, single and mixed colour
 # paragraphs, and lists of up to four weaknesses in one sentence.

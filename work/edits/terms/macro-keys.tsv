@@ -1,0 +1,22 @@
+ to save a macro to a file.	 для сохранения макроса в файл.
+ to load a macro.	 для загрузки макроса.
+ to record/stop recording a macro.	 для начала или остановки записи макроса.
+ to play back a recorded macro.	 для воспроизведения записанного макроса.
+Secondary Select	Дополнительный выбор
+Select all	Выделить всё
+Leave screen	Вернуться на предыдущий экран
+Toggle Fullscreen	Включить или выключить полноэкранный режим
+Increase FPS limit	Повысить предел скорости игры
+Decrease FPS limit	Снизить предел скорости игры
+Change tab or highlight selection	Сменить вкладку или выделение
+Change tab or highlight selection, secondary	Сменить вкладку или выделение (доп.)
+Mouse-context scrollbar up	Прокрутить область под курсором вверх
+Mouse-context scrollbar down	Прокрутить область под курсором вниз
+Mouse-context scrollbar page up	Область под курсором на страницу вверх
+Mouse-context scrollbar page down	Область под курсором на страницу вниз
+Macro, Record	Начать или остановить запись макроса
+Macro, Play	Воспроизвести макрос
+Macro, Save	Сохранить макрос
+Macro, Load	Загрузить макрос
+Command repeat prefix-key	Задать число повторов следующей команды
+String: Backspace	Стереть предыдущий символ

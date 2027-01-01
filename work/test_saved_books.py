@@ -1,7 +1,16 @@
 """Compare every written artefact against its original title and live links."""
+
+import collections
+import json
+import re
+import sys
+
+from common import REP, W, dec, enc
+from evidence import Evidence
 from leg_corpus import verify
-from test_book import Evidence, navigation
-from test_subjects import *
+from test_book import navigation
+from test_grammar import lua_init
+from test_subjects import populate, records
 
 # Each pair was obtained by opening the same immutable 250-year save.
 CASES={
@@ -35,7 +44,8 @@ def inspect(which,trial):
     works={r[1]:r[2] for r in data if r[0]=='book'}
     copies=collections.defaultdict(list)
     for r in data:
-        if r[0]=='copy':copies[r[1]].append((r[2],r[3]))
+        if r[0]=='copy':
+            copies[r[1]].append((r[2],r[3]))
     L,_,g,h=lua_init()
     populate(L,g,case)
     seen=set()
@@ -45,10 +55,12 @@ def inspect(which,trial):
         seen.add(key)
         ok(before and after.title==target.get(key) and before.title==source.get(key),
            'wrong index title',key,after.title,source.get(key))
-        if not before:return
+        if not before:
+            return
         for i,(p,q) in enumerate(zip(after.paras,before.paras)):
             r,e=p.text,q.text
-            if SHORT.search(e):ru.stats['source with short words']+=1
+            if SHORT.search(e):
+                ru.stats['source with short words']+=1
             ok(r and not SHORT.search(r),'short English words',key,i,r)
             ok(not re.search(r'\s[.](?: |$)|« | »',r),'spacing',key,i,r)
             for x,y in ['()','[]','«»']:
@@ -59,16 +71,19 @@ def inspect(which,trial):
             ru.stats['numbers']+=sum(numbers.values())
         row=rows[key[5:]]
         ru.stats[row[4]]+=1
-        if row[4]=='SLAB':return  # Its inscription and its name need not coincide.
+        if row[4]=='SLAB':
+            return  # Its inscription and its name need not coincide.
         ok(len(after.paras)>2,'incomplete book',key)
-        if len(after.paras)<3:return
+        if len(after.paras)<3:
+            return
         # A scroll may have had a garbled phonetic label stored by the
         # original world. Use its actual written work by ID, never the label.
         pair,=copies[row[2]]
         content,cover=pair
         title=works[content]
         ok(not cover or cover==title,'different title on cover',key,cover,title)
-        if names.get(row[2],'')!=title:ru.stats['distinct artifact labels']+=1
+        if names.get(row[2],'')!=title:
+            ru.stats['distinct artifact labels']+=1
         body=after.paras[2].text
         lead=after.paras[0].text
         if not title:

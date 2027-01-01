@@ -1,5 +1,8 @@
+import re
+import sys
+
 from evidence import Evidence
-from common import *
+
 
 def live(trial):
     t=Evidence(trial)
@@ -74,4 +77,5 @@ def live(trial):
     return t.result('popup')
 if __name__=='__main__':
     results=[live(q) for q in sys.argv[1:]]
-    if not all(results):sys.exit(1)
+    if not all(results):
+        sys.exit(1)

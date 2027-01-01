@@ -1,7 +1,12 @@
 """Check both the plant raws and the actual expedition formatter."""
-from common import BUILD, W, collections, dec, enc, read, re, rows, sys
-from test_grammar import lua_init
+
+import collections
+import re
+import sys
+
+from common import BUILD, W, dec, enc, read, rows
 from screens import verify_finished, verify_overlay
+from test_grammar import lua_init
 
 
 def plant_names():
@@ -105,7 +110,8 @@ def check_game(trial,data):
     seen={}
     for line in read(directory/'plurals.txt').splitlines():
         kind,*parts=line.split('\t')
-        if kind not in ('PLANT','SEEDS','PLANT_GROWTH'):continue
+        if kind not in ('PLANT','SEEDS','PLANT_GROWTH'):
+            continue
         token,s,p=parts
         key=kind+'/'+token
         assert key not in seen and data.get(key)==(s,p),(key,data.get(key),s,p)

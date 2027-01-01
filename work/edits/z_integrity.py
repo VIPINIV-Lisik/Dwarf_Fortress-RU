@@ -1,9 +1,7 @@
-from common import *
 def apply(t):
-    from edits.h_names import editor
-    editor(t)
     for r in t.tables['phrases']+t.tprep:
-        if r[0]!='T':continue
+        if r[0]!='T':
+            continue
         key=r[1]
         if key.startswith(('In {T@when} of {Y}, ','In {Y}, ')) and key.count('{Y}')>1:
             assert '{Z' not in key

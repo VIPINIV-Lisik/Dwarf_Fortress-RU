@@ -1,0 +1,196 @@
+Adventure: return to arena	Приключения — Вернуться на арену
+Adventure: Attack, Precise	Приключения — Точная атака
+Adventure: Attack, Wild	Приключения — Яростная атака
+Adventure: Attack, Multi	Приключения — Одновременные действия
+Adventure: Attack, Charge	Приключения — Натиск
+Adventure: Search	Приключения — Искать
+Adventure: Look	Приключения — Осмотреться
+Adventure: Describe Odor	Приключения — Определить запах
+Adventure: Nock or Load Ranged Weapon	Приключения — Наложить стрелу или зарядить оружие
+Adventure: Yield	Приключения — Сдаться
+Adventure: Display Strongest Odor	Приключения — Показать самый сильный запах
+Adventure: Freshest Track	Приключения — Показать самый свежий след
+Adventure: Display Tracks	Приключения — Показать следы
+Adventure: Jump	Приключения — Прыгнуть
+Adventure: Inv. Draw Weapon	Приключения — Достать или пристегнуть оружие
+Adventure: Talk	Приключения — Начать разговор
+Adventure: Hold/Hang (Climb)	Приключения — Ухватиться за опору или повиснуть
+Adventure: Assume Identity, New	Приключения — Создать новую личину
+Adventure: Perform	Приключения — Выступить перед публикой
+Adventure: Assume Identity, Name	Приключения — Выбрать имя для личины
+Adventure: Assume Identity, None	Приключения — Отказаться от личины
+Adventure: Assume Identity, Profession	Приключения — Выбрать профессию для личины
+Adventure: Assume Identity, Origin	Приключения — Выбрать происхождение для личины
+Adventure: Inv. Interact	Приключения — Другое действие с предметом
+Adventure: Assume Identity, Worship	Приключения — Выбрать веру для личины
+Adventure: Misc. Action, Create	Приключения — Создать предмет
+Adventure: Misc. Action	Приключения — Прочие действия
+Adventure: Misc. Action, Ability	Приключения — Выбрать способность
+Adventure: Misc. Action, Butcher	Приключения — Разделать тушу
+Adventure: Misc. Action, Compose	Приключения — Сочинить произведение
+Adventure: Misc. Action, Power	Приключения — Выбрать силу
+Adventure: Use Ability	Приключения — Применить способность
+Adventure: Misc. Action, Write	Приключения — Написать произведение
+Adventure: Construction, New Zone	Приключения — Создать зону
+Adventure: Construction	Приключения — Открыть меню строительства
+Adventure: Construction, Assign Zone	Приключения — Назначить зону
+Adventure: Construction, Edit Zone	Приключения — Изменить зону
+Adventure: Construction, Zone Rect	Приключения — Добавить прямоугольник к зоне
+Adventure: Construction, Delete Zone	Приключения — Удалить зону
+Adventure: Construction, Remove Zone Rect	Приключения — Исключить прямоугольник из зоны
+Adventure: Construction, Zone Flow	Приключения — Заполнить зону до границ
+Adventure: Construction, Remove Plans	Приключения — Отменить запланированные работы
+Adventure: Construction, Stair Up/down	Приключения — Лестница вверх и вниз
+Adventure: Construction, Material	Приключения — Выбрать стройматериал
+Adventure: Construction, Remove Existing	Приключения — Разобрать постройку
+Adventure: Construction, Buildings	Приключения — Выбрать постройку
+Adventure: Construction, Constructions	Приключения — Выбрать сооружение
+Adventure: Construction, Work Menu	Приключения — Открыть список строительных работ
+Adventure: Construction, Zones	Приключения — Открыть меню зон
+Adventure: Construction, You Work	Приключения — Работать на стройке лично
+Adventure: Construction, Name Site	Приключения — Назвать поселение
+Adventure: Compose, Filter	Приключения — Отфильтровать список при сочинении
+Adventure: Construction, Start	Приключения — Начать строительство
+Adventure: Inv. Remove	Приключения — Снять предмет
+Adventure: Inv. Look	Приключения — Осмотреть предмет
+Adventure: Inv. Eat/Drink	Приключения — Съесть или выпить
+Adventure: Inv. Wear	Приключения — Надеть предмет
+Adventure: Inv. Drop	Приключения — Бросить предмет на землю
+Adventure: Inv. Put In	Приключения — Положить предмет в контейнер
+Adventure: Throw	Приключения — Метнуть предмет
+Adventure: Get/Ground	Приключения — Подобрать предмет с земли
+Adventure: Announcements	Приключения — Сообщения
+Adventure: Fire	Приключения — Выстрелить
+Adventure: Party Tactical Settings	Приключения — Настройка тактики отряда
+Adventure: Combat Options	Приключения — Настройки боя
+Adventure: move south	Приключения — Идти на юг
+Adventure: move north	Приключения — Идти на север
+Adventure: move west	Приключения — Идти на запад
+Adventure: move east	Приключения — Идти на восток
+Adventure: move northeast	Приключения — Идти на северо-восток
+Adventure: move northwest	Приключения — Идти на северо-запад
+Adventure: move southeast	Приключения — Идти на юго-восток
+Adventure: move southwest	Приключения — Идти на юго-запад
+Adventure: careful move north up/down	Приключения — Осторожный шаг на север вверх/вниз
+Adventure: move same square	Приключения — Остаться на месте
+Adventure: careful move east up/down	Приключения — Осторожный шаг на восток вверх/вниз
+Adventure: careful move south up/down	Приключения — Осторожный шаг на юг вверх/вниз
+Adventure: careful move northwest up/down	Приключения — Осторожный шаг на северо-запад вверх/вниз
+Adventure: careful move west up/down	Приключения — Осторожный шаг на запад вверх/вниз
+Adventure: careful move southwest up/down	Приключения — Осторожный шаг на юго-запад вверх/вниз
+Adventure: careful move northeast up/down	Приключения — Осторожный шаг на северо-восток вверх/вниз
+Adventure: careful move up/down	Приключения — Осторожный шаг вверх/вниз
+Adventure: careful move southeast up/down	Приключения — Осторожный шаг на юго-восток вверх/вниз
+Adventure: move south/up	Приключения — Шаг на юг и вверх
+Adventure: move north/up	Приключения — Шаг на север и вверх
+Adventure: move west/up	Приключения — Шаг на запад и вверх
+Adventure: move east/up	Приключения — Шаг на восток и вверх
+Adventure: move northeast/up	Приключения — Шаг на северо-восток и вверх
+Adventure: move northwest/up	Приключения — Шаг на северо-запад и вверх
+Adventure: move southeast/up	Приключения — Шаг на юго-восток и вверх
+Adventure: move southwest/up	Приключения — Шаг на юго-запад и вверх
+Adventure: move north/down	Приключения — Шаг на север и вниз
+Adventure: move up	Приключения — Подняться на уровень выше
+Adventure: move east/down	Приключения — Шаг на восток и вниз
+Adventure: move south/down	Приключения — Шаг на юг и вниз
+Adventure: move northwest/down	Приключения — Шаг на северо-запад и вниз
+Adventure: move west/down	Приключения — Шаг на запад и вниз
+Adventure: move southwest/down	Приключения — Шаг на юго-запад и вниз
+Adventure: move northeast/down	Приключения — Шаг на северо-восток и вниз
+Adventure: move down	Приключения — Спуститься на уровень ниже
+Adventure: move southeast/down	Приключения — Шаг на юго-восток и вниз
+Adventure: move down, aux	Приключения — Спуститься на уровень ниже (доп.)
+Adventure: move up, aux	Приключения — Подняться на уровень выше (доп.)
+Adventure: Combat, Dodge Mode	Приключения — Настроить уклонение
+Adventure: Combat, Attack Mode	Приключения — Настроить режим атаки
+Adventure: Status	Приключения — Состояние героя
+Adventure: Combat, Charge Defend Mode	Приключения — Настроить защиту от натиска
+Adventure: Status, Customize	Приключения — Настроить карточку героя
+Adventure: Status, Close Combat	Приключения — Ближний бой в карточке героя
+Adventure: Status, Health	Приключения — Здоровье героя
+Adventure: Status, Kills	Приключения — Кого убил герой
+Adventure: Status, Desc	Приключения — Описание героя
+Adventure: Status, Att/Skills	Приключения — Характеристики и навыки героя
+Adventure: Sleep	Приключения — Открыть меню сна и ожидания
+Adventure: Clear announcements	Приключения — Очистить список сообщений
+Adventure: Sleep, Wait	Приключения — Ждать без сна
+Adventure: Sleep, Sleep	Приключения — Спать
+Adventure: Wait Ten Instants	Приключения — Ждать десять мгновений
+Adventure: Sleep, Dawn	Приключения — Сон или ожидание до рассвета
+Adventure: Attack	Приключения — Атаковать
+Adventure: Wait One Instant	Приключения — Ждать одно мгновение
+Adventure: Attack, Confirm	Приключения — Подтвердить атаку
+Adventure: Wrestle	Приключения — Бороться
+Adventure: Attack, Heavy	Приключения — Мощная атака
+Adventure: Attack, Quick	Приключения — Быстрая атака
+Adventure: Movement Options, Swim	Приключения — Когда переходить на плавание
+Adventure: Movement Options	Приключения — Параметры движения
+Adventure: Speed and Sneaking Options	Приключения — Скорость и скрытность
+Adventure: Sneak	Приключения — Красться
+Adventure: Companions	Приключения — Открыть список спутников
+Adventure: Center	Приключения — Вернуть камеру к герою
+Adventure: Travel	Приключения — Перейти в режим путешествия
+Adventure: Building Interact	Приключения — Взаимодействовать с постройкой
+Adventure: Travel, Map	Приключения — Показать карту в пути
+Adventure: Travel, Sleep	Приключения — Остановиться в пути для сна
+Adventure: Get Date	Приключения — Узнать дату
+Adventure: Travel, Hide Instructions	Приключения — Скрыть подсказки в пути
+Adventure: Get Temperature	Приключения — Узнать температуру
+Adventure: Get Weather	Приключения — Узнать погоду
+Adventure: Change Stance	Приключения — Лечь или встать
+Adventure: Creation, New Character	Приключения — Создать нового героя
+Adventure: Creation, Background	Приключения — Биография героя
+Adventure: Creation, Appearance	Приключения — Внешность героя
+Adventure: Creation, Skills	Приключения — Навыки героя
+Adventure: Creation, Equipment	Приключения — Начальное снаряжение
+Adventure: Creation, Personality	Приключения — Характер героя
+Adventure: Creation, Randomize Background	Приключения — Случайная биография
+Adventure: Creation, Pets	Приключения — Выбрать животных
+Adventure: Creation, Belief Up	Приключения — Усилить веру
+Adventure: Creation, Select Background	Приключения — Выбрать биографию
+Adventure: Creation, New Item	Приключения — Добавить предмет к снаряжению
+Adventure: Creation, Belief Down	Приключения — Ослабить веру
+Adventure: Creation, Quality Down	Приключения — Снизить качество предмета
+Adventure: Creation, Quality Up	Приключения — Повысить качество предмета
+Adventure: Creation, Remove Pet	Приключения — Убрать животное
+Adventure: Creation, Name Pet	Приключения — Дать имя животному
+Adventure: Creation, Name Entry	Приключения — Ввести имя героя
+Adventure: Creation, Add Pet	Приключения — Добавить животное
+Adventure: Creation, Random Name	Приключения — Выбрать случайное имя
+Adventure: Creation, Customize Name	Приключения — Настроить имя героя
+Adventure: Creation, Full Random Appearance	Приключения — Случайный облик без учёта происхождения
+Adventure: Creation, Random Appearance	Приключения — Случайный облик с учётом происхождения
+Adventure: Creation, Custom Personality	Приключения — Подробная настройка характера
+Adventure: Creation, Random Personality	Приключения — Случайный характер
+Adventure: Creation, Change Gender	Приключения — Изменить пол героя
+Adventure: Creation, Change Dream/Goal	Приключения — Сменить мечту или цель
+Adventure: Travel, Clouds	Приключения — Показать или скрыть облака в пути
+Adventure: Travel, Visit Site	Приключения — Посетить место на карте путешествия
+Adventure: Travel, Log	Приключения — Открыть журнал в пути
+Adventure: Log	Приключения — Открыть журнал
+Adventure: Log, Pin	Приключения — Закрепить запись в журнале
+Adventure: Log, Sort	Приключения — Изменить сортировку в журнале
+Adventure: Log, Sites	Приключения — Открыть «Места» в журнале
+Adventure: Log, Entities	Приключения — Открыть «Группы» в журнале
+Adventure: Log, Feature Layers	Приключения — Подземные слои в журнале
+Adventure: Log, Regions	Приключения — Открыть «Края» в журнале
+Adventure: Log, Agreements	Приключения — Открыть «Договоры» в журнале
+Adventure: Log, People	Приключения — Открыть «Личности» в журнале
+Adventure: Log, Bestiary	Приключения — Открыть «Бестиарий» в журнале
+Adventure: Log, Events	Приключения — Открыть «События» в журнале
+Adventure: Log, Intrigue	Приключения — Открыть «Интриги» в журнале
+Adventure: Log, Artifacts	Приключения — Открыть «Артефакты» в журнале
+Adventure: Log, Zoom to Current Location	Приключения — Найти себя на карте журнала
+Adventure: Log, Filter	Приключения — Отфильтровать записи журнала
+Adventure: Log, Toggle Line	Приключения — Показать или скрыть путь в журнале
+Adventure: Log, Zoom to Selected	Приключения — Найти выбранную цель на карте журнала
+Adventure: Log, Toggle Map/Info	Приключения — Сменить вид журнала (карта или сведения)
+Adventure: Barter, Currency 1	Приключения — Попросить денег при обмене
+Adventure: Barter, View	Приключения — Осмотреть предмет при обмене
+Adventure: Barter, Trade	Приключения — Предложить сделку
+Adventure: Barter, Currency 2	Приключения — Предложить деньги при обмене
+Adventure: Page list up	Приключения — На страницу вверх по списку
+Adventure: Barter, Show	Приключения — Показать предмет собеседнику
+Adventure: List up	Приключения — Вверх по списку
+Adventure: Page list down	Приключения — На страницу вниз по списку
+Adventure: List down	Приключения — Вниз по списку

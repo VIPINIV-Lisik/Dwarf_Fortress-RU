@@ -1,4 +1,9 @@
-from evidence import *
+import collections
+import re
+import sys
+
+from common import BUILD, dec, enc, rows
+from evidence import Evidence
 
 # Resolve the recorded English phrases independently, keeping English tags
 # and grammar keys out of the expected display text.
@@ -22,7 +27,8 @@ def offline():
     for category,d in parts.items():
         for en,ru in d.items():
             assert ru.strip() and ru==ru.rstrip() and enc(ru)==enc(dec(enc(ru)))
-            if category=='circ':assert ru.startswith((' ', ', ')),ru
+            if category=='circ':
+                assert ru.startswith((' ', ', ')),ru
             for i in range(3):
                 value=gender(ru,i)
                 value=re.sub(r'\{[XY](?::(?:acc|ins|pre|gen))?\}','Пример',value)
@@ -87,20 +93,26 @@ def render(s,rules):
         ('is in ','emo_in',''),('was in ','emo_in','{был|была|было} '),
         ('is ','emo_is',''),('was ','emo_is','{был|была|было} '),
         ('feels ','emo_feels','чувствует '),('felt ','emo_feels','{чувствовал|чувствовала|чувствовало} ')):
-        if not content.startswith(pattern):continue
+        if not content.startswith(pattern):
+            continue
         rest=content[len(pattern):]
         if k:
             found=next((x for x in sorted(parts[k],key=len,reverse=True) if rest.startswith(x+' ')),None)
-            if not found:continue
+            if not found:
+                continue
             rest=rest[len(found)+1:]
             feeling=gender(parts[k][found],i)
             if k=='emo_feels' and found in parts['experience']:
                 start='испытывает ' if pattern=='feels ' else '{испытывал|испытывала|испытывало} '
-        else:feeling=''
+        else:
+            feeling=''
         memory=rest.startswith('remembering ')
-        if memory:tail=' при воспоминании '+parts['recall'][rest.removeprefix('remembering ')]
-        else:tail=forms.get((pron,rest))
-        if not tail:continue
+        if memory:
+            tail=' при воспоминании '+parts['recall'][rest.removeprefix('remembering ')]
+        else:
+            tail=forms.get((pron,rest))
+        if not tail:
+            continue
         return subject+' '+gender(start,i)+feeling+tail+'.',feeling
     raise AssertionError(en)
 
@@ -112,16 +124,21 @@ def check(tag):
     thoughts=collections.defaultdict(list)
     memories=collections.defaultdict(list)
     for row in t.table('mindLog'):
-        if row[1]=='P':info[row[0]]=row
-        elif row[1]=='T':thoughts[row[0]].append(row)
-        elif row[1]=='M' and row[3]:memories[row[0]].append(row)
+        if row[1]=='P':
+            info[row[0]]=row
+        elif row[1]=='T':
+            thoughts[row[0]].append(row)
+        elif row[1]=='M' and row[3]:
+            memories[row[0]].append(row)
     ok('no display match' not in t.raw('status'),'navigation')
     seen=set()
     sexes=set()
     phrases=set()
     for i in range(7):
         a,b,c,d=[k+str(i) for k in ['Face','Now','Mem','Again']]
-        if any(k not in info for k in [a,b,c,d]):ok(False,i,'missing panel');continue
+        if any(k not in info for k in [a,b,c,d]):
+            ok(False,i,'missing panel')
+            continue
         unit,sex=info[a][2:4]
         seen.add(unit)
         sexes.add(sex)
@@ -140,7 +157,8 @@ def check(tag):
             try:
                 value,feeling=render(r[3],rules)
             except (AssertionError,ValueError,KeyError):
-                ok(False,i,'unrecognised',r[3]);continue
+                ok(False,i,'unrecognised',r[3])
+                continue
             expected.append(value)
             phrases.add(value)
             if r[4]:
@@ -171,4 +189,5 @@ def check(tag):
 
 if __name__=='__main__':
     offline()
-    if sys.argv[1:]:sys.exit(not all([check(k) for k in sys.argv[1:]]))
+    if sys.argv[1:]:
+        sys.exit(not all([check(k) for k in sys.argv[1:]]))

@@ -6,25 +6,31 @@ local sublabels={
     ['Промышленный']='Ценные породы',['Встав.']='Пасты и пульпа',
     ['Слитки: метал']='Металлические слитки',['Граненное стекло']='Гранёное стекло',
     ['Ограненный камень']='Огранённые камни',['Компоненты ловушки']='Детали ловушек',
-    ['Сыр (животный)']='Сыр из молока',['Сырая рыба']='Неразделанная рыба',
+    ['Сыр (животный)']='Сыр из молока',['Сырая рыба']='Неразделанная рыба',['Рыба']='Разделанная рыба',
     ['Сырой рыба']='Неразделанная рыба',['Drink (animal)']='Прочие напитки',
     ['Базовое качество']='Качество основы',['Общее качество']='Общее качество',
     ['Прессованные материалы']='Прессованные продукты',['Мясо']='Мясо и субпродукты',
     ['Типы предметов']='Виды предметов',['Семена']='Семена',
+    ['Тело']='Одежда и броня для тела',['Голова']='Головные уборы и шлемы',
+    ['Ступни']='Обувь и носки',['Руки']='Перчатки, варежки и рукавицы',
+    ['Ноги']='Штаны, юбки и поножи',['Щит']='Щиты и баклеры',
 }
+-- A stop's cargo picker leaves 21 cells for the main category.
 local mainlabels={
     ['Компоненты оружия/лов...']='Оружие, части ловушек',
     ['Мебель/осадные боепри...']='Мебель, осад. снаряды',
-    ['Лист бумаги']='Бумага и пергамент',['Броня']='Одежда и доспехи',
+    ['Лист бумаги']='Бумага и пергамент',['Броня']='Одежда, броня и щиты',
+    ['Ткань']='Нити, пряжа и ткани',['Слитки/блоки']='Слитки, бруски, блоки',
 }
 local stocknames={
-    ROCK='Камешки',PANTS='Штаны и юбки',ARMOR='Одежда и доспехи',HELM='Головные уборы',
+    ROCK='Камешки',PANTS='Штаны, юбки и поножи',ARMOR='Одежда и доспехи',HELM='Головные уборы и шлемы',
+    GLOVES='Перчатки и рукавицы',SHOES='Обувь и носки',BAR='Слитки и бруски',
     TRAPCOMP='Детали ловушек',SKIN_TANNED='Выделанные шкуры',ARMORSTAND='Доспешные стойки',
     GLOB='Жиры и пасты',TOOL='Инструменты',BOOK='Книги',ORTHOPEDIC_CAST='Гипсовые повязки',
     SHEET='Бумага и пергамент',ANIMALTRAP='Ловушки для зверей',INSTRUMENT='Музыкальные инструменты',
     BALLISTAARROWHEAD='Наконечники для баллисты',VERMIN='Мелкие животные',PET='Ручные зверьки',
     ROUGH='Самоцветы без огранки',THREAD='Нити и пряжа',PLANT='Растения',QUERN='Ручные жернова',
-    FISH_RAW='Неразделанная рыба',TRACTION_BENCH='Вытяжные столы',PIPE_SECTION='Секции труб',
+    FISH='Разделанная рыба',FISH_RAW='Неразделанная рыба',TRACTION_BENCH='Вытяжные столы',PIPE_SECTION='Секции труб',
     CORPSE='Трупы',CHAIR='Кресла и троны',TOTEM='Тотемы',CORPSEPIECE='Части тел',
     SHIELD='Щиты и баклеры',WEAPONRACK='Оружейные стойки',SLAB='Каменные плиты',
     FOOD='Готовые блюда',POWDER_MISC='Порошки',CHAIN='Цепи и верёвки',DRINK='Напитки',LIQUID_MISC='Жидкости',
@@ -50,8 +56,9 @@ local choices={
     ['Тронs']='Стулья и троны',['Флягаs']='Фляги',['Цепьs']='Цепи и верёвки',['Шинаs']='Шины',
     ['Шкафs']='Шкафы',['Шлюзs']='Шлюзы',['Щитs/bucklers']='Щиты и баклеры',
     ['Жидкий']='Жидкости',['Гнилая сырая шкура']='Гнилые шкуры',['Свежая сырая шкура']='Свежие шкуры',
-    ['Сырой рыба']='Неразделанная рыба',['Мешки песка']='Мешки с песком',
-    ['Брюки']='Штаны и юбки',['Броня']='Одежда и доспехи',['Головной убор']='Головные уборы',
+    ['Рыба']=stocknames.FISH,['Сырой рыба']=stocknames.FISH_RAW,['Мешки песка']='Мешки с песком',
+    ['Брюки']=stocknames.PANTS,['Броня']=stocknames.ARMOR,['Головной убор']=stocknames.HELM,
+    ['Перчатки']=sublabels['Руки'],['Обувь']=stocknames.SHOES,['Слитки']=stocknames.BAR,
     ['Лист бумаги']='Бумага и пергамент',['Кодексы']='Книги',['Порошок']='Порошки',
     ['Большие горшки/склад еды']='Большие горшки и ёмкости для еды',['Жир']='Жиры и пасты',
     ['Труба']='Секции труб',['Нить']='Нити и пряжа',
@@ -229,31 +236,60 @@ local pile_cases={
     animals='животных',food='еды',furniture='мебели',corpses='трупов',
     refuse='мусора',stone='камня',ammo='боеприпасов',coins='монет',
     bars_blocks='слитков и блоков',gems='самоцветов',finished_goods='готовых товаров',
-    leather='кожи',cloth='тканей',wood='древесины',weapons='оружия',
-    armor='доспехов',sheet='листов',
+    leather='кожи',cloth='нитей и тканей',wood='древесины',weapons='оружия',
+    armor='одежды и доспехов',sheet='бумаги и пергамента',
 }
-local function pile_name(b,old)
+local compact_cases={armor='одежды и брони',sheet='листов'}
+local function pile_name(b,old,width)
     if not b or b.name~='' then return end
     local suffix='Склад #'..b.stockpile_number
+    if old:sub(-#suffix)~=suffix then suffix='Stockpile #'..b.stockpile_number end
     if old:sub(-#suffix)~=suffix then return end
-    local what
+    local what,brief
     for k,v in pairs(pile_cases) do
         if b.settings.flags[k] then
             if what then what=nil break end
-            what=v
+            what,brief=v,compact_cases[k]
         end
     end
     if not what and old~=suffix then return end
-    return 'Склад'..(what and ' '..what or '')..' № '..b.stockpile_number
+    local number=' № '..b.stockpile_number
+    if not what then return 'Склад'..number end
+    if brief and #('Склад '..what..number)>(width or 30) then what=brief end
+    return 'Склад '..what..number
 end
 
 -- Workshop links point in opposite directions. A destination gets the
 -- products, a source supplies the materials. Use the actual linked stockpiles
 -- so a nickname such as "Камень Склад #1" is left alone.
 local function workshop_links(ui,w,h,text,paint)
-    if not ui.open or ui.context~=1 or w<110 or h<32 then return end
+    if not ui.open or w<110 or h<32 then return end
+    -- In the stockpile panel the same "give to"/"take from" fragments
+    -- can also refer to a workshop. Leave a two-way exchange unchanged.
+    if ui.adding_new_link then
+        local title='Выберите склад или'
+        local start=text(0,5,w):find(title,1,true)
+        if start then
+            local left=start-1
+            local full=title..' мастерскую,'
+            if left+#full>w or G.trim(text(left,5,#full))~=title then return end
+            local old=G.trim(text(left,6,26))
+            local line
+            if ui.adding_new_link_type==0 and old=='мастерскую для загрузки.' then
+                line='откуда брать предметы.'
+            elseif ui.adding_new_link_type==1 and old=='мастерскую для выгрузки.' then
+                line='куда нести предметы.'
+            end
+            if line then
+                paint(left,5,title,full)
+                paint(left,6,old,line)
+            end
+            return
+        end
+    end
+    if ui.context~=1 then return end
     local b=df.building.find(ui.bld_id)
-    if not b or not df.building_workshopst:is_instance(b) then return end
+    if not b then return end
     if ui.adding_new_link then
         local title=text(0,5,w):find('Выберите склад для',1,true)
         if not title or title+26>w then return end
@@ -267,6 +303,7 @@ local function workshop_links(ui,w,h,text,paint)
         end
         return
     end
+    if not df.building_workshopst:is_instance(b) then return end
     local done=text(0,6,w):find('Готово',1,true)
     if not done or done<32 then return end
     local left=done-32
@@ -276,7 +313,7 @@ local function workshop_links(ui,w,h,text,paint)
         for _,p in ipairs(list) do
             local raw=dfhack.buildings.getName(p)
             if raw and raw~='' then
-                local label=pile_name(p,raw)
+                local label=pile_name(p,raw,27)
                 if labels[raw]~=nil and labels[raw]~=label then labels[raw]=false
                 else labels[raw]=label or false end
             end
@@ -301,7 +338,7 @@ local function pile_list(info,w,h,text,paint)
         local b=list[i]
         if b and df.building_stockpilest:is_instance(b) then
             local old=G.trim(text(13,y,width))
-            local label=pile_name(b,old)
+            local label=pile_name(b,old,width)
             if label and #label<=width then paint(13,y,old,label) end
         end
     end
@@ -317,6 +354,18 @@ local function pile_panel(s,w,h,text,paint)
     local old=G.trim(text(x,6,30))
     local val=pile_name(s.cur_bld,old)
     if val and #val<=30 then paint(x,6,old,val) end
+    -- The category buttons have two rows, as for finished goods below.
+    -- Only fill a blank upper row and keep the original button colour.
+    local function split(dx,y,old,first,last)
+        local col=x+dx
+        if G.trim(text(col,y,10))~=old or G.trim(text(col,y-1,10))~='' then return end
+        paint(col,y-1,'',first,col,y)
+        paint(col,y,old,last)
+    end
+    split(4,18,'Броня','Одежда и','доспехи')
+    split(4,24,'Ткань','Нити и','ткани')
+    split(18,21,'Листы','Бумага и','пергамент')
+    if G.trim(text(x+4,12,10))=='Снаряды' then paint(x+4,12,'Снаряды','Боеприпасы') end
     if text(x+4,21,5)=='Блоки' then paint(x+4,21,'Блоки','блоки') end
     if text(x+4,32,7)=='Готовые' and text(x+4,33,6)=='Товары' then
         paint(x+4,33,'Товары','товары')

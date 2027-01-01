@@ -3,7 +3,13 @@
 The generated subject can also appear inside a book. Join paragraphs using
 the same pages as the source-and-link checks, so a wrap cannot hide a word.
 """
-from common import *
+
+import collections
+import json
+import re
+import sys
+
+from common import BASE, BUILD, REP, W, read, rows, savejson
 from screens import verify_finished, verify_overlay
 from test_nameforms import ACTION_SLOTS
 from test_release_diff import rows_of
@@ -25,7 +31,8 @@ def replacements():
 def titles(tag):
     result={}
     for row in read(W/'screens'/tag/'pages.txt').split('\n'):
-        if not row:continue
+        if not row:
+            continue
         page,_,ordinal,_,index,_,title=row.split('\t',6)
         assert page not in result and ordinal==index==page.split('p')[-1]
         result[page]=title
@@ -57,7 +64,8 @@ def compare(pair):
         if bad:
             incomplete.append([page,index,'bad ending',bad,after[:500]])
         forms=pat.findall(before)
-        if not forms:return
+        if not forms:
+            return
         changed.add(page)
         seen.update(forms)
         stats['titles' if index=='-' else 'in_text']+=len(forms)
@@ -78,7 +86,8 @@ def compare(pair):
             stats['event_rewritten']+=len(forms)
             return
         incomplete.append([page,index,'missing',forms,before[:500],after[:500]])
-    for page in a:check(page,'-',a[page],b[page])
+    for page in a:
+        check(page,'-',a[page],b[page])
     count=0
     for p,r in zip(rows_of(old),rows_of(new),strict=True):
         assert p[:2]==r[:2] and p[3:]==r[3:],(old,new,p[:2],r[:2])
@@ -97,4 +106,5 @@ def compare(pair):
 
 if __name__=='__main__':
     assert sys.argv[1:]
-    for pair in sys.argv[1:]:compare(pair)
+    for pair in sys.argv[1:]:
+        compare(pair)

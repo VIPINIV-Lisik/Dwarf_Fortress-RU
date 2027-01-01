@@ -1,1 +1,0 @@
-snap main;click 73 36;wait 22;click 59 36;wait 28;click 61 36;until dwarfmode/Default;wait 200;closehelp;wait 21;snap rFort;key D_NOBLES;wait 22;closehelp;wait 17;click 70 24;wait 24;snap badges;click 16 13;wait 19;snap badgeSelect;key LEAVESCREEN;wait 22;snap nameNew;overprobe;wait 82;snap nameOver;game nameCreator name_creator;wordsel nameWords;quit

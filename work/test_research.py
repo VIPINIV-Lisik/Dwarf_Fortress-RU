@@ -1,7 +1,13 @@
 """Scientific topics in the subject list and the two types of discovery."""
-from history_rows import open_rows
-from common import *
+
+import collections
+import re
+import sys
+
+from common import BUILD, REP, W, dec, enc, rows
 from edits.s_research import subjects
+from history_rows import open_rows
+
 
 def terms():
     data=list(subjects())
@@ -20,7 +26,7 @@ def terms():
             assert dec(enc(text))==text and not re.search(r'[a-zA-Z]|\s{2,}|[{}]',text),(i,text)
     legacy=(W/'edits/research_legacy.tsv').read_text('utf8').splitlines()
     by_id={str(i):p for i,k,old,topic,p in data}
-    assert len(legacy)==29
+    assert len(legacy)==30
     for row in legacy:
         num,label=row.split('\t')
         assert alias[label]==by_id[num],(num,label)
@@ -37,7 +43,7 @@ def terms():
 
 def history(tags,alias):
     from leg_corpus import Page
-    from test_chronicle_live import TRIALS
+    from staging.generator.survey import TRIALS
     from test_grammar import lua_init
     from test_legoffline import page_renderer
     lua,_,_,handlers=lua_init()
@@ -60,7 +66,8 @@ def history(tags,alias):
             for row in f:
                 k,i,r,e,p=row.rstrip('\n').split('\t',4)
                 src=re.search(r'(was the very first to discover|independently discovered) (.+?)\.$',e)
-                if not src:continue
+                if not src:
+                    continue
                 prefix='впервые в истории' if 'very first' in src[1] else 'независимо от других'
                 predicate=alias[src[2]]
                 archived=prefix+' '+old.get(predicate,predicate)+'.'
@@ -85,4 +92,5 @@ def history(tags,alias):
 
 if __name__=='__main__':
     alias=terms()
-    if sys.argv[1:]:history(sys.argv[1:],alias)
+    if sys.argv[1:]:
+        history(sys.argv[1:],alias)

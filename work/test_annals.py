@@ -1,6 +1,9 @@
 """Partial translations actually encountered in a 250-year Legends chronicle."""
+
+import re
+
+from common import dec, enc
 from test_grammar import lua_init
-from common import *
 
 
 def check():
@@ -83,7 +86,8 @@ def check():
         data=L.table_from([(t,enc(s)) for t,s in rows],recursive=True)
         s=dec(examine(data,g[handler.encode('ascii')]))
         assert not re.search('[a-zA-Z]',s) and s.count('«')==s.count('»'),s
-        for part in required:assert part in s,(part,s)
+        for part in required:
+            assert part in s,(part,s)
         src=' '.join(t for _,t in rows).replace('The первый глава охватывает','Глава 1.')
         assert re.findall(r'\d+',s)==re.findall(r'\d+',src),s
     date=(-1,'В 249 году')
@@ -172,9 +176,9 @@ def check():
             (0,'Дорен'),(-1,'during The Четвёртый Мародёрство of Горы.')],
            '«Корона» уносят из здания «Дворец» в поселении Горы.','Дорен.','четвёртого разграбления')
     verify([date,(2,'Щит'),(-1,'was recovered from'),(1,'Горы'),(-1,'by'),(0,'Аслан'),(-1,'after defeating'),(0,'Киб.')],
-           '«Щит» возвращают из поселения Горы.','Аслан.','Киб.')
+           '«Щит» из поселения «Горы» возвращает Аслан после победы над противником по имени Киб.')
     verify([date,(2,'Щит'),(-1,'was looted from'),(1,'Горы'),(-1,'by'),(0,'Аслан'),(-1,'after murdering'),(0,'Киб.')],
-           '«Щит» забирают в качестве добычи из поселения Горы. Грабитель — Аслан.','Жертва — Киб.')
+           '«Щит» из поселения «Горы» забирает как добычу Аслан, от чьей руки перед этим погибает Киб.')
     verify([(-1,'In the early winter of 48, the bodies of'),(0,'Эш,'),(0,'Сара'),(-1,'и'),(0,'Рисен'),
             (-1,'were impaled on железо копья by'),(6,'Флаги'),(-1,'in'),(1,'Копи.')],
            '48 года','Сара и Рисен','железные копья','«Флаги» в поселении Копи.')
@@ -248,7 +252,7 @@ def check():
     verify([(6,'Дом Подъёма'),(-1,'— торговая компания из План Чуда.')],
            'торговая компания в мире «План Чуда».')
     verify([date,(3,'«Раздумья. Композиция»'),(-1,'was created by'),(0,'гоблин Зом.')],
-           'появляется произведение «Раздумья. Композиция». Автор — гоблин Зом.')
+           'артефакт «Раздумья. Композиция» создаёт гоблин Зом.')
     verify([date,(0,'Муди'),(-1,'inherited'),(7,'Алмазные Поры'),(-1,'in'),(1,'Прихлопнутые Черепа'),
             (-1,'formerly owned by'),(0,'Апо.')],
            'Муди наследует здание «Алмазные Поры» в поселении Прихлопнутые Черепа. Прежний владелец — Апо.')
@@ -307,8 +311,8 @@ def check():
            handler='legend_chapters')
     verify([(-1,'Тема произведения — storing of'),(3,'Пески'),(-1,'in'),(7,'Зал'),(-1,'in'),
             (1,'Роща'),(-1,'by'),(0,'Сара'),(-1,'in 155. Проза превосходна.')],
-           'хранение сочинения «Пески» в здании «Зал» в поселении «Роща»',
-           'На хранение передаёт Сара в 155 году. Проза превосходна.',handler='legend_chapters')
+           'в 155 году артефакт «Пески» в здании «Зал» в поселении «Роща» '
+           'оставляет на хранение Сара. Проза превосходна.',handler='legend_chapters')
     verify([(-1,'Тема произведения — election of'),(0,'Ирис'),(-1,'to the position of священный ignition of'),
             (6,'Затворённые Легенды'),(-1,'в середине осени 135 года. Текст предельно серьёзен.')],
            'Ирис по итогам выборов получает должность «священное воспламенение»',handler='legend_chapters')
@@ -408,4 +412,5 @@ def check():
     print('Chronicle fragments: merchants, leadership, worship, persecution and numbered events OK')
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

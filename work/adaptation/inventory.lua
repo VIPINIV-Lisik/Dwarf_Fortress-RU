@@ -82,7 +82,7 @@ local function basic_item(raw,c,subject,explicit,depth)
     local label=fixed
     if not label then label,gender=G.supply_parts(base..stack,subject,depth) end
     if not label and not base:find('[a-zA-Z]') and not G.clipped_item(base) then label=base..stack end
-    if not label or G.gear_latin(label) then return end
+    if not label or (G.gear_latin(label) and not G.minted_label(label)) then return end
     local name=fixed or label:sub(1,#label-#stack)
     local head=name:match('^(.-) из ') or name
     local _,g=G.item_name(head)
@@ -213,8 +213,9 @@ local heat_sources={
     ['near magma']='рядом с магмой',['near lava']='рядом с лавой',
     ['near campfire']='возле костра',['near fire']='возле огня',
     ['near burning trunk']='рядом с горящим стволом',['рядом горящий ствол']='рядом с горящим стволом',
-    ['near burning cap']='рядом с горящей шляпкой',['near burning branches']='рядом с горящими ветвями',
-    ['near burning twigs']='рядом с горящими ветками',
+    ['near burning cap']='рядом с горящей шляпкой гриба',['рядом с горящей шляпкой']='рядом с горящей шляпкой гриба',
+    ['near burning branches']='рядом с горящими ветвями',
+    ['near burning twigs']='рядом с горящими веточками',['рядом с горящими ветками']='рядом с горящими веточками',
 }
 local function heat_place(s)
     for raw,place in pairs(heat_sources) do
@@ -232,32 +233,70 @@ local function heat_command(s,title)
     local label=title and not G.gear_latin(title) and accuse(title) or thing(item,4,'your')
     if label then return 'Нагреть '..label..place end
 end
-local verbs={['Осмотреть']='Осмотреть',['Выбросить']='Выбросить',['Снять']='Снять',
+local verbs={['Осмотреть']='Осмотреть',['Выбросить']='Бросить на землю',['Снять']='Снять',
     ['Надеть']='Надеть',['Съесть']='Съесть',['Выпить']='Выпить',['Метнуть']='Метнуть',
+    ['Достать']='Достать',['Пристегнуть']='Пристегнуть',['Подобрать']='Подобрать',
+    ['Бросить на землю']='Бросить на землю',
+    ['Положить или поставить']='Положить или поставить',['Put or place']='Положить или поставить',
+    Draw='Достать',Strap='Пристегнуть',Ignite='Поджечь',['Поджечь']='Поджечь',
     ['Опустошить']='Опустошить',['Взять']='Взять',['Наполнить']='Наполнить',
-    View='Осмотреть',Inspect='Осмотреть',Examine='Осмотреть',Drop='Выбросить',Remove='Снять',
+    View='Осмотреть',Inspect='Осмотреть',Examine='Осмотреть',Drop='Бросить на землю',Remove='Снять',
     Wear='Надеть',Eat='Съесть',Drink='Выпить',Throw='Метнуть',Empty='Опустошить',Get='Взять',
     Fill='Наполнить',Read='Прочитать',Wield='Взять в руку',Use='Использовать',Lick='Лизнуть',
     Open='Открыть',Close='Закрыть',Unlock='Отпереть',Lock='Запереть',Push='Толкнуть',
     Pull='Потянуть за',Cut='Разрезать',Take='Взять',Give='Отдать',Load='Зарядить',Unload='Разрядить',
     ['Take off']='Снять',['Pull off']='Снять',['Put on']='Надеть',['Take out']='Достать',['Pick up']='Подобрать',
-    ['Put in']='Вместилище',Name='Дать имя'}
+    ['Put in']='Вместилище',['Убрать в']='Вместилище',['Положить в']='Вместилище',Name='Дать имя'}
+-- DF offers Drop and Throw separately for a liquid and for its vessel.
+local liquid_verbs={['Бросить на землю']='Вылить',['Метнуть']='Выплеснуть'}
+local function is_water(item)
+    local raw=bare_item(item)
+    return G.water_label(raw)~=nil
+end
+-- L25181 and L25186 can surround several translated fragments. Split
+-- a native «с» only before an identified liquid, never inside a title.
+local function fill_parts(raw)
+    local box,what=raw:match('^(.+) with (.+)$')
+    if what then return box,what end
+    box,what=raw:match('^(.+) с (.+)$')
+    if what and is_water(what) then return box,what end
+end
+local function fill_command(s,title)
+    local raw=s:match('^Fill (.+)$') or s:match('^Наполнить (.+)$')
+    if not raw then return end
+    local box,what=fill_parts(raw)
+    if not box then return end
+    -- Keep the original command if its contents cannot be translated.
+    -- Falling through to the short Fill label would drop the liquid.
+    local name=thing(box,4,'your') or title and not G.gear_latin(title) and accuse(title)
+    local fluid=thing(what,5,'your')
+    if name and fluid then return 'Наполнить '..name..' '..fluid,true end
+    return nil,true
+end
+local function put_in(target,liquid)
+    return (liquid and 'Перелить ' or 'Убрать ')..G.gear_preposition('в',target)..' '..target
+end
+-- DF can supply a translated command and an untranslated object. Keep
+-- the three-word commands intact before looking for a short verb.
+local function command_parts(s)
+    local v,item=s:match('^([^ ]+ [^ ]+ [^ ]+) (.+)$')
+    if not verbs[v] then v,item=s:match('^([^ ]+ [^ ]+) (.+)$') end
+    if not verbs[v] then v,item=s:match('^([^ ]+) (.+)$') end
+    if verbs[v] and not (liquid_verbs[verbs[v]] and item:find('^в ')) then return v,item end
+end
 local function command(s)
     if s:find('^Heat ') or s:find('^Нагреть ') then return heat_command(s) end
-    local box,substance=s:match('^Fill (.-) with (.+)$')
-    if box then
-        local name,fluid=thing(box,4,'your'),thing(substance,5,'your')
-        if name and fluid then return 'Наполнить '..name..' '..fluid end
-        return
-    end
-    local verb,what=s:match('^([A-Z][a-z]+ [a-z]+) (.+)$')
-    if not verbs[verb] then verb,what=s:match('^([A-Z][a-z]+) (.+)$') end
-    if not verbs[verb] then return end
-    local value=thing(what,4,'your')
-    if not value then return end
-    if verb=='Put in' then return 'Убрать в '..value end
+    local filled,complete=fill_command(s)
+    if complete then return filled end
+    local verb,what=command_parts(s)
+    if not verb then return end
+    local value,g=thing(what,4,'your')
+    if not value or not g and not verb:find('^[A-Z]') then return end
+    if verbs[verb]=='Вместилище' then return put_in(value,false) end
     if verb=='Name' then return 'Дать имя предмету' end
-    return verbs[verb]..' '..value
+    local v=verbs[verb]
+    if liquid_verbs[v] and is_water(what) then v=liquid_verbs[v] end
+    return v..' '..value
 end
 G.gear_command=command
 -- DF uses the same "Eat" menu command for food and equipment. For an
@@ -267,18 +306,18 @@ local gear={WEAPON=true,SHIELD=true,ARMOR=true,HELM=true,GLOVES=true,SHOES=true,
             FLASK=true,BACKPACK=true,QUIVER=true,AMMO=true,COIN=true}
 local function action(s,title,container,liquid,packed,kind)
     if s:find('^Heat ') or s:find('^Нагреть ') then return heat_command(s,title) end
+    local filled,complete=fill_command(s,title)
+    if complete then return filled end
     local v,name=s:match('^(.+) — (.+)$')
-    if not name then
-        v,name=s:match('^([A-Z][a-z]+ [a-z]+) (.+)$')
-        if not verbs[v] then v,name=s:match('^([A-Z][a-z]+) (.+)$') end
-    end
+    if not name then v,name=command_parts(s) end
     if not name or not (verbs[v] or v=='Вместилище' or v=='Дать имя') then return end
     v=verbs[v] or v
     if v=='Вместилище' then
         local pos=container or thing(name,1,'your') or fallback(name)
-        return (liquid and 'Перелить в ' or 'Убрать в ')..accuse(pos)
+        return put_in(accuse(pos),liquid)
     end
     if v=='Дать имя' then return 'Дать имя предмету' end
+    if liquid then v=liquid_verbs[v] or v end
     if v=='Снять' and packed then v='Достать' end
     if v=='Съесть' and gear[kind] and not liquid then v='Лизнуть' end
     local label=title and not G.gear_latin(title) and accuse(title) or thing(title or name,4,'your')
@@ -347,47 +386,56 @@ local family_owners={['ваш']='your',['ваша']='your',['ваши']='your',[
     ['наш']='our',['наша']='our',['наши']='our',['его']='his',['её']='her',['их']='their',
     ['свой']='self',['своя']='self',['свои']='self'}
 -- Some group names coincide with an oblique singular («матери»,
--- «супруги»). Keep those readings local to people in an action.
+-- «супруги»). Only use them for people in a conversation or an action.
 local groups={fathers='отцы',mothers='матери',brothers='братья',sisters='сёстры',children='дети',
     uncles='дяди',friends='друзья',['half-brothers']='сводные братья',['half-sisters']='сводные сёстры'}
 local group_forms={}
 for _,row in ipairs({
-    'sons сыновья сыновей сыновьям сыновьями',
-    'daughters дочери дочерей дочерям дочерьми',
-    'parents родители родителей родителям родителями',
-    'husbands мужья мужей мужьям мужьями',
-    'wives жёны жён жёнам жёнами',
-    'spouses супруги супругов супругам супругами',
-    'aunts тёти тётей тётям тётями',
-    'grandfathers дедушки дедушек дедушкам дедушками',
-    'grandmothers бабушки бабушек бабушкам бабушками',
-    'nephews племянники племянников племянникам племянниками',
-    'nieces племянницы племянниц племянницам племянницами',
-    'cousins кузены кузенов кузенам кузенами',
-    'grandsons внуки внуков внукам внуками',
-    'granddaughters внучки внучек внучкам внучками',
-    'companions спутники спутников спутникам спутниками',
-    'companion спутник спутника спутнику спутником',
+    'sons сыновья сыновей сыновьям сыновьями сыновьях',
+    'daughters дочери дочерей дочерям дочерьми дочерях',
+    'parents родители родителей родителям родителями родителях',
+    'husbands мужья мужей мужьям мужьями мужьях',
+    'wives жёны жён жёнам жёнами жёнах',
+    'spouses супруги супругов супругам супругами супругах',
+    'aunts тёти тётей тётям тётями тётях',
+    'grandfathers дедушки дедушек дедушкам дедушками дедушках',
+    'grandmothers бабушки бабушек бабушкам бабушками бабушках',
+    'nephews племянники племянников племянникам племянниками племянниках',
+    'nieces племянницы племянниц племянницам племянницами племянницах',
+    'cousins кузены кузенов кузенам кузенами кузенах',
+    'grandsons внуки внуков внукам внуками внуках',
+    'granddaughters внучки внучек внучкам внучками внучках',
+    'companions спутники спутников спутникам спутниками спутниках',
+    'companion спутник спутника спутнику спутником спутнике',
+    'guards стражники стражников стражникам стражниками стражниках',
+    'followers последователи последователей последователям последователями последователях',
 }) do
-    local key,n,r,d,t=table.unpack(G.name_words(row))
+    local key,n,r,d,t,p=table.unpack(G.name_words(row))
     groups[key]=n
-    group_forms[n]={n,r,d,r,t}
+    group_forms[n]={n,r,d,r,t,p}
 end
 local native_groups={}
 for _,name in pairs(groups) do native_groups[name]=name end
-local function relative_name(s,c,subject)
+-- A party can also be a celebration. Require a possessor here, as on
+-- the party roster, and decline the collective noun as an inanimate.
+local collectives={party='отряд',group='группа',['отряд']='отряд',['группа']='группа'}
+local function relative_name(s,c,subject,group_only)
     if not G.road_speaker then return end
     local raw=s:gsub('^[Tt]he ',''):gsub('^[Aa]n? ','')
     local first,noun=raw:match('^([^ ]+) (.+)$')
+    if first then first=G.uncap(first) end
     local owner=possessors[first] and first or family_owners[first]
     if not owner then noun=raw end
     if noun~=G.uncap(noun) or #noun>35 then return end
     -- Test the entire noun in the dialogue dictionary. In particular,
     -- "her mother" has a possessor, while "show her the book" does not.
-    local name=groups[noun] or native_groups[noun]
+    local collective=owner and collectives[noun]
+    local name=collective or groups[noun] or native_groups[noun]
     local g
-    if name then
+    if collective then g=collective=='группа' and 2 or 1
+    elseif name then
         g=name=='спутник' and 1 or 4
+    elseif group_only then return
     else
         local label=G.road_speaker('your '..noun)
         if not label then return end
@@ -399,11 +447,17 @@ local function relative_name(s,c,subject)
     local forms=group_forms[name]
     local form=forms and forms[c] or G.inflect(name,c)
     if owner then
-        local pron=G.possessive(owner==subject and 'self' or owner,g,c==4 and g~=2 and 2 or c)
+        local pron=G.possessive(owner==subject and 'self' or owner,g,c==4 and g~=2 and not collective and 2 or c)
         if not pron then return end
         form=pron..' '..form
     end
     return form,g==4
+end
+-- Consult only the explicit group list from dialogue. Looking up single
+-- relatives here would call road_speaker again.
+function G.party_members(s,c,subject)
+    if s=='все' or s=='Все' then return G.personal('everyone',c),true end
+    return relative_name(s,c,subject,true)
 end
 local function known_person(s,c,prep,subject)
     local name=G.personal(s,c,prep)
@@ -526,8 +580,8 @@ for _,rows in ipairs({reports,interactions}) do
         for i=1,7 do actions[row[i]]=row end
     end
 end
--- Executable fragments 25862, 25863 and 25869 use other aspects of
--- these verbs. Keep their wording while agreeing the following noun.
+-- Native eat/drink prompts and older drop reports use different verbs.
+-- Keep their wording while agreeing the following noun.
 for word,source in pairs({['едите']='eat',['пьёте']='drink',['выбрасываете']='drop'}) do
     local v=actions[source]
     actions[word]={v[1],v[2],word}
@@ -542,12 +596,15 @@ local function action_subject(raw)
     local who=G.personal(first,1)
     local form=subjects[who]
     if not form then
-        if first~='The' and first~='A' and first~='An' then return end
+        local article=first=='The' or first=='A' or first=='An'
+        if not article and not possessors[G.uncap(first)] and not family_owners[G.uncap(first)] then return end
         for pos in rest:gmatch('() ') do
             local tail=rest:sub(pos+1)
             if verb_start[tail:match('^[^ ]+')] then
                 local plural
-                who,plural=known_person(rest:sub(1,pos-1),1)
+                local person=rest:sub(1,pos-1)
+                if article then who,plural=known_person(person,1)
+                else who,plural=G.party_members(first..' '..person,1) end
                 if who then form=plural and subjects['они'] or {4,''} rest=tail break end
             end
         end
@@ -599,7 +656,10 @@ local function recipients(s,c,p,repeat_word,owner)
 end
 local function transfer(s,owner)
     local item,to=s:match('^(.-) to (.+)$')
-    if to then return item,recipients(to,3,nil,'to',owner) end
+    if to then
+        local target=G.item_owner_target and G.item_owner_target(to)
+        return item,target or recipients(to,3,nil,'to',owner)
+    end
     -- In "show him and her the flask" the recipients precede the item.
     -- Split only after a complete person or series of people.
     local recipient
@@ -705,6 +765,10 @@ local function interior(raw)
     end
 end
 local fill_water={'наливаете','наливает','наливают','наливаю','наливаем'}
+local water_actions={
+    drop={'выливаете','выливает','выливают','выливаю','выливаем'},
+    throw={'выплёскиваете','выплёскивает','выплёскивают','выплёскиваю','выплёскиваем'},
+}
 local garments={}
 local function garment(name)
     -- One ring, two rings and a pair of gauntlets use different head forms.
@@ -758,6 +822,19 @@ local function slot(place,raw,item)
         if site then return slot_text('Крепление ',site) or slot_text('Крепл. ',site) or slot_text('',G.cap(site)) end
         return
     end
+    -- A sewn item takes the accusative, a wrapping the genitive.
+    -- Describe only known attachment points and keep the item's gender.
+    local sewn=place:match('^Sewn into (.+)$') or place:match('^Вшит[аоы]? в (.+)$')
+    local wrapped=place:match('^Wrapped around (.+)$') or place:match('^Обёрнут[аоы]? вокруг (.+)$')
+    if sewn or wrapped then
+        local site=attachment(sewn or wrapped,nil,sewn and 4 or 2,sewn and 'в' or 'вокруг')
+        if not site then return end
+        if not raw and item then raw=dfhack.items.getDescription(item,0) end
+        local _,gender=thing(raw,1)
+        local suffix=({'','а','о','ы'})[gender]
+        if suffix then return slot_text((sewn and 'Вшит' or 'Обёрнут')..suffix..' ',site) end
+        return
+    end
     local native=G.d.gear_limb[G.lower(place)]
     if native then place=G.cap(native) end
     if place=='Верх тела' or place=='верх тела' then return 'Верхняя часть тела' end
@@ -802,17 +879,10 @@ local function settlement(s,short)
     if not raw then return end
     local goods=raw:match('^(.-)[ \t\r\n]*, чтобы завершить сделку%.$') or raw:match('^(.-) to conclude the transaction%.$')
     if not goods then return end
-    local items={}
-    for _,v in ipairs(G.words(goods:gsub(',? and ',', '):gsub(',? и ',', '):gsub(',? as well as ',', '),', ')) do
-        local name=G.trim(v):gsub('^the ',''):gsub('^an? ','')
-        local count,piece=name:match('^(%d+) (.+ монет[аы]s?)$')
-        local label=G.supply_text(piece or name)
-        if not label or G.gear_latin(label) then return end
-        if count then label=label..' ['..count..']' end
-        items[#items+1]=accuse(label)
-    end
-    if #items==0 then return end
-    return (short and 'Вы получили ' or 'По сделке вы получили ')..G.list(items)..'.'
+    -- Names, contents and the items themselves may each contain "and".
+    -- Resolve the whole list just as in an ordinary handover.
+    local items=thing(goods,4)
+    if items then return (short and 'Вы получили ' or 'По сделке вы получили ')..items..'.' end
 end
 -- The natural-item dictionary also includes cut stones. Only harvested
 -- items can change "pull off" from removing gear to picking a crop.
@@ -986,12 +1056,12 @@ local function object_action(verb,raw,actor,form,short,referent,context)
     elseif op=='throw' then
         local item,to=raw:match('^(.-) at (.+)$')
         if to then
-            local person=recipients(to,4,'в','at',owner)
+            local person=recipients(to,4,is_water(original(item)) and 'на' or 'в','at',owner)
             if not person then return end
             raw,tail=item,' '..person
         end
     elseif op=='fill' then
-        local item,what=raw:match('^(.-) with (.+)$')
+        local item,what=fill_parts(raw)
         if what then
             local liquid=thing(what,5,owner)
             if not liquid then return end
@@ -1089,6 +1159,18 @@ local function object_action(verb,raw,actor,form,short,referent,context)
         local contents,from=raw:match('^(.-) from (.+)$')
         if not from then contents,from=raw:match('^(.-) out of (.+)$') end
         if not from and raw:find('[a-zA-Z]') then contents,from=raw:match('^(.-) из the (.+)$') end
+        if not from and G.gear_containers
+            and (op=='take out' or op=='pull out' or op=='remove' or op=='take') then
+            -- In «фляга из серебра из рюкзак из кожи» only the middle
+            -- «из» introduces a container. Keep both material phrases.
+            for cut in raw:gmatch('() из ') do
+                local source=raw:sub(cut+#' из ')
+                if G.gear_containers[item_type(source,owner)] then
+                    contents,from=raw:sub(1,cut-1),source
+                    break
+                end
+            end
+        end
         local site
         if from and possessors[from:match('^([^ ]+) ')] and not from:find(' chest$') then
             local inner=interior(from)
@@ -1132,6 +1214,10 @@ local function object_action(verb,raw,actor,form,short,referent,context)
     -- a fruit. In a clothing action it still means removing the item.
     if op=='pull off' and (gathered(raw) or G.item_series(raw,gathered)) then
         lead=who..actions.pick[form[1]]..' '
+    end
+    if water_actions[op] and is_water(original(raw)) then
+        lead=who..water_actions[op][form[1]-2]..' '
+        if op=='drop' and tail=='' then tail=' на землю' end
     end
     local name,g=owned_object(raw,owner,referent,context)
     if name then
@@ -1177,17 +1263,8 @@ local limits={
     {'У вас нет боеприпасов для ', 'У вас нет боеприпасов для ',2},
     {'You lose hold of ', 'Вы выпускаете из рук ',4},
 }
-local native_states={[' уже полон']='already full',[' уже заполнено']='already full',[' пусто']='empty',
-    [' уже достаточно горячо']='hot enough already',[' слишком холодно']='too cold',
-    [' слишком солёное']='too salty',[' слишком горячо']='too hot'}
 local function vessel_state(raw)
-    local vessel,predicate=raw:match('^(.+) is (.+)$')
-    if not vessel then vessel,predicate=raw:match('^(.+) are (.+)$') end
-    if not vessel then
-        for ending,key in pairs(native_states) do
-            if raw:sub(-#ending)==ending then vessel,predicate=raw:sub(1,-#ending-1),key break end
-        end
-    end
+    local vessel,predicate=G.gear_predicate(raw)
     if not vessel or not G.gear_state(predicate,1) then return end
     vessel=vessel:gsub('^Ваш[аеи]? ','your ')
     local label,g=thing(vessel,1)
@@ -1390,6 +1467,9 @@ local function report(s,short,screen)
         end
     end
     value=value or parse_report(text,short)
+    -- In L24144 the giver can be a named individual without an article.
+    -- Keep these names out of the general action parser.
+    if not value and G.adventure_handover then value=G.adventure_handover(text) end
     -- Check for untranslated words while the title is still protected.
     -- A quoted work can contain Latin letters, even embedded full stops.
     if screen and value and G.gear_latin(value) then return end
@@ -1397,6 +1477,16 @@ local function report(s,short,screen)
     return value
 end
 G.inventory_report=report
+-- A translated action prefix can hide a noun still in the nominative.
+-- Limit the HUD pass to the verbs supplied by the inventory itself.
+local item_leads={['достаёте']=true,['снимаете']=true,['надеваете']=true,['подбираете']=true,['берёте']=true,
+    ['вынимаете']=true,['опустошаете']=true,['наполняете']=true,['греете']=true,['облизываете']=true,
+    ['едите']=true,['пьёте']=true,['получаете']=true,
+    ['кладёте']=true,['убираете']=true,['закрепляете']=true,['выбрасываете']=true}
+function G.inventory_native_lead(s)
+    return item_leads[s:match('^Вы ([^ ]+) ')] or s:find('^Вы бросаете на землю ')
+        or s:find('^Вы пробуете на язык ') or s:find(' переда[еёю]т вам ')
+end
 -- A newly opened log can display the parent's words while the preview is
 -- still empty. Replace only complete lines that agree with their own event.
 -- The HUD is centred and the journal is left aligned, even for the same row.
@@ -1405,19 +1495,22 @@ local function item_event(row)
     if not raw or #raw>120 then return end
     if raw:find('^You ') or raw:find('^Вы ') or raw:find('^Flying ')
         or raw:find('^Spinning ') or raw:find('^The flying ') or raw:find('^The spinning ') then return raw end
+    if raw:find(' gives you ',1,true) or raw:find(' give you ',1,true) or raw:find(' переда[еёю]т вам ') then
+        return raw,true
+    end
     local first=raw:match('^([^ ]+) ')
     if first and (first=='The' or first=='A' or first=='An' or subjects[G.personal(first,1)]) then
         return raw,true
     end
 end
 local function rendered_event(old,raw,limit,items_only)
-    if not old:find('[A-Za-z]') or not old:find('[.!]$') then return end
+    if not old:find('[.!]$') or not (old:find('[A-Za-z]') or G.inventory_native_lead(old)) then return end
     local value=report(raw,false,true)
     if not value and not items_only then
         value=G.combat(raw)
         if value and G.gear_latin(value) then return end
     end
-    if not value or #value>limit then return end
+    if not value or value==old or #value>limit then return end
     if raw==old or (report(old,false,true) or not items_only and G.combat(old))==value then return value end
 end
 function G.inventory_feedback(upper,log,w,h,text,paint)
@@ -1612,6 +1705,7 @@ local function draw(mi,scr,w,h,text,paint)
     elseif a.context==7 then
         if not a.context_item then return end
         local v=raw:match('^Where do you put (.+)%?$') or raw:match('^Куда положить (.+)%?$')
+            or raw:match('^Куда вы хотите положить (.+)%?$')
         selected=G.owned_supply(a.context_item,true) or v and fallback(v)
         if not selected then return end
         fluid=a.context_item:getType()==df.item_type.LIQUID_MISC
@@ -1620,8 +1714,11 @@ local function draw(mi,scr,w,h,text,paint)
     else
         local s=raw:match('^Для чего вам (.+)%?$') or raw:match('^Что сделать с предметом (.+)%?$')
             or raw:match('^What will you do with (.+)%?$') or raw:match('^Как поступить с предметом — (.+)%?$')
-        if not s or not a.context_item then return end
-        selected=G.owned_supply(a.context_item,true) or fallback(s)
+        -- A long object can push the final question mark off the panel.
+        -- Recover its name only from the actual item in that case.
+        if not a.context_item or not s and not raw:find('^Как поступить с предметом — ') then return end
+        selected=G.owned_supply(a.context_item,true) or s and fallback(s)
+        if not selected then return end
         fluid=a.context_item:getType()==df.item_type.LIQUID_MISC
         local ru=title(selected)
         if #ru<=80 then paint(base,header,raw,ru) end
@@ -1661,6 +1758,11 @@ local function draw(mi,scr,w,h,text,paint)
                     kind=df.item_type[opt.item:getType()]
                 end
                 ru=action(old,selected,container,fluid,packed,kind)
+                -- Preserve the whole item, including quantity and quality,
+                -- when the full drop command does not fit the option column.
+                if ru and #ru>length and ru:find('^Бросить на землю ') then
+                    ru='На землю — '..selected
+                end
             end
             if list or a.context==9 then
                 local place=text(x,y+1,36):gsub(' +$','')
@@ -1668,7 +1770,7 @@ local function draw(mi,scr,w,h,text,paint)
                 if label and #label<=38 then paint(x,y+1,place,label) end
             end
             if bottom and #old==length and text(start+length,y,1)~=' ' then ru=nil end
-            if ru and old~='' and #old<=length and #ru<=length and not ru:find('[a-zA-Z]') then paint(start,y,old,ru) end
+            if ru and old~='' and #old<=length and #ru<=length and not G.gear_latin(ru) then paint(start,y,old,ru) end
         end
         idx=idx+1
     end

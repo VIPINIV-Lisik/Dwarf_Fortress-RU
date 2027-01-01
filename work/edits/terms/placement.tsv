@@ -1,0 +1,18 @@
+Building present	Здесь уже есть постройка
+Must be inside	Можно ставить только в помещении
+Must be outside	Нужно место под открытым небом
+Needs to be anchored on edge	Закрепите у края
+Needs adjacent wall	Рядом должна быть стена
+Needs ground or near machine	Нужна опора или соседний механизм
+Needs walkable perimeter	По краям нужен проход
+Hidden, cannot build at this location	Нельзя строить на неразведанной клетке
+Too close to edge	Слишком близко к краю карты
+Cannot build at highest level	На верхнем уровне строить нельзя
+Must remove construction	Сначала разберите сооружение
+No mud/soil for farm	Для грядки нужна почва или ил
+Mud is left by water	После затопления остаётся ил
+Must span multiple elevations	Выберите несколько уровней по высоте
+Keep building after placement	Продолжать строительство
+Use closest material	Брать ближайший материал
+Use last material	Брать прежний материал
+Select material after placement	Выбирать материал после размещения

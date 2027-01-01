@@ -1,0 +1,35 @@
+(Charge) Tangle/tumble	При натиске противники сцепились и упали
+(Charge) Tangle	При натиске противники сцепились
+Charge	Натиск
+(Charge) Collision	Столкновение при натиске
+(Charge) (D) Knocked over	При натиске защищающегося сбили с ног
+(Charge) (D) Tumble	При натиске защищающийся упал
+(Charge) (A) Bounced back	При натиске нападающего отбросило
+(Charge) (A) Tumble	При натиске нападающий упал
+Weapon twist	Проворачивание оружия в ране
+Jump-dodge (proj)	Уклонение от снаряда прыжком
+Jump-dodge (strike)	Уклонение от удара прыжком
+(Adventure) Awaken	Пробуждение в режиме приключений
+(Adventure) Sleep interrupted	Прерванный сон в режиме приключений
+(Adventure) Death	Смерть в режиме приключений
+(Adventure) Made item	Создание предмета в режиме приключений
+(Adventure) Night Creature Attack	Нападение ночного существа
+(Adventure) Cackling fades	Стихает хихиканье ночного существа
+Give into pain	Потеря сознания от боли
+No hands to pick up	Чтобы поднять вещь, нужна свободная рука
+Must unretract first	Распрямитесь или высуньтесь из панциря
+You interact with item	Действие с предметом
+You interact with building	Действие с постройкой
+You feel hot/cold	Вам жарко или холодно
+Check temperature	Текущая температура
+Check weather	Текущая погода
+Check date	Текущая дата
+Check smells	Запахи поблизости
+Gained site control	Вы получили контроль над поселением
+Enemy moved out of range	Противник вне досягаемости
+Conversation (Conflict)	Разговор во время конфликта
+Already searched	Здесь уже искали
+Search found nothing	Поиск ничего не дал
+Search found something	При поиске что-то найдено
+Learned a power	Освоена новая способность
+Learned art form	Освоена художественная форма

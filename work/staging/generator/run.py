@@ -1,11 +1,14 @@
 """Temporary read-only DFHack diagnostics on an isolated SDL dummy test instance only."""
-from pathlib import Path
+
+import json
+import re
 import sys
 import time
-HERE=Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE.parents[1]))
-from common import *
+
+from survey import HERE
 import screens
+from common import BUILD, W, digest, enc, read, savejson, write
+
 
 def main(n,world,limit,menu=None,*,subjects=False):
     assert 1<=n<=100 and 90<=limit<=1400
@@ -35,7 +38,8 @@ def main(n,world,limit,menu=None,*,subjects=False):
     # The disposable runtime and copied worlds may have been cleaned up.
     screens.prep('build',world,True,True,saved)
     assert (qa/'prefs/portable.txt').is_file()
-    if saved:assert digest(qa/'save'/saved.name/'world.dat')==digest(saved/'world.dat')
+    if saved:
+        assert digest(qa/'save'/saved.name/'world.dat')==digest(saved/'world.dat')
     def savedata():return {s.relative_to(qa).as_posix():digest(s) for region in (qa/'save').glob('region*') for s in region.rglob('*') if s.is_file() and s.name != 'events-dfhack.log'}
     before=savedata()
     assert before and any(s.endswith(('world.dat','world.sav')) for s in before)

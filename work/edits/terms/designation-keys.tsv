@@ -1,0 +1,35 @@
+Dig	копать
+UD Stair	выкопать лестницу
+Ramp	выкопать пандус
+Channel	выкопать канал
+Dig Remove Stairs Ramps	убрать лестницы, пандусы и сооружения
+Rectangle	выделять прямоугольником
+Free Draw	рисовать от руки
+Toggle Advanced Options	дополнительные настройки
+Mine All	копать всё в выделенной области
+Mine Auto	добывать руду и самоцветы по всей жиле
+Mine Ore+Gems	добывать только руду и самоцветы
+Min Gems	добывать только самоцветы
+Priority Up	увеличить номер приоритета
+Priority Down	уменьшить номер приоритета
+Toggle Blueprint	включить или выключить режим плана
+Blueprint to Standard	утвердить план и начать работы
+Standard to Blueprint	отложить работы и сохранить план
+Chop Trees	рубить деревья
+Gather Plants	собирать растения
+Smooth	сгладить полы и стены
+Engrave	гравировать полы и стены
+Carve Track	высечь рельсы в полу
+Fortify	прорезать бойницы
+Reclaim	снять запрет
+Forbid	запретить использование
+Melt	отправить на переплавку
+No Melt	отменить переплавку
+Dump	отправить на свалку
+No Dump	отменить отправку на свалку
+Hide	скрыть предметы
+No Hide	показать скрытые предметы
+High Traffic	предпочтительный путь
+Normal Traffic	обычный путь
+Low Traffic	нежелательный путь
+Restricted Traffic	путь в крайнем случае

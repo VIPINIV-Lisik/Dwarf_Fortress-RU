@@ -1,6 +1,10 @@
 """A steady item card must not flash the old description on a native refresh."""
-from common import *
-from screens import verify_overlay, verify_finished
+
+import re
+import sys
+
+from common import W, read
+from screens import verify_finished, verify_overlay
 
 DRESS='Это платье из шёлка гигантского пещерного паука.'
 NORMAL=DRESS+' Цвет нити — серебряный. Использован краситель из коры гранатового дерева. На поверхности капли воды.'
@@ -35,13 +39,16 @@ def stable(trial):
     bad=[]
     for i in range(120):
         w,s=item_text(folder/('card'+str(i)+'.txt'))
-        if s!=expected:bad.append(i)
+        if s!=expected:
+            bad.append(i)
     print(trial,w,'columns, unexpected frames:',len(bad),bad[:14])
-    if not bad:assert state,'missing native refresh evidence'
+    if not bad:
+        assert state,'missing native refresh evidence'
     return w,bad
 
 
 if __name__=='__main__':
     tests=[stable(k) for k in sys.argv[1:]]
     assert tests and not any(bad for _,bad in tests),'description changed on an untouched card'
-    if len(tests)>1:assert {k for k,_ in tests}=={160,192}
+    if len(tests)>1:
+        assert {k for k,_ in tests}=={160,192}

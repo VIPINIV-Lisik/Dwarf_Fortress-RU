@@ -8,7 +8,8 @@ from test_adventure_text import initial
 
 def catalogue(render):
     """Compare each complete label with its control without the material."""
-    from test_adv_ui_gear import Evidence, data, read_pages
+    from evidence import Evidence
+    from test_adv_ui_gear import data, read_pages
 
     recording = Evidence('playGearFull110OW')
     offers = data(recording)

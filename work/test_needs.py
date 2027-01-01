@@ -1,6 +1,12 @@
-from evidence import *
-from test_sheets import readpanels
+import collections
+import re
+import sys
+
+from common import BUILD, dec, enc, rows
+from evidence import Evidence
 from test_memories import gender
+from test_sheets import readpanels
+
 
 def entries():
     parts=collections.defaultdict(dict)
@@ -25,19 +31,24 @@ def sentence(src,parts):
     i=['He','She','It'].index(p)
     for form,kind in [('needlack','lostfocus'),('needplus','needlvl')]:
         for level,status in parts[kind].items():
-            if not why.startswith(level+' '):continue
+            if not why.startswith(level+' '):
+                continue
             rest=why[len(level)+1:]
             key=rest
             deity=''
             for pattern in parts[form]:
-                if not pattern.endswith('{X}') or not rest.startswith(pattern[:-3]):continue
+                if not pattern.endswith('{X}') or not rest.startswith(pattern[:-3]):
+                    continue
                 key=pattern
                 deity=rest[len(key)-3:]
                 break
-            if key not in parts[form]:continue
+            if key not in parts[form]:
+                continue
             prefix=parts[form][key].replace('{X}',deity)
-            if form=='needplus':prefix+=' '+['он','она','оно'][i]
-            else:prefix+=','
+            if form=='needplus':
+                prefix+=' '+['он','она','оно'][i]
+            else:
+                prefix+=','
             return prefix+' '+gender(status,i)+'.',form,key
     raise AssertionError(text)
 
@@ -118,14 +129,15 @@ def check(trial,parts):
             ok(len(boxes)==int(nbox)>0,'box count',name)
             lines=[]
             total=0
-            for j,width,kind,raw,rows in boxes:
+            for j,width,kind,raw,panel_rows in boxes:
                 ok(width>0 and kind==b'personality','body type',name,width,kind)
                 en=dec(raw)
-                text=' '.join(dec(s) for s,_ in rows if s)
-                for s,col in rows:
+                text=' '.join(dec(s) for s,_ in panel_rows if s)
+                for s,col in panel_rows:
                     ok(len(s)<=width and len(s)==len(col),'width',name,j,dec(s))
                     lines.append(dec(s))
-                if not en:continue
+                if not en:
+                    continue
                 ok(text and not re.search(r'[a-zA-Z{}|\[\]]',text),'Latin text',name,j,text[:120])
                 if name==c:
                     for part,ru in [('the words of ','стихи в жанре '),('the sound of ','музыку в стиле '),('the sight of ','танец ')]:
@@ -139,20 +151,24 @@ def check(trial,parts):
                     if 'абрикос' in en:
                         ok('абрикосы' in en and 'абрикосы' in text,'saved plural',name,text)
                         stats['saved fruit']+=1
-                if name!=d:continue
+                if name!=d:
+                    continue
                 total+=1
-                try:value,form,key=sentence(en,parts)
+                try:
+                    value,form,key=sentence(en,parts)
                 except (AssertionError,ValueError,KeyError):
-                    ok(False,name,'unrecognised',en);continue
+                    ok(False,name,'unrecognised',en)
+                    continue
                 ok(value==text,'meaning',name,en,text,value)
                 seen.add(key)
                 stats[form]+=1
                 initial=re.match(r'\[C:(\d+):(\d+):(\d+)\]',en)
                 if initial:
                     x,y,z=map(int,initial.groups())
-                    ok(set(b''.join(c for _,c in rows))=={x+8*y+64*z},'colour',name,en)
+                    ok(set(b''.join(c for _,c in panel_rows))=={x+8*y+64*z},'colour',name,en)
                 stats['paragraphs']+=1
-            if name==d:ok(total==1+int(nneeds),'need count',name,total,nneeds)
+            if name==d:
+                ok(total==1+int(nneeds),'need count',name,total,nneeds)
             visible=[s[w-96:w-36].rstrip() for s in screen[20:h-5]]
             expected=lines[int(offset):int(offset)+len(visible)]
             expected+=['']*(len(visible)-len(expected))
@@ -160,7 +176,8 @@ def check(trial,parts):
             stats['scrolls']+=int(int(offset)>0)
             for y,(s,r) in enumerate(zip(visible,expected)):
                 ok(s==r,'screen',name,y+20,s,r)
-            if name==e:ok(len(lines)-int(offset)<=len(visible),'missing end',name,len(lines),offset)
+            if name==e:
+                ok(len(lines)-int(offset)<=len(visible),'missing end',name,len(lines),offset)
     ok(len(residents)==7,'resident count',residents)
     ok(stats['genitive colour']==stats['saved fruit']==1 and stats['art forms']>=12,'preference coverage')
     stats['different']=len(seen)
@@ -169,4 +186,5 @@ def check(trial,parts):
 if __name__=='__main__':
     data=entries()
     offline(data)
-    if sys.argv[1:]:sys.exit(not all([check(tag,data) for tag in sys.argv[1:]]))
+    if sys.argv[1:]:
+        sys.exit(not all([check(tag,data) for tag in sys.argv[1:]]))

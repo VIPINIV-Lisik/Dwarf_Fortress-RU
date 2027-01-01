@@ -1,8 +1,10 @@
 """Follow the live family, friendship, conflict, teacher and settlement links."""
-from leg_corpus import Page
+
+import sys
+
 from evidence import Evidence
-from test_chronicle_live import load
-from common import *
+from leg_corpus import Page
+from staging.generator.survey import load
 
 # Link slot, kind and historical figure or site id from the original biographies.
 TARGETS=[
@@ -16,19 +18,19 @@ def inspect(trial,width):
     t=Evidence(trial)
     clicks=t.table('followed')
     assert len(clicks)==len(TARGETS)
-    for i,(l,k,n) in enumerate(TARGETS,1):
+    for i,(expected_slot,k,n) in enumerate(TARGETS,1):
         parent='350' if i<=8 else '412'
         before=Page(t.path/f'source{i}.txt')
         after=Page(t.path/f'target{i}.txt')
         assert before.title.startswith(objects['hf'][parent][-2].title()+',')
         title=objects['site' if k else 'hf'][str(n)][-2].title()
         slot,kind,target,x,y=map(int,clicks[i-1][:5])
-        assert (slot,kind,target)==(l,k,n)
-        hitting=[r for p in before.paras for r in p.bag if int(r[5])==l and r[8]]
+        assert (slot,kind,target)==(expected_slot,k,n)
+        hitting=[r for p in before.paras for r in p.bag if int(r[5])==expected_slot and r[8]]
         selected=' '.join(r[8] for r in hitting)
         assert all(tuple(map(int,r[6:8]))==(k,n) for r in hitting)
         want={4:'Луло Бетатафу',5:'Луло Бетатафой'}.get(i,title)
-        t.expect(want in selected,'name in sentence',l,want,selected)
+        t.expect(want in selected,'name in sentence',expected_slot,want,selected)
         w,h,screen=t.snap('before'+str(i))
         assert w==width
         word=clicks[i-1][5]
@@ -43,4 +45,5 @@ def inspect(trial,width):
 
 if __name__=='__main__':
     assert len(sys.argv)==3
-    for trial,width in zip(sys.argv[1:],(160,192)):inspect(trial,width)
+    for trial,width in zip(sys.argv[1:],(160,192)):
+        inspect(trial,width)

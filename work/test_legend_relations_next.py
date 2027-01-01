@@ -6,7 +6,7 @@ from sys import argv
 from common import W, dec, enc, read
 from history_rows import glob_pages
 from leg_corpus import Page
-from legend_fixture import grammar, handlers, lua, plain, process
+from legend_fixture import plain, runtime
 from test_cover_names import setup
 
 
@@ -71,6 +71,7 @@ def teacher_fixture():
 
 
 def teachers():
+    _, grammar, _, _ = runtime()
     run, render = teacher_fixture()
     name = 'Атлел Шасттолпуджа,'
     row = [(0, 436, name), plain('хозяин, род. 10')]
@@ -108,8 +109,9 @@ def teachers():
 
 
 def archived_teachers():
-    from test_chronicle_live import TRIALS, load
+    from staging.generator.survey import TRIALS, load
 
+    lua, _, _, _ = runtime()
     run, render = teacher_fixture()
     prepare = lua.eval(b"""function(owner,linked,name,sex)
         local target=person(linked,name)
@@ -205,6 +207,7 @@ def biographies(folder):
 
 
 def archive():
+    lua, grammar, handlers, process = runtime()
     run, _ = setup()
     run("""
         page.mode=1; page.index=0; scr.histfigs=vector(0)

@@ -1,8 +1,8 @@
 """Reproduce fortress messages in the real report list and its zoom popup."""
 import re
 import sys
-from common import BUILD, W, dec, enc, read, rows
-from edits.y_workshops import STRUCTURES, WORK
+from common import BUILD, W, dec, enc, load_terms, read, rows
+from edits._glossary import STRUCTURES
 from screens import verify_finished, verify_overlay
 from test_adventure_text import initial
 import test_reports
@@ -16,7 +16,7 @@ EXAMPLES = {
     'The miner suspended the construction of a marble wall.':
         'Шахтёр приостанавливает строительство мраморной стены.',
     'The dwarves suspended the construction of a green glass window.':
-        'Дварфы приостанавливают строительство окна из зелёного стекла.',
+        'Дварфы приостанавливают установку окна из зелёного стекла.',
     'The dwarves suspended the construction of гранит Шлюз. x4':
         'Дварфы приостанавливают строительство гранитного шлюза. х4',
     'Make rock door (10) has been completed.':
@@ -32,7 +32,7 @@ EXAMPLES = {
     "Урист, Legendary Carpenter has claimed a Carpenter's Workshop.":
         'Легендарный плотник Урист занимает плотницкую мастерскую.',
     'Урист has been appointed to the position of bookkeeper.':
-        'Урист получает назначение на должность «счетовод».',
+        'Урист вступает в должность счетовода.',
     'The fortress attracted no migrants this season.':
         'В этом сезоне в крепость не пришёл ни один переселенец.',
     'A vile force of darkness has arrived, seeking a parley!':
@@ -120,17 +120,15 @@ def check():
     assert f('translate_report','The stray horse (Tame) has given birth to a foal.') == (
         'Ручная лошадь без хозяина рожает жеребёнка.')
     count = 0
-    for row in STRUCTURES.strip().splitlines():
-        gender,rest = row.split(' ',1)
-        keys,ru = rest.split('=')
+    for keys, gender, ru, action in STRUCTURES:
         gen = dec(g[b'inflect'](enc(ru),2))
         assert gen != ru, ru
         prefix = {'m':'гранитного','n':'гранитного','f':'гранитной','p':'гранитных'}[gender]
-        for key in keys.split('|'):
+        for key in keys:
             for item in ('granite '+key,'гранит '+ru.capitalize(),'granite '+ru):
                 src = 'The dwarves suspended the construction of '+item+'.'
                 dst = f('translate_report', src)
-                assert dst == f'Дварфы приостанавливают строительство {prefix} {gen}.', (src,dst)
+                assert dst == f'Дварфы приостанавливают {action} {prefix} {gen}.', (src,dst)
                 count += 1
     # Compare both ways a material can reach the same report. No exception
     # for long or compound names, e.g. silver maple or raw adamantine.
@@ -146,8 +144,7 @@ def check():
                 assert expected and not re.search('[a-zA-Z]|объекта «', expected) and len(expected)<=119, expected
                 materials += 1
     assert materials == 1676
-    for line in WORK.strip().splitlines():
-        key,_ = line.split('|')
+    for key in load_terms('fortress-jobs.tsv') | load_terms('workshop-jobs.tsv'):
         ru = f('work_label',key)
         assert ru and not re.search('[A-Za-z{}]',ru), (key,ru)
     for source,dest in [
@@ -190,7 +187,7 @@ def check():
         value = f('work_label',title.title())
         assert value and not re.search('[a-zA-Z{}]', value), (title,value)
     assert f('work_label','Seek Fill Bucket') == 'Найти, где наполнить ведро'
-    assert f('work_label','Grab Animal Trap') == 'Взять ловушку для животных'
+    assert f('work_label','Grab Animal Trap') == 'Взять ловушку для зверей'
     assert f('work_label','Go to Shear Station') == 'Отправиться на стрижку'
     assert f('work_label','Seek Patient for Diagnosis') == 'Найти пациента для осмотра'
     print(len(SAMPLES),'fortress alerts,', count,'building variants,', materials,

@@ -1,5 +1,9 @@
 """Verify the list parser, then the native, coloured fortress personality box."""
-from common import dec, enc, re, sys
+
+import re
+import sys
+
+from common import dec, enc
 from evidence import Evidence
 from test_grammar import lua_init
 from test_sheets import readpanels

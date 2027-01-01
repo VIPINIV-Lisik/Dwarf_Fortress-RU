@@ -117,7 +117,7 @@ def plan(case, profile):
         cmds += [f'click {9+22*i} 34', 'wait 36', f'snap habitat{i}']
     cmds += [
         'click 98 9', 'wait 32', 'snap postClick', f'click {w-40} {h-4}',
-        'until new_region/Advanced 120', caption(10, 'Код генерации мира'),
+        'until new_region/Advanced 120', caption(10, 'Задать свой код мира'),
         'wait 32', 'snap advanced',
     ]
     for pos in [*range(0, 175, 14), 175]:

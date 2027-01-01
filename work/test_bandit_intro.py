@@ -123,7 +123,7 @@ def check():
         assert render('translate_report', raw) == EXPECTED, raw
         assert render('announcement', text, False) == text
     continuation = "  You've finally got your equipment together, such as it is. Now it's time for action and adventure!"
-    message = EXPECTED + '  Ну вот, вы собрали всё, что удалось раздобыть. Пора в путь!'
+    message = EXPECTED + '  Вот вы и собрали своё нехитрое снаряжение. Вперёд, навстречу приключениям!'
     assert render('announcement', PREFIX + continuation, False) == message
     assert render('translate_report', PREFIX + continuation) == message
     for kind, translated in [('goblin', 'гоблин'), ('elf', 'эльф'), ('dwarf', 'дварф'), ('кобольд', 'кобольд')]:

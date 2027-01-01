@@ -1,7 +1,12 @@
 """Follow all cached entries and their visible rows, including scrolled pages."""
-from common import *
+
+import collections
+import re
+import sys
+
+from common import W, dec, enc
 from evidence import Evidence
-from test_adventure_text import initial,run_panel
+from test_adventure_text import initial, run_panel
 
 SECTIONS={'events':'adventure_log_event','entities':'entity_entry','people':'histfig_entry',
           'sites':'site_entry','subregions':'subregion_entry','bestiary':'bestiary_entry'}
@@ -18,7 +23,8 @@ def grid(test):
             for pos in range(2,62,5):
                 block=rows[pos:pos+5]
                 label=re.search(r'(\d+)/(\d+)',block[0][49:62])
-                if not label:continue
+                if not label:
+                    continue
                 idx,total=map(int,label.groups())
                 cells=[r[:54 if prefix=='bestiary' and n>0 else 50].strip() for n,r in enumerate(block)]
                 seen[prefix][idx-1]=cells
@@ -52,7 +58,10 @@ def check(trial):
             test.stats[section]+=1
     for i,(name,title,body) in raw['adventure_log_event'].items():
         old=reference['adventure_log_event'][i]
-        test.expect(name==old[0].replace('Похищение ','Похищение — ',1) and body==old[2],'event',i,name)
+        expected=old[0].replace('Похищение ','Похищение — ',1)
+        current=name.replace('Место встречи — ', 'Место пребывания — ', 1)
+        test.expect(current==expected.replace('Место встречи — ', 'Место пребывания — ', 1)
+                    and body==old[2],'event',i,name)
         n=len(title.split('|')) if title else 1
         test.expect(' '.join(visible['events'][i][:n])==name,'displayed name',i,name)
     test.expect('В центре' in test.raw('events0'),'map centre')
@@ -73,7 +82,8 @@ def check(trial):
         test.expect(len(text)<=3 and visible['bestiary'][i][1:1+len(text)]==text,'visible creature',i,text)
         if i in (44,45,60,61):
             test.expect('Места обитания — Гранитный Холм и Охряный Гребень.' in v,'habitat',i)
-        if orig!=revised[orig]:test.stats['revised']+=1
+        if orig!=revised[orig]:
+            test.stats['revised']+=1
     test.expect(used==set(revised),'coverage',len(used))
     assert test.result('almanac')
     return size
@@ -88,7 +98,8 @@ def vocab():
     update = dict(line.split('\t') for line in (W/'edits/release120_species.tsv').read_text('utf8').splitlines())
     for src,dst in index:
         dst=update.get(dst,dst)
-        if src==dst:continue
+        if src==dst:
+            continue
         assert dec(table[enc(src)])==dst
         for width in (51,53):
             shown,_=run_panel(lua,h,'unit_health',src,[(src,71)],width)
@@ -104,4 +115,5 @@ def vocab():
 if __name__=='__main__':
     vocab()
     sizes={check(s) for s in sys.argv[1:]}
-    if len(sys.argv)>2:assert sizes=={(160,66),(192,67)}
+    if len(sys.argv)>2:
+        assert sizes=={(160,66),(192,67)}

@@ -1,4 +1,9 @@
-from common import *
+import collections
+import json
+import re
+
+from common import REP, W, read, to_tsv, write
+
 
 class Evidence:
     def __init__(self,trial):
@@ -23,9 +28,11 @@ class Evidence:
         self.stats['screens']+=1
         return w,h,[r.ljust(w) for r in a[1:]]
     def expect(self,ok,*why):
-        if not ok:self.errors.append(why)
+        if not ok:
+            self.errors.append(why)
     def result(self,key):
         write(REP/(key+'-miss-'+self.trial+'.tsv'),to_tsv(self.errors))
         print(self.trial,dict(self.stats),'failures',len(self.errors))
-        for err in self.errors[:9]:print(str(err)[:245])
+        for err in self.errors[:9]:
+            print(str(err)[:245])
         return not self.errors

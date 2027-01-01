@@ -1,6 +1,14 @@
 """Visible Legends category labels, dates, counters and links at two widths."""
-from test_book import *
+
+import re
+import sys
+
+from common import dec
+from evidence import Evidence
+from leg_corpus import Page
+from test_book import COUNTS, navigation
 from test_grammar import lua_init
+
 
 def run(tag,width):
     t=Evidence(tag)
@@ -31,11 +39,13 @@ def run(tag,width):
         _,_,lines=t.snap(path.stem)
         for j in range(17):
             i=j+off
-            if i>=COUNTS[cat]:break
+            if i>=COUNTS[cat]:
+                break
             key=f'lex{cat}p{i}'
             row=lines[13+3*j]
             ok(row.strip() and not re.search('[a-zA-Z]',row),'list item',key,row.strip())
-            if key in pages:ok(row==pages[key],'differs on scroll',key,row,pages[key])
+            if key in pages:
+                ok(row==pages[key],'differs on scroll',key,row,pages[key])
             pages[key]=row
             if cat==1:
                 title=row[3:w-24].strip()
@@ -56,7 +66,8 @@ def run(tag,width):
                 typename=row[w-25:].strip()
                 expected={7:'Тёмная крепость',8:'Тёмная крепость',11:'Тёмные ямы',
                           **{j:'Тёмные ямы' for j in range(13,18)}}.get(i)
-                if expected:ok(typename==expected,'type',key,typename,expected)
+                if expected:
+                    ok(typename==expected,'type',key,typename,expected)
                 ok(titles[key].endswith(', '+typename.lower()),'heading',key,titles[key],typename)
                 desc=Page(t.path/(key+'.txt')).paras[0].text
                 ok(desc.endswith(' — '+typename.lower()+'.'),'description',key,desc,typename)
@@ -71,8 +82,10 @@ def counts():
     for i in [*range(0,222),999,1000,1231,15432,20013,1000000]:
         expect='событий'
         if i%100 not in [11,12,13,14]:
-            if i%10==1:expect='событие'
-            if i%10 in (2,3,4):expect='события'
+            if i%10==1:
+                expect='событие'
+            if i%10 in (2,3,4):
+                expect='события'
         result=dec(tr[b'legend_number'](str(i).encode('ascii')))
         assert result==f'{i} '+expect,(i,result)
     print('Event totals checked',228)

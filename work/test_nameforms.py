@@ -1,5 +1,8 @@
+import collections
+import re
+
+from common import BUILD, dec, enc, read, rows
 from test_grammar import lua_init
-from common import *
 
 # Pin the changed cells independently of the dictionary builder. The same
 # action word can occupy several unrelated native indexes.
@@ -26,7 +29,8 @@ return function(fn,id,part,custom)
 end""")
     count=0
     for i,r in enumerate(now):
-        if not r[14]:continue
+        if not r[14]:
+            continue
         # The noun and action cells have separate grammar, even when both
         # halves of a name happen to reference the same dictionary record.
         value=generate(G[b'generated_name'],775,i,b'')
@@ -62,7 +66,8 @@ def check():
         assert before[0]==after[0] and before[2]==after[2] and before[4:6]==after[4:6] and before[14]==after[14] and before[16:]==after[16:],i
         for col,slot in ((6,2),(10,7)):
             base=before[col]
-            if not base:continue
+            if not base:
+                continue
             entries=after[col:col+4]
             assert table[i,slot][0]==entries[0],(i,entries,table[i,slot])
             assert len(set(entries))==4 and all(entries),(i,entries)
@@ -83,7 +88,8 @@ def check():
                 for c,dest in enumerate(forms,1):
                     inflected=dec(G[b'inflect'](enc(word),c))
                     assert inflected==dest,(i,word,c,inflected,dest)
-                    if base.endswith('ся'):assert dest.endswith('ся'),(base,dest)
+                    if base.endswith('ся'):
+                        assert dest.endswith('ся'),(base,dest)
                     stats['cases']+=1
     assert stats['families']==232 and stats['adjectives']==1547
     for form,want in [('Грезящая Кожа','Грезящей Кожи'),('Нырнувшая Порча','Нырнувшей Порчи'),
@@ -153,7 +159,8 @@ def check():
         assert cache,'missing name formatter'
         got=cache(enc(primary),female,enc(label))
         assert (dec(got) if got else None)==expected,(label,got)
-        if got:assert not cache(enc(primary),female,got)
+        if got:
+            assert not cache(enc(primary),female,got)
         stats['cross references']+=1
     samples={
         'обнесённая стеной крепость':['обнесённой стеной крепости','обнесённой стеной крепости','обнесённую стеной крепость','обнесённой стеной крепостью','обнесённой стеной крепости'],
@@ -168,4 +175,5 @@ def check():
             assert actual==value,(key,i,actual,value)
             stats['examples']+=1
     print('Name forms',dict(stats))
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

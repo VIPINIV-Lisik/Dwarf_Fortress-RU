@@ -91,6 +91,7 @@ local function report_file(name)
   opened[name]=true
   return f
 end
+local probe
 local function run()
   if idx>=#seq then
     local f=io.open('qa/plan.txt','rb')
@@ -144,6 +145,35 @@ local function run()
         end
       end
       snap(t[2])
+    elseif op=='frameprobe' then
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy')
+      local n=tonumber(t[2])
+      assert(n and n>=30 and n<=600 and n%1==0)
+      local focus=table.concat(dfhack.gui.getFocusStrings(dfhack.gui.getCurViewscreen(true)),'|')
+      -- DFHack schedules timeouts on logic frames. Measure the separate
+      -- graphics queue over the same interval, excluding loading frames.
+      local e=df.global.enabler
+      local now=dfhack.getTickCount()
+      if not probe then
+        probe={start=now,last=e.gframe_last,focus=focus}
+        idx=idx-1
+        delay=n
+        return
+      end
+      local elapsed=now-probe.start
+      assert(probe.focus==focus and elapsed>0,'frameprobe changed screen or timer')
+      local span=e.gframe_last-probe.last
+      local timings=e.gframe_timings
+      local total,drawn=0,0
+      for i=#timings-1,0,-1 do
+        if total>=span then break end
+        total=total+timings[i]
+        drawn=drawn+1
+      end
+      assert(span>0 and total==span,'frameprobe interval outside graphics history')
+      log(('frameprobe %d steps %d ms %d draws %d ms %.2f gfps %s'):format(
+          n,elapsed,drawn,total,1000*drawn/total,focus))
+      probe=nil
     elseif op=='wait' then
       delay=tonumber(t[2])
     elseif op=='waitmem' then

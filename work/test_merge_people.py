@@ -1,6 +1,9 @@
 """Verify the phrases merged from the 1.2.0 editorial table in the actual game encoding."""
+
+import re
 from collections import Counter, defaultdict
-from common import W, BUILD, dec, enc, re, rows
+
+from common import BUILD, W, dec, enc, rows
 from test_adventure_text import initial
 from test_memories import gender
 
@@ -70,7 +73,7 @@ def appearance(g, f):
         'крупный':'крупного телосложения', 'крошечный':'совсем крошечного роста',
     }
     fields = g[b'd'][b'buildru']
-    assert len(list(fields.items())) == 450
+    assert len(list(fields.items())) == 636
     for key,text in fields.items():
         for i,(source,sex) in enumerate((('He',1),('She',0),('It',-1)),1):
             shown = f('appearance_text', source+' '+dec(key)+'.',sex)
@@ -81,7 +84,7 @@ def appearance(g, f):
             expected = expected.replace(' имеет коренастое тело почти без жира',' коренастого телосложения, почти без жира')
             expected = expected.replace(' имеет коренастое тело',' коренастого телосложения')
             assert shown == expected, (dec(key),shown,expected)
-    print('450 body types reviewed in three genders, including a second pass')
+    print(len(list(fields.items())), 'body descriptions and earlier labels reviewed in three genders, including a second pass')
 
 
 def artwork(g):

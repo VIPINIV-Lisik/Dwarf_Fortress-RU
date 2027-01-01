@@ -1,0 +1,45 @@
+name: Ошибка перевода
+description: Неверный смысл, пропущенная строка, падеж или обрезанный текст
+title: "[Перевод] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Для начала хватит фразы и места, где она появилась. Уберите со снимков личные данные. Оригинал на английском и сохранение не требуются.
+  - type: input
+    id: version
+    attributes:
+      label: Версии DF-RU и игры
+      placeholder: DF-RU 1.2.1, Dwarf Fortress 53.18
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Раздел
+      options:
+        - Крепость
+        - Приключения
+        - Легенды
+        - Меню или создание мира
+        - Другой экран
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Где появилась фраза
+      description: Укажите экран, действие или событие. Для «Легенд» полезны тип страницы и соседнее предложение.
+      placeholder: В мастерской плотника открываю список заданий и выбираю витрину.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Что написано в игре
+      description: Скопируйте фразу целиком или приложите снимок. Если строка обрезана, укажите разрешение экрана и масштаб интерфейса.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Как должно быть
+      description: Опишите, что изменилось по смыслу, или предложите свой вариант. Если известен английский текст, добавьте его сюда.

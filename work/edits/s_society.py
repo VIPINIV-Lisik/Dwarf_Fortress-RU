@@ -1,5 +1,5 @@
-from common import *
 from edits.f_legends import event
+
 
 def apply(t):
     first=len(t.tprep)
@@ -41,7 +41,8 @@ def apply(t):
          '{A} проигрывает целое состояние в заведении «{B}» в {S:pre} и влезает в долги.'),
         ('{A} made a fortune gambling in {S} at {B}.',
          '{A} выигрывает целое состояние в заведении «{B}» в {S:pre}.'),
-    ]:event(t,source,target)
+    ]:
+        event(t,source,target)
     for topic,word,where in [('poetry','поэзией','a performance'),('natural history','естествознанием','a scholarly lecture'),
                              ('philosophy','философией','a scholarly lecture'),
                              ('geography','географией','a scholarly lecture'),

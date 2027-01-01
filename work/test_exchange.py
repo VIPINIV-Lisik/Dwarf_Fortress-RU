@@ -1,11 +1,18 @@
-from evidence import *
+import collections
+import re
+import sys
+
+from common import BUILD, dec, enc, rows
+from evidence import Evidence
 from test_grammar import lua_init
+
 
 def offline():
     _,_,g,tr=lua_init()
     def f(name,s,*args):
         v=tr[enc(name)](enc(s),*args)
-        if isinstance(v,tuple):v=v[0]
+        if isinstance(v,tuple):
+            v=v[0]
         return dec(v) if v else None
     d=dict(rows('exe_dict',BUILD))
     ui=dict(rows('dictionary',BUILD))
@@ -27,7 +34,7 @@ def offline():
             assert value==f'Внутри {i} {form}',value
     for role,gen,ins in [
             ('performer','артиста','артистом'),('tavern keeper','трактирщика','трактирщиком'),
-            ('monster slayer','охотника на чудовищ','охотником на чудовищ'),
+            ('monster slayer','истребителя чудовищ','истребителем чудовищ'),
             ('doctor','врача','врачом'),('surgeon','хирурга','хирургом'),
             ('diagnostician','диагноста','диагностом'),('bone doctor','костоправа','костоправом'),
             ('scholar','учёного','учёным'),('scribe','писца','писцом'),('mercenary','наёмника','наёмником')]:
@@ -47,9 +54,12 @@ def check(tag):
     ok,stats=t.expect,t.stats
     choices=collections.defaultdict(list)
     for r in t.table('choiceData'):
-        if r[1]=='C':choices[r[0]].append(r)
+        if r[1]=='C':
+            choices[r[0]].append(r)
     for name,expected in (('job','210'),('give','94')):
-        if not choices[name]:ok(False,name,'missing');continue
+        if not choices[name]:
+            ok(False,name,'missing')
+            continue
         choice=choices[name][0]
         ok(choice[4]==expected,name,'wrong action',choice)
         ok(choice[7] in t.raw(name),name,'menu row',choice)
@@ -62,9 +72,12 @@ def check(tag):
     items=collections.defaultdict(list)
     for row in t.table('exchanged'):
         name,kind=row[:2]
-        if kind=='P':markers[name]=row
-        elif kind=='S':sides[name,int(row[2])]=row
-        elif kind=='G':items[name,int(row[2])].append(row)
+        if kind=='P':
+            markers[name]=row
+        elif kind=='S':
+            sides[name,int(row[2])]=row
+        elif kind=='G':
+            items[name,int(row[2])].append(row)
     ok(len(markers)>=27,'partial',len(markers))
     if markers.get('open',['','','false'])[2]!='true':
         ok(False,'no barter window')
@@ -89,7 +102,8 @@ def check(tag):
                     stats['weights']+=1
                     ok(s[v.start()-1]==' ',name,i,'collision',s)
         for side in (0,1):
-            if name!='done':ok(ids(name,side)==base[side],name,'item order changed',side)
+            if name!='done':
+                ok(ids(name,side)==base[side],name,'item order changed',side)
             ok(len(items[name,side])==int(sides[name,side][8]),name,'length',side)
     def selection(name,side,expected):
         ok(ids(name,side,True)==expected,name,'selected',side,ids(name,side,True),expected)
@@ -97,25 +111,37 @@ def check(tag):
     selection('marked',0,base[0])
     selection('unmarked',0,[])
     selection('copperOn',1,[base[1][1]])
-    for name in ('copperOff','cuirass','allBack'):selection(name,1,[])
+    for name in ('copperOff','cuirass','allBack'):
+        selection(name,1,[])
     selection('reset',1,[])
-    for name in ('sell','offer','bid','display','pair'):selection(name,1,[base[1][0]])
+    for name in ('sell','offer','bid','display','pair'):
+        selection(name,1,[base[1][0]])
     selection('pair',0,[base[0][0]])
     for side in (0,1):
         selection('done',side,[])
         ok(set(ids('done',side))==set(base[side][1:]+[base[1-side][0]]),'wrong transfer',side)
-    ok('Дать' in pages['sell'][-7] and 'Обменять' in pages['pair'][-7],'action state')
-    ok('Сколько предложить?' in pages['ten'][7] and pages['ten'][8][31:35].strip() in ('10','10_'),'quantity')
+    legacy=bool(re.fullmatch(r'tryVisit[4-9]',tag))
+    give='Дать' if legacy else 'Отдать'
+    quantity='Сколько предложить?' if legacy else 'Сколько денег предложить?'
+    ok(give in pages['sell'][-7] and 'Обменять' in pages['pair'][-7],'action state')
+    ok(quantity in pages['ten'][7] and pages['ten'][8][31:35].strip() in ('10','10_'),'quantity')
     ok(markers['ten'][5:7]==['1','10'] and sides['bid',1][6]=='10' and 'Вы предлагаете 10' in pages['bid'][-9],'money')
-    ok('Это подарок?' in pages['display'][7] and markers['display'][4]!='0','presentation')
+    offer='Вы это дарите или хотите обменять?'
+    if tag=='tryVisit4':
+        offer='Это подарок?  Или вы хотите что-то взамен?'
+    elif re.fullmatch(r'tryVisit[5-9]',tag):
+        offer='Это подарок? Или хотите что-то взамен?'
+    ok(offer in pages['display'][7] and markers['display'][4]!='0','presentation')
     ok('По рукам!' in pages['done'][7] and sides['done',1][6]=='0','settlement')
     ok('Жидкости' in t.raw('bplast') and 'Внутри 1 предмет' in t.raw('bplast'),'container')
     ok('медная кираса' in pages['copper'][22] and 'медная кираса' in pages['cuirass'][22],'armour')
     for r in items['open',0]:
-        if 'гигантский пещерный паук шёлковый' not in r[-1]:continue
+        if 'гигантский пещерный паук шёлковый' not in r[-1]:
+            continue
         y=next((j for j in range(19,h-12) if 'Вес:' in pages['open'][j][24:w//2-6] and
                 sum('Вес:' in row[24:w//2-6] for row in pages['open'][19:j])==int(r[3])),None)
-        if y is None:continue
+        if y is None:
+            continue
         caption=pages['open'][y][24:w//2-6].split('Вес:')[0].strip()
         extra=pages['open'][y+1][24:w//2-6].strip()
         actual=' '.join(s for s in (caption,extra) if s)
@@ -135,7 +161,8 @@ def check(tag):
     ok('Хочу служить артистом' in journal,'spoken request')
     ok('золотую монету' in journal and 'серебряную монету' in journal,'payment')
     for row in t.table('said'):
-        if row[:2]!=['journal','2']:continue
+        if row[:2]!=['journal','2']:
+            continue
         msg=row[5] or row[4]
         ok(not re.search('[a-zA-Z]{2}',msg),'adventure log',msg)
         stats['reports']+=1
@@ -143,4 +170,5 @@ def check(tag):
 
 if __name__=='__main__':
     offline()
-    if sys.argv[1:]:sys.exit(not all([check(k) for k in sys.argv[1:]]))
+    if sys.argv[1:]:
+        sys.exit(not all([check(k) for k in sys.argv[1:]]))

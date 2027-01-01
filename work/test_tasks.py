@@ -1,4 +1,10 @@
-from test_grammar import *
+import re
+import sys
+
+from common import BUILD, REP, W, dec, enc, rows, to_tsv, write
+from test_grammar import lua_init
+
+
 def data():
     d=rows('phrases',BUILD)
     tasks=[]
@@ -10,10 +16,12 @@ def data():
       'Mix':'dye','Sew':'leather bag','Decorate with':'bone','Stud with':'silver','Pit/pond':'the fish',
       'Pen/pasture':'the yak','Bait trap with':'raw fish','Handle':'the pony','Encrust':'iron sword','Tint':'cloth'}
     for r in d:
-        if r[:2]==['D','job']:tasks.append(r[2].replace('{X}',fill.get(r[2].replace(' {X}',''),'iron spear')))
+        if r[:2]==['D','job']:
+            tasks.append(r[2].replace('{X}',fill.get(r[2].replace(' {X}',''),'iron spear')))
     why=[]
     for r in d:
-        if r[:2]!=['D','reason']:continue
+        if r[:2]!=['D','reason']:
+            continue
         x='empty buckets' if r[2].startswith('Need') else 'alligator' if ' an ' in r[2] else 'goblin'
         why.append(r[2].replace('{X}',x))
     return list(dict.fromkeys(tasks)),list(dict.fromkeys(why))
@@ -54,7 +62,8 @@ def check():
     bad=[r for r in matrix if not r[-1] or re.search('[a-zA-Z{}]',r[-1])]
     print('matrix',len(matrix),'bad',len(bad),'width 80+',sum(len(r[-1])>80 for r in matrix),'width 120+',sum(len(r[-1])>120 for r in matrix),'max',max(len(r[-1]) for r in matrix))
     write(REP/'handled-matrix.tsv',to_tsv(matrix))
-    if bad:print(bad[0])
+    if bad:
+        print(bad[0])
     examples=[
       ('Урист, Miner cancels Dig: Interrupted by a giant cave spider.','Шахтёр Урист отменяет задание «Копка». Помеха — гигантский пещерный паук.'),
       ('The miner cancels Make rock door: Needs logs.','Шахтёр отменяет задание «Изготовить каменную дверь». Нужны брёвна.'),
@@ -69,10 +78,12 @@ def check():
     failed=[]
     for s,target in examples:
         a=call('translate_report',s)
-        if target!=a:failed.append((s,a))
+        if target!=a:
+            failed.append((s,a))
     print('manual',len(examples),'failed',len(failed),failed[:3])
     return errors+len(bad)+len(failed)
 if __name__=='__main__':
-    if 'fixture' in sys.argv:fixture('--lean' in sys.argv)
+    if 'fixture' in sys.argv:
+        fixture('--lean' in sys.argv)
     sys.exit(bool(check()))
 

@@ -65,7 +65,7 @@ def labels():
     option(0, 'Анека bodies', 'Корпуса для «анека»')
     option(0, 'Анека plectra', 'Медиаторы для «анека»')
     option(0, 'Щитs/bucklers', 'Щиты и баклеры')
-    option(0, 'Сырой рыба', 'Сырая рыба')
+    option(0, 'Сырой рыба', 'Неразделанная рыба')
     option(1, 'Mud', 'Грязь')
     option(1, 'Белка-оборотень кожа', 'Кожа белки-оборотня')
     option(1, 'Титан тундры кость', 'Кость титана тундры')
@@ -147,8 +147,12 @@ def check(trial):
     assert screen('selectOther')[15][12:36] == 'Сделать каменные блоки  '
     link = screen('firstOther')
     assert link[18][6:55].strip() == 'Изготовить каменные блоки (10)'
-    assert link[19][6:55].strip() == 'Нужно завершить заказ'
-    assert screen('activate')[19][6:55].strip() == 'Достаточно начать заказ'
+    previous = trial in ('fortOrdersP4', 'fortOrdersWideP4', 'fortOrders112SA', 'fortOrders112WA',
+                         'fortOrders112S', 'fortOrders112W')
+    assert link[19][6:55].strip() == ('Нужно завершить заказ' if previous
+                                    else 'Сначала нужно завершить этот заказ')
+    assert screen('activate')[19][6:55].strip() == ('Достаточно начать заказ' if previous
+                                                  else 'Сначала нужно запустить этот заказ')
     assert schema('linkState')['order_condition_satisfied'].endswith('len=1')
     assert schema('linkState')['item_condition_satisfied'].endswith('len=2')
     for i, phrase in enumerate(['В наличии ровно 10', 'Количество не равно 10', 'В наличии не меньше 10',

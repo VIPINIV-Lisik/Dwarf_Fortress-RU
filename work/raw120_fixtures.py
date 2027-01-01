@@ -22,7 +22,8 @@ def legacy_crops():
 
 
 def crop_capture(trial,current):
-    if trial not in ARCHIVED_PLANTS|ARCHIVED_HARVEST:return current
+    if trial not in ARCHIVED_PLANTS|ARCHIVED_HARVEST:
+        return current
     archive=current.copy()
     for key,(old,new) in legacy_crops().items():
         assert current[key]==new,(key,current[key],new)
@@ -48,10 +49,12 @@ def caption_versions():
                 a,b=[('растение '+s,'растения '+s) for s in (gen1,gen2)]
             elif token!='ONION':
                 a=('боб '+gen1,'бобы '+gen1)
-                if token!='BAMBARA_GROUNDNUT':b=('боб '+gen2,'бобы '+gen2)
+                if token!='BAMBARA_GROUNDNUT':
+                    b=('боб '+gen2,'бобы '+gen2)
         if key=='PLANT_GROWTH/ONION/2':
             a=b=('луковица','луковицы')
-        for label in old:labels[kind,label]=a,b
+        for label in old:
+            labels[kind,label]=a,b
     return labels
 
 
@@ -59,14 +62,18 @@ CAPTIONS=caption_versions()
 
 
 def recorded_title(trial,kind,src,rendered,header=False):
-    if trial not in ARCHIVED_HARVEST:return rendered
+    if trial not in ARCHIVED_HARVEST:
+        return rendered
     match=re.fullmatch(r'(\(?)([^][()]+?)(\)?(?: \[(\d+)\])?\)?)',src)
-    if not match:return rendered
+    if not match:
+        return rendered
     prefix,label,suffix,count=match.groups()
     versions=CAPTIONS.get((kind,label.lower() if header else label))
-    if not versions:return rendered
+    if not versions:
+        return rendered
     old,new=(pair[int(count or 1)>1] for pair in versions)
-    if header:old,new=old.capitalize(),new.capitalize()
+    if header:
+        old,new=old.capitalize(),new.capitalize()
     assert rendered==prefix+new+suffix,(trial,kind,src,new,rendered)
     return prefix+old+suffix
 
@@ -77,7 +84,8 @@ def recorded_description(trial,key,rendered):
         'S/ONION':('Здесь 11 семян лука.','Здесь 11 семян репчатого лука.'),
         'S/RED_BEAN':('Здесь 22 боба красной фасоли.','Здесь 22 боба фасоли адзуки.'),
     }
-    if trial not in ARCHIVED_HARVEST or key not in updates:return rendered
+    if trial not in ARCHIVED_HARVEST or key not in updates:
+        return rendered
     old,new=updates[key]
     assert rendered==new,(trial,key,rendered,new)
     return old
@@ -103,10 +111,12 @@ def after_plurals(file,text):
             tag,x,y=m.groups()
             return f'[BP:{tag}:'+':'.join(names.get((x,y),(x,y)))+']'
         return re.sub(r'\[BP:([^]:]+):([^]:]+):([^]:]+)\]',part,text)
-    if not file.startswith('plant_'):return text
+    if not file.startswith('plant_'):
+        return text
     sections=re.split(r'(?=\[PLANT:)',text)
     for ident,filename,object_id,old in records('raw120-records.tsv'):
-        if filename!=file:continue
+        if filename!=file:
+            continue
         layer,_,value=PROPOSALS[ident]
         i,=[index for index,s in enumerate(sections) if s.startswith('['+object_id+']')]
         token='['+layer.split('/',1)[1]+':'
@@ -119,7 +129,8 @@ def after_plurals(file,text):
 def plural_capture(trial,words):
     data={group:pairs.copy() for group,pairs in words.items()}
     for _,_,_,(one,many),(x,y) in limbs():
-        if one not in words['BP']:continue
+        if one not in words['BP']:
+            continue
         if trial in ARCHIVED_PLURALS:
             data['BP'][one]=many
         else:

@@ -3,8 +3,14 @@
 Count appearances, including repeated mentions in other biographies. The
 number of paragraphs touched is not a measure of game-wide completion.
 """
+
+import collections
+import json
+import re
+import sys
+
+from common import REP, savejson
 from history_rows import open_rows
-from common import *
 
 BASELINE=('tryWorldBook34','tryWorldBook35','tryWorldBook36','tryBook45')
 RELEASE_102=('tryWorldBook74','tryWorldBook75','tryWorldBook76','tryBook68')
@@ -22,7 +28,8 @@ def rows_of(trial):
 
 def measure(before,after):
     a,b=[json.loads((REP/trial/'summary.json').read_text('utf8')) for trial in (before,after)]
-    for field in FIELDS:assert a[field]==b[field],(after,field,a[field],b[field])
+    for field in FIELDS:
+        assert a[field]==b[field],(after,field,a[field],b[field])
     for field in ('latin','linkdiffs','tagleaks','mismatchlen','headlatin','overflow','missing_reference'):
         assert a.get(field,0)==b.get(field,0)==0,(after,field)
     changed=set()
@@ -40,7 +47,8 @@ def measure(before,after):
             changed.add(page)
             counts['changed']+=1
             counts['changed_'+page.split('p')[0]]+=1
-        if DATE.match(old) and not DATE.match(new):counts['lost_date_form']+=1
+        if DATE.match(old) and not DATE.match(new):
+            counts['lost_date_form']+=1
     assert counts['paragraphs']==b['paragraphs'] and len(pages)==b['pages']
     counts.update(pages=b['pages'],links=b['links'],changed_pages=len(changed))
     return counts
@@ -63,6 +71,9 @@ def check(trials,previous='1.0.1'):
 
 
 if __name__=='__main__':
-    if sys.argv[1:2]==['--from-102']:check(sys.argv[2:],'1.0.2')
-    elif sys.argv[1:2]==['--from-106']:check(sys.argv[2:],'1.0.6')
-    else:check(sys.argv[1:])
+    if sys.argv[1:2]==['--from-102']:
+        check(sys.argv[2:],'1.0.2')
+    elif sys.argv[1:2]==['--from-106']:
+        check(sys.argv[2:],'1.0.6')
+    else:
+        check(sys.argv[1:])

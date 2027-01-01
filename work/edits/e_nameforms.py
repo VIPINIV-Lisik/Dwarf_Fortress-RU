@@ -1,5 +1,3 @@
-from common import *
-
 def forms(text):
     lead='богом ' if text.startswith('богом ') else ''
     head,_,tail=text[len(lead):].partition(' ')
@@ -36,7 +34,8 @@ def apply(t):
             # Нырнувшая and Грезящая. Supply the actual six forms.
             # Больший shares three nominatives with большой. Keep its
             # distinct masculine forms and use большой for size in names.
-            if not base or base=='больший' or not (' ' in base or base.endswith(('ся','щий','ший','чий','жий')) or base=='большой'):continue
+            if not base or base=='больший' or not (' ' in base or base.endswith(('ся','щий','ший','чий','жий')) or base=='большой'):
+                continue
             corrected=changes.get(base,base)
             group=forms(corrected)
             t.name_adjectives[idx,part]=corrected
@@ -45,7 +44,8 @@ def apply(t):
                 t.change(r,col+i,value,'words',base)
                 if value in lookup:
                     line=lookup[value]
-                    for j,v in enumerate(cases,3):t.change(line,j,v,'W',value)
+                    for j,v in enumerate(cases,3):
+                        t.change(line,j,v,'W',value)
                 else:
                     line=['W','a',value,*cases]
                     lookup[value]=line

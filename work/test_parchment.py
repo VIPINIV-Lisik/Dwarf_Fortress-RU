@@ -1,12 +1,18 @@
 """Independent material IDs, subject names and live scroll descriptions."""
-from test_subjects import *
+
+import re
+
+from common import W, dec, enc, read
+from test_grammar import lua_init
+from test_subjects import name, records
 
 REFS={50:'classicBooks1',49:'classicRef2',46:'classicRef3',47:'classicRef4',48:'classicRef5',45:'classicRef6'}
 
 
 def inputs(trial):
     for line in read(W/'screens'/trial/'artRows.txt').split('\n'):
-        if not line.startswith('4\t'):continue
+        if not line.startswith('4\t'):
+            continue
         row=line.split('\t')
         if 'пергаментный свиток' in row[-1] and re.search('[a-zA-Z]',row[6]):
             yield row
@@ -49,4 +55,5 @@ def check():
     assert total>200 and len(values)>=57
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()

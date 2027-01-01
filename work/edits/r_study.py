@@ -1,5 +1,5 @@
-from common import *
 from edits.f_legends import event
+
 
 def apply(t):
     first=len(t.tprep)
@@ -24,7 +24,8 @@ def apply(t):
          '{A} устраивает в {S:pre} состязание «{W}» на празднике «{E}».'),
         ('{A} held a gladiatory competition in {S} as part of {E}.',
          '{A} устраивает гладиаторские бои в {S:pre} на празднике «{E}».'),
-    ]:event(t,source,target)
+    ]:
+        event(t,source,target)
     for suffix,out in [(' after praying to {G}',' после молитвы божеству по имени {G}'),
                        (' after dreaming of {G}',' после сна о {G:pre}'),('','')]:
         event(t,'{X} was authored by {A} in {B} in order to glorify {Z}'+suffix+'.',

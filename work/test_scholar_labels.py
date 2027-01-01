@@ -45,7 +45,7 @@ def check():
     errors.extend((k, v) for k,v in headings.items() if len(v) != 1)
     expected = {
         'history:sourcing:role of state bias and propaganda': 'роль предвзятости властей и пропаганды',
-        'history:sourcing:role of systemic bias': 'систематические искажения в источниках',
+        'history:sourcing:role of systemic bias': 'роль системных искажений в источниках',
         'engineering:construction:wood lamination': 'склеивание слоёв древесины',
         'engineering:machine:theory of pulley': 'принцип действия блока',
         'engineering:machine:double-acting piston bellows': 'поршневые мехи двойного действия',

@@ -1,6 +1,7 @@
 # Keep local game installations, manifests, archives and private test worlds out of version control.
 /baseline.json
 /outputs/
+/.venv/
 /work/*
 !/work/*.py
 !/work/*.ps1

@@ -1,5 +1,5 @@
-from common import *
 from edits.f_legends import event
+
 
 def apply(t):
     first=len(t.tprep)
@@ -31,7 +31,8 @@ def apply(t):
       ('{A} сражается в {D}, нападение на {S}.','{A} участвует в сражении «{D}», нападая на {S:acc}.'),
       ('{A} сражается в {D}.','{A} участвует в сражении «{D}».'),
       ('{A} recruited монахs into {B} in {S}.','{A} привлекает монахов в сообщество «{B}» в {S:pre}.'),
-    ]:event(t,phrase,translation)
+    ]:
+        event(t,phrase,translation)
     for a in ('a','an'):
         for b in ('a','an'):
             event(t,'{A} changed {B} from '+a+' {X} into '+b+' {N}.',

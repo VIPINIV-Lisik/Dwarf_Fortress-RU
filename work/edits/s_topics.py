@@ -6,7 +6,7 @@
 TOPICS = {
     ('history:sourcing', 'история:источники'): {
         'basic reliability': 'надёжность источников',
-        'role of systemic bias': 'систематические искажения в источниках',
+        'role of systemic bias': 'роль системных искажений в источниках',
         'role of state bias and propaganda': 'роль предвзятости властей и пропаганды',
         'personal interviews': 'личные беседы',
         'basic archaeology': 'основы археологии',
@@ -77,6 +77,8 @@ TOPICS = {
     ('medicine:method', 'медицина:методика'): {
         'autopsy': 'вскрытие',
         'physical examination': 'осмотр пациента',
+        'hospital lab': 'лаборатории при больницах',
+        'asylum for mentally ill': 'лечебница для душевнобольных',
     },
     ('engineering:machine', 'инженерия:машины'): {
         'crank': 'кривошип',
@@ -86,6 +88,7 @@ TOPICS = {
         'double-acting piston bellows': 'поршневые мехи двойного действия',
         'water-powered piston bellows': 'поршневые мехи с водяным приводом',
         'water-powered trip hammer': 'падающий молот с водяным приводом',
+        'water-powered sawmill': 'водяная лесопилка',
         'screw': 'винт',
         'pulley': 'блок',
         'warded lock': 'замок с неподвижными преградами',

@@ -3,12 +3,38 @@ import collections
 import re
 from common import BASE, W, to_tsv
 from edits.y_botany import write_cases
-from manager import build_materials, transform
 
 
 def records(name):
     lines=(W/'edits'/name).read_text('utf-8-sig').splitlines()
     return [s.split('\t') for s in lines[1:]]
+
+
+def product_data():
+    proposal = {ident: (layer, key, value) for layer, key, value, ident in records('release120.tsv')}
+    changes = records('raw120-records.tsv')
+    metals = {previous: proposal[ident][2] for ident, _, object_id, previous in changes
+              if object_id.startswith('INORGANIC:')}
+    return proposal, changes, metals
+
+
+def metal_form(row, name):
+    gen = name.replace('пьютер ', 'пьютера ') if name.startswith('пьютер ') else name + 'а'
+    adjectives = [x.replace('мельхиор', 'нейзильбер') for x in row[5:]]
+    key = name if row[1] == row[2] else adjectives[0]
+    return ['M', key, name, gen, 'm', *adjectives]
+
+
+def order_agreement(agree):
+    """Keep the original order keys but format them with today's metal names."""
+    _, _, metals = product_data()
+    for row in agree:
+        if row[0] == 'M' and row[2] in metals:
+            updated = metal_form(row, metals[row[2]])
+            updated[1] = row[1]
+            yield updated
+        else:
+            yield row
 
 
 def raw_field(t,filename,object_id,field,english,previous,value):
@@ -85,12 +111,14 @@ def body(t,proposal,genders):
             tag,one,many=ref.groups()
             assert m[1]==tag,(filename,tag,m[1])
             key=one,one+'s' if many=='STP' else many
-            if key not in new:return m[0]
+            if key not in new:
+                return m[0]
             assert m.groups()[1:]==old[key],(path,key,m[0],old[key])
             if one in ('front','back'):
                 assert en[:ref.start()].rsplit('[BODY:',1)[-1].startswith('WAGON]') and tag==one.upper()
             changed='[BP:'+tag+':'+':'.join(new[key])+']'
-            if changed!=m[0]:t.changes.append((t.mark,'data',path,m[0],changed))
+            if changed!=m[0]:
+                t.changes.append((t.mark,'data',path,m[0],changed))
             seen[key]+=1
             return changed
         t.extra[path]=bp.sub(update,ru)
@@ -155,12 +183,10 @@ def materials(t,metals,forms,names):
     agree=t.tables['agree']
     genitive={}
     for row in list(agree):
-        if row[0]!='M' or row[2] not in metals:continue
-        name=metals[row[2]]
-        gen=name.replace('пьютер ','пьютера ') if name.startswith('пьютер ') else name+'а'
-        genitive[row[3]]=gen
-        updated=['M',name,name,gen,'m',*[x.replace('мельхиор','нейзильбер') for x in row[5:]]]
-        if row[1]!=row[2]:updated[1]=updated[5]
+        if row[0]!='M' or row[2] not in metals:
+            continue
+        updated=metal_form(row,metals[row[2]])
+        genitive[row[3]]=updated[3]
         agree.append(updated)
     assert len(genitive)==4
 
@@ -190,7 +216,8 @@ def materials(t,metals,forms,names):
     assert len(original)==6 and original.keys()==translated.keys()
     for code,old in translated.items():
         value=old.replace('мельхиоровые слитки','нейзильберовые слитки')
-        for prev,gen in genitive.items():value=value.replace(prev,gen)
+        for prev,gen in genitive.items():
+            value=value.replace(prev,gen)
         assert value!=old
         raw_field(t,file,'REACTION:'+code,'NAME',original[code],old,value)
         names[original[code]]=value
@@ -200,23 +227,21 @@ def materials(t,metals,forms,names):
             if ru.startswith(prefix) and ru[len(prefix):] in metals:
                 names[en]=prefix+metals[ru[len(prefix):]]
 
-    # Regenerate current orders through the standard formatter. Retain
-    # their former source keys for saves with 1.1.x material names.
+    # h_orders already formatted the legacy keys. Insert the new aliases
+    # here to retain the dictionary row order used by indexed edits.
     path='df-ru/adaptation/orders.tsv'
     orders=dict(line.split('\t') for line in t.extra[path].splitlines())
-    mat=build_materials(agree)
-    sorted_mat=sorted(mat,key=lambda s:-len(s))
     added=0
     for current in list(orders):
         for prev,name in metals.items():
-            if prev not in current:continue
+            if prev not in current:
+                continue
             updated=current.replace(prev,name)
             assert updated not in orders
-            value=transform(updated,mat,sorted_mat)
-            for key in (current,updated):
-                orders[key]=value
-                t.term(key,value,'ui')
-                t.term(key[0].lower()+key[1:],value[0].lower()+value[1:],'ui')
+            value=orders[current]
+            orders[updated]=value
+            t.term(updated,value,'ui')
+            t.term(updated[0].lower()+updated[1:],value[0].lower()+value[1:],'ui')
             added+=1
     assert added==200,added
     t.extra[path]=to_tsv(sorted(orders.items()))
@@ -234,21 +259,19 @@ def pebbles(t,forms):
 
 
 def apply(t):
-    proposal={ident:(layer,key,value) for layer,key,value,ident in records('release120.tsv')}
+    proposal,changes,metals=product_data()
     forms={words[0]:words for g,*words in records('raw120-forms.tsv')}
     genders={label:g for g,label,*_ in records('raw120-forms.tsv') if g!='-'}
     body(t,proposal,genders)
     labels=[]
     names={}
-    metals={}
-    for ident,filename,object_id,previous in records('raw120-records.tsv'):
+    for ident,filename,object_id,previous in changes:
         layer,key,value=proposal[ident]
         field=layer.removeprefix('RAW/')
         raw_field(t,filename,object_id,field,key,previous,value)
         if object_id.startswith('COLOR:'):
             labels.append(value)
         elif object_id.startswith('INORGANIC:'):
-            metals[previous]=value
             for phase,en,ru in (('LIQUID','molten ','расплавленный '),('GAS','boiling ','кипящий ')):
                 raw_field(t,filename,object_id,'STATE_NAME_ADJ:'+phase,en+key,ru+previous,ru+value)
         elif field.startswith('STATE_NAME_ADJ:'):

@@ -1,5 +1,9 @@
-from common import *
+import collections
+import re
+
+from common import W
 from edits.zz120_people import editorial_rows
+
 
 def apply(t):
     # Both DF captions (skill and profession) can be used after the same
@@ -21,9 +25,14 @@ def apply(t):
     assert original.keys()-aliases.keys()=={f'skill {i}' for i in range(1,11)}
     translated=collections.defaultdict(set)
     for k,row in original.items():
-        if k in aliases:translated[row[3].lower()].add(aliases[k])
+        if k in aliases:
+            translated[row[3].lower()].add(aliases[k])
+    # Keep the former Russian captions in their original alias slots.
+    # The current ones already come from the base table (Music) and P09
+    # (Fish Dissection). Check both spellings after those entries are read.
+    previous={'DISSECT_FISH':'Разделка рыбы','MAKE_MUSIC':'Сочинение музыки'}
     for code,ru in names.items():
-        translated[ru.lower()].add(code)
+        translated[previous.get(code,ru).lower()].add(code)
     # A translated occupation can be ambiguous (e.g. 'лучник' can describe
     # the Bow or Ranged Combat skill). Do not guess from the Russian noun.
     for caption,codes in translated.items():
@@ -38,6 +47,10 @@ def apply(t):
         code = ident.split('-')[1]
         assert names[code] == caption and aliases.get(term,code) == code, (ident,term)
         aliases[term] = code
+    for code,old in previous.items():
+        for caption in (old,names[code]):
+            for term in (caption,caption.lower()):
+                assert aliases.get(term)==code,(term,code,aliases.get(term))
     for term,code in aliases.items():
         if term in original:
             t.change(original[term],3,names[code],'D/skill',term)

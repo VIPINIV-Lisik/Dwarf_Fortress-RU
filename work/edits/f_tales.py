@@ -1,5 +1,10 @@
-from common import *
-from edits.f_legends import event
+import collections
+import re
+
+from common import to_tsv
+from edits.f_legends import credited_titles, event
+
+
 def titles(t):
     lang=t.text('data/vanilla/vanilla_languages/objects/language_words.txt')
     en=lang.split('[WORD:')[1:]
@@ -20,14 +25,17 @@ def titles(t):
                         forms.setdefault(word.title(),(n,g,gender))
             elif typ=='ADJ':
                 cols=(6,)
-                if all(r[6:10]):adjectives.setdefault(text.split(':')[0].title(),tuple(r[6:10]))
+                if all(r[6:10]):
+                    adjectives.setdefault(text.split(':')[0].title(),tuple(r[6:10]))
             else:
                 cols=(14,16,10,10,14)
                 if all(r[10:14]):
                     parts=text.split(':')
-                    if len(parts)>3:adjectives.setdefault(parts[3].title(),tuple(r[10:14]))
+                    if len(parts)>3:
+                        adjectives.setdefault(parts[3].title(),tuple(r[10:14]))
             for word,c in zip(text.split(':'),cols):
-                if not word or not r[c] or not re.fullmatch(r"[a-zA-Z' -]+",word):continue
+                if not word or not r[c] or not re.fullmatch(r"[a-zA-Z' -]+",word):
+                    continue
                 book.setdefault(word.title(),r[c].capitalize())
     book.update({'Forest Retreat':'Лесное убежище','Settlement':'Поселение','Fortress':'Крепость','Retreat':'Приют',
         'Pits':'Ямы','Mountain Halls':'Горные чертоги','Mountain Hall':'Горный чертог','Tower':'Башня','Dark Pits':'Тёмные ямы',
@@ -53,10 +61,12 @@ def titles(t):
         'God-forsaken':('забытый богами','забытая богами','забытое богами','забытые богами'),
         'God-Forsaken':('забытый богами','забытая богами','забытое богами','забытые богами')})
     for k,(n,gen,g) in forms.items():
-        if k not in book:book[k]=n.capitalize()
+        if k not in book:
+            book[k]=n.capitalize()
     from omegat_project import pairs
     for group,en,ru in pairs():
-        if group=='book':book[en]=ru
+        if group=='book':
+            book[en]=ru
     for key,gen,gender in [
         ('Art','искусства','n'),('Fairness','справедливости','f'),('Experiments','опытов','p'),
         ('Oil of Vitriol','купоросного масла','n'),('Notes','заметок','p'),('Steps','ступеней','p'),
@@ -83,7 +93,8 @@ def apply(t):
         ('{A} aided {B} in becoming a permanent part of the living world to provide opportunities for acts of valor to be performed.','{A} помогает {B:dat} навсегда закрепиться в мире живых, чтобы у героев был повод совершать подвиги.'),
         ('{A} was recognized and arrested by {B}.','власти {B:gen} опознают и арестовывают {A:acc}.'),
         ('{A} began passing a portion of corruptly-obtained funds to {B}.','{A} начинает передавать часть нечестно нажитых средств {B:dat}.'),
-    ]:event(t,k,v)
+    ]:
+        event(t,k,v)
     for k,v in [
         ('The defenders hired {A}.','Защитники нанимают {A:acc}.'),
         ('The attackers hired {A}.','Нападающие нанимают {A:acc}.'),
@@ -100,12 +111,13 @@ def apply(t):
         ('Произведение связано с the человек {A}.','Главный герой произведения — человек {A}.'),
         ('{X} one kill','{X}. Убийств — 1'),
         ('{X} {N@num} kills','{X}. Убийств — {N}'),
-        ('На предмете написано an {X} , озаглавленный как {T}за авторством {A}.','На предмете записан текст «{T}». Жанр — {X}. Автор — {A}.'),
+        *credited_titles('На предмете написано an {X}','На предмете записан текст «{T}». Жанр — {X}. Автор — {A}.'),
         ('Произведение связано с a scuffle between {A} and {B} in {D@whenl} of {N} in which the former emerged victorious.','В произведении рассказано, как {D} {N} года {A} побеждает {B:acc} в потасовке.'),
         ('Произведение связано с a scuffle between {A} and {B} in {D@whenl} of {N} in which the latter emerged victorious.','В произведении рассказано, как {D} {N} года {B} побеждает {A:acc} в потасовке.'),
         ('Работа состоит из {N@num} главы.','Число глав — {N}.'),
         ('Работа состоит из {N@num} глав.','Число глав — {N}.'),
-    ]:t.pattern(k,v,promote=True)
+    ]:
+        t.pattern(k,v,promote=True)
     for what,pre,phrase in [
         ('removal','from','оставляет должность'),
         ('appointment','to','получает должность'),
@@ -126,5 +138,6 @@ def apply(t):
             ('the election of {A} to the position of {R} of {S} ','{A} по итогам выборов занимает пост «{R}» в {S:pre}'),
             ('the authoring of {W} by {A} in {S} ','{A} пишет «{W}» в {S:pre}'),
             ('the creation of {W} in {S} by {A} ','{A} создаёт «{W}» в {S:pre}'),
-        ]:t.pattern('The {O@chapter} глава охватывает '+key+date+'.','{O}. '+rdate.replace('в {N}', 'В {N}')+' '+dst+'.')
+        ]:
+            t.pattern('The {O@chapter} глава охватывает '+key+date+'.','{O}. '+rdate.replace('в {N}', 'В {N}')+' '+dst+'.')
 

@@ -1,5 +1,8 @@
-from common import *
+import re
+
+from common import BUILD, REP, dec, enc, read, to_tsv, write
 from test_grammar import lua_init
+
 
 def run():
     _,_,G,tr=lua_init()
@@ -18,7 +21,8 @@ def run():
             text=first+en+last
             actual=say(text)
             target=' '.join((first+ru+last).split())
-            if actual!=target:missing.append((text,actual,target))
+            if actual!=target:
+                missing.append((text,actual,target))
             count+=1
         assert not re.search('[a-zA-Z{}]',ru)
     # A name, a partial sentence and punctuation inside a quotation should
@@ -37,6 +41,8 @@ def run():
     assert expected["Don't waste my time."]=='Не тратьте моё время.'
     print('Embedded dialogue',len(expected),'lines',count,'combinations. Misses',len(missing))
     write(REP/'embedded-miss.tsv',to_tsv(missing))
-    for line in missing[:4]:print(str(line)[:192])
+    for line in missing[:4]:
+        print(str(line)[:192])
     return not missing
-if __name__=='__main__':assert run()
+if __name__=='__main__':
+    assert run()

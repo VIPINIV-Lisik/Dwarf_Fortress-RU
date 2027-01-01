@@ -1,4 +1,5 @@
-from common import *
+from common import W
+
 
 def apply(t):
     # The English strings "hunting" and "war" are also modifiers of
@@ -10,10 +11,14 @@ def apply(t):
         assert t.data['dictionary'][en][0][1]==src,(en,src)
         keys=[en,nom]
         # Older saves used this longer label. «Сумерки» belongs to twilight.
-        if en=='dusk':keys.append('вечерние сумерки')
-        else:keys.append(src)
-        if en=='war':keys.append('боевой')
-        if en=='hunting':keys.append('охотничий')
+        if en=='dusk':
+            keys.append('вечерние сумерки')
+        else:
+            keys.append(src)
+        if en=='war':
+            keys.append('боевой')
+        if en=='hunting':
+            keys.append('охотничий')
         for k in keys:
             assert k and aliases.get(k,(nom,ins))==(nom,ins)
             aliases[k]=(nom,ins)

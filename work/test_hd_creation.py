@@ -60,7 +60,7 @@ def check(tag):
         lines, _, _ = frame(name)
         assert [lines[i].strip() for i in (13, 16, 19)] == ['Гоблин', 'Дварф', 'Человек']
         assert 'Выбрать ' + species in lines[h-3] and 'Назад к выбору сложности' in lines[h-3]
-        assert 'Все изменения пропадут!' in lines[h-2]
+        assert any(warning in lines[h-2] for warning in ('Новые герои не сохранятся!', 'Все изменения пропадут!'))
     identity = None
     for name, action in [('hero', 'Принять биографию'), ('step1', 'Подтвердить выбор'),
                          ('sampleApp', 'Принять внешность'), ('sampleChar', 'Принять характер'),

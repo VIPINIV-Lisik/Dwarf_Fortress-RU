@@ -1,4 +1,9 @@
-from evidence import *
+import collections
+import re
+import sys
+
+from common import BASE, BUILD, W, dec, enc, rows
+from evidence import Evidence
 from raw120_fixtures import after_plurals, plural_capture, records
 
 # Verify the fully written files against the unmodified Russian data, including
@@ -22,7 +27,8 @@ def offline():
         words[parts[0]][singular]=plural
         return source.replace(':STP',':'+plural,1)
     for path in (BASE/'data/vanilla').rglob('*.txt'):
-        if b':STP' not in path.read_bytes():continue
+        if b':STP' not in path.read_bytes():
+            continue
         rel=path.relative_to(BASE)
         paths.append(rel)
         source=dec(path.read_bytes())
@@ -62,10 +68,12 @@ def runtime(tag,words):
     seen=collections.defaultdict(set)
     empty=collections.defaultdict(set)
     for r in t.table('plurals'):
-        if len(r)!=3 or r[0] not in words:continue
+        if len(r)!=3 or r[0] not in words:
+            continue
         group,key,value=r
         t.expect('пастие' not in value and 'пастьов' not in value,'partial substitution',key,value)
-        if key not in words[group]:continue
+        if key not in words[group]:
+            continue
         # DF can expose an empty plural field for a material tissue in a
         # loaded world, even if a translated plural exists in the source.
         # Report it separately and never count it as a tested runtime form.
@@ -87,4 +95,5 @@ def runtime(tag,words):
 
 if __name__=='__main__':
     words=offline()
-    if sys.argv[1:]:sys.exit(not all([runtime(tag,words) for tag in sys.argv[1:]]))
+    if sys.argv[1:]:
+        sys.exit(not all([runtime(tag,words) for tag in sys.argv[1:]]))

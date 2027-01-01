@@ -65,6 +65,9 @@ def vocabulary(value):
 
 
 def apply(t):
+    # The subject is the work shown on the coin, not a facility.
+    t.term('was commissioned by', 'создали по заказу', 'existing')
+    t.term('is the symbol of', '— символ', 'existing')
     for group,entries in vocabulary(lambda word:t.value(word,'exe_dict')).items():
         for key,text in sorted(entries.items()):
             t.domain(group,key,text)

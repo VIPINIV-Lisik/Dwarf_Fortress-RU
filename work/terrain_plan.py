@@ -26,11 +26,14 @@ def option(i,value,capture=False):
     y=10+3*(i-offset)
     codes=' '.join(str(ord(x)) for x in str(value))
     setup=[f'scrollgen {offset}','wait 22']
-    if capture:setup+=['snap limits']
+    if capture:
+        setup+=['snap limits']
     setup+=[f'hover 69 {y}','wait 18',f'click 69 {y}','wait 12']
-    if capture:setup+=['snap editing']
+    if capture:
+        setup+=['snap editing']
     setup+=['typebytes 0 0 0 0 0 '+codes,'wait 16']
-    if capture:setup+=['snap typed']
+    if capture:
+        setup+=['snap typed']
     setup+=['key SELECT','wait 20']
     return setup
 
@@ -39,7 +42,8 @@ def plan(name,wide=False):
         raise ValueError('Choose one of '+' '.join(CHOICES))
     source=W/'testplans/floraGrow.txt'
     prefix=source.read_text('ascii').split('snap basic')[0]
-    if wide:prefix=prefix.replace('78 36','94 36').replace('79 22','95 22')
+    if wide:
+        prefix=prefix.replace('78 36','94 36').replace('79 22','95 22')
     parameters='152 63' if wide else '118 62'
     start='137 63' if wide else '105 62'
     parts=prefix.splitlines()+['snap basic','click '+parameters,'until new_region/Advanced 150',

@@ -24,7 +24,8 @@ def focus(key,topic):
     if topic=='civic':
         from test_civic_live import focus_pages
         return focus_pages(key)
-    if topic=='inlays':return {3:set(range(screens.legend_counts(original)[3]))}
+    if topic=='inlays':
+        return {3:set(range(screens.legend_counts(original)[3]))}
     if topic=='trophies':
         from test_trophies_live import focus_pages
         return focus_pages(key)
@@ -45,7 +46,8 @@ def focus(key,topic):
     with open_rows(REP/HISTORIES[key][0]) as records:
         for line in records:
             name,_,_,english,_=line.split('\t',4)
-            if not SPOKEN.search(english):continue
+            if not SPOKEN.search(english):
+                continue
             section,i=map(int,name[3:].split('p'))
             pages.setdefault(section,set()).add(i)
     assert pages
@@ -53,12 +55,14 @@ def focus(key,topic):
 
 
 def source_for(key):
-    if key in MENU:return screens.menu_save(MENU[key]),True
+    if key in MENU:
+        return screens.menu_save(MENU[key]),True
     region='region'+str(WORLDS[key][0])
     if key in ('classic','legacy'):
         return W/'staging/world-check/classicAenglish/save'/region,True
     source=TEST/'save'/region
-    if not source.is_dir():source=W/'test-test/save'/region
+    if not source.is_dir():
+        source=W/'test-test/save'/region
     return source,False
 
 
@@ -79,7 +83,8 @@ def capture(key,topic,trial,wide=False,follow=None):
         plan=screens.legend_plan(screens.legend_counts(original),pages=pages,wide=wide)
     assert plan.count('snap homeL')==1
     plan=plan.replace('snap homeL','snap homeL\nlegcheck '+topic)
-    if topic!='inlays':plan=re.sub(r'^snap (?:L|opened).*\n','',plan,flags=re.M)
+    if topic!='inlays':
+        plan=re.sub(r'^snap (?:L|opened).*\n','',plan,flags=re.M)
     src,generated=source_for(key)
     assert src.resolve()==src and (src/'world.dat').is_file()
     before=manifest(src)
@@ -125,9 +130,14 @@ if __name__=='__main__':
     args.add_argument('--wide',action='store_true')
     args.add_argument('--follow',metavar='REFERENCE',help='Click links from a verified civic capture of world 3')
     a=args.parse_args()
-    if a.follow and (a.topic!='civic' or a.key!='3'):args.error('The civic link sample uses world 3')
-    if a.topic=='aliases' and a.key in ('big','small','legacy'):args.error('No paired identity corpus for this world')
-    if a.topic in ('ownership','movement') and a.key=='9':args.error('No matching artifact events in this world')
-    if a.topic=='schemes' and a.key not in ('classic','legacy','gold','big'):args.error('No plotted thefts in this world')
-    if a.topic=='inlays' and a.key=='legacy':args.error('Use classic for artifact cards')
+    if a.follow and (a.topic!='civic' or a.key!='3'):
+        args.error('The civic link sample uses world 3')
+    if a.topic=='aliases' and a.key in ('big','small','legacy'):
+        args.error('No paired identity corpus for this world')
+    if a.topic in ('ownership','movement') and a.key=='9':
+        args.error('No matching artifact events in this world')
+    if a.topic=='schemes' and a.key not in ('classic','legacy','gold','big'):
+        args.error('No plotted thefts in this world')
+    if a.topic=='inlays' and a.key=='legacy':
+        args.error('Use classic for artifact cards')
     capture(a.key,a.topic,a.trial,a.wide,a.follow)

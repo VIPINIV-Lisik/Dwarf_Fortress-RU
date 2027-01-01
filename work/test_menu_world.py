@@ -1,11 +1,18 @@
 """Evidence of generation, saving, return to title, reload and a live Legends page."""
-from leg_corpus import *
+
+import json
+import re
+import sys
+
+from common import REP, W, digest, read, savejson
+from leg_corpus import Page
 
 
 def verify_menu(trial,years):
     d=W/'screens'/trial
     assert re.fullmatch('gameWorld[0-9]+[A-Za-z0-9]+',trial)
-    s=lambda name:read(d/(name+'.txt'))
+    def s(name):
+        return read(d/(name+'.txt'))
     status=s('status')
     info=json.loads((d/'summary.json').read_text('utf8'))
     assert info['rc']==666 and info['trial']==trial and status.strip().endswith('test finished')
@@ -42,4 +49,5 @@ def verify_menu(trial,years):
 if __name__=='__main__':
     args=sys.argv[1:] or ['gameWorld50C','gameWorld250A']
     assert len(args)==2
-    for trial,years in zip(args,[50,250]):verify_menu(trial,years)
+    for trial,years in zip(args,[50,250]):
+        verify_menu(trial,years)

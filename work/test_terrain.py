@@ -1,8 +1,12 @@
 """World-generation settings, rejection dialogs and optional game logs."""
-from evidence import Evidence
-from common import *
-from test_grammar import lua_init
+
+import re
+import sys
 import textwrap
+
+from common import BUILD, dec, enc, rows
+from evidence import Evidence
+from test_grammar import lua_init
 
 # Dialog title, opener, habitat advice and last sentence. The game uses
 # the same last sentence for tundra, meadows and hills.
@@ -91,7 +95,8 @@ def check_render(exe):
             assert y<=10
             grid[y]=(' Ус  '+s.ljust(66)+'|').ljust(width)
         if buttons:
-            for y,i in BUTTONS.items():grid[y]=(' '*7+exe[i][1]).ljust(width)
+            for y,i in BUTTONS.items():
+                grid[y]=(' '*7+exe[i][1]).ljust(width)
         def text(x,y,n):
             return enc(grid[y][x:x+n])
         def paint(x,y,old,new,*_):
@@ -105,14 +110,17 @@ def check_render(exe):
         else:
             assert ' '.join(' '.join(s[5:71] for s in grid[4:11]).split())==expected,body
             for y,line in enumerate(grid):
-                if 4<=y<=10:assert before[y][:5]+before[y][71:]==line[:5]+line[71:]
-                else:assert before[y]==line
+                if 4<=y<=10:
+                    assert before[y][:5]+before[y][71:]==line[:5]+line[71:]
+                else:
+                    assert before[y]==line
             before=grid.copy()
             tr[b'generation_draw'](width,len(grid),text,paint)
             assert before==grid
     for src,dst in domain.items():
         tail=' '+exe[19390][1].strip()
-        for width in (160,192):render(src+tail,dst+tail,width=width)
+        for width in (160,192):
+            render(src+tail,dst+tail,width=width)
         render(src+tail,buttons=False)
         render(dst+tail)
         render(src+' Unknown advice.')
@@ -120,7 +128,8 @@ def check_render(exe):
         opener=exe[seq[0]][0].strip()
         tail=' '+' '.join(exe[k][1].strip() for k in seq[1:])
         if opener in domain:
-            for width in (160,192):render(opener+tail,domain[opener]+tail,width=width)
+            for width in (160,192):
+                render(opener+tail,domain[opener]+tail,width=width)
     render('The world generator is having trouble placing something else. Проверьте параметры.')
     render('The world generator is having trouble placing hills')
     print('Terrain display: 27 openers at two widths, unchanged controls, unknown text left intact')
@@ -129,7 +138,8 @@ def check_screen(trial,exe):
     t=Evidence(trial)
     ok=t.expect
     ok(not any(k in t.raw('status') for k in ('STOPPED','no display match')),'navigation')
-    ru=lambda i:exe[i][1].strip()
+    def ru(i):
+        return exe[i][1].strip()
     w,h,screen=t.snap('rejected')
     ok(dict(t.table('rejection')).get('reject_dialogue')=='1','no warning')
     title=screen[2][5:].strip()
@@ -152,7 +162,8 @@ def check_screen(trial,exe):
             _,_,setup=t.snap('pocket')
             ok(setup[6][36:53].split()==['17','17'],'world size',setup[6])
             for k,(index,setting,number) in SETTINGS.items():
-                if title!=ru(k):continue
+                if title!=ru(k):
+                    continue
                 _,_,params=t.snap(f'param{index}')
                 ok(params[22][4:66].strip()==setting and params[22][67:].strip()==number,
                    'secondary option',params[22])

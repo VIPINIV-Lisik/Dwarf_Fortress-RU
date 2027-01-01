@@ -1,10 +1,18 @@
 """Follow exact position IDs from DF events to both the biography and the group."""
-from history_rows import glob_pages, page_file
-from collections import Counter,defaultdict
-from test_duties_live import PRIOR,PROBE
-from test_places_live import captions,TRIALS,load,source_date,dates,pieces
-from leg_corpus import *
+
+import re
+import sys
+from collections import Counter, defaultdict
+
+from common import REP, W, read, savejson, to_tsv, write
 from edits.t_english import nominative
+from history_rows import glob_pages, page_file
+from leg_corpus import Page
+from staging.generator.survey import TRIALS, load
+from test_chronicle_live import dates
+from test_duties_live import PRIOR, PROBE
+from test_places_live import captions
+from test_relations_live import pieces, source_date
 
 EXPECTED={3:(682,9),6:(894,27),8:(326,3),9:(121,0)}
 GROUP={
@@ -17,14 +25,17 @@ PREFIX='верховный главный королевский старший 
 
 
 def role(name,code,gender):
-    if code in ('PRIEST','HIGH_PRIEST'):return '«'+name+'»',1
+    if code in ('PRIEST','HIGH_PRIEST'):
+        return '«'+name+'»',1
     if name in ('босс','хозяин'):
         name='главарь' if code=='CUSTOM_BANDIT_LEADER' else 'глава'
-    if gender==1 and name=='послушник':return 'послушницей',1
+    if gender==1 and name=='послушник':
+        return 'послушницей',1
     words=name.split()
     count=1+(words[0] in PREFIX)
     for i,w in enumerate(words[:count]):
-        if w=='молотодварф':words[i]='молотодварфом'
+        if w=='молотодварф':
+            words[i]='молотодварфом'
         else:
             lemma=nominative(w,('NOUN','ADJF','PRTF'))
             assert lemma,name
@@ -34,8 +45,10 @@ def role(name,code,gender):
 
 def matching(raw):
     t=pieces(raw)
-    if len(t) not in (4,7) or [a[0] for a in t[:4]]!=['-1','0','-1','6']:return
-    if not (v:=re.fullmatch(r'(became|ceased to be) (?:a|an|the) (.+) of',t[2][2])):return
+    if len(t) not in (4,7) or [a[0] for a in t[:4]]!=['-1','0','-1','6']:
+        return
+    if not (v:=re.fullmatch(r'(became|ceased to be) (?:a|an|the) (.+) of',t[2][2])):
+        return
     return t[0][2],t[1][1],t[3][1],v[2],v[1]=='became'
 
 
@@ -49,12 +62,13 @@ def check(n,trial):
     pages={k:{r[3]:r[2] for r in get('properties') if r[:2]==['ui',k]} for k in ('hf','entity')}
     titles={u:headers['lex1p'+pos].partition(',')[0] for u,pos in pages['hf'].items()}
     groups={u:headers['lex7p'+pos] for u,pos in pages['entity'].items()}
-    rows=[l.split('\t') for l in read(probe/'offices.txt').split('\n') if l.startswith('post\t')]
+    rows=[line.split('\t') for line in read(probe/'offices.txt').split('\n') if line.startswith('post\t')]
     posts={(v[1],v[5]):v for v in rows if v[3]=='own'}
     jobs={}
     stats=Counter()
     for e in events:
-        if e['kind'] not in ('ADD_HF_ENTITY_LINK','REMOVE_HF_ENTITY_LINK') or e['link_type']!='10':continue
+        if e['kind'] not in ('ADD_HF_ENTITY_LINK','REMOVE_HF_ENTITY_LINK') or e['link_type']!='10':
+            continue
         pos=posts[e['civ'],e['position_id']]
         sex=objs['hf'][e['histfig']][0]
         title=pos[{'0':11,'1':10,'-1':9}[sex]] or pos[9]
@@ -66,11 +80,14 @@ def check(n,trial):
     found=defaultdict(set)
     failures=[]
     for f in glob_pages(src, 'lex[17]p*.txt'):
-        if f.stem not in headers:continue
+        if f.stem not in headers:
+            continue
         data=page_file(f).read_bytes()
-        if b'became' not in data and b'ceased' not in data:continue
+        if b'became' not in data and b'ceased' not in data:
+            continue
         entries=[(i,k) for i,p in enumerate(Page(f).paras) if ' {0} ' in p.raw and '{6}' in p.raw and (k:=matching(p)) in jobs]
-        if not entries:continue
+        if not entries:
+            continue
         before=Page(prior/f.name)
         after=Page(dest/f.name)
         for i,k in entries:
@@ -110,15 +127,18 @@ def check(n,trial):
             group=groups[civ].split('"')[1] if '"' in groups[civ] else groups[civ].split(',')[0]
             text=' '.join((dates(e['y'],e['s'])[1],subject,verb,position,GROUP[org][case],'«'+group+'».'))
             result=after.paras[i].text
-            if result!=text:failures.append((f.stem,i,e['id'],title,text,result))
+            if result!=text:
+                failures.append((f.stem,i,e['id'],title,text,result))
             stats['views']+=1
             stats[('male','female','neuter')[gender]]+=1
     for k,(e,*_) in jobs.items():
-        if len(found[k])!=2:failures.append(('views',e['id'],k,found[k]))
+        if len(found[k])!=2:
+            failures.append(('views',e['id'],k,found[k]))
     write(REP/f'offices-{trial}.tsv',to_tsv(failures))
     savejson(REP/f'offices-{trial}.json',stats)
     print(trial,dict(stats),'failures',len(failures))
-    for report in failures[:2]:print(report)
+    for report in failures[:2]:
+        print(report)
     assert (stats['appointed'],stats['left'])==EXPECTED[n] and stats['views']==2*len(jobs) and not failures
 
 

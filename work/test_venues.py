@@ -1,14 +1,20 @@
-from test_grammar import *
-from collections import Counter
+import re
 import sys
+
+from common import W, dec, enc, read
+from test_grammar import lua_init
+
+
 def fixture(folder):
     p=W/'screens'/folder
-    if not (p/'status.txt').exists():p=W/folder/'qa'
+    if not (p/'status.txt').exists():
+        p=W/folder/'qa'
     def txt(name):
         return read(p/(name+'.txt'))
     def view(name,f=None):
         data=txt(name).splitlines()
-        if f:assert f in data[0],(name,f,data[0])
+        if f:
+            assert f in data[0],(name,f,data[0])
         return [s.ljust(198) for s in data[1:]]
     return txt,view
 def zones(folder):
@@ -26,7 +32,8 @@ def zones(folder):
                 assert v[6][6:40].strip()==ttl+' без названия',(i,ttl,v[6][6:40])
                 assert v[9][10:32].strip()==name,(i,v[9][10:32])
         assert 'cur_bld\t<building_civzonest>' in txt('v'+str(i)+'M')
-    rows=lambda tag:[z[13:54].strip() for z in view(tag,'BUILDINGS/ZONES')[11:63:3] if z[13:54].strip()]
+    def rows(tag):
+        return [z[13:54].strip() for z in view(tag,'BUILDINGS/ZONES')[11:63:3] if z[13:54].strip()]
     first,end=rows('zoneList'),rows('lastZones')
     assert set(first+end)==set(names),(first,end)
     for i,what,out in [(1,'кресла','кабинетов и тронных залов.'),(4,'столы','столовых.'),(13,'гробы','гробниц.'),(2,'кровати','спален.')]:
@@ -68,7 +75,7 @@ def locations(folder):
     seen=set()
     for i in [0,10,20,30,40,50,59]:
         lines=view('guildPage'+str(i),'LocationSelector/Guildhall')
-        scroll=int(dict(l.split('\t',1) for l in txt('g'+str(i)+'Data').splitlines())['scroll_position_guild'])
+        scroll=int(dict(line.split('\t',1) for line in txt('g'+str(i)+'Data').splitlines())['scroll_position_guild'])
         for j in range(10):
             val=lines[9+3*j][54:83].strip()
             assert val==expected[j+scroll],(scroll,j,expected[j+scroll],val)
@@ -87,7 +94,7 @@ def locations(folder):
         assert 'В крепости ' in details[7],details[7].strip()
         assert details[10][10:32].strip()==compact,(compact,details[10][10:32])
     intro=view('choiceVat','LocationSelector/Default')
-    assert all(len(l[48:87].rstrip())<=35 for l in intro[8:14])
+    assert all(len(line[48:87].rstrip())<=35 for line in intro[8:14])
     assert 'Библиотека' in view('libraryInfo','LocationDetails')[7]
     assert 'главного лекаря' in view('hospitalInfo','LocationDetails')[11]
     assert 'Таверна' in view('tavernInfo','LocationDetails')[7]
@@ -95,9 +102,9 @@ def locations(folder):
     for name in ('faithInfo','godInfo'):
         assert '4 прихожанина' in view(name,'LocationDetails')[14]
     allv=view('extraGroups','BUILDINGS/LOCATIONS')
-    desc=[l[13:69].strip() for l in allv[12:41:3]]
+    desc=[line[13:69].strip() for line in allv[12:41:3]]
     assert len(desc)==10 and all(desc) and len(set(desc))==10
-    assert all(not re.search('[a-zA-Z]',l) for l in desc),desc
+    assert all(not re.search('[a-zA-Z]',line) for line in desc),desc
     assert sum('Святыня «' in s for s in desc)==2 and sum('Место встреч ' in s for s in desc)==4,desc
     for n,form in ((1,'прихожанин'),(2,'прихожанина'),(4,'прихожанина'),(5,'прихожан'),(11,'прихожан'),(12,'прихожан'),(21,'прихожанин'),(32,'прихожанина'),(101,'прихожанин'),(111,'прихожан')):
         assert dec(v[b'venue_people'](enc(str(n)+' верующие')))==f'{n} {form}'
@@ -107,7 +114,10 @@ def locations(folder):
     assert 'Ниш Асдугузол' in view('assignedDoc','LocationDetails')[41]
     print(folder,'69/69 guild choices, 621 generated labels, 10 venues, counts, 7 hospital stocks, doctor assignment')
 def run(s):
-    if s.startswith('v:'):locations(s[2:])
-    else:zones(s)
+    if s.startswith('v:'):
+        locations(s[2:])
+    else:
+        zones(s)
 if __name__=='__main__':
-    for s in sys.argv[1:]:run(s)
+    for s in sys.argv[1:]:
+        run(s)

@@ -1,29 +1,11 @@
 """Agreement for materials and multi-word items in the DF 53.18 building selector."""
+from common import load_terms
 
 
 def apply(t):
     # The lower-case suffix with a leading space belongs to the job
     # catalogue. It must still match "... стойка для доспехов" there.
-    for key, label in {
-        'Armor Stand': 'Доспешная стойка',
-        ' Armor Stand': ' Доспешная стойка',
-        'Assign new display items': 'Выбрать экспонаты',
-        'You must designate a tomb': 'Для погребения создайте',
-        'before this coffin will': 'зону «Гробница»',
-        'be used for burial.': 'на месте этого гроба.',
-        'You must designate a dungeon': 'Чтобы держать здесь заключённых,',
-        'before this restraint will': 'включите это место',
-        'be used for imprisonment.': 'в зону «Темница».',
-        'Install colony when ready': 'Заселить улей при возможности',
-        'Do not install colony': 'Не заселять улей',
-        '   * Requires wild colony or': '   * Нужен дикий рой или',
-        '   * Existing hive': '     рой из другого улья',
-        'Gather any products': 'Собирать продукты улья',
-        '   * Destroys colony': '   * При сборе рой погибнет',
-        '   * Requires a jug': '   * Нужен кувшин',
-        'Ready to be split': 'Рой можно разделить',
-        'Not ready to be split': 'Рой пока нельзя разделить',
-    }.items():
+    for key, label in load_terms('furniture.tsv').items():
         assert key in t.data['exe_dict'] or key in t.data['dictionary'], key
         t.term(key, label, 'existing')
 

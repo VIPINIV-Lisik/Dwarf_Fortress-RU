@@ -1,0 +1,20 @@
+snap title
+click 73 33
+wait 36
+snap list
+picklocal region20701
+until choose_game_type 135
+wait 135
+snap mode
+click 78 24
+until setupadventure 140
+wait 520
+snap fate
+frameprobe 144
+frameprobe 144
+click 78 16
+wait 25
+click 78 57
+wait 35
+snap race
+quit

@@ -1,8 +1,11 @@
 """Arena environment and tree selector in the two supported QA window sizes."""
-from common import BUILD, enc, dec, re, sys
+
+import re
+import sys
+
+from common import BUILD, dec
 from evidence import Evidence
 from screens import verify_overlay
-
 
 SKY=(
     ('Без кучевых облаков','Редкие кучевые','Много кучевых, дождь','Кучево-дождевые',
@@ -52,7 +55,8 @@ def check_sky(t):
         t.expect(ok,tag,'position',i,len(colors))
         selected={j for j,c in enumerate(colors) if c=='2,0,1'}
         expected={min(i,3),max(5,min(i,8)),max(9,min(i,12)),18 if i<13 else min(i,25),29 if i<26 else i}
-        if i>=4:expected.add(4)
+        if i>=4:
+            expected.add(4)
         t.expect(expected==selected,tag,'selection',selected,expected)
         t.expect(int(temp)==(10050 if i<13 else TEMPERATURES[min(i-13,12)]),tag,'temperature',temp)
         t.expect(int(tm)==(1300 if i<26 else TIMES[i-26]),tag,'time',tm)

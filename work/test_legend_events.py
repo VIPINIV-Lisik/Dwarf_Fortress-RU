@@ -1,8 +1,9 @@
 """Replay the same Legends resolver with zero-based world vectors and actual UI rows."""
+
+from common import W, dec, enc
 from history_rows import page_file
 from test_grammar import lua_init
 from test_legoffline import page_renderer
-from common import *
 
 
 def casualties(lua,render,date):
@@ -155,7 +156,8 @@ def locations(lua,render,date):
     begin='начинает работать в месте под названием'
     def workplace(verb=begin,civ=None,site=40,holder=40):
         result=first+[(-1,-1,verb),(7,holder,'«Рог Лесов»'),(-1,-1,'в'),(1,site,'Приманке'+(',' if civ else '.'))]
-        if civ:result+=[(-1,-1,'владение'),(6,civ,'Ущелья Материков.')]
+        if civ:
+            result+=[(-1,-1,'владение'),(6,civ,'Ущелья Материков.')]
         return render(result)
     lead=date+'Миструм Кандошал '
     here=' «Рог Лесов» в селении Киксиосплек.'
@@ -1300,8 +1302,8 @@ def custody(lua,render,date):
         lua.execute(restore.encode())
 
 
-def unit():
-    lua,_,g,h=lua_init()
+def unit(table_root=None, edited=None):
+    lua,_,g,h=lua_init(table_root)
     assert g[b'chronicle'], 'missing Legends event resolver'
     # A translated profession in an otherwise English paragraph must work for
     # either sex, including occupations introduced by the resident sheets.
@@ -1368,10 +1370,16 @@ def unit():
         c.clear()
         c.step()
         return function(box)
+            local indices,refs={},{}
+            for i,word in ipairs(box.word) do indices[i]=word.link_index end
+            for i,link in pairs(box.link) do refs[i]={link.type,link.id} end
             for _,link in pairs(box.link) do
                 if link.type==7 then link.subid=structure_id end
             end
             fn(box,c.page(scr,page))
+            assert(#box.word==#indices)
+            for i,word in ipairs(box.word) do assert(indices[i]==word.link_index) end
+            for i,ref in pairs(refs) do assert(box.link[i].type==ref[1] and box.link[i].id==ref[2]) end
         end
     end""")
     process=page_renderer(lua)
@@ -1383,7 +1391,7 @@ def unit():
     start=max(k for k in range(sel[0]) if b'1' in rows[k].split(b'\t')[2:4])
     line=b'\n'.join(rows[start:end])
     fragment=rows[0]+b'\n'+line
-    original='Ранним летом 22 года Миструм Ученосиренова переезжает учиться в Потрясённую Приманку, чтобы быть рядом с наставником.'
+    original='Ранним летом 22 года Миструм Ученосиренова переехала учиться в Потрясённую Приманку, чтобы быть рядом с наставником.'
     expected='В начале лета 22-го года Миструм Кандошал переехала в селение Киксиосплек, чтобы быть ближе к наставнику.'
     def resolve(words=fragment):
         out=process(words,prepare(g[b'chronicle'],h[b'translate']))
@@ -1397,7 +1405,7 @@ def unit():
     story=resolve(source)
     for conserved in ('Миструм Кандошал — человек. Год рождения — 4.',
                       'нападает на Миструм Кандошал.', 'сражается с Миструм Кандошал.',
-                      'Она терпит поражение, но уходит невредимой.'):
+                      'Она потерпела поражение, но ушла невредимой.'):
         assert conserved in story,conserved
     lua.execute(b'who.name.nickname="player"')
     assert 'Миструм Ученосиренова — человек.' in resolve(source)
@@ -1406,11 +1414,11 @@ def unit():
     # figure even when the reader is viewing the other fighter or a site.
     for mode,index in [(1,6),(2,1),(5,0),(6,0),(8,0),(9,0),(12,0)]:
         lua.execute(f'page.mode={mode};page.index={index}'.encode())
-        assert 'Она терпит поражение, но уходит невредимой.' in resolve(source),mode
+        assert 'Она потерпела поражение, но ушла невредимой.' in resolve(source),mode
     lua.execute(b'who.sex=1')
-    assert 'Он терпит поражение, но уходит невредимым.' in resolve(source)
+    assert 'Он потерпел поражение, но ушёл невредимым.' in resolve(source)
     lua.execute(b'who.sex=-1')
-    assert 'Побеждённый, однако, уходит невредимым.' in resolve(source)
+    assert 'Побеждённый, однако, ушёл невредимым.' in resolve(source)
     lua.execute(b'who.sex=0')
     lua.execute(b'page.mode=2;page.index=1')
     lua.execute(enc("""page.header='Киксиосплек, "Потрясённая Приманка", селение'"""))
@@ -1436,6 +1444,10 @@ def unit():
         # A link to another figure may still receive its verified name. It
         # must not turn a different person's page into this biography.
         fallback=original.replace('Ученосиренова','Кандошал') if change==b'page.index=6' else original
+        # A missing or ambiguous event keeps the original place and date.
+        # Only the linked figure supplies gender for the predicate.
+        if change==b'who.sex=-1':
+            fallback=fallback.replace('переехала','переезжает')
         assert resolve()==fallback,(change,resolve())
         snap()
     assert resolve(fragment+b'\n'+line)==original+' '+original
@@ -1462,7 +1474,8 @@ def unit():
     def example(verb,tail=None):
         labels=[(-1,-1,'Ранним летом 22 года'),(0,412,'Миструм Ученосиренова'),
                 (-1,-1,verb),(1,40,'Потрясённая Приманка'+(',' if tail else '.'))]
-        if tail:labels.append((-1,-1,tail))
+        if tail:
+            labels.append((-1,-1,tail))
         return render_labels(labels)
     move_text='В начале лета 22-го года Миструм Кандошал поселилась в селении Киксиосплек.'
     assert example('поселяется в')==move_text,example('поселяется в')
@@ -1472,16 +1485,18 @@ def unit():
     def job_text():return example('меняет занятие «шахтёр» на «охотник» в')
     assert job_text()=='В начале лета 22-го года Миструм Кандошал оставила работу шахтёра и стала охотницей в селении Киксиосплек.',job_text()
     lua.execute(b'job.new_job=107')
-    assert 'оставила работу' not in job_text() and 'разведчицей' not in job_text()
+    fallback_job='Ранним летом 22 года Миструм Кандошал оставила работу шахтёра и стала охотницей в селении Киксиосплек.'
+    assert job_text()==fallback_job,job_text()
     lua.execute(b'job.new_job=13;set_events(move,move,job,job)')
-    assert 'поселилась' not in example('поселяется в') and 'оставила работу' not in job_text()
+    assert example('поселяется в')=='Ранним летом 22 года Миструм Ученосиренова поселилась в Потрясённая Приманка.'
+    assert job_text()==fallback_job
     lua.execute(b'set_events(move,job);move.state=5;move.reason=74')
     assert 'побывала в селении Киксиосплек, чтобы собрать сведения.' in example('посещает','чтобы собрать сведения.')
     assert 'побывала' not in example('посещает')
     lua.execute(b'move.state=1;move.reason=45;who.sex=1')
     assert 'бежал в селение Киксиосплек.' in example('бежит в')
     lua.execute(b'who.name.nickname="player"')
-    assert 'бежал в' not in example('бежит в')
+    assert example('бежит в').startswith('Ранним летом 22 года Миструм Ученосиренова бежал в ')
     lua.execute(b'''who.name.nickname="";who.sex=0;mentor.sex=1;scr.histfigs[6]=307
         df.histfig_hf_link_type.SPOUSE=2
         df.history_event_type[35]='REMOVE_HF_HF_LINK'
@@ -1492,7 +1507,8 @@ def unit():
         lua.execute(b'page.index=6' if reverse else b'page.index=7')
         a=(0,412,'Миструм Ученосиренова')
         b=(kind,other,'Тикес Зекдуэдин')
-        if reverse:a,b=b,a
+        if reverse:
+            a,b=b,a
         labels=[(-1,-1,'Ранним летом 22 года'),a,(-1,-1,verb),(*b[:2],b[2]+'.')]
         return render_labels(labels)
     date='В начале лета 22-го года '
@@ -1548,12 +1564,12 @@ def unit():
         lua.execute(f'page.index={own}'.encode())
         for stamp in ('В 21 году','Ранним летом 21 года','В незапамятные времена'):
             row=[(-1,-1,stamp+' после смерти'),other,actor,(-1,-1,'овдовевает.')]
-            assert render_labels(row)==stamp+' после смерти Миструм Кандоши Тикес Зекдуэдин овдовевает.'
-            for verb,surname in [('овдовевает после смерти','Кандоши'),
-                                 ('начинает путешествовать вместе с','Кандошей'),
-                                 ('прекращает совместное путешествие с','Кандошей')]:
+            assert render_labels(row)==stamp+' после смерти Миструм Кандоши Тикес Зекдуэдин овдовел.'
+            for verb,settled,surname in [('овдовевает после смерти','овдовел после смерти','Кандоши'),
+                                         ('начинает путешествовать вместе с','начал путешествовать вместе с','Кандошей'),
+                                         ('прекращает совместное путешествие с','прекратил совместное путешествие с','Кандошей')]:
                 row=[(-1,-1,stamp),actor,(-1,-1,verb),(0,412,other[2]+'.')]
-                assert render_labels(row)==stamp+' Тикес Зекдуэдин '+verb+' Миструм '+surname+'.'
+                assert render_labels(row)==stamp+' Тикес Зекдуэдин '+settled+' Миструм '+surname+'.'
         assert render_labels([(-1,-1,'В другой истории'),other]).endswith(other[2])
     lua.execute(enc("who.name.value='миструм кандошал';page.header=nil"))
     lovers={'влюбляются друг в друга.':'влюбились друг в друга.','заводят роман.':'завели роман.'}
@@ -1596,13 +1612,17 @@ def unit():
         lua.execute(f'page.mode={mode};page.index={owner}'.encode())
         first=(0,412,'Миструм Ученосиренова')
         last=(0,307,'Тикес Зекдуэдин')
-        if swap:first,last=last,first
+        if swap:
+            first,last=last,first
         words=[(-1,-1,'Ранним летом 22 года'),first,(-1,-1,verb),last]
-        if end:words.append((-1,-1,end))
+        if end:
+            words.append((-1,-1,end))
         return render_labels(words)
     attack=date+'Миструм Кандошал напала на Тикеса Зекдуэдина.'
-    for mode,index in [(1,6),(1,7),(2,1)]:assert exchange('нападает на',owner=index,mode=mode)==attack
-    for mode in [1,2]:assert not exchange('нападает на',owner=0,mode=mode).startswith(date)
+    for mode,index in [(1,6),(1,7),(2,1)]:
+        assert exchange('нападает на',owner=index,mode=mode)==attack
+    for mode in [1,2]:
+        assert not exchange('нападает на',owner=0,mode=mode).startswith(date)
     assert not exchange('нападает на',swap=True).startswith(date)
     assert not exchange('нападает из засады на').startswith(date)
     lua.execute(b'fight.subtype=0')
@@ -1644,7 +1664,7 @@ def unit():
         df.global.world.raws.creatures.all[0].name[0]='chameleon monster'"""))
     alias='Собус Ученоаббатствова — Беспощадный'
     link=[(-1,-1,'В 8 году'),(0,307,'хамелеоноподобное чудище '+alias),(-1,-1,'идёт в'),(5,11,'глубины мира.')]
-    assert 'хамелеоноподобное чудище Собус Унгноксенму Озуд идёт' in render_labels(link),render_labels(link)
+    assert 'хамелеоноподобное чудище Собус Унгноксенму Озуд пошло' in render_labels(link),render_labels(link)
     lua.execute(b'mentor.name.nickname="player"')
     assert alias in render_labels(link)
     lua.execute(b'mentor.name.nickname="";page.mode=1;page.index=7;who.sex=-1;mentor.sex=0')
@@ -1708,10 +1728,14 @@ def unit():
     lua.execute(b'scr.structure_sites=fighters(40);scr.structures_indices=fighters(0)')
     for mode,index in [(2,1),(6,0),(6,1),(9,0),(8,0)]:
         lua.execute(f'page.mode={mode};page.index={index}'.encode())
-        if mode!=8:assert construction()==by+'основала селение Киксиосплек.',construction()
-        else:assert not construction().startswith(date)
-        if mode!=9:assert construction(True)==by+'возвела таверну «Рог Лесов» в селении Киксиосплек.',construction(True)
-        else:assert not construction(True).startswith(date)
+        if mode!=8:
+            assert construction()==by+'основала селение Киксиосплек.',construction()
+        else:
+            assert not construction().startswith(date)
+        if mode!=9:
+            assert construction(True)==by+'возвела таверну «Рог Лесов» в селении Киксиосплек.',construction(True)
+        else:
+            assert not construction(True).startswith(date)
         assert not construction(civ=88,holder=87).startswith(date)
         assert not construction(True,loc=41).startswith(date)
     for mode,index in [(2,0),(6,2),(1,7)]:
@@ -1873,6 +1897,8 @@ def unit():
     battles(lua,render_labels,date)
     incidents(lua,render_labels,date)
     possessions(lua,render_labels,date)
+    if edited:
+        edited(lua,render_labels,date)
     custody(lua,render_labels,date)
     written_custody(lua,render_labels,date)
     succession(lua,render_labels,date)
@@ -1882,4 +1908,5 @@ def unit():
     print('Chronicle: bio + site, books, link 20, sparse IDs, sex, dates, deaths, duplicates, unknown and custom names OK')
 
 
-if __name__=='__main__':unit()
+if __name__=='__main__':
+    unit()

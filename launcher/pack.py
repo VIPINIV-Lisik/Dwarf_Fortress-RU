@@ -1,16 +1,22 @@
 """Assemble a redistributable overlay from the translator's local build.
 Only needed by maintainers refreshing the bundled payload. build.py works offline.
 """
-from pathlib import Path
-import argparse, hashlib, io, struct, sys, zipfile
 
-HERE = Path(__file__).resolve().parent
-PROJECT = HERE.parent
-WORK = PROJECT / 'work'
-sys.path.insert(0, str(WORK))
+import argparse
+import hashlib
+import io
+import struct
+import sys
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'work'))
+from common import GAMEHASH, PAYLOAD_COMPRESSION, ROOT as PROJECT, W as WORK
 from runtime import runtime_file
 
-GAME = 'c96dc70f29d7dbeca8956694c94a59cb82606cb651b33ed235b6145fe4141deb'
+HERE = Path(__file__).resolve().parent
+GAME = GAMEHASH  # Used by launcher/tests/run.py
+
 HACK = '8197508be6d953d569d46a4b67edc468d2f68b8858315136dcf9a4312b20a113'
 HOOK = '18318e68438886e66de405152aa7db2a0c725d11cf60a5489c0caadda79db56c'
 def sha(blob):
@@ -37,31 +43,38 @@ def changes(old, new):
             chunks.append([start, len(line), bytearray(line if start == -1 else b'')])
         if start >= 0:
             pos = start+len(line)
-    assert b''.join(old[a:a+b] if a >= 0 else c for a,b,c in chunks) == new
+    if b''.join(old[a:a+b] if a >= 0 else c for a,b,c in chunks) != new:
+        raise ValueError('The generated patch does not reproduce the translated file')
     return b''.join(struct.pack('<ii', a, b) + c for a,b,c in chunks)
 
 def zipfile_data(z, name, payload):
     item = zipfile.ZipInfo(name, (2026,1,1,0,0,0))
     item.create_system = 0
     item.compress_type = zipfile.ZIP_DEFLATED
-    z.writestr(item, payload, compresslevel=7)
+    z.writestr(item, payload, compresslevel=PAYLOAD_COMPRESSION)
 
 def make(game):
     from originals import original_hashes
-    for name, expected in original_hashes().items():
+    originals = original_hashes()
+    for name, expected in originals.items():
         if not (game/name).is_file() or sha((game/name).read_bytes()) != expected:
             raise ValueError(f'Expected an English original for {name}. Run work/originals.py and use work/staging/english.')
     source = WORK / 'build'
     runtime = WORK / 'dfhack-test.zip'
-    assert sha((game/'Dwarf Fortress.exe').read_bytes()) == GAME
-    assert sha(runtime.read_bytes()) == HACK
-    assert sha((source/'dfhooks_dfru.dll').read_bytes()) == HOOK
-    payload, entries = {}, {}
+    if sha(runtime.read_bytes()) != HACK:
+        raise ValueError('Expected the original DFHack 53.18-r1 Windows archive in work/dfhack-test.zip')
+    if sha((source/'dfhooks_dfru.dll').read_bytes()) != HOOK:
+        raise ValueError('Unexpected dfhooks_dfru.dll in work/build')
+    payload, entries, paths = {}, {}, set()
     def add(name, data, kind='put', original='-'):
-        assert name not in entries and '\\' not in name and '..' not in name
-        assert name.split('/')[0] in ('data','df-ru','hack','dfhack-config','dfhooks_dfhack.ini',
-            'dfhooks.dll','dfhooks_dfru.dll','dfhooks_dfint.dll','dfhooks_dfint.ini')
-        assert not name.lower().endswith(('.exe','.sav','.log')) and 'ru-screen-test' not in name
+        key = name.lower()
+        if (key in paths or '\\' in name or ':' in name or '..' in name or
+                any(part in ('', '.') for part in name.split('/')) or
+                name.split('/')[0] not in ('data','df-ru','hack','dfhack-config','dfhooks_dfhack.ini',
+                    'dfhooks.dll','dfhooks_dfru.dll','dfhooks_dfint.dll','dfhooks_dfint.ini') or
+                key.endswith(('.exe','.sav','.log')) or 'ru-screen-test' in key):
+            raise ValueError(f'Unexpected or duplicate package path: {name}')
+        paths.add(key)
         if kind == 'off':
             entries[name] = ('off','-','-',0)
             return
@@ -79,11 +92,12 @@ def make(game):
             continue
         name = f.relative_to(source).as_posix()
         if name.startswith('data/'):
-            if (game/name).is_file():
+            if name in originals:
                 add(name,f.read_bytes(),'patch',(game/name).read_bytes())
             else:
-                assert name in ('data/vanilla/vanilla_procedural/scripts/generators/ru.lua',
-                                'data/vanilla/vanilla_procedural/scripts/generators/ru_data.lua')
+                if name not in ('data/vanilla/vanilla_procedural/scripts/generators/ru.lua',
+                                'data/vanilla/vanilla_procedural/scripts/generators/ru_data.lua'):
+                    raise ValueError(f'Unrecognized file in game data: {name}')
                 add(name,f.read_bytes())
         elif (name.startswith('df-ru/') or name in ('dfhooks_dfru.dll','dfhack-config/overlay.json',
               'hack/scripts/ru-view.lua','hack/scripts/ru-local.lua')) and name not in ('df-ru/AUTHORS.txt','df-ru/LICENSE-DF-RU.txt'):
@@ -91,16 +105,18 @@ def make(game):
     with zipfile.ZipFile(runtime) as z:
         for i in z.infolist():
             if not i.is_dir() and runtime_file(i.filename):
-                assert i.filename.split('/')[0] in ('hack','dfhooks.dll','dfhooks_dfhack.ini')
+                if i.filename.split('/')[0] not in ('hack','dfhooks.dll','dfhooks_dfhack.ini'):
+                    raise ValueError(f'Unexpected runtime file: {i.filename}')
                 add(i.filename,z.read(i))
     for k in ('dfhack','default.dfhack','default.onLoad','default.onMapLoad'):
         add('dfhack-config/init/'+k+'.init',b'ru-local\r\n' if k=='dfhack' else b'# DF-RU. No gameplay changes.\r\n')
-    add('df-ru/LICENSE-DF-RU.txt',(WORK/'upstream/LICENSE').read_bytes())
+    add('df-ru/LICENSE-DF-RU.txt',(PROJECT/'LICENSE-DF-RU.txt').read_bytes())
     add('df-ru/AUTHORS.txt',(WORK/'AUTHORS.txt').read_bytes())
     for name in ('dfhooks_dfint.dll','dfhooks_dfint.ini'):
         add(name,None,'off')
-    assert all(x in entries for x in ('hack/dfhack.dll','df-ru/phrases.txt',
+    required = ('hack/dfhack.dll','df-ru/phrases.txt','df-ru/dictionary.txt','df-ru/exe_dict.txt',
         'df-ru/adaptation/chapters.lua','df-ru/adaptation/chronicle.lua','df-ru/adaptation/annals.lua',
+        'df-ru/adaptation/legend_past.lua',
         'df-ru/adaptation/long_history.lua','df-ru/adaptation/intrigue.lua',
         'df-ru/adaptation/english.lua','df-ru/adaptation/bestiary.lua','df-ru/adaptation/inscriptions.lua',
         'df-ru/adaptation/encounters.lua','df-ru/adaptation/aim.lua','df-ru/adaptation/sheets.lua',
@@ -117,7 +133,10 @@ def make(game):
         'df-ru/adaptation/winter.lua',
         'df-ru/adaptation/wayfarer.lua',
         'df-ru/adaptation/legend_terms.tsv','df-ru/adaptation/name_roots.tsv',
-        'hack/scripts/ru-local.lua','hack/scripts/ru-view.lua','dfhooks.dll'))
+        'hack/scripts/ru-local.lua','hack/scripts/ru-view.lua','dfhooks.dll')
+    missing = sorted(set(required) - entries.keys())
+    if missing:
+        raise ValueError('Missing files in the package: ' + ', '.join(missing))
     blob = io.BytesIO()
     with zipfile.ZipFile(blob,'w') as z:
         manifest = '\n'.join('\t'.join(map(str, (*entries[k], k))) for k in sorted(entries))+'\n'
@@ -125,7 +144,9 @@ def make(game):
         for k in sorted(payload):
             zipfile_data(z,'files/'+k,payload[k])
     with zipfile.ZipFile(blob) as z:
-        assert not z.testzip()
+        bad = z.testzip()
+        if bad is not None:
+            raise ValueError(f'Corrupt package entry: {bad}')
     dest = HERE / 'resources/ru.zip'
     dest.parent.mkdir(exist_ok=True)
     temp=dest.with_suffix('.tmp')

@@ -30,12 +30,24 @@ local needs={
     ['свежая пригодная для дубления часть тела']='Нужна свежая шкура для дубления',
     ['молочный of lime-containing предмет']='Нужна ёмкость с известковым молоком',
     ['свежее растение для изготовления бумаги']='Нужно свежее растение для бумаги',
-    ['свежее пригодное для обработки в мешке растение']='Нужно свежее растение для сбора в мешок',
+    ['свежее пригодное для обработки в мешке растение']='Нужно свежее растение для переработки (в мешок)',
     ['переплет']='Нужен переплёт',['лист']='Нужен лист',['валики для свитка']='Нужны валики для свитка',
 }
 local function objection(str)
     local what=str:match('^%[Требуется (.+)%]$')
-    if not what then return end
+    if not what then
+        -- A complete reason may have come through either native dictionary.
+        -- Leave unrelated bracketed labels alone.
+        local label=str:match('^%[(.+)%]$')
+        local raw=label and label:match('^[Rr]equires (.+)$')
+        if raw then
+            if raw=='ore, fuel' then raw='ore and fuel' end
+            label='Needs '..raw
+        end
+        local reason=label and G.report_reason(label,true)
+        if reason then return '['..G.cap(reason)..']' end
+        return
+    end
     local val=needs[fold(what)]
     if not val then
         local who,part=what:match('^([^ ]+) (.+)$')
@@ -44,7 +56,8 @@ local function objection(str)
             local pron=({'Нужен','Нужна','Нужно','Нужны'})[item.g]
             val=pron..' '..item.n..' для «'..G.lower(who)..'»'
         else
-            val=G.cap(G.report_reason('Needs '..G.uncap(what)))
+            local reason=G.report_reason('Needs '..G.uncap(what))
+            if reason then val=G.cap(reason) end
         end
     end
     if val then return '['..val..']' end

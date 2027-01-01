@@ -1,10 +1,17 @@
-from common import *
+import collections
+import re
+
+from common import REP, W, dec, to_tsv, write
+
+
 def views(path):
     for f in path.glob('*.txt'):
-        if f.stat().st_size>61000:continue
+        if f.stat().st_size>61000:
+            continue
         with f.open('rb') as src:
             first=dec(src.readline(600))
-            if not re.match(r'\d+ x \d+  ',first):continue
+            if not re.match(r'\d+ x \d+  ',first):
+                continue
             yield f.stem,first.strip().split('  ',1)[1] if '  ' in first.strip() else '-',dec(src.read()).replace('\r\n','\n').splitlines()
 english=re.compile(r'(?<![a-zA-Z])(?:the|is|an|are|was|were|has|have|he|she|it|his|her|its|as|to|on|of|by|in|at|or|and|with|for|from|into|you|we|my|a)(?![a-zA-Z0-9])',re.I)
 article=re.compile(r'\b(?:is|was|as|has|of|in|on|to|by|for|with)\s+(?:the|an?)\b',re.I)
@@ -13,13 +20,15 @@ def phrases(lines):
     for y,line in enumerate(lines):
         pieces=re.split('   +',line.strip())
         for i,piece in enumerate(pieces):
-            if not english.search(piece):continue
+            if not english.search(piece):
+                continue
             if i==len(pieces)-1 and y+1<len(lines):
                 continuation=re.split('   +',lines[y+1].strip(),maxsplit=1)[0]
                 if article.fullmatch(piece.split()[-1]+' '+(continuation.split() or [''])[0]):
                     piece+=' '+continuation
             # Keep lone keyboard shortcuts in the full report only.
-            if re.match('^[aA] ',piece) and not english.search(piece,2):continue
+            if re.match('^[aA] ',piece) and not english.search(piece,2):
+                continue
             if article.search(piece) or re.search('[а-яёА-ЯЁ]',piece):
                 yield y,piece
 
@@ -40,9 +49,11 @@ def audit(ds,output='screen-english',minimum=1):
                 fragments[key]+=1
                 examples[key]=[d,name,y,s]
             for y,line in enumerate(lines):
-                if not pattern.search(line):continue
+                if not pattern.search(line):
+                    continue
                 for text in re.split('   +',line.strip()):
-                    if not pattern.search(text):continue
+                    if not pattern.search(text):
+                        continue
                     key=(focus,re.sub('[0-9]+','0',text))
                     issues[key]+=1
                     details[key]=[d,name,y,text]

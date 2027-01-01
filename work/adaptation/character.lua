@@ -31,6 +31,9 @@ local native_values={
     ['values martial умения']='values martial prowess',
     ['values независимость']='values independence',
     ['ценит романтику']='values romance',
+    ['ценит романтические отношения']='values romance',
+    ['ценит самоконтроль']='values self-control',
+    ['ценит самообладание']='values self-control',
     ['верит в высокий идеал правдивости']='believes that honesty is a high ideal',
     ['глубоко уважает тех, кто упорно трудится на своей работе']='deeply respects those that work hard at their labors',
     ['уважает торговлю']='respects commerce',
@@ -81,7 +84,7 @@ local function add_rule(group,g,src,rus)
     end
     -- Mixed boxes can contain an already translated predicate beside an
     -- English conjunction. Do not look up individual words inside it.
-    if group~='body' then dst[ru]=ru end
+    dst[ru]=ru
     -- At the start of a wrapped line the game can omit the article.
     -- Index only variants of complete, known statements.
     if group=='value' or group=='facet' or group=='conflict' then
@@ -92,23 +95,54 @@ local function add_rule(group,g,src,rus)
 end
 for g=1,3 do
     dict[g]={}
-    for _,k in ipairs({'facet','value','dream','conflict','body'}) do
+    for _,k in ipairs({'facet','value','dream','conflict','body','mind'}) do
         dict[g][k]={}
         for src,rus in pairs(D[k]) do add_rule(k,g,src,rus) end
     end
     for mixed,source in pairs(native_facets) do dict[g].facet[mixed]=dict[g].facet[source] end
     for mixed,source in pairs(native_values) do dict[g].value[mixed]=dict[g].value[source] end
+    dict[g].dream['мечтает навсегда положить конец войнам']=dict[g].dream['dreams of bringing lasting peace to the world']
+    dict[g].dream['мечтает однажды сотворить шедевр']=dict[g].dream['dreams of crafting a masterwork someday']
 end
-local vindex={}
-for g=1,3 do
+local function index_terms(terms)
     local ix={}
-    for en,ru in pairs(dict[g].value) do
+    for en in pairs(terms) do
         local first=en:match('^([^ \t\r\n]+)')
         if not ix[first] then ix[first]={} end
         table.insert(ix[first],en)
     end
     for _,lst in pairs(ix) do table.sort(lst,function(a,b) return #a>#b end) end
-    vindex[g]=ix
+    return ix
+end
+-- Match the longest complete phrase before interpreting "and" as
+-- a separator. Some attributes contain it, e.g. "words and language".
+local indexes={}
+for g=1,3 do
+    indexes[g]={}
+    for _,kind in ipairs({'value','body','mind'}) do
+        indexes[g][kind]=index_terms(dict[g][kind])
+    end
+end
+local function read_list(s,g,kind)
+    local index,terms=indexes[g][kind],dict[g][kind]
+    local out={}
+    while #s>0 do
+        local candidates=index[s:match('^([^ \t\r\n]+)')]
+        local found=false
+        for _,k in ipairs(candidates or {}) do
+            if s:sub(1,#k)==k then
+                local tail=s:sub(#k+1)
+                if tail=='' or tail:match('^, ') or tail:match('^ and ') or tail:match('^ и ') then
+                    out[#out+1]=terms[k]
+                    s=tail:gsub('^, ',''):gsub('^ ?and ',''):gsub('^ ?и ','')
+                    found=true
+                    break
+                end
+            end
+        end
+        if not found then return end
+    end
+    return out
 end
 local function values(line,g)
     local shared=line:match('^Like others in [a-z]+ culture, (.+)$')
@@ -123,36 +157,51 @@ local function values(line,g)
     end
     if not s then return end
     local prefix=shared and ('Как и большинство соотечественников, '..me[g]) or ('Лично '..me[g])
-    local out={}
-    while #s>0 do
-        local candidates=vindex[g][s:match('^([^ \t\r\n]+)')]
-        local found=false
-        for _,k in ipairs(candidates or {}) do
-            if s:sub(1,#k)==k then
-                local tail=s:sub(#k+1)
-                if tail=='' or tail:match('^, ') or tail:match('^ and ') or tail:match('^ и ') then
-                    out[#out+1]=dict[g].value[k]
-                    s=tail:gsub('^, ',''):gsub('^ ?and ',''):gsub('^ ?и ','')
-                    found=true
-                    break
-                end
-            end
-        end
-        if not found then return line end
-    end
+    local out=read_list(s,g,'value')
+    if not out then return line end
     return G.values_prose(prefix,out)
 end
+
+-- Some text boxes omit colour markers, while unit sheets may pass the
+-- strengths and weaknesses as two runs. Keep the owner of each run.
+local function attributes(s,kind)
+    local verb=kind=='body' and ' is ' or ' has '
+    if not s:find(verb,1,true) then return end
+    local clause,mark=s:match('^(.-)([.,]?)$')
+    local second=clause:match('^but (.+)$')
+    if second then clause=second end
+    for g=1,3 do
+        local pronoun=keyP[g]
+        local head=(second and pronoun or G.cap(pronoun))..verb
+        if clause:sub(1,#head)==head then
+            local rest=clause:sub(#head+1)
+            local before,after=rest:match('^(.-), but '..pronoun..verb..'(.+)$')
+            local items=read_list(before or rest,g,kind)
+            if not items or #items==0 then return end
+            local out=(second and 'но ' or G.cap(me[g])..' ')..G.list(items)
+            if after then
+                local more=read_list(after,g,kind)
+                if not more then return end
+                out=out..', но '..G.list(more)
+            end
+            return out..mark
+        end
+    end
+end
+G.attribute_clause=attributes
 local links={ [', and ']=', и ', [', though ']=', хотя ', [', although ']=', хотя ',
     [', even though ']=', хотя ', [', хотя ']=', хотя ', [', и ']=', и ' }
 for sep,join in pairs(D.conj or {}) do links[sep]=join end
 local function personality(s,g)
-    if not s:find('[A-Za-z]') then return end
-    local vals=values(s,g)
+    if not s:find('[A-Za-z]') and not s:match('мечта исполнилась$')
+            and not s:match('мечта сбылась$') then return end
+    local vals=attributes(s,'mind') or values(s,g)
     if vals then return vals end
     local en=s:match('^'..G.cap(keyP[g])..' (.+)$') or s:match('^'..G.cap(me[g])..' (.+)$')
     if not en then return end
     local a=dict[g]
     local dream=en:match('^(.-), and this dream was realized$')
+        or en:match('^(.-), и эта мечта исполнилась$')
         or en:match('^(.-), и '..P['p:gen'][g]..' мечта сбылась$')
     if dream and a.dream[dream] then
         local goal=a.dream[dream]:gsub('^мечтает ',G.render('{мечтал|мечтала|мечтало} ',g))
@@ -223,9 +272,19 @@ local colour_name={
     ['красного дерева']='цвета красного дерева',['шартрёз']='жёлто-зелёный',
     ['речной синий']='цвета речной воды',['лесной зелёный']='цвета лесной зелени',
     ['коричный']='цвета корицы',['латунный']='цвета латуни',['сепиевый']='цвета сепии',
+    ['ржавый']='цвета ржавчины',['ржаво-рыжий']='цвета ржавчины',
     ['гелиотроповый']='цвета гелиотропа',['экрю']='цвета экрю',['умбровый']='цвета умбры',
     ['барвинковый']='цвета барвинка',['индиговый']='цвета индиго',['фуксиевый']='цвета фуксии',
 }
+-- Only a standalone shade can be moved next to the noun when consecutive
+-- sentences describe the eyes. A shade plus a shape is already a predicate.
+local eye_colours={['карие']=true}
+for _,name in pairs(D.item_tint or {}) do
+    local colour=colour_name[name] or name
+    local label=colour:match('^цвета ') and colour or G.agree(colour,4)
+    if label then eye_colours[label]=true end
+end
+G.eye_colours=eye_colours
 local hair={['волосы']=true,['борода']=true,['усы']=true,['бакенбарды']=true,['шерсть']=true}
 -- The native dictionary can translate just the adjective in "somewhat
 -- narrow" or inflect a colour before we see it. Keep the whole modifier
@@ -301,6 +360,15 @@ local eye_position={
     ['slightly close-set']='посажены чуть ближе обычного',
     ['slightly wide-set']='посажены чуть шире обычного',
 }
+-- Spacing and depth are independent. DF can put either modifier before
+-- the colour and the other one after the verb.
+local eye_spacing={['close-set']='близко',['wide-set']='широко'}
+local eye_depth={sunken='глубоко',['deeply sunken']='очень глубоко'}
+local function eye_axes(first,second)
+    local spacing=eye_spacing[first] or eye_spacing[second]
+    local depth=eye_depth[first] or eye_depth[second]
+    if spacing and depth then return 'посажены '..depth..' и '..spacing end
+end
 local teeth={
     gapped='Между зубами заметны щели',['widely-spaced']='Зубы редко посажены',
     crowded='Зубы тесно прижаты друг к другу',tangled='Зубы растут внахлёст',
@@ -363,10 +431,10 @@ local function findpart(lead)
     end
     if not lead:find('[A-Za-z]') then return '',lead end
 end
-local function qualify(pre,b,g)
+local function qualify(pre,b,g,after_verb)
     local a,post={},{}
     local positions=b=='глаза' and eye_position or b=='брови' and brow_position
-    local position
+    local position,axes
     local text=pre
     while #text>0 do
         local chosen,after
@@ -383,7 +451,9 @@ local function qualify(pre,b,g)
         if not chosen then
             chosen,after=text:match('^([^ \t\r\n]+)[ \t\r\n]*(.*)$')
         end
-        if positions and positions[chosen] then position=positions[chosen]
+        local pair=b=='глаза' and eye_axes(chosen,after_verb)
+        if pair then axes=pair
+        elseif positions and positions[chosen] then position=positions[chosen]
         elseif chosen and (colour_name[chosen] or chosen):find('^цвета ') then post[#post+1]=colour_name[chosen] or chosen
         elseif D.app_post[chosen] then post[#post+1]=D.app_post[chosen]
         elseif chosen=='medium-length' then post[#post+1]='средней длины'
@@ -392,7 +462,7 @@ local function qualify(pre,b,g)
     end
     a[#a+1]=D.bp[b] or b
     for _,v in ipairs(post) do a[#a+1]=v end
-    return table.concat(a,' '),#post==0 and a,position
+    return table.concat(a,' '),#post==0 and a,position,axes
 end
 local degrees={['довольно']=true,['весьма']=true,['очень']=true,['чрезвычайно']=true,
     ['невероятно']=true,['необычайно']=true,['слегка']=true}
@@ -422,6 +492,8 @@ local function describe_parts(parts,b,g,bg,after,desc)
     end
 end
 local function appearance(s,g)
+    local body=attributes(s,'body')
+    if body then return body end
     if s:match('^She ') or s:match('^He ') or s:match('^It ') then
         return physical(s:gsub('^[A-Za-z]+ ',''),g)
     end
@@ -438,7 +510,8 @@ local function appearance(s,g)
     local bg=G.gender[b] or portrait_gender[b] or (verb=='are' and 4 or 1)
     after=feature(after,b)
     if b=='зубы' and pre=='' and teeth[after] then return teeth[after] end
-    local head,parts,position=qualify(pre,b,bg)
+    local head,parts,position,axes=qualify(pre,b,bg,after)
+    if axes then return G.cap(head)..' '..axes end
     local z=D.app_have[verb..' '..after]
     if position then
         if z then return G.cap(head)..' '..z..' '..position end

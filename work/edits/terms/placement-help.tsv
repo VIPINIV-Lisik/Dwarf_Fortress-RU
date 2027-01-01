@@ -1,0 +1,28 @@
+Set the draw direction below.	Выберите, куда будет подниматься мост.
+Then select the corners of the bridge.	Затем укажите два угла моста.
+Set the friction and auto-dump direction.	Задайте трение и сторону выгрузки.
+Auto-dumping is not required.	Автовыгрузку можно отключить.
+Set the liquid flow direction below.	Выберите направление потока.
+Water flows from the adjacent input tile	Насос забирает воду с соседней клетки
+and from the tile below the input tile.	и с клетки прямо под ней.
+Horizontal axles can vary in length.	Длину горизонтального вала можно менять.
+Set the orientation below.	Выберите направление.
+Set the orientation and speed below.	Выберите направление и скорость.
+Water wheels are 1x3 or 3x1.	Размер водяного колеса — 1х3 или 3х1.
+The long side should align	Расположите длинную сторону колеса
+with the water's flow.	вдоль течения.
+A ballista's orientation cannot be changed	Баллисту нельзя повернуть
+A catapult's orientation cannot be changed	Катапульту нельзя повернуть
+A bolt thrower can be freely turned by the	Стрелок может поворачивать болтомёт.
+operator.  Choose a resting orientation.	Выберите исходное направление.
+Resets	Повтор
+One use only	Один раз
+Water does not trigger	Не реагирует на воду
+Magma does not trigger	Не реагирует на магму
+Minecarts do not trigger	Не реагирует на вагонетки
+Creatures do not trigger	Не реагирует на существ
+Creature trigger settings	Срабатывание от существ
+Citizens trigger	Реагирует на жителей
+Citizens do not trigger	Не реагирует на жителей
+Need trigger type	Выберите условие срабатывания
+Something has triggered a pressure plate!	Сработала нажимная плита!

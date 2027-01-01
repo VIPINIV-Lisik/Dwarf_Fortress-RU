@@ -123,9 +123,12 @@ def check(trial):
     for y, line in enumerate(('Минимум бойцов', 'для выполнения', 'нового приказа'), 29):
         cell('editDrill', w-46, y, 19, line)
     cell('editDrill', w-45, 27, 19, 'Всегда в форме')
-    cell('switchMode', w-45, 27, 19, 'На время приказа')
-    for stem, where in [('sleep1', 'В казарме по желанию'), ('sleep2', 'В казарме при усталости'),
-                        ('sleep3', 'В комнате по желанию')]:
+    previous = trial in ('fortDutyP14', 'fortDutyWideP14', 'fortDutyLongP15', 'fortDutyLongWideP15',
+                         'fortDutyRootsP15', 'fortDutyRootsWideP15', 'fortDutyN2', 'fortDutyWideN2')
+    cell('switchMode', w-45, 27, 19, 'На время приказа' if previous else 'В форме по приказу')
+    for stem, where in [('sleep1', 'В казарме по желанию' if previous else 'Сон в казарме по желанию'),
+                        ('sleep2', 'В казарме при усталости'),
+                        ('sleep3', 'В комнате по желанию' if previous else 'Сон в комнате по желанию')]:
         cell(stem, w-25, 27, 24, where)
 
     for stem, qty, vector in [('barracksData', 1, 'squad_room_info'),

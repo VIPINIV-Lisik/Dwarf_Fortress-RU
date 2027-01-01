@@ -19,7 +19,7 @@ WORLDS={
     'gold':('menuGold4',22873,8339,2147),
 }
 SPOKEN=re.compile(r'(?:as |believing (?:he|she|it) was )"the ([^"]+?) of [^"]+"')
-GIVEN=re.compile(r'^(?:[^ ]+ the )?(?:охотник на монстров|охотник на чудовищ|бард|поэт|учёный|монах|паломник|'
+GIVEN=re.compile(r'^(?:[^ ]+ the )?(?:истребитель чудовищ|охотник на монстров|охотник на чудовищ|бард|поэт|учёный|монах|паломник|'
                  r'наёмники|танцор|пророк|Разносчик|преступник|похититель|торговец) (\S+) ')
 DISPLAY=re.compile(r'по имени ([А-ЯЁ][а-яё-]+ [А-ЯЁ][а-яё-]+)\b')
 OBLIQUE=re.compile(r'\((?:женщин(?:е|ой)-волк[уо]|[^()]*-(?:некромант|вампир)[уао]|'
@@ -35,7 +35,8 @@ def survey(folder):
         fields=line.split('\t')
         if fields[0] in ('id','actor','site','group'):
             records[fields[0]][fields[1]]=fields
-        if fields[0]!='event':continue
+        if fields[0]!='event':
+            continue
         _,kind,eid,values=fields
         e=dict(v.split('=',1) for v in values.split(';'))
         if kind=='ASSUME_IDENTITY':
@@ -43,7 +44,8 @@ def survey(folder):
             a,b=e['identity'],'-1'
             op='assume'
         elif kind=='HFS_FORMED_REPUTATION_RELATIONSHIP':
-            if e['rep1']!='27' or e['rep2'] not in ('5','27'):continue
+            if e['rep1']!='27' or e['rep2'] not in ('5','27'):
+                continue
             u,v,s=e['histfig1'],e['histfig2'],e['site']
             a,b=e['identity1'],e['identity2']
             op='mutual' if e['rep2']=='27' else 'friend'
@@ -51,9 +53,11 @@ def survey(folder):
             u,v,s=e['corruptor_hf'],e['target_hf'],e['site']
             a,b=e['corruptor_identity'],e['target_identity']
             op='plot'
-        else:continue
+        else:
+            continue
         aliases=tuple((person,i) for person,i in [(u,a),(v,b)] if i!='-1')
-        if not aliases or v=='-1':continue
+        if not aliases or v=='-1':
+            continue
         stamp,date=dates(e['year'],e['seconds'])
         events[op,stamp,u,v,s].append((eid,aliases,date,kind))
     return records,events
@@ -78,8 +82,10 @@ def check(world,trial,partial=False):
         for line in f:
             pg,pos,old,en,_=line.rstrip('\n').split('\t',4)
             names=SPOKEN.findall(en)
-            if not names:continue
-            if partial and not page_file(folder/(pg+'.txt')).is_file():continue
+            if not names:
+                continue
+            if partial and not page_file(folder/(pg+'.txt')).is_file():
+                continue
             if pg!=page:
                 prev,after=Page(base/reference/(pg+'.txt')),Page(folder/(pg+'.txt'))
                 assert len(prev.paras)==len(after.paras) and prev.slots==after.slots
@@ -102,7 +108,8 @@ def check(world,trial,partial=False):
             stats[op]+=1
             text=now.text
             def expect(test,what):
-                if not test:problems.append((pg,pos,eid,what,old,text))
+                if not test:
+                    problems.append((pg,pos,eid,what,old,text))
             expect(text.startswith(date+' ') and text.endswith('.'),'date and stop')
             expect(re.findall(r'\d+',text)==re.findall(r'\d+',en),'numbers')
             expect(not re.search(r'[a-zA-Z]|Вымышленная личность|под личиной|[ (]наёмники | [.,]',text),'mixed text')
@@ -129,8 +136,10 @@ def check(world,trial,partial=False):
                     expect(' из религиозной общины «' in text and records['group'][home][2]=='5','faith')
             else:
                 town=records['site'][site][3]
-                if not re.search('[a-zA-Z]',town):expect(town.title() in text,'place')
-                if op=='mutual':expect('притворились друзьями, чтобы выведать друг у друга тайны' in text,'reciprocal')
+                if not re.search('[a-zA-Z]',town):
+                    expect(town.title() in text,'place')
+                if op=='mutual':
+                    expect('притворились друзьями, чтобы выведать друг у друга тайны' in text,'reciprocal')
                 if op=='friend':
                     expect(('втёрлась' if female else 'втёрся')+' в доверие к' in text,'confidant')
                     expect('друг у друга' not in text,'one-sided')
@@ -148,17 +157,20 @@ def check(world,trial,partial=False):
     assert mentions
     if not partial:
         assert (mentions,len(observed))==(count,total)
-        if not problems:assert len(by_id)==unique,(trial,len(by_id),unique)
+        if not problems:
+            assert len(by_id)==unique,(trial,len(by_id),unique)
     assert all(len(values)==1 for values in by_id.values()),[i for i,v in by_id.items() if len(v)>1][:10]
     write(REP/f'disguises-{trial}.tsv',to_tsv(problems))
     savejson(REP/f'disguises-{trial}.json',{'coverage':stats,'failures':len(problems)})
     print(trial,mentions,dict(stats),'failures',len(problems),flush=True)
-    for r in problems[:2]:print(r[:4],r[5][:200])
+    for r in problems[:2]:
+        print(r[:4],r[5][:200])
     return not problems
 
 
 if __name__=='__main__':
     args=sys.argv[1:]
     partial=args[:1]==['--partial']
-    if partial:args=args[1:]
+    if partial:
+        args=args[1:]
     assert args and all([check(*v.split(':'),partial) for v in args])

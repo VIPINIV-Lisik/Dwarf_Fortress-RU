@@ -4,9 +4,17 @@ Use the unmodified English link order to identify a row, not its Russian
 wording. The two orientations of a marriage or mentorship are separate
 checks on one historical event. Occupation decisions also appear at a site.
 """
-from leg_corpus import *
-from test_chronicle_live import TRIALS,load,dates
-from test_site_forms import ORIGINS,title
+
+import collections
+import itertools
+import re
+import sys
+
+from common import REP, W, read, savejson, to_tsv, write
+from leg_corpus import Page
+from staging.generator.survey import TRIALS, load
+from test_chronicle_live import dates
+from test_site_forms import ORIGINS, title
 
 PREVIOUS={3:'tryWorldBook34',6:'tryWorldBook35',8:'tryWorldBook36',9:'tryBook45'}
 EXPECTED={3:588,6:711,8:125,9:36}
@@ -28,7 +36,8 @@ VERBS={
 
 
 def source_date(e):
-    if int(e['s'])<0:return 'In '+e['y']+','
+    if int(e['s'])<0:
+        return 'In '+e['y']+','
     season,t=divmod(int(e['s']),100800)
     prefix=('early ','mid','late ')[max(0,t-1)//33600]
     name=('spring','summer','autumn','winter')[season]
@@ -43,15 +52,18 @@ def rows_for(e,props):
             yield 'hf',e['hfid'],e['hfid'],e['site'],verb,occupation
             yield 'site',e['site'],e['hfid'],e['site'],verb,occupation
         return
-    if e['kind'] not in ('ADD_HF_HF_LINK','REMOVE_HF_HF_LINK'):return
+    if e['kind'] not in ('ADD_HF_HF_LINK','REMOVE_HF_HF_LINK'):
+        return
     first,last=e['hf'],e['hf_target']
     kind=props['histfig_hf_link_type'][e['type']]
     if kind=='SPOUSE':
         a=b='married' if e['kind'].startswith('ADD') else 'divorced'
     elif kind in ('MASTER','APPRENTICE','FORMER_MASTER','FORMER_APPRENTICE') and e['kind'].startswith('ADD'):
-        if kind.endswith('APPRENTICE'):first,last=last,first
+        if kind.endswith('APPRENTICE'):
+            first,last=last,first
         a,b=(LEAVE,STOP) if kind.startswith('FORMER') else (START,TEACH)
-    else:return
+    else:
+        return
     yield 'hf',first,first,last,a,a
     yield 'hf',last,last,first,b,b
 
@@ -67,10 +79,13 @@ def form(base,female,instrumental):
         if word.endswith('а') and word[-2:-1] in 'бвгджзклмнпрстфхцчшщ':
             ending=('ей' if word[-2] in 'жчшщц' else 'ой') if instrumental else ('и' if word[-2] in 'гкхжчшщ' else 'ы')
             return word[:-1]+ending
-        if word.endswith('я'):return word[:-1]+('ей' if instrumental else 'и')
+        if word.endswith('я'):
+            return word[:-1]+('ей' if instrumental else 'и')
         if not female:
-            if word[-1] in 'бвгджзклмнпрстфхцчшщ':return word+('ом' if instrumental else 'а')
-            if word[-1] in 'ьй':return word[:-1]+('ем' if instrumental else 'я')
+            if word[-1] in 'бвгджзклмнпрстфхцчшщ':
+                return word+('ом' if instrumental else 'а')
+            if word[-1] in 'ьй':
+                return word[:-1]+('ем' if instrumental else 'я')
         return word
     return ' '.join(inflected(w) for w in base.split())
 
@@ -104,7 +119,8 @@ def check(n,trial):
         assert len(src.paras)==len(out.paras)==len(old.paras)
         mapping=collections.defaultdict(list)
         for i,p in enumerate(src.paras):
-            if len(p.links)!=2:continue
+            if len(p.links)!=2:
+                continue
             u=pieces(p)
             if len(u)==4:
                 mapping[u[0][2],u[1][:2],u[2][2],u[3][:2]].append(i)
@@ -121,7 +137,8 @@ def check(n,trial):
             person=objects['hf'][actor]
             female=person[0]=='0'
             who=name(actor)
-            if path.startswith('lex2'):who+=' ('+objects['race'][person[1]][1]+')'
+            if path.startswith('lex2'):
+                who+=' ('+objects['race'][person[1]][1]+')'
             when=dates(e['y'],e['s'])[1]
             if column=='1':
                 place=title(reference/('lex2p'+index['site'][target]+'.txt'))
@@ -150,14 +167,16 @@ def check(n,trial):
                 errors.append(('text',path,i,e['id'],expected,after.text))
             stats[mode]+=1
             stats['women' if female else 'men']+=1
-            if after.text!=priorrow.text:stats['updated rows']+=1
+            if after.text!=priorrow.text:
+                stats['updated rows']+=1
             seen[e['id']]+=1
     stats['both sides']=sum(v==2 for v in seen.values())
     stats['events']=len(seen)
     print(trial,dict(stats),'failures',len(errors))
     write(REP/f'relations-{trial}.tsv',to_tsv(errors))
     savejson(REP/f'relations-{trial}.json',stats)
-    for row in errors[:3]:print(row)
+    for row in errors[:3]:
+        print(row)
     return not errors and stats['both sides']==len(seen)==EXPECTED[n]
 
 

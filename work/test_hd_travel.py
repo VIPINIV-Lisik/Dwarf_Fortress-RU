@@ -317,7 +317,10 @@ def check(case, profile, tag, *, reports_only=False, terrain_only=False):
         assert [cursor[a] for a in ('x', 'y', 'z')] == frames['search'][3:6], (cursor, frames['search'])
         if inspected:
             assert inspected[2:6] == frames['search'][2:6]
-        assert 'Наведите курсор и нажмите Enter для взаимодействия.' in aim
+        # Archived walking captures can still show the older single action.
+        assert any(hint in aim for hint in (
+            'Наведите курсор и нажмите Enter для взаимодействия.',
+            'Наведите курсор для осмотра. Нажмите Enter для действия.'))
         screen('finished')
         print(tag, 'observed the current cell', tuple(frames['search'][3:6]))
     actors = table('actors')

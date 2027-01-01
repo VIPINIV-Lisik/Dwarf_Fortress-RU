@@ -1,6 +1,12 @@
 """Named and unnamed undead on figure, site and battle pages of the same world."""
+
+import collections
+import json
+import re
+import sys
+
+from common import REP, W, read
 from history_rows import glob_pages
-from common import *
 from leg_corpus import verify
 
 
@@ -20,7 +26,8 @@ def check(tag):
             assert not collections.Counter(re.findall(r'\d+',source.text))-collections.Counter(re.findall(r'\d+',s)),(key,i)
             assert re.findall('[♂♀]',source.text)==re.findall('[♂♀]',s),(key,i)
             assert not re.search(r'(?<!-)зомби (гоблин|эльф|человек|горлак|дварф|кобольд)\b',s),(key,i,s)
-            if not re.search(r'\bzombie (?:гоблин|эльф|человек|горлак|дварф|кобольд)\b',source.text):continue
+            if not re.search(r'\bzombie (?:гоблин|эльф|человек|горлак|дварф|кобольд)\b',source.text):
+                continue
             assert s.count('-зомби')==1,(key,i,s)
             totals['mentions']+=1
             if 'formed a false friendship with' in source.text:
@@ -29,8 +36,10 @@ def check(tag):
             elif re.search(r'при нападении (?:человека|кобольда)-зомби (?:Кокуисака|Имбогулгуд|Куешостси) ',s):
                 totals['attacker']+=1
             elif re.search(r'(?:Имбогулгуд \(человек|Куешостси \(кобольд|Кокуисак \(человек)-зомби\) ',s):
-                if 'Кокуисак (' in s: assert 'Кокуисак (человек-зомби) погиб ' in s,s
-                elif 'при нападении' in s: assert '-зомби) погибла ' in s,s
+                if 'Кокуисак (' in s:
+                    assert 'Кокуисак (человек-зомби) погиб ' in s,s
+                elif 'при нападении' in s:
+                    assert '-зомби) погибла ' in s,s
                 totals['actor']+=1
             else:
                 assert re.search(r'(?:эльф|человек|дварф|кобольд)-зомби (?:поселяется|погиб|участвовал) ',s),s

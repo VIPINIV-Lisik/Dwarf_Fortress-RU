@@ -1,0 +1,58 @@
+{X} has been appointed to the position of {A}.	{X} получает назначение на должность «{A}».
+{X} has been elected to the position of {A}.	{X} побеждает на выборах на должность «{A}».
+{X} has been elected {A}.	По итогам выборов {X} занимает должность «{A}».
+{X} has been re-elected.	{X} вновь побеждает на выборах.
+{X} has claimed the position of {A}.	{X} занимает должность «{A}».
+After a polite discussion with a local rival, {X} has claimed the position of {A}.	После любезной беседы с соперником {X} занимает должность «{A}».
+After a polite discussion with local rivals, {X} has claimed the position of {A}.	После любезной беседы с соперниками {X} занимает должность «{A}».
+{X} has ended a mandate.	{X} отменяет указ.
+{X} has been missing for a week.	Уже неделю никто не знает, где {X}.
+{X} has been taken by a fey mood!	{X} в порыве таинственного вдохновения!
+{X} has begun a mysterious construction!	{X} начинает мастерить что-то загадочное!
+{X} has begun a mysterious construction.	{X} начинает мастерить что-то загадочное.
+{X} has been stricken by melancholy!	{X} впадает в тоску!
+{X} has bestowed the name {A} upon the {B}.	{X} даёт предмету «{B}» имя «{A}».
+{X} improved a {A} masterfully!	{X} мастерски улучшает предмет «{A}»!
+{X} improved an {A} masterfully!	{X} мастерски улучшает предмет «{A}»!
+{X} improved the {A} masterfully!	{X} мастерски улучшает предмет «{A}»!
+{X} has given birth to {A}.	{X} приносит потомство — {A}.
+{X} has grown to become a {A}.	{X} вырастает. Теперь это {A}.
+{X} has grown to become an {A}.	{X} вырастает. Теперь это {A}.
+{X} has grown to become {A}.	{X} вырастает. Теперь это {A}.
+{X} has been found dead.	Найдено тело — {X}.
+{X} has been found dead, completely drained of blood!	Найдено обескровленное тело — {X}!
+{X} has been found dead, frozen.	Найдена жертва холода — {X}.
+{X} has been found dead, badly crushed.	Найдено раздавленное тело — {X}.
+{X} has been found dead, contorted in fear!	Найдено тело — {X}. Лицо искажено ужасом!
+{X} has been found dead, drowned.	Найдена жертва утопления — {X}.
+{X} has been found dead, badly burned.	Найдено обгоревшее тело — {X}.
+{X} has been found dead, dehydrated.	Найдена жертва жажды — {X}.
+{X} has been put to rest.	{X} обретает покой.
+{X} has drifted nearby!	Поблизости бродит {X}!
+{X} has been spotted sneaking around!	{X:acc} заметили при попытке прокрасться!
+{X} has returned.	{X} возвращается в крепость.
+{X} and others have returned.	{X} и остальные возвращаются в крепость.
+{X} have returned.	{X} возвращаются в крепость.
+{X} has brought back a few rumors.	{X} приносит свежие слухи.
+{X} has brought back a rumor from abroad.	{X} приносит весть из дальних стран.
+{X} has brought back many tales from beyond {A}.	{X} привозит множество историй из дальних земель за пределами {A:gen}.
+{X} has arrived.	В крепость прибывает {X}.
+{X} is visiting.	В крепости гостит {X}.
+{A}, the performance troupe, has arrived.	В крепость прибыла труппа «{A}».
+{A}, a performance troupe, is visiting.	В крепости гостит труппа «{A}».
+{X} bids you farewell!	{X} прощается с вами!
+The merchants from {A} will be leaving soon.	Торговцы из {A:gen} скоро отправятся в путь.
+The merchants from {A} have embarked on their journey.	Торговцы из {A:gen} отправились в обратный путь.
+The annual tribute from {A} has arrived.	Прибыла ежегодная дань из {A:gen}.
+The annual tribute from {A} is a welcome sight.	Как приятно видеть ежегодную дань из {A:gen}!
+Although it is a grim reminder of the winter hardships to come, the supply caravan from {A} is a welcome sight.	Караван с припасами из {A:gen} радует глаз, хоть и напоминает о тяготах грядущей зимы.
+The army is commanded by {X}.	Войском командует {X}.
+The priesthood of {A} is ready to be recognized (from the temple's location menu.) This will satisfy the agreement.	Чтобы выполнить соглашение, признайте жречество общины «{A}» в меню храма.
+The residency petition of {A} has been ignored.	Прошение о праве на проживание осталось без ответа. Заявитель — {A}.
+The citizenship petition of {A} has been ignored.	Прошение о гражданстве осталось без ответа. Заявитель — {A}.
+The guildhall petition by {A} has been ignored.	Прошение гильдии «{A}» о собственном зале осталось без ответа.
+The temple petition by {A} has been ignored.	Прошение общины «{A}» о строительстве храма осталось без ответа.
+The guildhall agreement with {A} has been satisfied.	Соглашение о строительстве зала гильдии «{A}» выполнено.
+The guildhall agreement with {A} has been abandoned.	Соглашение о строительстве зала гильдии «{A}» расторгнуто.
+The temple agreement with {A} has been satisfied.	Соглашение о строительстве храма для «{A}» выполнено.
+The temple agreement with {A} has been abandoned.	Соглашение о строительстве храма для «{A}» расторгнуто.

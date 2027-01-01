@@ -1,14 +1,20 @@
 """Repeatable local integration checks. No GUI or live Steam session is required."""
-import argparse, subprocess, sys
+
+import argparse
+import subprocess
+import sys
 from pathlib import Path
+
 from fixtures import fixture
-HERE=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(HERE))
-from pack import GAME,sha
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from pack import GAME, HERE, sha
+
 
 def test(game,quick,previous=None,output_dir=None,keep_fixtures=False):
     game=game.resolve(strict=True)
-    if isinstance(previous,Path):previous=[previous]
+    if isinstance(previous,Path):
+        previous=[previous]
     archives=[path.resolve(strict=True) for path in previous or ()]
     if not all(path.is_file() for path in archives):
         raise SystemExit('Expected a previous ru.zip')

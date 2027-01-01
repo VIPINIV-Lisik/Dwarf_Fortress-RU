@@ -72,12 +72,24 @@ local function arrivals(p)
         end
     end
 end
+-- Some releases translated just the verb between the two links. In this
+-- event the first community always wins and appoints the new leader.
+local defeated={defeated=true,['побеждён']=true,['побеждает']=true,['побеждают']=true}
+local placed={['and placed']=true,['и установлен']=true,['и ставит']=true,['и ставят']=true}
+local government={['The new government was called']=true,['Новое правительство было названо']=true,
+    ['Новое правительство получает имя']=true}
 local outcomes={['and pillaged']='и разграбило поселение',['and took over']='и захватило поселение',
-                ['and destroyed']='и разрушило поселение',at='в поселении'}
+                ['and destroyed']='и разрушило поселение',at='в поселении',
+                ['и грабит']='и разграбило поселение',['и грабят']='и разграбило поселение',
+                ['и взял на себя']='и захватило поселение',['и захватывает']='и захватило поселение',
+                ['и разрушен']='и разрушило поселение',['и разрушает']='и разрушило поселение'}
+local function scouts_tail(p)
+    return p and p.link<0 and (p.new:match('^as scouts ?%.$') or p.new==G.terms.clause['as scouts.'])
+end
 local function mercenaries(p,i)
     if not p[i] then return end
     if #p==i+2 and p[i].link<0 and p[i].new=='The defenders hired' and p[i+1].kind==6
-        and p[i+2].link<0 and p[i+2].new:match('^as scouts ?%.$') then
+        and scouts_tail(p[i+2]) then
         p[i].new='Защитники наняли отряд'
         quote(p[i+1])
         p[i+2].new=G.terms.clause['as scouts.']
@@ -86,13 +98,20 @@ local function mercenaries(p,i)
         quote(p[i+1],'.')
     elseif p[i].kind==6 and p[i+1] and p[i+1].link<0 then
         local tail=p[i+1].new
+        -- The first hire is described after the company link. A final
+        -- "as scouts" belongs to the second company, hired by the defenders.
+        local second=#p==i+3 and scouts_tail(p[i+3])
         if #p==i+1 and tail=='were hired by the attackers.' then
             p[i+1].new='наняли нападающие.'
-        elseif #p==i+2 and p[i+2].kind==6 and (tail=='were hired by the attackers. The defenders hired'
+        elseif #p==i+1 and (tail=='were hired as scouts by the attackers.'
+            or tail=='нанимаются к нападающим в качестве разведчиков.') then
+            p[i+1].new='нападающие наняли для разведки.'
+        elseif (#p==i+2 or second) and p[i+2].kind==6 and (tail=='were hired by the attackers. The defenders hired'
             or tail=='were hired as scouts by the attackers. The defenders hired') then
             p[i+1].new=tail:find('as scouts',1,true) and 'нападающие наняли для разведки. Защитники наняли отряд'
                 or 'наняли нападающие. Защитники наняли отряд'
-            quote(p[i+2],'.')
+            quote(p[i+2],second and '' or '.')
+            if second then p[i+3].new=G.terms.clause['as scouts.'] end
         else return end
         p[i].new='Отряд «'..bare(p[i].new)..'»'
     end
@@ -101,8 +120,8 @@ local function conflict(p)
     if #p<6 or p[1].link>=0 or p[2].kind~=6 or p[3].link>=0 or p[4].kind~=6 or p[5].link>=0 then return end
     local unknown=p[3].new=='attacked неизвестная цивилизация of' and p[5].new=='at'
     local attack=p[3].new=='attacked' or unknown
-    if not attack and p[3].new~='defeated' then return end
-    local i=p[5].new=='of' and 7 or 5
+    if not attack and not defeated[p[3].new] then return end
+    local i=(p[5].new=='of' or p[5].new=='из') and 7 or 5
     if i==7 and (not p[8] or p[6].kind~=6 or p[7].link>=0) then return end
     local region=p[i].new=='in' and p[i+1].kind==4
     local what=region and 'в краю' or outcomes[p[i].new]
@@ -120,7 +139,7 @@ local function conflict(p)
             mercenaries(p,i+5)
         else return end
     elseif #p==i+3 and p[i+2].link<0 and p[i+3].kind==6 and
-        (p[i+2].new=='Новое правительство получает имя' or p[i+2].new=='The new government was called') then
+        government[p[i+2].new] then
         p[i+2].new='Новое правительство получает имя'
         quote(p[i+3],'.')
     elseif #p~=i+1 then return end
@@ -356,6 +375,7 @@ local function displayed_person(text,index)
     end
     return value
 end
+G.displayed_person=displayed_person
 local function person_case(word,index,journal)
     if word.kind~=0 then return end
     local native=journal and journal:linked_person(word,index)
@@ -396,6 +416,9 @@ local function apprentices(p,journal)
     if not shape(p,-1,0,-1,0) then return end
     local action=tutoring[p[3].new]
     if not action then return end
+    -- Preserve the direction of the original link before declining the
+    -- second name. The journal can then resolve either side of the event.
+    p[3].tutoring=p[3].new=='began an apprenticeship under' and 'student' or p[3].new
     local name=person_case(p[4],action[1],journal)
     if not name then p[3].new=action[3] return end
     p[3].new=action[2]
@@ -419,6 +442,15 @@ local forms={
 local limbs={['левая кисть']='левой руке',['правая кисть']='правой руке',
     ['левая ступня']='левой ноге',['правая ступня']='правой ноге',
     ['левая лапа']='левой лапе',['правая лапа']='правой лапе'}
+local sides={['левый']='левой',['правый']='правой'}
+local positions={['передний']='передней',['задний']='задней'}
+local function toe(body)
+    -- The ordinal counts toes. Left/right and front/hind identify the leg.
+    local digit,side,position=body:match('^([^ ]+) ([^ ]+) ([^ ]+) палец ноги$')
+    if not positions[position] then return body end
+    if sides[side] then return digit..' палец '..sides[side]..' '..positions[position]..' ноги' end
+    return body
+end
 local function injury(p)
     local body,cause=(p[3].raw or ''):match('^(.+) was (.+ by)$')
     local verb=G.terms.wound[cause]
@@ -444,7 +476,10 @@ local function injury(p)
             end
         end
     end
-    local part=G.inflect(body,4)
+    local part=G.inflect(toe(body),4)
+    -- In the English passive template the injured figure is the first
+    -- link. The actor of the Russian active verb is the second link.
+    p[3].wound_verb=verb
     if target then
         p[2].new=target
         p[3].new=verb..' '..part
@@ -605,8 +640,9 @@ local function casualties(p,journal)
         quote(p[6],'.')
         return
     end
-    if shape(p,-1,0,-1,6,-1,6,-1,1) and p[3].new=='routed' and p[5].new=='of'
-        and p[7].new=='and destroyed' then
+    if shape(p,-1,0,-1,6,-1,6,-1,1)
+        and (p[3].new=='routed' or p[3].new=='проложил' or p[3].new=='разбивает')
+        and (p[5].new=='of' or p[5].new=='из') and outcomes[p[7].new]=='и разрушило поселение' then
         p[3].new='разбивает силы общины'
         quote(p[4])
         p[5].new='из цивилизации'
@@ -615,8 +651,9 @@ local function casualties(p,journal)
         quote(p[8],'.')
         return
     end
-    if shape(p,-1,0,-1,6,-1,1) and p[3].new=='routed'
-        and p[5].new=='of неизвестная цивилизация and destroyed' then
+    if shape(p,-1,0,-1,6,-1,1) and (p[3].new=='routed' or p[3].new=='проложил' or p[3].new=='разбивает')
+        and (p[5].new=='of неизвестная цивилизация and destroyed' or p[5].new=='of неизвестная цивилизация и разрушен'
+            or p[5].new=='of неизвестная цивилизация и разрушает') then
         p[3].new='разбивает силы общины'
         quote(p[4])
         p[5].new='из неизвестной цивилизации и разрушает поселение'
@@ -693,7 +730,7 @@ local function rituals(p,journal)
         end
     elseif shape(p,-1,0,-1,3) and (p[3].new=='learned тайны жизни и смерти from'
         or p[3].new=='learned the secrets of life and death from') then
-        p[3].new='постигает тайны жизни и смерти из сочинения'
+        p[3].new='постигает тайны жизни и смерти из текста на артефакте'
         quote(p[4],'.')
     elseif shape(p,-1,0,-1,0,-1) and p[3].new=='changed' then
         local race,kind=p[5].new:match('^from an? (.+) into an? (.+)%.$')
@@ -976,7 +1013,7 @@ local function disguise(p)
     if not job or ((race or '')..job):find('[a-zA-Z]') then return end
     job=G.uncap(job)
     if job=='наёмники' then job='наёмник' end
-    if job=='охотник на монстров' then job='охотник на чудовищ' end
+    if job=='охотник на монстров' then job='истребитель чудовищ' end
     local creature,role=race and G.inflect(race,4),G.inflect(job,4)
     if (race and race==creature) or role==job then return end
     p[3].new='обманывает членов сообщества'
@@ -1181,9 +1218,6 @@ local function relations(p)
         quote(p[4],'.')
     end
 end
-local noble={}
-for _,title in ipairs({'король','королева','барон','баронесса','граф','графиня','герцог','герцогиня',
-                       'принц','принцесса','князь','княгиня','император','императрица'}) do noble[title]=true end
 local function known_office(raw)
     if not raw or raw:find('[«»".]') then return end
     local name=G.legend_office(raw)
@@ -1253,8 +1287,10 @@ end
 local function assignment(p,journal)
     if not dated(p) or #p<6 or p[2].kind~=0 or p[3].link>=0 then return end
     local action=p[3].new
-    if action=='коррумпирован товарищ по оружию' and shape(p,-1,0,-1,0,-1,1,0,-1,0,-1,0,-1,0,-1)
-        and p[5].new=='для того, чтобы найти исполнителей своих коварных планов в' and p[8].new=='встретился'
+    if (action=='коррумпирован товарищ по оружию' or action=='склоняет к сговору товарищ по оружию')
+        and shape(p,-1,0,-1,0,-1,1,0,-1,0,-1,0,-1,0,-1)
+        and (p[5].new=='для того, чтобы найти исполнителей своих коварных планов в'
+            or p[5].new=='чтобы найти исполнителей своих замыслов в') and p[8].new=='встретился'
         and p[10].new=='В ход идут угрозы.' and p[12].new=='выполнил из страха перед'
         and p[14].new=='несмотря на не боясь в тот момент and уважая закон and усилия окружающих союзников, чтобы остановить заговор.'
         and p[2].id==p[7].id and p[7].id==p[13].id and p[4].id==p[9].id and p[9].id==p[11].id then
@@ -1355,25 +1391,32 @@ local function administration(p,journal)
         if who then p[6].new=who..'.' end
         return
     end
-    if (shape(p,-1,6,-1,6,-1,0,-1,1,-1,6) or
-        (shape(p,-1,6,-1,6,-1,6,-1,0,-1,1,-1,6) and p[5].new=='of')) and dated(p)
-        and p[3].new=='defeated' and p[n-5].new=='and placed' and p[n-3].new=='in charge of'
-        and p[n-1].new=='The new government was called' then
+    -- Some accounts end at the site. Others give the name of the
+    -- replacement government on a final entity link.
+    local site=p[n].kind==6 and n-2 or n
+    if (shape(p,-1,6,-1,6,-1,0,-1,1,-1,6) or shape(p,-1,6,-1,6,-1,0,-1,1) or
+        ((shape(p,-1,6,-1,6,-1,6,-1,0,-1,1,-1,6) or shape(p,-1,6,-1,6,-1,6,-1,0,-1,1))
+            and (p[5].new=='of' or p[5].new=='из'))) and dated(p)
+        and defeated[p[3].new] and placed[p[site-3].new]
+        and (p[site-1].new=='in charge of' or p[site-1].new=='во главе')
+        and (site==n or government[p[n-1].new]) then
         p[1].new=p[1].new..' сообщество'
         quote(p[2])
-        p[3].new=n==10 and 'побеждает сообщество' or 'побеждает группу'
+        p[3].new=site==8 and 'побеждает сообщество' or 'побеждает группу'
         quote(p[4])
-        if n==12 then
+        if site==10 then
             p[5].new='из сообщества'
             quote(p[6])
         end
-        local who=person_case(p[n-4],4,journal)
-        p[n-5].new=who and 'и назначает' or 'и меняет власть. По решению победителей'
-        if who then p[n-4].new=who end
-        p[n-3].new=who and 'главой поселения' or 'возглавляет поселение'
-        quote(p[n-2],'.')
-        p[n-1].new='Новое правительство получает название'
-        quote(p[n],'.')
+        local who=person_case(p[site-2],4,journal)
+        p[site-3].new=who and 'и назначает' or 'и меняет власть. По решению победителей'
+        if who then p[site-2].new=who end
+        p[site-1].new=who and 'главой поселения' or 'возглавляет поселение'
+        quote(p[site],'.')
+        if site<n then
+            p[n-1].new='Новое правительство получает название'
+            quote(p[n],'.')
+        end
         return
     end
     if dated(p) and shape(p,-1,0,-1,0,-1) and p[3].new=='recognized' and
@@ -1386,8 +1429,9 @@ local function administration(p,journal)
     end
     if dated(p) and (shape(p,-1,0,-1,0,0,-1,0,-1,0,-1) or shape(p,-1,0,-1,0,0,-1,0,-1,6,0,-1)
         or (shape(p,-1,0,-1,0,0,-1,0,-1,6,-1) and p[10].new=='План сработал.'))
-        and p[3].new=='began passing a portion of corruptly-obtained funds to'
-        and (p[6].new=='встретился' or p[6].new=='проводит встречу. Собеседник —') then
+        -- Intrigue may already have inflected the other participant and
+        -- rewritten the following meeting. The transfer has its own key.
+        and p[3].raw=='began passing a portion of corruptly-obtained funds to' then
         local who=person_case(p[4],3,journal)
         p[3].new='начинает передавать часть незаконно полученных денег'..(who and '' or '. Получатель —')
         if who then p[4].new=who..'.' end
@@ -1436,7 +1480,7 @@ local function leadership(p)
         else
             local word=known_office(title)
             if not word then return end
-            p[3].new='получает '..(noble[word] and 'титул' or 'должность')..' «'..word..'» в сообществе'
+            p[3].new=G.offices.accession(word)..' в сообществе'
         end
         quote(p[4],'.')
     elseif shape(p,-1,0,-1,6,-1) and p[3].new=='of' then
@@ -1554,7 +1598,8 @@ local function groups(p)
         p[5].new='и призывает проявить любовь к общине'
         quote(p[6],'.')
         p[7].new='Проповедь звучит в поселении'
-    elseif shape(p,-1,6,-1,1,-1) and p[3].new=='declared' and p[5].new=='to be a holy city.' then
+    elseif shape(p,-1,6,-1,1,-1) and (p[3].new=='declared' or p[3].new=='объявил' or p[3].new=='объявляет')
+        and (p[5].new=='to be a holy city.' or p[5].new=='быть священным городом.' or p[5].new=='священным городом.') then
         p[1].new=p[1].new..' сообщество'
         quote(p[2])
         p[3].new='объявляет поселение'
@@ -1575,6 +1620,56 @@ local function groups(p)
     end
 end
 
+-- The first community sent the traders. The second received them at a
+-- settlement. A subsequent report still refers to the traders, not the
+-- settlement or the hosts. Capture only a complete known continuation.
+local merchant_reports={}
+for _,row in ipairs({
+    {'The trade was highly profitable','Эта торговля принесла огромную выгоду','Торговля принесла большую прибыль'},
+    {'They were greatly offended by the locals','Они были очень оскорблены поведением местных жителей','Местные жители сильно их оскорбили'},
+    {'They reported irregularities with their goods','Они доложили о перебоях с поставками товаров','Они сообщили о проблемах с товаром'},
+    {'They reported a seizure of goods','Они доложили о краже товаров','Они сообщили, что у них изъяли товары'},
+    {'and suffered great hardships','и испытал большие трудности','и терпят большие лишения'},
+    {'and were never heard from again','и никогда не слышал от вновь','и бесследно пропадают'},
+}) do
+    for _,text in ipairs(row) do merchant_reports[text]=row[3] end
+end
+local function merchants(p)
+    if not shape(p,-1,6,-1,6,-1,1) and not shape(p,-1,6,-1,6,-1,1,-1) then return end
+    local head,verb,at=G.trim(p[1].new),G.trim(p[3].new),G.trim(p[5].new)
+    if at~='at' and at~='в' then return end
+    local stamp,caravan
+    if verb=='visited' or verb=='посетили' or verb=='посещают' then
+        stamp=head:match('^(.+) merchants from$') or head:match('^(.+) купцы из$') or head:match('^(.+) торговцы из$')
+    elseif #p==6 and (verb=='delivered tribute to' or verb=='дань доставлена' or verb=='доставляет дань') then
+        stamp=head:match('^(.+) a caravan from$') or head:match('^(.+) караван из$')
+        caravan=true
+    end
+    if not stamp then return end
+    stamp=G.legend_when and G.legend_when(stamp) or stamp
+    if not dated(p,stamp) then return end
+    local report
+    if p[7] then
+        report=merchant_reports[G.trim(p[7].new):gsub('^%. *',''):gsub('%.$','')]
+        if not report then return end
+    end
+    local stop=report and report:find('^и ') and '' or '.'
+    if at=='at' then
+        p[1].new=stamp..(caravan and ' караван из сообщества' or ' торговцы из сообщества')
+        quote(p[2])
+        p[3].new=caravan and 'доставляет дань общине' or 'посещают общину'
+        quote(p[4])
+        p[5].new='в поселении'
+        quote(p[6],stop)
+    else
+        -- The full native template has already declined all three names.
+        p[1].new=stamp..(caravan and ' караван из' or ' торговцы из')
+        p[3].new=caravan and 'доставляет дань' or 'посещают'
+        p[6].new=p[6].new:gsub('%.$','')..stop
+    end
+    if report then p[7].new=report..'.' end
+    return true
+end
 local function trade(p)
     if shape(p,-1,0,-1,7,-1,1) and dated(p) and p[3].new=='проигрывается в заведении'
         and p[4].new:find('^«[^«»]+$') and p[5].new=='and went into debt» в' then
@@ -1583,10 +1678,13 @@ local function trade(p)
         p[5].new='в'
         return
     end
-    if dated(p) and shape(p,-1,6,-1,6,-1,6,-1,1,-1) and p[3].new=='secured tribute from'
-        and p[5].new=='of' and p[7].new=='to be delivered from' then
-        local season=p[9].new:match('^every ([A-Z][a-z]+)%.$')
-        local when=({Spring='каждую весну',Summer='каждое лето',Autumn='каждую осень',Winter='каждую зиму'})[season]
+    if dated(p) and shape(p,-1,6,-1,6,-1,6,-1,1,-1)
+        and (p[3].new=='secured tribute from' or p[3].new=='охраняемая дань от' or p[3].new=='добивается выплаты дани от')
+        and (p[5].new=='of' or p[5].new=='из')
+        and (p[7].new=='to be delivered from' or p[7].new=='чтобы быть доставленным из' or p[7].new=='которую должны доставлять из') then
+        local season=p[9].new:match('^every ([^ .]+)%.$') or p[9].new:match('^каждые ([^ .]+)%.$')
+        local when=({Spring='каждую весну',Summer='каждое лето',Autumn='каждую осень',Winter='каждую зиму',
+            ['Весна']='каждую весну',['Лето']='каждое лето',['Осень']='каждую осень',['Зима']='каждую зиму'})[season]
         if not when then return end
         p[1].new=p[1].new..' сообщество'
         quote(p[2])
@@ -1939,6 +2037,24 @@ local construction={
     ['had a feast hall added to']='приказывает пристроить пиршественный зал к зданию',
     purchased='покупает здание',profaned='оскверняет святыню',disturbed='нарушает покой погребённых в усыпальнице',
 }
+-- A previous owner is not necessarily the seller, a relative or the
+-- deceased. The same ending occurs after a purchase and an inheritance.
+local function previous_owner(p,journal)
+    local n=#p
+    if (n~=6 and n~=8) or p[n-1].new~='Прежний владелец —' then return end
+    local house=shape(p,-1,0,-1,1,-1,0) and
+        (p[3].new:match('^(покупает дом) в') or p[3].new:match('^(наследует дом) в'))
+    if not house and not (shape(p,-1,0,-1,7,-1,1,-1,0) and
+        (p[3].new=='покупает здание' or p[3].new=='наследует здание')) then return end
+    local name=person_case(p[n],3,journal)
+    if not name then return end
+    p[n-1].new=house and 'Прежде дом принадлежал' or 'Прежде здание принадлежало'
+    p[n].new=name..'.'
+    local lead,place=p[n-3],p[n-2]
+    local where=journal and journal.located and journal:located(place,false)
+    if where then lead.new=house and house..' '..where or where
+    elseif lead.new:find('в поселении$') then quote(place,'.') end
+end
 local function buildings(p)
     if shape(p,7,-1,1) and (p[2].new=='was канализация in' or p[2].new=='is канализация in') then
         quote(p[1])
@@ -2105,10 +2221,91 @@ local function artifact_theft(p)
         quote(p[site+4],'.')
     end
 end
+-- The event renderer still reads the species from these links. Keep an
+-- unresolved species and name intact instead of inserting "по имени".
+local function ownership_case(ref,index,journal)
+    local name=journal and journal:linked_person(ref,index)
+    if name then return name end
+    if ref.new:find('^[А-ЯЁ]') then return displayed_person(ref.new,index) end
+    local role,who=ref.new:match('^([а-нр-яёоп%-]+) ([А-ЯЁ].+)$')
+    if role and G.cases[role] then
+        local inflected=displayed_person(who,index)
+        if inflected then return G.inflect(role,index)..' '..inflected end
+    end
+end
+-- The item, settlement, victor and opponent keep their link positions.
+-- Recovering an item is not the same as taking it, and winning a fight
+-- alone says nothing about the fate of the opponent.
+local function spoils(p,journal)
+    if (#p~=6 and #p~=8) or (p[2].kind~=2 and p[2].kind~=3) then return end
+    if shape(p,-1,'artifact',-1,1,-1,0) and dated(p)
+        and (p[3].new=='was confiscated from' and p[5].new=='by'
+          or p[3].new=='конфискуют в поселении' and p[5].new=='Конфискацию проводит') then
+        quote(p[2])
+        p[3].new='в поселении'
+        quote(p[4])
+        p[5].new='конфискует'
+        p[6].new=bare(p[6].new)..'.'
+        return true
+    end
+    if not shape(p,-1,'artifact',-1,1,-1,0,-1,0) then return end
+    local action,actor,reason=p[3].new,p[5].new,p[7].new
+    local recovered,murder,object,instrumental
+    if actor=='by' and (action=='was recovered from' or action=='was looted from')
+        and (reason=='after defeating' or reason=='after murdering') then
+        recovered=action=='was recovered from'
+        murder=reason=='after murdering'
+    elseif action=='забирают в качестве добычи из поселения' and actor=='Грабитель —'
+        and (reason=='Перед этим грабитель убивает' or reason=='Перед этим грабитель совершает убийство. Жертва —') then
+        murder=true
+        if reason=='Перед этим грабитель убивает' then object=bare(p[8].new) end
+    elseif action=='возвращают из поселения' and actor=='Артефакт возвращает'
+        and reason=='Этому предшествует убийство от руки того же персонажа. Жертва —' then
+        recovered,murder=true,true
+    elseif action=='вывозят как добычу из поселения' and actor=='Добычу забирает' and reason=='после победы над' then
+        instrumental=true
+    elseif action=='возвращают из поселения' and actor=='Его возвращает'
+        and reason=='В предшествующей схватке терпит поражение' then
+        recovered=true
+    else return end
+    local stamp=p[1].new:gsub(' артефакт$','')
+    if not dated(p,stamp) then return end
+    p[3].loot=recovered and 'was recovered from' or 'was looted from'
+    p[7].loot=murder and 'after murdering' or 'after defeating'
+    p[6].caption,p[8].caption=p[6].new,p[8].new
+    local who=journal and journal:linked_person(p[6],1) or bare(p[6].new)
+    if not instrumental and not object then
+        object=ownership_case(p[8],4,journal) or displayed_person(p[8].new,4)
+    end
+    quote(p[2])
+    p[3].new='из поселения'
+    quote(p[4])
+    p[5].new=recovered and 'возвращает' or murder and 'забирает как добычу' or 'забирает как трофей'
+    if instrumental then
+        p[6].new=who
+    elseif object then
+        p[6].new=who..','
+        p[7].new=murder and 'убив' or 'победив'
+    elseif murder then
+        -- With only a given name, the figure's sex and accusative can
+        -- both be unknown. The victim is the subject of the second verb.
+        p[6].new=who..','
+        p[7].new='от чьей руки перед этим погибает'
+    elseif p[8].new:find('^[А-ЯЁ]') then
+        p[6].new=who
+        p[7].new='после победы над противником по имени'
+    else
+        p[6].new=who
+        p[7].new='после схватки, в которой терпит поражение'
+    end
+    p[8].new=(object or bare(p[8].new))..'.'
+    return true
+end
 local function artifacts(p,journal)
     if dated(p) and p[3] and p[3].new=='was stolen from' then return artifact_theft(p)
     elseif dated(p) and shape(p,-1,2,-1,0,-1,0) and p[3].new=='received its name from'
         and p[5].new=='after defeating' then
+        p[6].caption=p[6].new
         local foe=person_case(p[6],4,journal)
         p[1].new=p[1].new..' артефакт получает имя'
         quote(p[2],'.')
@@ -2170,29 +2367,28 @@ local function artifacts(p,journal)
         ends_in_site(p)
     elseif shape(p,-1,'artifact',-1,6,-1,0) and p[3].new=='was offered to' and p[5].new=='by' then
         quote(p[2])
-        p[3].new='преподносят в дар сообществу'
-        quote(p[4],'.')
-        p[5].new='Даритель —'
-    elseif shape(p,-1,'artifact',-1,0,-1,6,-1,0) and p[3].new=='was offered to' and p[5].new=='of' and p[7].new=='by' then
+        p[3].new='в дар сообществу'
+        quote(p[4])
+        p[5].new='предлагает'
+    elseif (shape(p,-1,'artifact',-1,0,-1,0) or
+            shape(p,-1,'artifact',-1,0,-1,6,-1,0) and p[5].new=='of')
+        and p[3].new=='was offered to' and p[#p-1].new=='by' then
+        local target=ownership_case(p[4],3,journal)
         quote(p[2])
-        p[3].new='преподносят в дар. Получатель —'
-        p[5].new='из сообщества'
-        quote(p[6],'.')
-        p[7].new='Даритель —'
-    elseif shape(p,-1,'artifact',-1,1,-1,0) and p[3].new=='was confiscated from' and p[5].new=='by' then
-        quote(p[2])
-        p[3].new='конфискуют в поселении'
-        p[4].new=p[4].new..'.'
-        p[5].new='Конфискацию проводит'
+        p[3].new=target and 'в дар' or 'предлагают в дар. Адресат —'
+        p[4].new=target or bare(p[4].new)
+        if #p==8 then
+            p[5].new='из сообщества'
+            quote(p[6])
+        end
+        if not target then p[#p-2].new=p[#p-2].new..'.' end
+        p[#p-1].new=target and 'предлагает' or 'Дар предлагает'
+        p[#p].new=(journal and journal:linked_person(p[#p],1) or bare(p[#p].new))..'.'
     elseif shape(p,-1,'artifact',-1,6) then
         local role=p[3].new:match('^was made a symbol of the (.+) by$')
         if role then
             p[3].new='становится знаком должности «'..G.legend_office(role)..'» в сообществе'
             quote(p[2])
-            quote(p[4],'.')
-        elseif p[3].new=='was claimed by' then
-            quote(p[2])
-            p[3].new='объявляет своей собственностью сообщество'
             quote(p[4],'.')
         end
     elseif shape(p,-1,'artifact',-1,0,-1,7,-1,1) and p[3].new=='was recovered by' and p[5].new=='from' and p[7].new=='in' then
@@ -2208,6 +2404,8 @@ local sanctity={
     ['as the item was a favorite possession']='Это любимая вещь того, в чью честь назван предмет.',
     ['by preserving a part of the body']='Для этого сохраняют часть останков.',
 }
+sanctity['поскольку это была любимая вещь']=sanctity['as the item was a favorite possession']
+sanctity['благодаря сохранению части тела']=sanctity['by preserving a part of the body']
 local function praise(p)
     if (shape(p,-1,0,-1,4,-1,0) or (shape(p,-1,0,-1,4,-1,0,-1,0) and p[7].new=='after praying to'))
         and p[3].new=='Место написания —' and p[5].new=='in order to glorify' then
@@ -2241,39 +2439,147 @@ local function praise(p)
 end
 local function dedicated(p)
     local i
-    if shape(p,-1,'artifact',-1,0,-1,0,-1,1) and p[3].new=='получает имя от' then i=5
-    elseif shape(p,-1,'artifact',-1,1,-1,0,-1,0,-1) and p[3].new=='received its name in' and p[5].new=='from' then i=7
+    if shape(p,-1,'artifact',-1,0,-1,0,-1,1)
+        and (p[3].new=='получает имя от' or p[3].new=='получил своё имя от' or p[3].new=='received its name from') then i=5
+    elseif shape(p,-1,'artifact',-1,1,-1,0,-1,0,-1)
+        and (p[3].new=='received its name in' or p[3].new=='получил своё имя в' or p[3].new=='получает имя в')
+        and (p[5].new=='from' or p[5].new=='от' or p[5].new=='из') then i=7
     else return end
-    if p[i].new~='in order to sanctify' then return end
-    local why=sanctity[p[i+2].new:gsub(' в$',''):gsub('%.$','')]
+    if p[i].new~='in order to sanctify' and p[i].new~='чтобы освещать' and p[i].new~='чтобы почтить память' then return end
+    local why=sanctity[p[i+2].new:gsub(' в$',''):gsub(' in$',''):gsub('%.$','')]
     if not why then return end
     quote(p[2])
     if i==7 then
         p[3].new='получает своё имя в поселении'
         p[4].new=p[4].new..'.'
         p[5].new='Имя даёт'
-    end
+    else p[3].new='получает имя от' end
     p[i-1].new=bare(p[i-1].new)..'.'
     p[i].new='Так чтят память о персонаже'
     quote(p[i+1],'.')
     p[i+2].new=why..(i==5 and ' Это происходит в' or '')
 end
-local function owners(p)
-    if shape(p,-1,6,-1,3,-1,7,-1,1,-1,6,-1,7,-1,1) and p[5].new=='from' and p[7].new=='in'
-          and p[9].new=='of' and p[11].new=='keeping it within' and p[13].new=='in' then
-        local action=p[3].new:gsub('^made a copy of, original$','made a copy of the original')
-        if action~='made a copy of the original' and action~='acquired a copy of' then return end
+-- The family, the deceased and the heir need not be the same person.
+-- Leave names in the nominative when their case cannot be established.
+local function after_death(p,i,journal)
+    -- Without a live event "человека по имени" can keep a name intact.
+    -- The journal still needs the original species to recognise the actor.
+    p[i].caption=p[i].new
+    local name
+    if journal then name=ownership_case(p[i],2,journal) else name=person_case(p[i],2) end
+    if not name then p[i-2].new=bare(p[i-2].new)..',' end
+    p[i-1].new=name and 'после смерти' or 'после того как умирает'
+    p[i].new=(name or bare(p[i].new))..(i==#p and '.' or name and '' or ',')
+end
+-- Earlier histories split the death, the inheritance and the item's name
+-- into separate sentences. Death identifies a person, not a previous owner.
+local function heirloom(p,journal)
+    if #p~=8 or not dated(p,G.trim(p[1].new)) then return end
+    local actor_first=shape(p,-1,0,-1,0,-1,'artifact',-1,1) and G.trim(p[7].new)=='в'
+    if not actor_first and not shape(p,-1,'artifact',-1,1,-1,0,-1,0) then return end
+    local clause=G.trim(p[actor_first and 3 or 7].new)
+    local verb=G.trim(p[5].new)
+    local family
+    if actor_first and verb=='получает' or not actor_first and verb=='by' and G.trim(p[3].new)=='was acquired in' then
+        family=clause:match('^as an heirloom of the (.+) family after the death of$')
+    elseif actor_first and verb=='Речь идёт об артефакте' then
+        family=clause:match('^наследует семейную реликвию рода «([^«»]+)»%. Умирает$')
+    elseif not actor_first and verb=='Владельцем становится' and G.trim(p[3].new)=='обретает нового владельца в поселении' then
+        family=clause:match('^Семейная реликвия рода «([^«»]+)» переходит по наследству%. Прежний владелец умирает%. Это$')
+    end
+    if not family then return end
+    -- Old translations can have empty word slots after the period inside
+    -- a link. Keep the slots in the box but trim only this matched event.
+    for _,part in ipairs(p) do part.new=G.trim(part.new) end
+    if actor_first then
+        after_death(p,4,journal)
+        p[5].new='наследует реликвию рода «'..family..'» — артефакт'
+        quote(p[6])
+    else
+        quote(p[2],',')
+        p[3].new='реликвию рода «'..family..'», в поселении'
+        quote(p[4])
+        p[5].new='наследует'
+        p[6].new=bare(p[6].new)
+        after_death(p,8,journal)
+    end
+    p[3].heirloom=true
+    return true
+end
+-- Asserting a right to an item does not record a transfer of possession.
+-- Older Russian pages also used "присваивает" for the same claim.
+local function claim(p)
+    if #p~=4 or p[3].link>=0 then return end
+    local verb=p[3].new
+    if (verb=='присваивает' or verb=='присваивают') and (p[2].kind==0 or p[2].kind==6)
+        and (p[4].kind==2 or p[4].kind==3) and dated(p) then
+        p[3].new=verb=='присваивают' and 'заявляют права на' or 'заявляет права на'
+    elseif (p[2].kind==2 or p[2].kind==3) and (p[4].kind==0 or p[4].kind==6) and dated(p)
+        and (verb=='was claimed by' or p[4].kind==0 and verb=='объявляет своей собственностью'
+          or p[4].kind==6 and verb=='объявляет своей собственностью сообщество') then
+        p[1].new=p[1].new..' на артефакт'
+        quote(p[2])
+        p[3].new=p[4].kind==6 and 'заявляет права сообщество' or 'заявляет права'
+        if p[4].kind==6 then quote(p[4],'.') end
+    else return end
+    return true
+end
+local function receipt(p)
+    if (#p~=6 and #p~=8) or (p[2].kind~=2 and p[2].kind~=3) or not dated(p) then return end
+    local region=shape(p,-1,'artifact',-1,4,-1,0)
+    local symbol=shape(p,-1,'artifact',-1,1,-1,0,-1,6)
+    if not region and not symbol and not shape(p,-1,'artifact',-1,1,-1,0) then return end
+    if p[3].new=='was acquired in' and p[5].new=='by' then
+        if symbol and p[7].new~='as a symbol of authority within' and p[7].new~='как символ власти в пределах'
+            and p[7].new~='как знак власти в сообществе' then return end
+    elseif p[3].new==(region and 'обретает нового владельца в краю' or 'обретает нового владельца в поселении')
+        and p[5].new=='Владельцем становится' then
+        if symbol and p[7].new~='Предмет служит знаком власти в сообществе' then return end
+    else return end
+    p[3].receipt=p[1].new
+    p[1].new=p[1].new..' артефакт'
+    quote(p[2])
+    p[3].new=region and 'в краю' or 'в поселении'
+    quote(p[4])
+    p[5].new='получает'
+    p[6].new=bare(p[6].new)..(symbol and '' or '.')
+    if symbol then
+        p[7].new='как знак власти в сообществе'
+        quote(p[8],'.')
+    end
+    return true
+end
+local copying={
+    ['made a copy of the original']='made a copy of the original',
+    ['made a copy of, original']='made a copy of the original',
+    ['сделана копия оригинала']='made a copy of the original',
+    ['снимает копию с оригинала']='made a copy of the original',
+    ['acquired a copy of']='acquired a copy of',
+    ['приобрел копию']='acquired a copy of',
+    ['приобретает копию произведения']='acquired a copy of',
+}
+local function owners(p,journal)
+    if heirloom(p,journal) or claim(p) or receipt(p) then return end
+    if shape(p,-1,6,-1,3,-1,7,-1,1,-1,6,-1,7,-1,1)
+        and (p[5].new=='from' or p[5].new=='из') and (p[7].new=='in' or p[7].new=='в')
+        and (p[9].new=='of' or p[9].new=='сообщества')
+        and (p[11].new=='keeping it within' or p[11].new=='держа это в пределах' or p[11].new=='Копия хранится в')
+        and (p[13].new=='in' or p[13].new=='в') then
+        local action=copying[p[3].new]
+        if not action then return end
         p[1].new=p[1].new..' сообщество'
         p[3].new=G.terms.clause[action]
         p[5].new='из здания'
         p[7].new='в поселении'
         p[9].new='сообщества'
-        p[11].new=G.terms.clause[p[11].new]
+        p[11].new=G.terms.clause['keeping it within']
         p[13].new='в поселении'
         for i=2,14,2 do quote(p[i],(i==10 or i==14) and '.' or '') end
     elseif shape(p,-1,0,-1,'artifact',-1,7,-1,1,-1) and p[3].new=='вывозит' and p[5].new=='из'
         and p[7].new=='in' and p[9].new:find('^как добычу%.') then
         quote(p[4])
+        p[5].new='из здания'
+        quote(p[6])
         p[7].new='в поселении'
         quote(p[8])
     elseif shape(p,-1,'artifact',-1,6) and p[3].new:find('^was made a symbol of an? .+ by$') then
@@ -2290,49 +2596,9 @@ local function owners(p)
         quote(p[4])
         p[5].new='в поселении'
         quote(p[6],'.')
-    elseif shape(p,-1,'artifact',-1,0) and p[3].new=='was claimed by' then
-        quote(p[2])
-        p[3].new='объявляет своей собственностью'
     elseif shape(p,-1,'artifact',-1,1) and p[3].new=='was lost in дом in' then
         quote(p[2])
         p[3].new='теряется в доме в поселении'
-    elseif shape(p,-1,'artifact',-1,1,-1,0,-1,0) and p[3].new=='was recovered from'
-       and p[5].new=='by' and p[7].new=='after murdering' then
-        quote(p[2])
-        p[3].new='возвращают из поселения'
-        p[4].new=p[4].new..'.'
-        p[5].new='Артефакт возвращает'
-        p[6].new=p[6].new..'.'
-        p[7].new='Этому предшествует убийство от руки того же персонажа. Жертва —'
-    elseif shape(p,-1,0,-1,0,-1,'artifact',-1,1) and p[5].new=='получает' then
-        local family=p[3].new:match('^as an heirloom of the (.+) family after the death of$')
-        if not family then return end
-        p[3].new='наследует семейную реликвию рода «'..family..'». Умирает'
-        p[4].new=p[4].new..'.'
-        p[5].new='Речь идёт об артефакте'
-        quote(p[6])
-    elseif dated(p) and shape(p,-1,'artifact',-1,4,-1,0) and p[3].new=='was acquired in' and p[5].new=='by' then
-        quote(p[2])
-        p[3].new='обретает нового владельца в краю'
-        quote(p[4],'.')
-        p[5].new='Владельцем становится'
-    elseif #p>=6 and (p[2].kind==2 or p[2].kind==3) and p[3].new=='was acquired in' and p[4].kind==1
-        and p[5].new=='by' and p[6].kind==0 then
-        local authority=#p==8 and p[7].new=='as a symbol of authority within' and p[8].kind==6
-        local family=#p==8 and p[8].kind==0 and p[7].new:match('^as an heirloom of the (.+) family after the death of$')
-        if #p~=6 and not authority and not family then return end
-        quote(p[2])
-        p[3].new='обретает нового владельца в поселении'
-        p[4].new=p[4].new..'.'
-        p[5].new='Владельцем становится'
-        if authority then
-            p[6].new=p[6].new..'.'
-            p[7].new='Предмет служит знаком власти в сообществе'
-            quote(p[8],'.')
-        elseif family then
-            p[6].new=p[6].new..'.'
-            p[7].new='Семейная реликвия рода «'..family..'» переходит по наследству. Прежний владелец умирает. Это'
-        end
     end
 end
 local function carving_material(raw)
@@ -2792,7 +3058,19 @@ local function mythology(p)
     p[3].new='чаще всего изображали '..form..G.inflect(race,2)..gender..'. Этот образ связывали '..spheres..'.'
 end
 local function scouts(p)
-    if #p<6 or p[2].kind~=6 or p[3].link>=0 or not p[3].new:find('^напада[ею]т на') then return end
+    if #p<6 or p[2].kind~=6 or p[3].link>=0 then return end
+    local tail=G.trim(p[#p].new)
+    if p[#p].link<0 and p[#p-1].kind==6 and p[#p-2].kind==0 and G.trim(p[#p-2].new):find('%.$')
+        and (p[3].new:find('^напада[ею]т на') or p[3].new=='напало на сообщество') then
+        local who=tail=='нанимаются к нападающим в качестве разведчиков.' and 'нападающие'
+            or tail=='нанимаются к защитникам в качестве разведчиков.' and 'защитники'
+        if who then
+            p[#p-1].new='Отряд «'..bare(G.trim(p[#p-1].new))..'»'
+            p[#p].new=who..' наняли для разведки.'
+            return
+        end
+    end
+    if not p[3].new:find('^напада[ею]т на') then return end
     for i=5,#p do
         local word=p[i]
         if word.link<0 and p[i-1].kind==6 then
@@ -2861,7 +3139,40 @@ local function related_figure(who,detail,journal)
     detail.new=forms[female and 2 or 1]..tail
     return true
 end
+-- The native dictionary sometimes translates every fragment separately.
+-- Revisit only the dated link layouts whose pieces still need joining.
+local function translated_event(p)
+    if #p<5 or p[1].link>=0 or p[3].link>=0 or not dated(p,G.trim(p[1].new)) then return false end
+    local verb=G.trim(p[3].new)
+    if p[2].kind==6 then
+        if #p==14 and copying[verb] then return true end
+        if #p==9 and (verb=='охраняемая дань от' or verb=='добивается выплаты дани от') then return true end
+        if #p==5 and (verb=='объявил' or verb=='объявляет') then return true end
+        if defeated[verb] then
+            if verb=='побеждён' then return true end
+            for i=5,#p,2 do
+                local s=G.trim(p[i].new)
+                if s=='и установлен' or s=='и взял на себя' or s=='и разрушен' or s=='Новое правительство было названо' then return true end
+            end
+        end
+    elseif p[2].kind==0 and #p==8 then
+        return verb=='проложил' or verb=='разбивает' or verb=='как символ власти в пределах' or verb=='как знак власти в сообществе'
+    elseif (p[2].kind==2 or p[2].kind==3) and (#p==8 or #p==9) then
+        local reason=G.trim(p[#p==8 and 5 or 7].new)
+        return reason=='чтобы освещать' or reason=='чтобы почтить память'
+    end
+    return false
+end
 function G.annals(parts,journal)
+    if shape(parts,-1,0,-1,0,-1,1) and parts[5].new:find('выведать друг у друга тайны в$') then
+        local site=journal and journal:linked_site(parts[6],false) or 'поселении'
+        parts[5].new=parts[5].new..' '..site
+    end
+    if (#parts==6 or #parts==7) and parts[2].kind==6 and merchants(parts) then return end
+    -- This native variant is already entirely in Russian. It can appear
+    -- before the historical event index is ready to identify the giver.
+    if #parts==8 and parts[3].new=='преподносит' and parts[5].new=='в дар' and parts[7].new=='из'
+        and shape(parts,-1,0,-1,'artifact',-1,0,-1,6) then parts[3].new='предлагает' end
     if #parts>=7 and #parts<=9 and parts[1].link<0 and parts[1].new:find('^На предмете — изображение из ') then
         depicted_event(parts,journal)
     end
@@ -2878,15 +3189,23 @@ function G.annals(parts,journal)
         parts[3].new='становится главой'
         return
     end
-    local needed=#parts>=6 and parts[2].kind==0 and parts[3].link<0 and parts[3].new:find('коррумпир',1,true)
-        or #parts==8 and parts[3].new=='подчинялся' and shape(parts,-1,0,-1,0,-1,6,-1,1)
+    local needed=#parts>=6 and parts[2].kind==0 and parts[3].link<0
+        and (parts[3].new:find('коррумпир',1,true) or parts[3].new:find('склоняет к сговору',1,true)
+            or parts[3].new:find('пытается склонить к сговору',1,true))
+        or #parts==8 and (parts[3].new=='подчинялся' or parts[3].new=='подчиняет себе')
+            and shape(parts,-1,0,-1,0,-1,6,-1,1)
+        or G.old_plot_reply(parts)
     if not needed then
         for _,a in ipairs(parts) do
             if a.new:find('[a-zA-Z]') then needed=true break end
         end
     end
-    if not needed then
+    if not needed and not translated_event(parts) then
         if #parts==2 and parts[1].kind==6 then affiliation(parts) end
+        if #parts>=6 and parts[2].kind==6 and parts[#parts-1].kind==6 and parts[#parts].link<0 then scouts(parts) end
+        if #parts==4 and claim(parts) then return end
+        if (#parts==6 or #parts==8) and (heirloom(parts,journal) or receipt(parts) or spoils(parts,journal)) then return end
+        previous_owner(parts,journal)
         return G.career(parts,journal)
     end
     -- Moving punctuation onto the preceding link can leave an empty
@@ -2941,7 +3260,7 @@ function G.annals(parts,journal)
             p[3].new='Изображение вырезано из '..G.gen(material)..'.'
         end
     end
-    if previous_journey(p) then return end
+    if previous_journey(p) or spoils(p,journal) then return end
     age_of_powers(p)
     mythology(p)
     affiliation(p)
@@ -2958,10 +3277,12 @@ function G.annals(parts,journal)
     elseif shape(p,-1,6,-1,'artifact',-1) and p[3].new=='делает' and p[5].new=='символом absoluteа hedge.' then
         quote(p[4])
         p[5].new='знаком должности «'..G.legend_office('absolute hedge')..'».'
-    elseif shape(p,-1,3,-1,0) and p[3].new=='was created by' then
-        p[1].new=p[1].new..' появляется произведение'
-        quote(p[2],'.')
-        p[3].new=G.terms.clause['was created by']
+    elseif shape(p,-1,'artifact',-1,0) and p[3].new=='was created by' then
+        -- A type 3 link can be an inscribed slab. The maker of the
+        -- physical object need not have written the text on it.
+        p[1].new=p[1].new..' артефакт'
+        quote(p[2])
+        p[3].new='создаёт'
     elseif shape(p,-1,0,-1,6) and (p[3].new=='laid a series of oppressive edicts upon'
             or p[3].new=='lifted numerous oppressive laws from') then
         p[3].new=G.terms.clause[p[3].new]
@@ -2998,10 +3319,11 @@ function G.annals(parts,journal)
     persecution(p)
     festival(p)
     buildings(p)
+    previous_owner(p,journal)
     artifacts(p,journal)
     praise(p)
     dedicated(p)
-    owners(p)
+    owners(p,journal)
     engraving(p,journal)
 end
 end

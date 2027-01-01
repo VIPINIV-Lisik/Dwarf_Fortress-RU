@@ -1,6 +1,6 @@
 """Adventure Mode. Use complete utterances in both live and recorded dialogue."""
 import re
-from common import to_tsv
+from common import load_terms, to_tsv
 
 
 # The IDs are from the pinned 53.18 dictionary. In particular "underground"
@@ -8,6 +8,8 @@ from common import to_tsv
 QUESTS = {
     88: 'Здесь нельзя выступать.',
     89: 'Вам не удалось найти партнёра.',
+    576: 'Вам поручено выбить отсюда войска противника.',
+    577: 'Вам поручено досаждать этим войскам.',
     578: 'Вам поручено убить это существо.',
     579: 'Вам поручено изгнать эти войска.',
     704: 'Мы уже должны были добраться до места.',
@@ -70,70 +72,6 @@ QUESTS = {
     24059: 'Вам не по себе.',
 }
 
-# Keep short utterances out of exe_dict. They may also occur inside a
-# longer string that needs a different case, or be a keyboard binding.
-SPEECH = """
-Help!|Помогите!
-Help me!|Помогите мне!
-Save me!|Спасите меня!
-Leave me alone!|Оставьте меня в покое!
-Leave us alone!|Оставьте нас в покое!
-Come here!|Идите сюда!
-Come with me.|Пойдёмте со мной.
-Come with us.|Пойдёмте с нами.
-Stay with me.|Останьтесь со мной.
-Wait for me!|Подождите меня!
-Wait here.|Подождите здесь.
-Wait!|Стойте!
-Stop!|Стойте!
-Run!|Бегите!
-Watch out!|Осторожно!
-Who are you?|Кто вы?
-Who is he?|Кто он?
-Who is she?|Кто она?
-Who are they?|Кто они?
-What is it?|Что это?
-What is this?|Что это такое?
-What happened?|Что случилось?
-Where are we?|Где мы?
-Where are you going?|Куда вы идёте?
-Where are you from?|Откуда вы родом?
-What is your name?|Как вас зовут?
-What do you need?|Что вам нужно?
-What are you doing?|Что вы делаете?
-How are you?|Как вы?
-Can you help me?|Вы можете мне помочь?
-Can I help you?|Чем могу помочь?
-Tell me about yourself.|Расскажите о себе.
-Tell me more.|Расскажите подробнее.
-I don't know.|Не знаю.
-I do not know.|Не знаю.
-I see.|Понятно.
-I understand.|Понимаю.
-I agree.|Я тоже так думаю.
-I am sorry.|Простите.
-I will help you.|Я вам помогу.
-I will go with you.|Я пойду с вами.
-We will go with you.|Мы пойдём с вами.
-Yes.|Да.
-No.|Нет.
-No!|Нет!
-Of course.|Конечно.
-Thank you.|Спасибо.
-You're welcome.|Не за что.
-Farewell.|Прощайте.
-Goodbye.|До свидания.
-It is mine.|Это моё.
-It is yours.|Это ваше.
-It is his.|Это его.
-It is hers.|Это её.
-It is ours.|Это наше.
-It is theirs.|Это их.
-Give it to me!|Отдайте это мне!
-Give it back!|Верните это!
-Take it.|Возьмите.
-Let me go!|Отпустите меня!
-"""
 
 def apply(t):
     rows = t.tables['exe_dict']
@@ -158,8 +96,9 @@ def apply(t):
     before = len(speech)
     for key, value in entries([(704,709),(4266,4344),(6981,6982),(7930,8021),(13435,13539)]):
         speech.setdefault(key, value)
-    for row in SPEECH.strip().splitlines():
-        key, value = row.split('|')
+    # Short utterances can also be bindings or parts of longer sentences.
+    # Only add new keys to the UI dictionary, leaving exe_dict intact.
+    for key, value in load_terms('travel-speech.tsv').items():
         speech.setdefault(key, value)
     for who, obj, dat, ins in [
             ('me','меня','мне','мной'), ('us','нас','нам','нами'), ('him','его','ему','ним'),
@@ -171,9 +110,10 @@ def apply(t):
             for end in '.!':
                 key = verb+' '+who+(' go' if verb=='Let' else '')+end
                 speech.setdefault(key, ru+end)
+    # Reserve new keys in encounter order with their final dialogue wording.
     for key, value in speech.items():
         if key not in t.data['dictionary'] and key not in t.data['exe_dict']:
-            t.term(key, value, 'ui')
+            t.term(key, t.replies.get(key, value), 'ui')
     t.extra[path] = to_tsv(speech.items())
     t.meta['embedded_speech'] = len(speech)
     t.meta['travel_speech_added'] = len(speech)-before
@@ -183,7 +123,7 @@ def apply(t):
     path = 'df-ru/adaptation/reports.tsv'
     reports = dict(row.split('\t') for row in t.extra[path].splitlines())
     before = len(reports)
-    for key, value in entries([(88,122),(137,138),(470,500),(578,579),(704,709),(2386,2386),
+    for key, value in entries([(88,122),(137,138),(470,500),(576,579),(704,709),(2386,2386),
                                 (3098,3098),(3664,3665),(5388,5477),(6983,6984),(7919,7922),
                                 (13944,13970),(23998,24073),(24769,24770)]):
         reports.setdefault(key, value)
