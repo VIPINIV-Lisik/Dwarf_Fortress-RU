@@ -56,7 +56,7 @@ def verify_tables():
             continue
         assert uid not in checked, uid
         checked.add(uid)
-    assert len(checked) == 338 and len(topics) == 638
+    assert len(checked) == 338 and len(topics) == 639, (len(checked),len(topics))
     print(len(checked), 'reviewed entries match the generated terms, reports and grammar')
     return terms, topics
 

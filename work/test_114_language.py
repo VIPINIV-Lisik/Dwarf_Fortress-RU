@@ -390,7 +390,7 @@ def portrait_palette(g, f):
 def degree_words(f):
     examples = {
         'Her close-set красный глаза are deeply запавший.':
-            'Близко посаженные красные глаза сильно запали.',
+            'Красные глаза посажены очень глубоко и близко.',
         'Her extraordinarily broad short уши are very раздутый.':
             'У неё короткие, необычайно широкие и сильно оттопыренные уши.',
         'Her extremely long нос is incredibly вздёрнутый.':
@@ -549,7 +549,7 @@ def other_modes(f):
     assert f('translate_report', 'The dwarf cancels Store squad equipment: Needs 1 pair of iron gauntlets.') == (
         'Дварф отменяет задание «Убрать снаряжение отряда». Нужна 1 пара железных латных рукавиц.')
     assert f('translate_report', 'The dwarves suspended the construction of iron door.') == (
-        'Дварфы приостанавливают строительство железной двери.')
+        'Дварфы приостанавливают установку железной двери.')
     print('Combat, fortress jobs and construction OK')
 
 
@@ -3531,6 +3531,12 @@ def family_grid(f):
                         suffix = 'у' if j == 2 and g == 'f' and key in ('your', 'our') else endings[g][j]
                         pronoun = pronouns.get(key) or stems[key] + suffix
                         last = ' ' + pronoun + ' ' + expected[j].replace('_', ' ') + '.'
+                        if noun == 'cousin':
+                            other = 'у' if j == 2 and key in ('your', 'our') else endings['f'][j]
+                            female = pronouns.get(key) or stems[key] + other
+                            brother = ('двоюродного брата', 'двоюродному брату', 'двоюродного брата', 'двоюродным братом')
+                            sister = ('двоюродной сестры', 'двоюродной сестре', 'двоюродную сестру', 'двоюродной сестрой')
+                            last = f' {pronoun} {brother[j]} или {female} {sister[j]}.'
                         result = f('inventory_report', source)
                         assert result and result.endswith(last), (source, last, result)
                         count += 1

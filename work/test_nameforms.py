@@ -109,6 +109,22 @@ def check():
             actual=change[enc(key)]
             assert (dec(actual) if actual else None)==value,(key,actual,value)
             stats['personal']+=1
+    # A linked Russian name sometimes survives without a native name table.
+    # Use the same surname rules on these old pages as in person_forms.
+    for forms in [
+        ('Мария Светлина','Марии Светлиной','Марии Светлиной','Марию Светлину',
+         'Марией Светлиной','Марии Светлиной'),
+        ('Юрий Болтобоев','Юрия Болтобоева','Юрию Болтобоеву','Юрия Болтобоева',
+         'Юрием Болтобоевым','Юрии Болтобоеве'),
+        ('Кади Влажносеро-Коричневова','Кади Влажносеро-Коричневовой','Кади Влажносеро-Коричневовой',
+         'Кади Влажносеро-Коричневову','Кади Влажносеро-Коричневовой','Кади Влажносеро-Коричневовой'),
+    ]:
+        for i,expected in enumerate(forms,1):
+            got=G[b'gloss_case'](enc(forms[0]),i)
+            assert got and dec(got)==expected,(forms[0],i,expected,got)
+            stats['linked gloss cases']+=1
+    for label in ('Гешуд Атирстигил','Марии Светлиной','Данг «Грозометков»','Юрий Лесо--Боев'):
+        assert not G[b'gloss_case'](enc(label),5),label
     assert not G[b'person_forms'](enc('Ика Мелита'),enc('Иное Имя'),True)
     for bad in ['Ика По-Словам-Игрока','Ика -Игрок','Ика Тёмно-','Ика Сине--Серая','Ика «Моя-Игра»']:
         assert not G[b'person_forms'](enc('Ика Мелита'),enc(bad),True),bad

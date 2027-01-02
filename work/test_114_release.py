@@ -474,6 +474,7 @@ def original_tasks():
 
 def original_arena(tr):
     """Keep the original 37 entries as well as running a new combat log."""
+    from test_hd_combat import ARCHIVED_ARENA
     from test_reportview import groupq, normalized
     folder = W/'screens/tryArena18'
     verify_finished(folder)
@@ -489,13 +490,17 @@ def original_arena(tr):
     # P13-L210 changed the hip label in new worlds. The recorded parent
     # and its five on-screen copies must still contain the original spelling.
     hip = 'Сила удара сгибает правый бедренный сустав, ушибая the мышца and ушибая the мышца!'
-    updated = 'Сила удара сгибает правый тазобедренный сустав, ушибая мышцу!'
-    assert changes == [
-        ('47', hip, 'Сила удара сгибает правый бедренный сустав, ушибая мышцу!', updated),
-        ('19', 'Дварф 1 теряет захват железо болты [13].',
-         'Дварф 1 выпускает из рук железо болты [13].',
-         'Дварф 1 выпускает из рук железные болты [13].'),
-    ], changes
+    sources = {
+        47: hip,
+        46: 'Артерия has been opened by the attack and сухожилие has been разорвана!',
+        36: 'Сила удара тянет левое колено!',
+        33: 'Сила удара тянет левое запястье, разрывая на части the мышца and bruising the кость '
+            'and разрывая на части the мышца and bruising the кость!',
+        32: 'Множество нервов have been severed, связка has been разорвана and сухожилие has been разорвана!',
+        19: 'Дварф 1 теряет захват железо болты [13].',
+    }
+    assert changes == [(str(k), raw, *ARCHIVED_ARENA[k]) for k, raw in sources.items()], changes
+    updated = ARCHIVED_ARENA[47][1]
     new_parent = hip.replace('бедренный сустав', 'тазобедренный сустав')
     assert dec(tr[b'translate_report'](enc(new_parent)) or b'') == updated
     print('tryArena18: 37 archived reports, 5 identical views, hip and bolt corrections verified')
@@ -867,7 +872,7 @@ def system_messages():
     assert ui['write'] == exe['write'] == 'писать'
     assert ui['fell trees'] == exe['fell trees'] == 'рубить деревья'
     assert ui['compose'] == exe['compose'] == 'сочинять'
-    assert exe['Gain possession of '] == 'Захватывает '
+    assert exe['Gain possession of '] == 'Завладеть '
     assert (exe['there was a procession'] + '.' + exe['  It started at '] + 'храме'
             + exe[' and returned there after following its route.']) == (
         'там прошло шествие.  Оно началось в храме и вернулось туда, пройдя весь маршрут.')

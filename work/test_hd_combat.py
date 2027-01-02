@@ -54,12 +54,26 @@ def rendered(rows):
     return ' '.join(' '.join(rows).split())
 
 
-# The old arena capture predates two edits. Check both readings by report ID.
+# Pinned pairs for archived renders only. A new capture must match directly.
 ARCHIVED_ARENA = {
     19: ('Дварф 1 выпускает из рук железо болты [13].',
          'Дварф 1 выпускает из рук железные болты [13].'),
+    32: ('Повреждение множества нервов, разрыв связки и разрыв сухожилия!',
+         'Рассечение множества нервов, разрыв связки и разрыв сухожилия!'),
+    33: ('Сила удара тянет левое запястье, разрывая в клочья мышцу, ушибая кость, '
+         'разрывая в клочья мышцу и ушибая кость!',
+         'Удар резко оттягивает левое запястье, дважды разрывая мышцу и дважды ушибая кость!'),
+    36: ('Сила удара тянет левое колено!', 'Удар резко оттягивает левое колено!'),
+    46: ('Повреждение артерии и разрыв сухожилия!', 'Разрыв артерии и разрыв сухожилия!'),
     47: ('Сила удара сгибает правый бедренный сустав, ушибая мышцу!',
-         'Сила удара сгибает правый тазобедренный сустав, ушибая мышцу!'),
+         'Сила удара сгибает правый тазобедренный сустав, дважды ушибая мышцу!'),
+}
+ARCHIVED_FULL_HD = {
+    4: ('Дварф 1 на время теряет ориентацию!', 'Дварф 1 оглушён!'),
+    42: ('Сила удара тянет левый локоть!', 'Удар резко оттягивает левый локоть!'),
+    48: ('Сила удара тянет правое колено!', 'Удар резко оттягивает правое колено!'),
+    **dict.fromkeys((17, 33, 38), ('Сила удара тянет шею, разрывая в клочья кожу!',
+                                  'Удар резко оттягивает шею, разрывая в клочья кожу!')),
 }
 
 
@@ -78,8 +92,8 @@ def arena(folder, translate, previous=False):
         if shown.strip():
             groups[int(num), raw].append(shown.strip())
     assert groups and any(reports[n][0] == 'COMBAT_STRIKE_DETAILS' for n, _ in groups)
-    if previous:
-        assert ARCHIVED_ARENA.keys() <= {n for n, _ in groups}
+    archive = ARCHIVED_ARENA if previous else ARCHIVED_FULL_HD if folder.name=='liveArena2F' else {}
+    assert archive.keys() <= {n for n, _ in groups}
     # This capture exposed the mixed-language extraction event. Verify the
     # archived wording and replay the very same source through the fixed Lua.
     dropped='Дварф 1 pulls out and роняет the {железо стрела}.'
@@ -89,8 +103,8 @@ def arena(folder, translate, previous=False):
     for (n, raw), parts in groups.items():
         actual = ' '.join(parts)
         choices = {translate('announcement', raw, short) for short in (False, True)}
-        if previous and n in ARCHIVED_ARENA:
-            historical, current = ARCHIVED_ARENA[n]
+        if n in archive:
+            historical, current = archive[n]
             assert actual == historical, (n, actual)
             actual = current
         if folder.name=='liveArena2Q' and n==54:

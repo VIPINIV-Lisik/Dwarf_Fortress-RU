@@ -38,7 +38,8 @@ def check(tag):
                     22: 'Не забивать без заказа'}
         controls = {y: list(options) for y, options in CONTROLS.items()}
         for y, label in previous.items():
-            controls[y][1] = (controls[y][1][0], label)
+            # The last choice disables automation. Weaving has a third state.
+            controls[y][-1] = (controls[y][-1][0], label)
     plan = read(folder / 'plan.txt').splitlines()
     start, end = plan.index('snap standing'), plan.index('snap standing3')
     cycle = [f'click 20 {y}' for y in controls]

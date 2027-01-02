@@ -437,6 +437,8 @@ local function relative_name(s,c,subject,group_only)
         g=name=='спутник' and 1 or 4
     elseif group_only then return
     else
+        local pair=G.paired_relative and G.paired_relative(noun,c,owner==subject and 'self' or owner)
+        if pair then return pair,false end
         local label=G.road_speaker('your '..noun)
         if not label then return end
         local adjective
@@ -1166,7 +1168,9 @@ local function object_action(verb,raw,actor,form,short,referent,context)
             for cut in raw:gmatch('() из ') do
                 local source=raw:sub(cut+#' из ')
                 if G.gear_containers[item_type(source,owner)] then
-                    contents,from=raw:sub(1,cut-1),source
+                    -- «из сумки» is already genitive singular. Reading it as
+                    -- nominative plural here would change it to «из сумок».
+                    contents,from=raw:sub(1,cut-1),G.container_genitive[source] or source
                     break
                 end
             end
@@ -1399,7 +1403,11 @@ local function parse_report(s,short)
     local translated=one_report(s,short)
     -- "Drink" and "drinks" are nouns, too. In "takes a flask and
     -- drinks from it", give an agreeing verb a chance before a list.
-    if (translated and not s:find(' drinks? from ')) or #s>512 or not s:find('[.!]$') then return translated end
+    -- On replay e.g. «из раковины ... и кладёте» ends the material
+    -- phrase at the second action, not at the end of the report.
+    local next_action=s:match(' из .- и ([^ ]+) ')
+    if (translated and not s:find(' drinks? from ') and not verb_start[next_action])
+        or #s>512 or not s:find('[.!]$') then return translated end
     local raw=s:sub(1,-2)
     local who,_,rest=action_subject(raw)
     if not who then return translated end

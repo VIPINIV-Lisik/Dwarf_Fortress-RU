@@ -25,10 +25,29 @@ SHORT=re.compile(r'(?<![A-Za-z])(?:is an?|the)(?![A-Za-z])',re.I)
 
 # The 1.1.0 screen captures contain the previous wording. Check both texts
 # against the same saved work, including books whose cover was already Russian.
-OLD_TITLES={k:(a,b) for k,a,b in (s.split('\t') for s in
-            (W/'testplans/saved-books-120.tsv').read_text('utf8').splitlines())}
-assert len(OLD_TITLES)==141 and all(a!=b for a,b in OLD_TITLES.values())
-CHANGED_COPIES=(72,38,32,5,5,5)
+def revised_titles():
+    pairs={}
+    def add(key,prior,current):
+        assert prior!=current
+        original,last=pairs.get(key,(prior,prior))
+        assert last==prior, (key,last,prior)
+        pairs[key]=original,current
+    # Five titles were revised in both releases. Keep the original capture
+    # and check that each later revision starts with the previous wording.
+    for version,count in [('120',141),('121',78)]:
+        rows=(W/f'testplans/saved-books-{version}.tsv').read_text('utf8').splitlines()
+        assert len(rows)==len({r.split('\t')[0] for r in rows})==count
+        for row in rows:
+            add(*row.split('\t'))
+    add('Заблуждения. the Trenches','Заблуждения. Траншеи','Заблуждения о траншеях')
+    add('Заблуждения. Foraging Behavior','Заблуждения. Пищевое поведение','Заблуждения о пищевом поведении')
+    add('Заблуждения. the City','Заблуждения. Город','Заблуждения о городе')
+    return pairs
+
+
+OLD_TITLES=revised_titles()
+assert len(OLD_TITLES)==217
+CHANGED_COPIES=(95,49,48,5,23,19)
 
 
 def inspect(which,trial):

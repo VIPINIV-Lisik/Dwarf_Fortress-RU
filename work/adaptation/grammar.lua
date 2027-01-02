@@ -156,6 +156,9 @@ local caption_keys={
     'You first heard this ','You last',' heard this ','This event occurred on the ',' in the year ',
     'on the ',' from ',' and ',
     'The force bends the ','The force twists the ','The force pulls the ',' away from ',' out of ',' away',
+    ' is ripped into loose shreds!', ' is torn apart!', ' is ripped to shreds!', ' is crushed!',
+    ' is smashed into the body, an unrecognizable mass!', ' collapses!', ' splits in gore!',
+    ' explodes into gore!', ' is cloven asunder!', ' collapses into a lump of gore!',
     'It concerns ',' as a musical form',' as a poetic form',' as a dance form',
     'For lyrics, the composer has selected ','For musical accompaniment, the choreographer has selected ',
 }

@@ -404,6 +404,8 @@ local partial_subject={
     ['Колесо-and-Axles']='Wheel-and-Axles',
 }
 local function mixed_title(s)
+    local misconception=s:match('^Заблуждения%. (.+)$')
+    if misconception then return literary('Misconceptions About '..misconception) end
     local subject,tail=s:match('^([^:]+): (.+)$')
     local frame=tail and partial[tail]
     if not frame then return end
@@ -419,6 +421,9 @@ local function mixed_title(s)
 end
 function G.booktitle(s)
     s=G.correct_saved_title(s)
+    -- In truncated legacy titles only the article survives after the prefix.
+    if s:match('^Комментарии%. the *$') then return 'Комментарии' end
+    if s:match('^После: the *$') then return 'После' end
     if G.subject_caption(s) then return s end
     -- The native pass sometimes capitalizes both nouns or translates the
     -- second one last. Keep this equivalence specific to reviewed variants.

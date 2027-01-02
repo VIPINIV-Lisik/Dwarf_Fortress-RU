@@ -193,8 +193,11 @@ local links={ [', and ']=', и ', [', though ']=', хотя ', [', although ']='
     [', even though ']=', хотя ', [', хотя ']=', хотя ', [', и ']=', и ' }
 for sep,join in pairs(D.conj or {}) do links[sep]=join end
 local function personality(s,g)
+    -- The hook can translate both halves independently. Even without
+    -- Latin letters, resolve an exact predicate and conflict together.
     if not s:find('[A-Za-z]') and not s:match('мечта исполнилась$')
-            and not s:match('мечта сбылась$') then return end
+            and not s:match('мечта сбылась$') and not s:find(', хотя ',1,true)
+            and not s:find(', и ',1,true) then return end
     local vals=attributes(s,'mind') or values(s,g)
     if vals then return vals end
     local en=s:match('^'..G.cap(keyP[g])..' (.+)$') or s:match('^'..G.cap(me[g])..' (.+)$')
@@ -316,6 +319,7 @@ local function feature(phrase,b)
     local first,rest=detail:match('^([^ ]+) (.+)$')
     local degree=adverbs[first]
     local word=degree and rest or detail
+    if b=='уши' and word=='wide' then word='broad' end
     local shape=shapes[word] or (D.app[word] and word)
     if shape then
         if shape=='tall' and b=='брови' then shape='high' end
@@ -474,6 +478,9 @@ local function describe_parts(parts,b,g,bg,after,desc)
         local lead=parts[1]:match('^([^ ]+) ')
         if degrees[lead] and desc:sub(1,#lead+1)==lead..' ' then
             return G.cap(parts[2])..' '..parts[1]..' и '..desc:sub(#lead+2)
+        end
+        if b=='уши' and (after=='narrow' or after=='broad') and not parts[1]:find('[A-Za-z]') then
+            return G.cap(parts[2])..' '..desc..' и '..parts[1]
         end
     elseif #parts==3 then
         local first,second,third

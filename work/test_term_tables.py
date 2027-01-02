@@ -115,6 +115,12 @@ def check_built():
     ui = dict(rows('dictionary', BUILD))
     jobs = {r[2]: r[3] for r in phrases if r[:2] == ['D', 'job']}
     native = dict(rows('exe_dict', BUILD))
+    for name in ('performance-actions.tsv', 'combat-effects.tsv'):
+        values = {k.strip(): v.strip() for k, v in native.items()}
+        ordinary = {k.strip(): v.strip() for k, v in ui.items()}
+        for key, value in load_terms(name).items():
+            assert value in (values.get(key), ordinary.get(key)), (name, key, value)
+    assert ui['The force pulls the '] == 'Удар резко оттягивает '
     reports = dict(s.split('\t') for s in read(BUILD/'df-ru/adaptation/reports.tsv').splitlines())
     used = set()
     for name in ('fortress-jobs.tsv', 'workshop-jobs.tsv'):

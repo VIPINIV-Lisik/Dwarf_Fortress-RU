@@ -83,7 +83,9 @@ local function label(s)
     end
     local ordinal,location=x:match('^(.-) *Кража at (.+)$')
     if location then
-        local label=ordinal=='' and 'Кража' or (G.d.ordf[ordinal] or G.agree(ordinal,2))..' кража'
+        local n=ordinal:match('^(%d+)st$') or ordinal:match('^(%d+)nd$')
+            or ordinal:match('^(%d+)rd$') or ordinal:match('^(%d+)th$')
+        local label=ordinal=='' and 'Кража' or (n and n..'-я' or G.d.ordf[ordinal] or G.agree(ordinal,2))..' кража'
         return label..'. Место — '..location
     end
     ordinal,location=x:match('^(.-) *Похищение at (.+)$')
@@ -632,6 +634,8 @@ local function equipment(item)
     local cloth,part=item:match('^(.+) ([a-z]+)$')
     local goods=textiles[part]
     if not goods then return end
+    local owner=cloth:match('^кожа (.+)$')
+    if owner then return goods[1]..' из кожи '..owner end
     local animal=cloth:match('^(.+) кожа$')
     if animal and G.cases[animal] then
         return goods[1]..' из кожи '..G.inflect(animal,2)
@@ -645,9 +649,11 @@ local function goods(s)
         if n=='boxes' and G.cases[species] then
             name=G.material_name(species,'сундуки',4)
         elseif n=='crafts' then
-            local animal,part=species:match('^(.+) ([^ ]+)$')
-            local genitive=animal=='кость' or animal=='кожа' or animal=='рог'
-            if genitive then animal,part=part,animal end
+            -- In «кость большой крысы» the whole species name is
+            -- already genitive. The native order can also be reversed.
+            local part,animal=species:match('^([^ ]+) (.+)$')
+            local genitive=part=='кость' or part=='кожа' or part=='рог' or part=='панцирь'
+            if not genitive then animal,part=species:match('^(.+) ([^ ]+)$') end
             local kind=({['кость']='кости',['кожа']='кожи',['рог']='рога',['панцирь']='панциря'})[part]
             if kind then name='поделки из '..kind..' '..(genitive and animal or G.inflect(animal,2)) end
         end
@@ -974,9 +980,10 @@ local function localized(parts,idx)
     if s:find('^пишет сочинение «.+» в$') and s:find('[a-zA-Z]') then
         s=s:gsub('«(.+)»',function(book) return '«'..G.booktitle(book)..'»' end)
     end
-    if s:find('случай)',1,true) or s:find(' набег на ',1,true) then
+    if s:find('случай)',1,true) or s:find(' набег на ',1,true) or s:find(' разгром ',1,true) then
         s=s:gsub('(%d+)([a-z]+) ([^ ]+)',function(n,ending,what)
-            if (what=='набег' or what:find('^случай%)')) and (ending=='st' or ending=='nd' or ending=='rd' or ending=='th') then
+            if (what=='набег' or what=='разгром' or what:find('^случай%)'))
+               and (ending=='st' or ending=='nd' or ending=='rd' or ending=='th') then
                 return n..'-й '..what
             end
         end)
@@ -1339,6 +1346,17 @@ local function paragraph(box,parts,journal,work,card,narrate)
     for i,p in ipairs(parts) do
         local prev=parts[i-1]
         if p.link<0 then p.new=duration(p.new,prev) end
+        -- A second meeting can be rendered by the native dictionary,
+        -- without going through the English intrigue handler.
+        local other=parts[i+1]
+        if p.link<0 and p.new=='проводит встречу. Собеседник —' and prev and prev.kind==0
+            and other and other.kind==0 and G.chronicle.actor_form(prev.id) then
+            local name=G.gloss_case(other.new:gsub('[.,]$',''),5)
+            if name then
+                p.new='встречается с'
+                other.new=name..(other.new:match('[.,]$') or '')
+            end
+        end
         p.new=former_titles(p,prev,parts[i+1])
         if p.kind==3 then p.new=inner_quotes(p.new) end
         if p.kind==6 and prev and prev.new:find('^Шантажист грозит предать огласке растрату на посту ') then

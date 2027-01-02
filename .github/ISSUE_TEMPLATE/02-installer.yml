@@ -11,7 +11,7 @@ body:
     attributes:
       label: Версии DF-RU, Dwarf Fortress и Windows
       description: Если знаете номер сборки Steam, добавьте его. Неизвестные версии можно так и обозначить.
-      placeholder: DF-RU 1.2.1, DF 53.18, Steam 27449225, Windows 11 x64
+      placeholder: DF-RU 1.2.2, DF 53.18, Steam 27449225, Windows 11 x64
     validations:
       required: true
   - type: dropdown

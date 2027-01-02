@@ -988,7 +988,7 @@ local function miscellaneous(p,j,shape,quote,bare)
         end
     elseif shape(p,-1,0,-1,0,-1) and s=='was forced to retreat from' and p[5].new=="despite the latter's wounds." then
         actor(j,p[2],1)
-        p[3].new=G.terms.clause[s]..' '..G.terms.clause[p[5].new]..' Противник —'
+        p[3].new=G.terms.clause[s]..', '..G.terms.clause[p[5].new]..' Противник —'
         actor(j,p[4],1)
         p[4].new=p[4].new..'.'
         p[5].new=''

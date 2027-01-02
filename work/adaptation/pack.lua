@@ -237,10 +237,14 @@ end
 -- Each item inside a container has its own owner and case. A reference
 -- to "it" later in the report still refers to the container.
 local vessels={}
+G.container_genitive={}
 for _,name in ipairs(G.words('фляга бурдюк ведро бутылка чаша кружка кувшин кубок чашка рюкзак сумка мешок колчан сундук ящик коробка корзина бочка банка горшок сосуд бочонок амфора котёл чан футляр',' ')) do
     vessels[name]=true
     local many=G.item_plurals[name]
-    if many then vessels[many]=true end
+    if many then
+        vessels[many]=true
+        if G.gear_case(name,2)==many then G.container_genitive[many]=name end
+    end
 end
 -- The same container can be the source in a «take out» report.
 G.gear_containers=vessels

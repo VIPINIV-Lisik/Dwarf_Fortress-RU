@@ -7,6 +7,9 @@ local function split_predicate(s)
     for _,v in ipairs(verbs) do
         if s:sub(1,#v+1)==v..' ' then
             local tail=s:sub(#v+2)
+            -- Two relative clauses describe two groups of people. Keep
+            -- both objects explicit and close the first clause with a comma.
+            if tail:find('^тех, кто ') then return v,tail,'','relative' end
             if not tail:find(',') and (v=='ценит' or not tail:find(' и ',1,true)) then
                 if v~='не придаёт' then return v,tail,'' end
                 local word=tail:match('^(.-) особого значения$')
@@ -19,7 +22,7 @@ function G.values_prose(prefix,out)
     local predicates={}
     local i=1
     while i<=#out do
-        local v,first,post=split_predicate(out[i])
+        local v,first,post,kind=split_predicate(out[i])
         if not v then
             predicates[#predicates+1]=out[i]
             i=i+1
@@ -27,8 +30,8 @@ function G.values_prose(prefix,out)
             local list={first}
             i=i+1
             while i<=#out and #list<5 do
-                local nextv,n,nextp=split_predicate(out[i])
-                if v~=nextv or nextp~=post then break end
+                local nextv,n,nextp,nextkind=split_predicate(out[i])
+                if v~=nextv or nextp~=post or kind~=nextkind then break end
                 list[#list+1]=n
                 i=i+1
             end
@@ -36,7 +39,9 @@ function G.values_prose(prefix,out)
             -- conjunction, e.g. «праздники и веселье, а также свободное время».
             local n=#list
             local objects=G.list(list)
-            if n>1 and (list[n-1]:find(' и ',1,true) or list[n]:find(' и ',1,true)) then
+            if n>1 and kind=='relative' then
+                objects=table.concat(list,', ',1,n-1)..', и '..list[n]
+            elseif n>1 and (list[n-1]:find(' и ',1,true) or list[n]:find(' и ',1,true)) then
                 objects=table.concat(list,', ',1,n-1)..', а также '..list[n]
             end
             predicates[#predicates+1]=v..' '..objects..post
@@ -46,6 +51,9 @@ function G.values_prose(prefix,out)
     i=1
     while i<=#predicates do
         local s=predicates[i]
+        if predicates[i+1] and predicates[i+1]:find('^считает ') then
+            s=s:gsub('^считает, что ','полагает, что ')
+        end
         if i==1 then s=prefix..' '..s end
         if i<#predicates and #s+#predicates[i+1]<101 and not s:find(' и ',1,true)
             and not predicates[i+1]:find(' и ',1,true) and not s:find('что ',1,true)
@@ -182,7 +190,7 @@ function G.looks_prose(s)
         if x~='' then
             local prev=out[#out]
             if prev and #prev+#x<51 and not prev:find(',',1,true)
-                and not prev:find(' и ',1,true) and not x:find(',',1,true)
+                and not prev:find(' и ',1,true) and not x:find(',',1,true) and not x:find(' и ',1,true)
                 and not prev:match('^Он') and not prev:match('^У ') and not prev:match('^Невысокое крепкое')
                 and not x:match('^он') and not x:match('^у ') and not x:match('^имеет ') then
                 out[#out]=prev..', '..x

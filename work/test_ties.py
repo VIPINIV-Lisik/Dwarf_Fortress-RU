@@ -62,6 +62,14 @@ def check(trial):
             expect(not re.search(r'[a-zA-Z]|\.\.\.',title+note+extra),'label',tag,title,note,extra)
             label=tr[b'relation_label']
             proposed=label(enc(raw),38,int(sex))
+            if trial=='tryField4' and sex=='0' and not custom:
+                # The original panel used masculine titles on a single line.
+                if raw=='Ровод Луларликот, связной':
+                    expect(title==raw and not extra,'archived liaison',title,extra)
+                    title='Ровод Луларликот, связная'
+                elif raw=='Слет Спенонг, повелитель подземелий':
+                    expect(title==raw and not extra,'archived master',title,extra)
+                    title,extra='Слет Спенонг','Повелительница подземелий'
             # Archived captures predate sex-specific job titles.
             if trial not in ('active','fort') and not custom and sex=='0':
                 archived=label(enc(raw),38)

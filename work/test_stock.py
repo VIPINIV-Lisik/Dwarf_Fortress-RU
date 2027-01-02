@@ -71,6 +71,18 @@ def test(reference,compare=None,strict=False):
     if not compare:
         return
     q,k2,t2,z2,d2=sample(compare)
+    if compare=='tryRelicsRU3':
+        # The 1.1 recording predates the expanded equipment and food labels.
+        old={'Штаны, юбки и поножи':'Штаны и юбки','Головные уборы и шлемы':'Головные уборы',
+             'Обувь и носки':'Обувь','Перчатки, варежки и рукавицы':'Перчатки','Разделанная рыба':'Рыба'}
+        changed=0
+        for tag in ('c6s0','c12s0'):
+            for i,(name,search,on) in enumerate(expected[tag]):
+                if name in old:
+                    assert search==name.lower()
+                    expected[tag][i]=(old[name],old[name].lower(),on)
+                    changed+=1
+        assert changed==9,changed
     count=0
     misses=[]
     input_count=0

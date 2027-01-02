@@ -395,7 +395,7 @@ local past={
 local function past_action(text,woman)
     local changed=false
     local action=text:gsub('[^ .,!]+',function(word)
-        local pair=past[word]
+        local pair=past[word] or (word=='желает' and G.terms.past[word])
         if pair then changed=true return pair[woman and 2 or 1] end
     end)
     if changed then return action end
@@ -904,7 +904,8 @@ local function recruitment(p,j,quote,bare,actor,site)
                     else word.new='приглашает персонажа' quote(right) end
                 elseif s=='на встречу с' and right and right.kind==0 then
                     if not actor(j,right,5) then word.new='на встречу с персонажем' quote(right,',') end
-                elseif s=='проводит встречу. Собеседник —' and right and right.kind==0 and actor(j,right,5) then
+                elseif s=='проводит встречу. Собеседник —' and right and right.kind==0
+                    and meeting_case(j,right,5,actor) then
                     word.new='встречается с'
                 elseif s=='согласился будучи верным' and right and right.kind==0 then
                     if actor(j,right,3) then word.new='соглашается из верности'
@@ -958,6 +959,7 @@ local offences={
     ['was convicted as a go-between in a conspiracy to commit treason by']='за посредничество в заговоре с целью измены',
     ['was convicted as a go-between in a conspiracy to commit attempted theft by']='за посредничество в заговоре с целью кражи',
     ['was convicted as a go-between in a conspiracy to commit attempted murder by']='за посредничество в заговоре с целью убийства',
+    ['was convicted as a go-between in a conspiracy to commit attempted kidnapping by']='за посредничество при попытке похищения по сговору',
 }
 local partial='При этом допрашиваемый рассказывает не всё.'
 local testimony_tail={
@@ -977,7 +979,14 @@ local function testimony(p,j,quote,bare,actor,dated)
         p[2].new=bare(p[2].new)..'.'
         p[3].new='По мере раскрытия заговора выясняется следующее.'
     end
-    if p[2].kind==6 and p[3].new=='осуждает due to ongoing surveillance on the contact' and p[4].kind==0 and p[5].new=='as the plot unfolded,' then
+    if n>=7 and p[2].kind==6 and p[3].new=='due to ongoing surveillance on the contact'
+        and p[4].kind==0 and p[5].new=='as the plot unfolded,' and p[6].kind==0
+        and p[7].new:find('^осуждают за ') and p[1].new:find(' в сообществе$') then
+        p[3].new='постоянно следили за связным по имени'
+        p[4].new=bare(p[4].new)..'.'
+        p[5].new='Когда заговор раскрылся,'
+        if not meeting_case(j,p[6],4,actor) then p[5].new=p[5].new..' персонажа по имени' end
+    elseif p[2].kind==6 and p[3].new=='осуждает due to ongoing surveillance on the contact' and p[4].kind==0 and p[5].new=='as the plot unfolded,' then
         p[3].new='принимает во внимание результаты постоянной слежки за связным по имени'
         p[4].new=bare(p[4].new)..'.'
         p[5].new='В итоге суд осуждает'
@@ -988,7 +997,7 @@ local function testimony(p,j,quote,bare,actor,dated)
             local s=word.new
             local accusation=offences[s]
             if accusation and i>=3 and p[i-1].kind==0 and p[i+1] and p[i+1].kind==6 then
-                if actor(j,p[i-1],4) then word.new='осуждают '..accusation..'. Приговор выносит суд сообщества'
+                if meeting_case(j,p[i-1],4,actor) then word.new='осудили '..accusation..'. Приговор вынес суд сообщества'
                 else word.new='предстаёт перед судом. Обвинительный приговор '..accusation..' выносит суд сообщества' end
                 quote(p[i+1],'.')
                 if i+2<=n and p[i+2].link<0 then
@@ -1065,15 +1074,48 @@ local function subordination(p,j,shape,quote,actor,site)
     quote(p[8],'.')
     return true
 end
+-- The native text already declines the instigator after «под влиянием».
+-- The recipient of the promise and the appointee are separate links.
+local function promises(p,j,shape,bare,actor)
+    local function recipient(w)
+        if not meeting_case(j,w,3,actor) then w.new='персонажу по имени '..bare(w.new) end
+        w.new=bare(w.new)
+    end
+    if shape(p,-1,0,0,-1,0,-1,0,-1,6) and p[1].new:find('под влиянием$')
+        and p[4].new=='обещает' and p[6].new=='to give' and p[8].new=='должность в сообществе' then
+        recipient(p[5])
+        p[6].new='предоставить'
+        recipient(p[7])
+        return true
+    end
+    if shape(p,-1,0,-1,6,-1,0,-1,0) and p[3].new:find('^получает должность «[^»]+» в$')
+        and p[5].new=='appointed by' and p[7].new=='in fulfillment of a promise to' then
+        p[4].new=bare(p[4].new):gsub('ие,е$','ии')..'.'
+        local gender=G.chronicle.actor_form(p[6].id)
+        if gender==1 or gender==2 then
+            p[5].new='Решение о назначении '..(gender==2 and 'приняла' or 'принял')
+            p[6].new=bare(p[6].new)..','
+            p[7].new='сдержав обещание, данное'
+        else
+            p[5].new='Инициатор назначения —'
+            p[6].new=bare(p[6].new)..'.'
+            p[7].new='Так было исполнено обещание, данное'
+        end
+        recipient(p[8])
+        p[8].new=p[8].new..'.'
+        return true
+    end
+end
 function G.intrigue(p,j,shape,quote,bare,actor,site,dated)
     if #p<4 then return end
     if #p==8 and subordination(p,j,shape,quote,actor,site) then return end
+    if (#p==9 or #p==8) and promises(p,j,shape,bare,actor) then return end
     if shape(p,-1,0,-1,0,0,-1,0,-1,0,-1,6) and p[1].new:find('под влиянием$') and p[3].new=='via'
         and p[6].new=='обещает' and p[8].new=='to give' and p[10].new=='должность в сообществе' then
         actor(j,p[2],2)
-        p[3].new=actor(j,p[4],2) and 'и при посредничестве' or 'и через посредника по имени'
+        p[3].new=meeting_case(j,p[4],2,actor) and 'и при посредничестве' or 'и через посредника по имени'
         actor(j,p[5],1)
-        actor(j,p[7],3)
+        meeting_case(j,p[7],3,actor)
         p[7].new=bare(p[7].new)..','
         p[8].new='что'
         actor(j,p[9],1)

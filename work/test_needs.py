@@ -96,12 +96,14 @@ def offline(parts):
     print('Needs: 31 unfulfilled, 31 fulfilled, 7 summaries, 7 levels,',len(labels),'different phrases')
 
 def captured_needs(trial,parts):
-    # These four captures predate the edits to three need descriptions.
+    # These four captures predate the edits to the need descriptions.
     # Keep the generated table intact for offline checks and fresh captures.
     if trial not in ('resCardFull1','resCardFull2','resCardAllFocus3','resCardAllFocus4'):
         return parts
     return {**parts,
         'needlack':{**parts['needlack'],
+            'after being unable to make romance':'Нет романтических отношений',
+            'after a lack of decent meals':'Не хватает хорошей еды',
             'after being unable to practice a craft':'Ремесло пришлось отложить'},
         'needplus':{**parts['needplus'],
             'after staying occupied':'Пока есть чем заняться,',

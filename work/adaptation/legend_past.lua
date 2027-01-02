@@ -24,7 +24,7 @@ end
 
 local modifiers={
     'издалека ','крупно ','вновь ','впервые в истории ','независимо от других ',
-    'по найму ','зверски ','полностью ','из гордости не ','из тщеславия не ','ещё детьми ',
+    'по найму ','зверски ','полностью ','из гордости не ','из тщеславия не ','ещё детьми ','вынужденно ',
     'в обычном порядке ','при широкой народной поддержке ','силой убеждения ',
     'угрозами ','неверно ','из уважения к закону ','из страха ','не ',
     'в диких землях ','на допросе ничего не ','случайно ',
@@ -132,8 +132,8 @@ local function speaker(header,journal,first)
             return marked
         end
         if label:find('^гидра%-зомби [А-ЯЁ]') then return 2 end
-        if label:find('^забытый зверь ') or label:find('^титан ') or label:find('^[^ ]+ титан ')
-           or label:find('^[^ ]+ дьявол [А-ЯЁ]') or label:find('^дьявол цвета ')
+        if label:find('^забытый зверь ') or label:find('^бронзовый колосс ') or label:find('^титан ') or label:find('^[^ ]+ титан ')
+           or label:find('^[^ ]+ дьявол [А-ЯЁ]') or label:find('^дьявол цвета ') or label:find('^[^ ]+ демон [А-ЯЁ]')
            or label:find('^[^ ]+%-зомби$') then return 1 end
     end
 end
@@ -157,6 +157,16 @@ local function together(p)
     return p[4] and p[4].link>=0 and (p[4].kind==0 or p[4].kind==-1)
        and (p[2].kind==0 or p[2].kind==-1) and (join=='и' or join:match('^под личиной «.+», и$'))
 end
+-- DF can list three or more subjects with only the final «и» in a
+-- separate word slot. Avoid treating a named destination as a traveller.
+local function travelling_party(p)
+    local n=#p
+    if n<7 or p[n].kind~=1 or p[n-1].link>=0 or p[n-2].kind~=0
+        or p[n-3].link>=0 or G.trim(p[n-3].new)~='и' then return end
+    for i=2,n-4 do if p[i].kind~=0 then return end end
+    local action=G.trim(p[n-1].new)
+    if action=='совершает путешествие в' or action=='возвращается в' then return past(action,4) end
+end
 local function responses(s)
     return s:match('^неверно оценивает ') or s:match('^прибегает к ') or s:match('^пускает в ход ')
         or s:match('^пренебрегает законом ') or s:find('отвечает отказом',1,true)
@@ -168,7 +178,7 @@ local function responses(s)
         or s:match('^ведёт допрос') or s:match('^отказывается давать показания')
         or s:match('^подхватывает ') or s:match('^постигает тайны ') or s:match('^отказывается%.')
         or s=='встречается с' or s:match('^на допросе называет ') or s:match('^получает звание «')
-        or s:match('^уважает закон и отказывается') or s:match('^ненавидит') or s:match('^действует под влиянием чувств')
+        or s=='не уважает' or s:match('^уважает закон и отказывается') or s:match('^ненавидит') or s:match('^действует под влиянием чувств')
         or s:match('^из[^«».]+ не желает мириться со смертью и соглашается') or s:match('^под впечатлением от чужого могущества даёт согласие')
         or s=='относится с уважением к' or s=='не испытывает страха. Речь идёт о персонаже'
         or s:match('^приводит$') or s=='ревнует.'
@@ -218,12 +228,17 @@ local function connected(s)
         or s=='и ставят' or s=='и ставит' or s:match('^и забирает в качестве трофея')
         or s:match('^и открывает врата между мирами')
 end
+local dated_headings={
+    [' происходит событие']=' произошло событие',
+    [' начинается война']=' началась война',
+    [' завершается война']=' завершилась война',
+}
 function G.legend_narrator(header,journal)
     if not next(verbs) then return end
     local form
     return function(p)
         if not form then form=speaker(header,journal,p) end
-        if not p[3] or p[1].link>=0 or p[2].link<0 then return end
+        if not p[2] or p[1].link>=0 or p[2].link<0 then return end
         local stamp,extra=date(G.trim(p[1].new))
         if not stamp then return end
         local changes={}
@@ -235,15 +250,57 @@ function G.legend_narrator(header,journal)
             end
         end
         local a,b=p[2],p[3]
+        if a.kind==11 and dated_headings[extra] then
+            set(1,stamp..dated_headings[extra])
+            return changes
+        elseif a.kind==6 and extra==' возникает сообщество' then
+            set(1,stamp..' возникло сообщество')
+            return changes
+        end
+        if not b then return end
         local lead=G.trim(b.new)
         local who=a.kind==0 or a.kind==6
-        if (extra=='' or extra==' после неудачной попытки создать артефакт'
+        if extra==' в' and a.kind==1 and lead:match('^на празднике «.+» сообщество$')
+            and p[5] and p[4].kind==6 and p[5].link<0
+            and (p[5].new:find('^устраивает шествие%.') or p[5].new:find('^проводит обряд%.')) then
+            local text=past(p[5].new,3)
+            if text then
+                set(5,(text:gsub('%. Путь шествия пролегает от ','. Путь шествия пролегал от ')
+                    :gsub('участники шествия возвращаются к месту сбора','участники шествия вернулись к месту сбора')))
+            end
+        elseif extra==' сообщество' and a.kind==6 and (lead=='побеждает сообщество' or lead=='побеждает группу') then
+            set(3,past(lead,3))
+            for i=5,#p,2 do
+                local clause=G.trim(p[i].new)
+                if clause=='и назначает' then set(i,'и назначило')
+                elseif clause=='Новое правительство получает название' then set(i,'Новое правительство получило название')
+                elseif clause=='и меняет власть. По решению победителей' then set(i,'и сменило власть. По решению победителей')
+                elseif clause=='возглавляет поселение' then set(i,past(clause,form(p[i-1]))) end
+            end
+        elseif extra==' сообщество' and a.kind==6 and lead=='перебирается в' then
+            set(3,'перебралось в')
+        elseif extra==' сообщество' and a.kind==6 and lead=='клянётся поддержать' then
+            set(3,'поклялось поддержать')
+        elseif extra==' группа' and a.kind==6 and lead=='становится главной преступной организацией в' then
+            set(3,past(lead,2))
+        elseif extra==' сообщество' and a.kind==6 and lead=='объявляет поселение' and p[4] and p[4].kind==1 then
+            set(3,past(lead,3))
+        elseif extra==' община' and a.kind==6 and lead=='из сообщества' and p[5] and p[4].kind==6
+            and p[5].new=='восстанавливает здание' then
+            set(5,past(p[5].new,2))
+        elseif a.kind==0 and extra:match('^ появляется сочинение «.+»%. Автор —$') then
+            set(1,stamp..extra:gsub('^ появляется ',' появилось '))
+        elseif (extra=='' or extra==' после неудачной попытки создать артефакт'
             or extra==' за боевой опыт и ратное мастерство' or extra==' после опознания и ареста'
             or extra:match('^ за умение владеть ') and lead:match('^получает звание «'))
            and who and b.link<0 then
             local actor=a
             if lead=='возвращает из мира мёртвых' or b.wound_verb and lead:find('^'..b.wound_verb..' ') then actor=p[4] end
             local gender=form(actor)
+            if a.kind==6 and not gender and extra=='' and lead=='возводит' and p[4] and p[4].kind==1 then
+                set(1,stamp..' сообщество')
+                gender=3
+            end
             if b.wound_verb and b.new:find('^получает травму%. ') then
                 local wound=past(b.wound_verb,form(p[4]))
                 local text=past(b.new,gender) or b.new
@@ -266,8 +323,11 @@ function G.legend_narrator(header,journal)
             else
                 set(3,past(lead,gender))
             end
-            if p[5] and p[5].link<0 and
-               (lead_ins[lead] or lead:match('^на посту «.+» в$')
+            if a.kind==6 and lead=='из' and p[4] and p[4].kind==6 and p[5] and p[5].new=='проламывает' then
+                set(5,past(p[5].new,gender))
+            elseif p[5] and p[5].link<0 and
+               (lead_ins[lead] or lead=='из сообщества' and p[4].kind==6 and p[5].new:find(', торгуя на пути из ',1,true)
+                or lead:match('^на посту «.+» в$')
                 or lead:match('^на посту .+ в сообществе$')
                 or b.new:match('^после молитвы ') or b.new:match('^после сна о')) then
                 set(5,past(p[5].new,gender))
@@ -289,7 +349,8 @@ function G.legend_narrator(header,journal)
             set(3,past(lead,relationship_form(p,lead)))
         elseif (extra==' под влиянием' or extra==' после победы над') and a.kind==0 and b.kind==0 and p[4] then
             set(4,past(p[4].new,form(b)))
-        elseif extra==' под влиянием' and lead=='при посредничестве' and p[6] and p[5].kind==0 then
+        elseif extra==' под влиянием' and (lead=='при посредничестве' or lead=='и при посредничестве'
+            or lead=='и через посредника по имени') and p[6] and p[5].kind==0 then
             set(6,past(p[6].new,form(p[5])))
         elseif (extra==' после научной лекции в' or extra==' после выступления в') and a.kind==1 and p[6] and b.kind==0
            and p[4].new=='и' and p[5].kind==0 then
@@ -349,6 +410,7 @@ function G.legend_narrator(header,journal)
             local action=past('нарушает',form(p[4]))
             if action then set(3,(first:gsub('нарушает$',action))) end
         end
+        if extra=='' and a.kind==0 then set(#p-1,travelling_party(p)) end
         if together(p) then
             if extra==' вступают в брак' then set(1,stamp..' вступили в брак')
             elseif extra==' разводятся' then set(1,stamp..' развелись')
@@ -361,6 +423,29 @@ function G.legend_narrator(header,journal)
             if p[i].link<0 then
                 local s=G.trim(p[i].new)
                 if results[s] then set(i,results[s])
+                elseif p[i-1].kind==0 and s:find('^Инициатор встречи ') then
+                    local action=past(s:sub(#'Инициатор встречи '+1),1)
+                    if action then set(i,'Инициатор встречи '..action) end
+                elseif p[i-1].kind==0 and s:find('^где собеседник ') then
+                    local gender=form(p[i-1])
+                    local action=past(s:sub(#'где собеседник '+1),gender or 1)
+                    if action then set(i,(gender==2 and 'где собеседница ' or 'где собеседник ')..action) end
+                elseif p[i-1].kind==0 and s:find('^В ход идёт лесть%.') then
+                    set(i,(s:gsub('^В ход идёт лесть%.','В ход пошла лесть.')))
+                elseif p[i-1].kind==0 and s:find('^В ход идут угрозы%.') and form(p[i-1]) then
+                    set(i,(s:gsub('^В ход идут угрозы%.','В ход пошли угрозы.')))
+                elseif p[i-1].kind==0 and (s=='встречается с' or s=='проводит встречу. Собеседник —'
+                    or s=='приглашает' or s=='приглашает персонажа') and p[i+1] and p[i+1].kind==0 then
+                    set(i,past(s,form(p[i-1])))
+                elseif p[i-1].kind==0 and s:find('^где последний предложил отомстить за преследования%.') then
+                    local sex=form(p[i-1])
+                    local subject=sex==2 and 'собеседница предложила' or sex==1 and 'собеседник предложил'
+                        or 'было предложено'
+                    set(i,(s:gsub('^где последний предложил ','где '..subject..' ')))
+                elseif s:find('^на празднике «[^«»]+»%. Шествие начинается ') then
+                    set(i,(s:gsub('%. Шествие начинается ','. Шествие началось ',1)
+                        :gsub('и заканчивается у здания ','и закончилось у здания ',1)
+                        :gsub('и, пройдя весь путь, возвращается туда же%.','и, пройдя весь путь, вернулось туда же.',1)))
                 elseif s:match('^Шантажист грозит предать огласке ') then
                     set(i,(s:gsub('^Шантажист грозит ','Шантажист пригрозил ')))
                 elseif (s=='любит' or s=='боится') and p[i-1].kind==0 and p[i-2].new:match('%. При этом *$') then

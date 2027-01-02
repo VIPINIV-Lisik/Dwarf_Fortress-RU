@@ -14,6 +14,10 @@ def examples():
     _, _, _, handlers = lua_init()
     for person, sex, pronoun in [('She', 0, 'она'), ('He', 1, 'он')]:
         for clause, wanted in [
+            ('really respects those that take the time to master a skill and deeply respects those that work hard at their labors',
+             'глубоко уважает тех, кто оттачивает своё мастерство, и тех, кто усердно трудится'),
+            ('believes that peace is always preferable to war, finds maintaining decorum a silly, fumbling waste of time and is put off by family',
+             'полагает, что мир всегда лучше войны. Считает соблюдение приличий нелепой тратой времени и тяготится семейными узами'),
             ('finds the idea of laws abhorrent, is disgusted by the idea of loyalty, '
              'finds the idea of family loathsome and finds the whole idea of friendship disgusting',
              'не выносит самой мысли о законах, верности, семье и дружбе'),

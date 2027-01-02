@@ -259,6 +259,10 @@ local function kin_form(kin,c,owner)
     local pronoun=G.possessive(owner,g,c==4 and g==1 and 2 or c)
     return pronoun..' '..role_form(noun,c)
 end
+-- Inventory reports also refer to relatives whose sex is unspecified.
+function G.paired_relative(kin,c,owner)
+    if kin_pair[kin] then return kin_form(kin,c,owner) end
+end
 local function relative(s,c,reflexive)
     local owner,kin=s:match('^([^ ]+) (.+)$')
     owner=owners[owner]
@@ -5088,7 +5092,7 @@ local function embedded(words,exact,short)
     if query then return query end
     local tally=hunter(original)
     if tally then return tally end
-    if not original:find('[.!?]+ ') then return words end
+    if not original:find('[.!?]+"? ') then return words end
     -- A greeting, a warning and a response can be one record. Try the
     -- longest complete line first, preserving every unmatched segment.
     -- Match normalised fragments, but keep the exact spelling and
@@ -5100,6 +5104,17 @@ local function embedded(words,exact,short)
         start=right+1
     end
     if start<=#words then raw[#raw+1]=words:sub(start) end
+    -- A complete quoted reply can precede another sentence. A quote
+    -- embedded in a longer sentence (e.g. the name of a sword) cannot.
+    if spoken then
+        for i=#raw,1,-1 do
+            local reply,rest=raw[i]:match('^("[^"]+[.!?]")%s+(.+)$')
+            if reply and spoken[reply] then
+                raw[i]=reply
+                table.insert(raw,i+1,rest)
+            end
+        end
+    end
     if #raw<2 then return words end
     for i,part in ipairs(raw) do parts[i]=G.clean(part) end
     local out={}
@@ -5206,6 +5221,11 @@ local voiced_greetings={
 local function heard(speaker,words,short,width)
     local forms=voiced_greetings[words]
     words=embedded(words,false,short)
+    -- An already translated fragment can start a complete reply. Don't
+    -- capitalise arbitrary labels, continuation lines or quoted names.
+    if words=='в порядке.' and (speaker:find(' (к ',1,true) or speaker:find(' (to ',1,true)) then
+        words=G.cap(words)
+    end
     speaker=speaker_label(speaker,short,short and (width or 80)-2-#words)
     if forms then
         local head=speaker:match('^[^ ]+')
@@ -5335,7 +5355,8 @@ local function report(s,short,width)
     -- before accepting a mixed-language result.
     local event=G.translate_report and G.translate_report(s)
     if event and not event:find('[A-Za-z]') then return event end
-    if not words and (greetings[s] or s:find('[.!?]$') or s:find('%.%]$') or s:find(' был разрушен$')) then
+    if not words and (greetings[s] or s:find('[.!?]$') or s:find('%.%]$') or s:find('^".+[.!?]"$')
+        or s:find(' был разрушен$')) then
         local line=embedded(s,true,short)
         if line~=s then return line end
     end

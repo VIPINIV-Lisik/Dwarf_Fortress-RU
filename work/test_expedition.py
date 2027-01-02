@@ -36,6 +36,9 @@ def check(tag,tr):
     ok,stats=t.expect,t.stats
     ok('no display match' not in t.raw('status') and 'STOPPED' not in t.raw('status'),'navigation')
     names={dec(k):dec(v) for k,v in tr[b'skill_names'].items()}
+    if tag in ('tryPrepare4','tryPrepare5'):
+        assert names['MAKE_MUSIC']=='Музыка' and names['DISSECT_FISH']=='Вскрытие рыбы'
+        names.update(MAKE_MUSIC='Сочинение музыки',DISSECT_FISH='Разделка рыбы')
     team=t.table('team')
     sets=collections.defaultdict(list)
     for r in team:

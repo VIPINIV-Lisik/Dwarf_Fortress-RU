@@ -47,6 +47,11 @@ DESCRIPTIONS = [
 
 
 def descriptions(grammar, render):
+    line = 'Hooked-нос фермер (к frail гравёр): в порядке.'
+    for short, label in [(False, 'Фермер с крючковатым носом (кому — хилому гравёру)'),
+                         (True, 'Фермер с крючковатым носом > Хилому гравёру')]:
+        assert render('announcement', line, short) == label + ': В порядке.'
+    assert render('announcement', 'Заметка: в порядке.', False) == 'Заметка: в порядке.'
     rows = []
     for raw, subject, target in DESCRIPTIONS:
         native = raw.lower()
@@ -152,7 +157,7 @@ def templates(render):
     person = [('muscular глазуровщик', 'Мускулистый глазуровщик'),
               ('curly-волосы травница', 'Травница с кудрявыми волосами')]
     names = ['Low-Voiced Diagnostician', 'Эман Мишенекусов']
-    subjects = embedded = protected = 0
+    subjects = embedded = protected = recast = 0
     for row in read(BUILD / 'df-ru/adaptation/reports.tsv').splitlines():
         if '{X}' not in row:
             continue
@@ -163,9 +168,16 @@ def templates(render):
         for name in names:
             text = render('translate_report', line.replace('{X}', name))
             assert text == baseline.replace('Урист', name), (name, line, text)
+        # Combat keeps a name with no known declension in the nominative,
+        # even where the generic report template takes an oblique case.
+        named = src.endswith(('spotted sneaking around!', 'partially paralyzed!', 'completely paralyzed!',
+                              'overcome the paralysis.', 'is no longer stunned.'))
         leading = dst.startswith('{X} ')
         keep = '«{X}»' in dst or dst.startswith(('Вой разносится', 'Теперь у ', 'Участнику по имени ',
                                               'Потревожены обитатели ', 'Поблизости бродит '))
+        if named:
+            assert baseline.startswith('Урист '), line
+            recast += 1
         if leading:
             assert baseline.startswith('Урист '), line
             subjects += 1
@@ -175,10 +187,10 @@ def templates(render):
             embedded += 1
         for raw, expected in person:
             text = render('translate_report', line.replace('{X}', raw))
-            label = expected if leading else raw if keep else expected.lower()
+            label = expected if leading or named else raw if keep else expected.lower()
             assert text == baseline.replace('Урист', label), (line, text)
             assert (render('translate_report', text) or text) == text
-    assert subjects >= 330 and embedded >= 30 and protected >= 25
+    assert subjects >= 318 and embedded >= 42 and protected >= 25 and recast == 13
     print(subjects, 'subjects,', embedded, 'embedded labels,', protected, 'other X slots x 2 labels and 2 names')
 
 

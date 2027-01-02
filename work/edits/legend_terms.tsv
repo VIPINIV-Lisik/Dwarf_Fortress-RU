@@ -853,6 +853,7 @@ mood	went berserk in	впадает в буйство
 mood	became crazed in	теряет рассудок
 mood	was striken by melancholy in	впадает в тоску
 mood	withdrew from society in	уходит в затворничество
+mood	stopped responding to the outside world in	перестаёт реагировать на окружающий мир
 mood	aroused general suspicion in	вызывает всеобщие подозрения
 mood	after failing to create an artifact.	после неудачной попытки создать артефакт.
 mood	after a murder.	после убийства.
@@ -1391,6 +1392,7 @@ topic	Similar Triangles	Подобные треугольники
 topic	Area of Circles	Площадь кругов
 topic	Rebirth	Возрождение
 topic	Biography	Жизнеописание
+topic	Chief	Предводитель
 topic	Chieftess	Предводительница
 topic	Approximation	Приближение
 topic	Lineage	Родословная

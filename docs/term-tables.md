@@ -35,6 +35,8 @@
 | --- | --- | --- |
 | Настройки и клавиши | [options.tsv](../work/edits/terms/options.tsv), [macro-keys.tsv](../work/edits/terms/macro-keys.tsv) | Между частями подсказки может появиться назначенная игроком клавиша. |
 | Создание персонажа | [skill-hints.tsv](../work/edits/terms/skill-hints.tsv) | Сверяйте смысл подсказок к навыкам и характеристикам в узкой и широкой панелях. |
+| Удары и их последствия | [combat-effects.tsv](../work/edits/terms/combat-effects.tsv) | Сохраняйте пробелы по краям фраз, к которым игра присоединяет часть тела или предмет. |
+| Стихи, музыка и выступления | [performance-actions.tsv](../work/edits/terms/performance-actions.tsv) | Один и тот же английский ключ может занимать несколько позиций в словаре. |
 | Действия героя | [adventure-reports.tsv](../work/edits/terms/adventure-reports.tsv) | Одна запись обновляет сообщение на экране и в журнале. |
 | Зима и снег | [winter-reports.tsv](../work/edits/terms/winter-reports.tsv), [winter-terms.tsv](../work/edits/terms/winter-terms.tsv), [winter-cases.tsv](../work/edits/terms/winter-cases.tsv) | Сообщения используются также в репликах. В третьей таблице шесть падежных форм в порядке И, Р, Д, В, Т, П. |
 | Реплики окружающих | [nearby-remarks.tsv](../work/edits/terms/nearby-remarks.tsv), [relative-remarks.tsv](../work/edits/terms/relative-remarks.tsv) | Во второй таблице четыре поля. После английского ключа укажите кого изгнали, с кем встретились и кто напал. Предлог «с» или «со» добавляется при сборке. |

@@ -76,6 +76,9 @@ def check(trial):
             for y,r in zip(range(20,h-5,3),rows[int(skillpos):]):
                 val=skill(enc(r[4]),int(r[5]),int(r[6]),44)
                 name=dec(val) if val else ''
+                if trial in ('tryAbility3','tryAbility4') and r[4]=='MAKE_MUSIC':
+                    assert name.startswith('Музыка — '),name
+                    name=name.replace('Музыка — ','Сочинение музыки — ',1)
                 s=a[y][w-96:w-52].rstrip()
                 expect(s==name,'skill label',tag,r[2],s,name)
                 stats['skills']+=1

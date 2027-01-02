@@ -53,7 +53,7 @@ namespace FortressRu {
         internal const string Version="53.18";
         internal const string Build="27449225";
         internal const string AppId="975370";
-        internal const string Release="1.2.1";
+        internal const string Release="1.2.2";
         internal const string ExeSum="c96dc70f29d7dbeca8956694c94a59cb82606cb651b33ed235b6145fe4141deb";
         internal readonly SortedDictionary<string,Entry> Entries = new SortedDictionary<string,Entry>(StringComparer.OrdinalIgnoreCase);
         internal readonly string Id;

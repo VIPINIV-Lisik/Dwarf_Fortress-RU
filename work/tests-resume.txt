@@ -330,3 +330,4 @@ test_imports.py
 test_legend_actors.py
 test_translation_ci.py
 test_audit_screens.py
+test_rare_events.py

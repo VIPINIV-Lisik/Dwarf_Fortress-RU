@@ -4,6 +4,7 @@ from io import BytesIO
 from common import W, dec
 from history_rows import page_file
 from test_grammar import lua_init
+from test_legend_tense import checked_translate, set_figures
 from test_legoffline import page_renderer
 
 
@@ -22,7 +23,8 @@ CASES = (
     ('L049', 'menuGold1', 'lex2p258', 150, 'Кет Громотрясова (человек, погребённый труп).'),
     ('L060', 'classicTown1', 'lex2p34', 4866, 'тайны в поселении Оловянная Сила.'),
     ('L064', 'menuGold1', 'lex2p30', 1469, 'тайны в поселении Сосудозатвор.'),
-    ('L069', 'classicTown1', 'lex2p25', 2001, 'предложил отомстить за преследования. Цель мести — человек Тис'),
+    ('L046', 'classicTown1', 'lex7p20', 10, 'устроил шествие', 'Шествие началось', 'вернулось туда же.'),
+    ('L069', 'classicTown1', 'lex2p25', 2001, 'было предложено отомстить за преследования. Цель мести — человек Тис'),
     ('L080', 'menuGold1', 'lex2p78', 1280, 'тайны в поселении Пламеобваренный.'),
 )
 
@@ -59,15 +61,30 @@ def content(page):
 def check():
     lua, _, _, handlers = lua_init()
     render = page_renderer(lua)
+    tr = checked_translate(lua, handlers[b'translate'])
     for code, folder, stem, index, *expected in CASES:
         source = paragraph(folder, stem, index)
-        first = render(source, handlers[b'translate'])
-        second = render(first, handlers[b'translate'])
+        first = render(source, tr)
+        second = render(first, tr)
         slots, text = content(first)
         assert slots == content(source)[0], code
         assert (slots, text) == content(second), code
         assert all(fragment in text for fragment in expected), (code, text)
-    print(len(CASES), 'audit paragraphs, link slots and second rendering OK')
+    # Page index 15061 in menuBig2 points to figure 15513. These IDs
+    # belong to different histories and must never share a lookup table.
+    for folder, stem, index, actors, wanted in [
+        ('menuBig2', 'lex1p4538', 21, {4554: 1, 15513: 0},
+         ('начал передавать', 'Нор Красобродова встретилась с Ситсу Оловокорчевателовым.', 'Шантажист пригрозил')),
+        ('classicTown1', 'lex2p25', 2001, {280: 1, 3294: 1, 1751: 1, 121: 0},
+         ('вовлёк в заговор', 'Ингиш Пещерочелюстов пригласил', 'собеседница предложила отомстить')),
+    ]:
+        set_figures(lua, actors)
+        src = paragraph(folder, stem, index)
+        first = render(src, tr)
+        assert content(src)[0] == content(first)[0]
+        assert content(first) == content(render(first, tr))
+        assert all(term in content(first)[1] for term in wanted), content(first)[1]
+    print(len(CASES), 'audit paragraphs and two linked histories, link slots and second rendering OK')
 
 
 if __name__ == '__main__':

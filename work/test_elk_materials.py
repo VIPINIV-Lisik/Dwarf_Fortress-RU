@@ -94,6 +94,17 @@ def before_material_correction(card):
     # Earlier cards record the uninflected dates and original appositions.
     # The scene formatter applies even without a verified material token.
     base = paragraphs(card[0])
+    if card[2] == 30:
+        assert sum('Хмурый сражает дварфа' in text for text in base) == 3
+        base = [text.replace('Хмурый сражает дварфа', 'Хмурый сразило дварфа') for text in base]
+    if card[2] == 2211:
+        loot = ('В 230 году «Ладан Вдавливает» забирают в качестве добычи из поселения Адоскоб. '
+                'Грабитель — человек Кунод Сумракошёпотова. Перед этим грабитель совершает убийство. '
+                'Жертва — дварф Додок Латунноящерицева.')
+        base[base.index(loot)] = ('В 230 году «Ладан Вдавливает» из поселения «Адоскоб» забирает как добычу '
+                                  'человек Кунод Сумракошёпотова, убив дварфа Додок Латунноящерицеву.')
+        claim = 'В 230 году человек Кунод Сумракошёпотова присваивает Ладан Вдавливает.'
+        base[base.index(claim)] = claim.replace('присваивает', 'заявляет права на')
     scenes = {30: ('Моном Резохватова', 'дварф', 1), 52: ('Нгебзо Ведьмозастёжкова', 'гоблин', 13)}
     if card[2] in scenes:
         name, race, year = scenes[card[2]]

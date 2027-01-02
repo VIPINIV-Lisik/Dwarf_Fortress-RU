@@ -35,8 +35,8 @@ def actions(g,f):
                 raw=intro+f'На лицевой стороне монеты этоn изображение of {who}. The {who} {be} {word}.'
                 result=f('item_desc',raw)
                 expected=f'На лицевой стороне {who} {action}.'
-                if who=='дварфы' and word in ('смеются','путешествуют'):
-                    expected='На лицевой стороне — '+('смеющиеся дварфы.' if word=='смеются' else 'дварфы в пути.')
+                if who=='дварфы' and verb in ('laughing','traveling'):
+                    expected='На лицевой стороне — '+('смеющиеся дварфы.' if verb=='laughing' else 'дварфы в пути.')
                 assert result.endswith(expected),(verb,result)
                 checked+=1
     assert checked==160

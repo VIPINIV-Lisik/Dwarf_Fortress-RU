@@ -564,6 +564,14 @@ local unit_plurals={
     ['горошина']='горошины',['фасолина']='фасолины',['луковица']='луковицы',
     ['виноградина']='виноградины',['образец']='образцы',['кристалл']='кристаллы',
 }
+-- A possessive followed by a ring or bellows can be a translated
+-- inventory item, even when no instrument definition is available.
+local possessives={}
+for _,owner in ipairs({'my','your','our','thy','self','his','her','their'}) do
+    for gender=1,4 do
+        for case=1,6 do possessives[G.possessive(owner,gender,case)]=true end
+    end
+end
 -- The same part may arrive as "iron бал strings" or as a finished
 -- label "железные струны для «бал»". Keep the instrument name opaque.
 function G.item_component(s,number)
@@ -605,7 +613,7 @@ function G.item_component(s,number)
             -- the genitive plural adjective is not an instrument name.
             local plural=key:find('[ыи]х$') and key:sub(1,-2)..'е'
             local adjective=G.modifier[key] or plural and (G.modifier[plural] or singulars[plural..' '..k])
-            local generated=not key:find('[%da-zA-Z"«»]') and not adjective
+            local generated=not key:find('[%da-zA-Z"«»]') and not adjective and not possessives[key]
                 and not G.cases[key] and not species_genitives[key] and not key:match('[ыиоае][йяе]$')
             local part=(known or generated) and (G.order_part or G.music_part)(k)
             if part and (k:find('[a-zA-Z]') or part.n==k) then

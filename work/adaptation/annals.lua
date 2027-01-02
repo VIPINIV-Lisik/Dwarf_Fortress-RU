@@ -269,6 +269,11 @@ local function places(p,journal)
     elseif shape(p,-1,0,-1,5) and p[3].new=='returned to' and p[4].new=='Преисподняя.' then
         p[3].new='возвращается в'
         p[4].new='Преисподнюю.'
+    elseif shape(p,-1,0,-1,1,-1) and p[3].new=='отправляется в'
+        and p[5].new=='after being exiled following a criminal conviction.' then
+        p[3].new='отправляется в поселение'
+        quote(p[4])
+        p[5].new='после изгнания по приговору суда.'
     elseif shape(p,-1,0,-1,1) and p[3].new=='made a journey to' then
         local place=journal and journal:linked_site(p[4],true)
         p[3].new='отправляется в '..(place or 'поселение')
@@ -366,14 +371,7 @@ local function displayed_person(text,index)
     local race=species and species:match('^([^ ]+)%-некромант$')
     local title=race and G.cases[race] and G.necromancer(G.inflect(race,index))
     if title then return title..' по имени '..given end
-    local last=shown:match('^[А-ЯЁ][а-нр-яёоп]+ ([А-ЯЁ][а-нр-яёоп]+)$')
-    if not last or not (last:find('[оеё]ва?$') or last:find('ина?$')) then return end
-    local female=last:sub(-1)=='а'
-    local value=G.personal_case(shown,female,index)
-    if value and female and (index==2 or index==3 or index==6) then
-        value=value:match('^([^ ]+)')..' '..last:sub(1,-2)..'ой'
-    end
-    return value
+    return G.gloss_case(shown,index)
 end
 G.displayed_person=displayed_person
 local function person_case(word,index,journal)
@@ -1110,7 +1108,7 @@ local function support(p)
     local n=#p
     if p[n].new~='in war if the latter did likewise.' then return end
     local stamp,tail=split_date(p[1].new)
-    local promise='клянутся поддержать сообщество'
+    local promise='поклялись поддержать сообщество'
     if shape(p,-1,6,-1) and tail=='several groups swore to support' then
         p[1].new=stamp..' несколько сообществ '..promise
     elseif shape(p,-1,6,-1,6,-1) and p[3].new=='swore to support' then
@@ -1120,7 +1118,7 @@ local function support(p)
         elseif dated(p) then
             p[1].new=p[1].new..' сообщество'
             quote(p[2])
-            promise='клянётся поддержать сообщество'
+            promise='поклялось поддержать сообщество'
         else return end
         p[3].new=promise
     elseif shape(p,-1,6,-1,6,-1,6,-1) and dated(p) and p[3].new=='и' and p[5].new=='swore to support' then
@@ -1506,6 +1504,21 @@ local function leadership(p)
         p[5].new=why..' «'..title..'».'
     end
 end
+-- The native dictionary may translate individual words of an honour.
+-- Match both the rank and the skill before replacing either of them.
+local honours={
+    crossbow={
+        reason='за умелую стрельбу из арбалета.',
+        titles={
+            ['Арбалет носитель']='арбалетчик',['Crossbow Bearer']='арбалетчик',
+            ['Арбалет Мастер']='мастер арбалета',['Crossbow Master']='мастер арбалета',
+        },
+    },
+    sword={
+        reason='за умелое владение мечом.',
+        titles={['Клинок Искусный']='искусный мечник',['Sword Adept']='искусный мечник'},
+    },
+}
 local function appointments(p)
     local n=#p
     if dated(p) and shape(p,-1,0,-1,6) and p[3].new=='получает должность «Владыка» в beastsе of' then
@@ -1539,7 +1552,11 @@ local function appointments(p)
     if shape(p,-1,0,-1,6,-1) then
         local title=p[3].new:match('^received the title of (.+) in$')
         local n=p[5].new:match('^after participating in (%d+) battles%.$')
-        if dated(p) and (title=='Солдат' or title=='Soldier')
+        local skill=honours[p[5].new:match('^after attaining sufficient skill with the ([a-z]+)%.$')]
+        if dated(p) and skill and skill.titles[title] then
+            p[3].new='получает звание «'..skill.titles[title]..'» в сообществе'
+            p[5].new=skill.reason
+        elseif dated(p) and (title=='Солдат' or title=='Soldier')
             and p[5].new=='after attaining sufficient skill with a weapon or technique and serving in combat.' then
             p[3].new='получает звание «солдат» в сообществе'
             p[5].new='за боевой опыт и ратное мастерство.'
@@ -1942,6 +1959,32 @@ local function retelling(p)
     quote(p[2])
     return true
 end
+-- The deity stays in its own link. Translate the two halves of the
+-- programme together so the last conjunction falls on the right side.
+local function linked_program(p,s)
+    if #p~=6 and (#p~=7 or p[7].link>=0) then return end
+    local prefix,head=s:match('^(.-)The event featured (.-)images of$')
+    if not prefix then return end
+    local before=''
+    if head~='' then
+        local list=head:match('^(.-), $') or head:match('^(.-) and $')
+        local rendered=list and G.festival_program(list,true)
+        if not rendered or rendered:find('[a-zA-Z]') then return end
+        before=rendered..(#p==6 and ' и ' or ', ')
+    end
+    if #p==7 then
+        local tail=p[7].new:match('^(.+)%.$')
+        if not tail then return end
+        local last=tail:match('^и (.+)$') or tail:match('^and (.+)$')
+        local after=G.festival_program(last or tail)
+        if not after or after:find('[a-zA-Z]') then return end
+        p[6].new=bare(p[6].new)..(last and '' or ',')
+        p[7].new=(last and 'и ' or '')..after..'.'
+    else
+        p[6].new=bare(p[6].new)..'.'
+    end
+    p[5].new=prefix..'В программе — '..before..'изображения божества по имени'
+end
 local function festival(p)
     if retelling(p) or defeat_tale(p) then return end
     if partial_contest(p) then return end
@@ -2019,15 +2062,7 @@ local function festival(p)
         p[7].new='зажигают свечи, воскуряют благовония и поднимают знамёна.'
     elseif #p==6 and s:find('The event featured the sacrifice of предметs, storytelling, banners, candles and images of$') then
         p[5].new=s:gsub('The event featured .+$','Участники приносят дары, рассказывают истории, зажигают свечи и несут знамёна и изображения божества по имени')
-    elseif #p==7 and p[7].link<0 and p[6].new:find(',$') then
-        local prefix,first=s:match('^(.-)The event featured (.-), images of$')
-        local before=first and G.festival_program(first,true)
-        local after=before and G.festival_program((p[7].new:gsub('%.$','')))
-        if after and not after:find('[a-zA-Z]') then
-            p[5].new=prefix..'В программе — '..before..', изображения божества по имени'
-            p[7].new=after..'.'
-        end
-    end
+    else linked_program(p,s) end
 end
 
 local construction={
@@ -3302,6 +3337,17 @@ function G.annals(parts,journal)
     places(p,journal)
     apprentices(p,journal)
     casualties(p,journal)
+    -- Both the native-name path and the printed gloss can leave the
+    -- victim's given name and surname indeclinable. Mark the case on
+    -- the species instead. Do this after both injury handlers have run.
+    if p[3] and p[3].wound_verb and p[3].new:find('^'..p[3].wound_verb..' ') then
+        local name,race=p[2].new:match('^(.+) %(([^()]+)%)$')
+        if race then
+            local noun=G.inflect(race,3)
+            local base=G.personal_case(name,false,3)
+            if noun~=race and base==name then p[2].new=noun..' по имени '..name end
+        end
+    end
     rituals(p,journal)
     groups_of_figures(p,journal)
     disguise(p)

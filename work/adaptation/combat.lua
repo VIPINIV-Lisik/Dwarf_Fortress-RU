@@ -1400,10 +1400,13 @@ local function status(s)
             if entry.group and group_name(who) then return entry.group:format(actor(who,2)) end
             local text=voice(who,entry[1],entry[2],entry[3])
             if entry.case then
+                local description=entry.named and G.conversation_descriptor and G.conversation_descriptor(who,1)
+                if description then return G.cap(description)..' '..entry.named end
                 local label=actor(who,entry.case,entry.prep or entry.case==2)
                 -- A bare name in a saved report does not supply gender or a
                 -- declension. Keep it as subject and leave known actors alone.
-                if entry.named and label:match('^[А-ЯЁа-нр-яёоп][А-ЯЁа-нр-яёоп %-]*$')
+                if entry.named and (label:match('^[А-ЯЁа-нр-яёоп][А-ЯЁа-нр-яёоп %-]*$')
+                    or label:match('^[A-Z][A-Za-z%-]+ [A-Z][A-Za-z%-]+$'))
                     and not G.personal(who,1) and not G.combat_plural(who)
                     and label==actor(who,1) and not actor(who,entry.case,false,true) then
                     return G.cap(label)..' '..entry.named
@@ -1464,7 +1467,7 @@ local damage={
     ['is ripped into loose shreds']='разлетается на клочки',['splits in gore']='раскалывается в брызгах крови',
     ['explodes into gore']='разлетается кровавыми брызгами',
     ['collapses into a lump of gore']='превращается в кровавую кашу',
-    ['is smashed into the body, an unrecognizable mass']='вминается в тело, превращаясь в бесформенное месиво',
+    ['is smashed into the body, an unrecognizable mass']='вдавливается внутрь, превращаясь в бесформенное месиво',
 }
 local damage_site={['the injured part']='повреждённая часть тела',['раненая часть тела']='повреждённая часть тела',
     ['the part']='эта часть тела',['эта часть тела']='эта часть тела',
@@ -1478,7 +1481,25 @@ for key,text in pairs(damage) do
     if key:find('^is ') then damage_forms['are '..key:sub(4)]=form end
 end
 damage_forms['проваливается']=damage_forms.collapses
+local smashed=damage_forms['is smashed into the body, an unrecognizable mass']
+damage_forms['вминается в тело, превращаясь в бесформенное месиво']=smashed
 damage_forms['раскалывается с кровавым хрустом']=damage_forms['splits in gore']
+-- The native dictionary stores the final exclamation mark separately
+-- from the body site. Keep older spellings and reject ambiguous labels.
+do
+    local aliases={}
+    for key in pairs(damage) do
+        for _,label in ipairs(G.labels(' '..key..'!')) do
+            local word=G.trim(label):gsub('!$','')
+            local prior=aliases[word]
+            if prior==nil then aliases[word]=damage_forms[key]
+            elseif prior~=damage_forms[key] then aliases[word]=false end
+        end
+    end
+    for word,form in pairs(aliases) do
+        if form and word~='' and not damage_forms[word] then damage_forms[word]=form end
+    end
+end
 -- Armour is dented or crushed out of shape. A crushed body part is an
 -- injury, even if the native translator used the same verb for both.
 damage_forms['is crushed'].injury={'раздавлен','раздавлена','раздавлено','раздавлены'}
@@ -1560,7 +1581,7 @@ local function effect(s)
         if s:sub(1,#source+1)==source..' ' then
             local ending=damage_forms[s:sub(#source+2)]
             if ending and ending.injury then return label..' '..ending.injury[2] end
-            if ending and (s:find('[A-Za-z]') or ending==damage_forms['splits in gore']) then
+            if ending and (s:find('[A-Za-z]') or ending==damage_forms['splits in gore'] or ending==smashed) then
                 return label..' '..ending[1]
             end
         end
@@ -1629,7 +1650,7 @@ local function tail(s)
             local amount=portion(s:sub(3),true)
             if amount then return ', '..amount end
         end
-        return (s:gsub('^, (раздробив .+) и %1$',', %1'))
+        return (s:gsub('^, (раздробив [^,]+) и %1$',', дважды %1'))
     end
     -- The final clause is a separate sentence within the report. It may
     -- itself contain a comma that does not separate two injuries.
@@ -1643,11 +1664,24 @@ local function tail(s)
     end
     local t=s:gsub('^, ',''):gsub('( and )([^ ,]+)',separate):gsub('(, )([^ ,]+)',separate)
         :gsub(' и расплёскивая ','\1расплёскивая ')
-    local results={}
+    -- One impact can damage the same kind of tissue several times.
+    -- Count the complete effect, including its body site and armour.
+    local results,counts={},{}
     for v in (t..'\1'):gmatch('(.-)\1') do
         if v~='' then
             local piece=effect(v)
-            if results[#results]~=piece then results[#results+1]=piece end
+            if not counts[piece] then results[#results+1]=piece end
+            counts[piece]=(counts[piece] or 0)+1
+        end
+    end
+    -- Coordinate matching wounds from the same blow. Keep any armour
+    -- qualifier at the end and never move it to another tissue.
+    if #results==3 and results[2]:find('^дробя ') then
+        local a=results[1]:match('^разрывая в клочья (.+)$')
+        local b=results[3]:match('^разрывая в клочья (.+)$')
+        if a and b and counts[results[1]]==1 and counts[results[2]]==1 and counts[results[3]]==1
+            and not a:find(' сквозь ',1,true) and not results[2]:find(' сквозь ',1,true) then
+            return ', '..results[2]..', а также разрывая '..a..' и '..b
         end
     end
     local parts,group,doing={},{},nil
@@ -1656,6 +1690,12 @@ local function tail(s)
         group,doing={},nil
     end
     for _,p in ipairs(results) do
+        local count=counts[p]
+        if count>1 then
+            local times=count==2 and 'дважды' or count==3 and 'трижды'
+            p=p:gsub('^разрывая в клочья ','разрывая ')
+            p=times and times..' '..p or p..' ('..count..')'
+        end
         local verb,what=p:match('^([^ ]+) (.+)$')
         if verb=='разрывая' and what:find('^в клочья ') then
             verb='разрывая в клочья'
@@ -1844,9 +1884,13 @@ local function strike(s,short,player)
     local item,theirs=weapon(tool,who,person,short)
     local instrument=tool and ' '..item or style=='fist' and ' кулаком' or claws and ' когтями' or ''
     local dest=foe(person,4,short)
+    local hacked=form==blows.hack and G.combat_limb(body)
     if style=='stick' then
         if not tool then return end
         return first..' '..verb..' '..foe(person,3,short)..location(body)..' '..item_label(tool,4,who,short)..last
+    elseif hacked and (hacked==G.combat_limb('upper body') or hacked==G.combat_limb('lower body')) then
+        return first..' '..voice(who,'наносит','наносите','наносят')..' '..foe(person,3,short)
+            ..' рубящий удар'..instrument..location(body)..last
     elseif style=='cut' then
         return first..' '..verb..' '..foe(person,3,short)..' '..part(body,4)..instrument..last
     elseif style=='grab' or style=='bite' and not player then
@@ -1904,7 +1948,7 @@ end
 local away_from=G.labels(' away from ',{' прочь от '})
 local out_of=G.labels(' out of ',{' из '})
 local pulled_from=G.labels(' from ')
-local away_words=G.labels(' away',{' прочь'})
+local away_words=G.labels(' away',{' прочь',' в сторону'})
 local function pull_origin(s,link)
     -- «из» also introduces a material, e.g. «меч из железа».
     if link~=' из ' then return true end
@@ -1953,6 +1997,12 @@ local function force_effect(kind,obj)
                 direction=' из '..target
             else direction=' от '..target end
         end
+    end
+    -- A bare pull records traction, not detachment or a dislocation.
+    -- Keep explicit directions and disarming reports separate.
+    if kind=='pulls' and not origin and not direction then
+        local _,gear=G.gear_phrase(body,1)
+        if not gear or known_site(body) then return 'Удар резко оттягивает '..label..tail(why) end
     end
     return 'Сила удара '..action..' '..label..(direction or '')..tail(why)
 end
@@ -2722,6 +2772,15 @@ local function grapple(s,short)
         local site,tool,back,extra=strike_site(hold)
         local how=tool and ' '..weapon(tool,who,nil,short) or ''
         local verb=wrestling_verb(who,move,mode)
+        if move=='shake' and not mode and extra~='' then
+            -- Omit only the repeated owner of the injured tissue. The
+            -- wound can also be on a different limb from the grip.
+            local lead,owner,tissue=extra:match("^(, .- the )([^,]+)'s (.+)$")
+            if owner and known_site(owner) and part(owner,1)==part(site,1) then
+                return move_start(who,mode,short)..back..voice(who,'хватает','хватаете','хватают')
+                    ..' '..foe(target,4,short)..how..' за '..part(site,4)..' и '..verb..tail(lead..tissue)
+            end
+        end
         return move_start(who,mode,short)..back..verb..' '..foe(target,4,short)..(move=='down' and ' на землю' or '')
             ..', схватив'..how..' за '..part(site,4)..tail(extra)
     end

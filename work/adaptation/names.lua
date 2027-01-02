@@ -109,6 +109,7 @@ end
 -- Use the nominative head of a generated name, never a following genitive.
 -- Ambiguous roots and player names need no guessed singular ending.
 function G.group_form(s)
+    if s:find('^Символ Веры ') or s:find(' Символ Веры$') then return 1 end
     local head=G.lower(s):match('^[«"]?([^ «»,%."]+)')
     if not head then return end
     if G.plural_group(s) then return 4 end
@@ -156,7 +157,8 @@ local function personal(word,female)
     elseif not female and word:find('[бвгджзклмнпрстфхцчшщ]$') then
         return {word,word..'а',word..'у',word..'а',word..'ом',word..'е'}
     elseif not female and (last=='й' or last=='ь') then
-        return {word,base..'я',base..'ю',base..'я',base..'ем',base..'е'}
+        local prep=word:find('ий$') and 'и' or 'е'
+        return {word,base..'я',base..'ю',base..'я',base..'ем',base..prep}
     end
     return {word,word,word,word,word,word}
 end
@@ -175,6 +177,27 @@ local small='абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
 local segment='[А-ЯЁ]['..small..']+'
 local component='('..segment..')'
 local compound='('..segment..'%-'..segment..')'
+-- Only a Russian gloss carries a surname with adjectival endings.
+-- The native DF name in the adjacent label follows the ordinary rules.
+local function surname(gloss,female)
+    if female and (gloss:find('[оеё]ва$') or gloss:find('[иы]на$')) then
+        return gloss:sub(1,-2),{'а','ой','ой','у','ой','ой'}
+    elseif not female and (gloss:find('[оеё]в$') or gloss:find('[иы]н$')) then
+        return gloss,{'','а','у','а','ым','е'}
+    end
+end
+local function gloss_parts(label)
+    local first,last=label:match('^'..component..' '..component..'$')
+    if not first then return label:match('^'..component..' '..compound..'$') end
+    return first,last
+end
+function G.gloss_case(label,index)
+    local first,last=gloss_parts(label)
+    if not first then return end
+    local female=last:sub(-1)=='а'
+    local stem,ending=surname(last,female)
+    if stem then return personal(first,female)[index]..' '..stem..ending[index] end
+end
 local function displayed_name(s,tail)
     local head,first,last,punct=s:match('^(.-)'..component..' '..component..tail)
     if not first and s:find('-',1,true) then
@@ -230,20 +253,14 @@ end
 function G.person_forms(name,alias,female,style)
     if style and alias:find(' [^ ]+ ') then return extended(name,alias,female,style) end
     local first,last=name:match('^([^ %-,]+) ([^ %-,]+)$')
-    local same,gloss=alias:match('^'..component..' '..component..'$')
-    if not same then same,gloss=alias:match('^'..component..' '..compound..'$') end
+    local same,gloss=gloss_parts(alias)
     if not first or first~=same or name==alias then return end
     local result={[alias]=name}
-    local suffix
-    if female and (gloss:find('[оеё]ва$') or gloss:find('[иы]на$')) then
-        gloss=gloss:sub(1,-2)
-        suffix={'а','ой','ой','у','ой','ой'}
-    elseif not female and (gloss:find('[оеё]в$') or gloss:find('[иы]н$')) then
-        suffix={'','а','у','а','ым','е'}
-    else return result end
+    local stem,suffix=surname(gloss,female)
+    if not stem then return result end
     local given,family=personal(first,female),personal(last,female)
     for i=2,6 do
-        local src=given[i]..' '..gloss..suffix[i]
+        local src=given[i]..' '..stem..suffix[i]
         local dst=given[i]..' '..family[i]
         result[i]=src
         result[i+6]=dst
