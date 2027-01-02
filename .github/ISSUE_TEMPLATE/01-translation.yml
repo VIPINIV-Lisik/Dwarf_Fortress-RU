@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: Версии DF-RU и игры
-      placeholder: DF-RU 1.2.2, Dwarf Fortress 53.18
+      placeholder: DF-RU 1.2.3, Dwarf Fortress 53.18
   - type: dropdown
     id: mode
     attributes:

@@ -98,7 +98,7 @@ local function occupations(p,j,shape,quote,bare)
         local role=profession[s:match('^decided to become an? (.-), operating out of$')]
         if living[s] then p[3].new=living[s]..site(j,p[4])
         elseif departures[s] then p[3].new=departures[s]..site(j,p[4],true)
-        elseif role then p[3].new='решает '..role..'. Базой для этого служит поселение'
+        elseif role then p[3].new='решает '..role..'. Базой стало поселение'
         else return end
     elseif shape(p,-1,0,-1,1,-1) then
         local how=p[5].new
@@ -541,6 +541,7 @@ local function turning(p,j,shape,quote,bare)
             actor(j,p[2],1)
             p[2].new=bare(p[2].new)..'.'
             p[3].new='Место создания —'
+            if j then j:linked_site(p[4]) end
         end
     elseif shape(p,-1,0,-1,0,-1,1) then
         if G.terms.execution[s] and p[5].new=='in' then

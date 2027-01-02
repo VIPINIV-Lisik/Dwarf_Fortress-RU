@@ -1,4 +1,4 @@
-"""Verify three interface sizes in two portable DF 53.18 test worlds."""
+"""Verify three archived interface sizes or run the optional UHD audit."""
 import argparse
 from pathlib import Path
 import re
@@ -7,14 +7,15 @@ from common import W, enc, read
 from screens import read_plan, verify_finished, verify_overlay
 
 GRIDS = {'S': '160 x 60', 'W': '192 x 67', 'Q': '182 x 68'}
+AREAS = ('Fortress', 'Shop', 'Story', 'Hero')
 
 
-def verify_qhd(folder):
+def verify_pixels(folder, expected):
     # Auto-scaling can give a larger window fewer columns. Read the actual
     # viewport from the running game as well as checking each text grid.
     fields = dict(line.split('\t', 1) for line in read(folder / 'geometry.txt').splitlines() if '\t' in line)
     pixels = tuple(int(fields['screen_pixel_' + axis]) for axis in 'xy')
-    assert pixels == (2560, 1440), (folder.name, pixels)
+    assert pixels == expected, (folder.name, pixels)
 
 
 def screen(folder, name, grid, focus, *labels):
@@ -61,15 +62,20 @@ def measure(status, focus):
     return frames, duration
 
 
-def verify(root):
+def verify(root, uhd=False):
     results = {}
-    for suffix, grid in GRIDS.items():
-        for area in ('Fortress', 'Shop', 'Story', 'Hero'):
+    grids = {'U': '174 x 65'} if uhd else GRIDS
+    for suffix, grid in grids.items():
+        for area in AREAS:
             folder = root / ('audit' + area + suffix)
             verify_finished(folder)
             verify_overlay(folder)
             if suffix == 'Q':
-                verify_qhd(folder)
+                verify_pixels(folder, (2560, 1440))
+            elif suffix == 'U':
+                from hd_capture import verify_profile
+                verify_pixels(folder, (3840, 2160))
+                verify_profile(folder, 'U')
             assert (folder / 'plan.txt').read_text('ascii').strip() == read_plan(folder.name).strip()
             status = read(folder / 'status.txt')
             if area in ('Fortress', 'Shop'):
@@ -104,6 +110,17 @@ def verify(root):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--screens', type=Path, default=W / 'screens')
-    for (area, size), (draws, ms) in verify(parser.parse_args().screens).items():
+    parser.add_argument('--uhd', action='store_true', help='Verify the four 3840x2160 captures')
+    parser.add_argument('--record-uhd', action='store_true', help='Record four new local UHD trials before verifying')
+    args = parser.parse_args()
+    if args.record_uhd:
+        from hd_capture import execute, plan
+        if args.screens.resolve() != W / 'screens':
+            parser.error('Recording uses work/screens')
+        for area in AREAS:
+            trial = 'audit' + area + 'U'
+            execute(trial, 91 if area in ('Fortress', 'Shop') else 20701, plan(trial), detail=False, timeout=430)
+    uhd = args.uhd or args.record_uhd
+    for (area, size), (draws, ms) in verify(args.screens, uhd).items():
         print(f'{area} {size} {draws} draws in {ms} ms, {1000 * draws / ms:.2f} graphics fps')
-    print('12 portable captures verified, including both halves of each workshop tab label.')
+    print(4 if uhd else 12, 'portable captures verified, including both halves of each workshop tab label.')

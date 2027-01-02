@@ -127,6 +127,34 @@ function G.group_form(s)
         return form
     end
 end
+-- DF can decline a modifier but leave the head in the
+-- nominative. Require a known modifier and a matching nominative noun.
+local dative={}
+local function known_dative(key,gender)
+    if not key or not gender then return end
+    dative[key]=dative[key] or {}
+    dative[key][gender]=true
+end
+for adjective,forms in pairs(G.special_adj) do
+    if adjective:find(' ',1,true) then
+        known_dative(forms[4],numbers[forms[1]])
+    end
+end
+for adjective,forms in pairs(G.adj) do
+    if adjective==forms[1] and not adjective:find(' ',1,true) then
+        for gender,word in ipairs(forms) do
+            if gender<=4 then known_dative(G.inflect(word,3),gender) end
+        end
+    end
+end
+function G.group_dative(s)
+    local prefix,head=s:match('^(.+) ([А-ЯЁ][^ ]+)$')
+    local genders=prefix and dative[G.lower(prefix)]
+    if genders and genders[G.group_form(head)] then
+        return prefix..' '..G.inflect(head,3)
+    end
+    return s
+end
 function G.place(s,acc)
     local full=G.cases[s] or G.cases[G.lower(s)]
     if full then return like(s,full[acc and 4 or 2]) end

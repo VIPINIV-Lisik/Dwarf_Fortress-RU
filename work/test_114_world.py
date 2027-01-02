@@ -2074,7 +2074,50 @@ def travel_omens(lua, handlers, show):
     print(len(inputs), 'travel omens, 710 speech and preview checks OK')
 
 
+def chosen_story(lua, handlers, show):
+    source = ('«Приветствую вас.  Моё имя — Муп. Мой выбор пал на вас — вам суждено стать орудием смерть.  '
+              'Реликвии времён сотворения мира, первозданная молния, должны быть у моих последователей, '
+              'Личиночное Братство.  Разыщите Кунод Закрытошёпотова in Собор Соков и исполните своё предназначение».')
+    expected = ('«Приветствую вас. Я Муп. Я избираю вас орудием смерти. Наследие сотворения мира — '
+                'первозданная молния — принадлежит моей общине «Личиночное Братство». Исполните своё предназначение. '
+                'Разыщите моего представителя по имени Кунод Закрытошёпотова. Место встречи — Собор Соков».')
+    for text in (source, source.replace(' in ', ' в ')):
+        assert show('chosen_message', text) == expected
+    for text in (source.replace(' in ', ' near '), expected, 'Разыщите Уриста in Собор Соков'):
+        assert show('chosen_message', text) is None
+    # Refuse to overpaint a linked page or a partially covered message.
+    probe = lua.eval(b"""function(draw,src,rows,obstruct,links)
+        local writes=0
+        local data={popups={[0]={text=src,portrait_hfid=296},[1]=true},
+            mega_text={link=links,current_width=50,max_y=5}}
+        local function text(x,y,n)
+            if obstruct and y==32 then return '???' end
+            return (rows[y-28] or ''):sub(1,n)
+        end
+        draw(data,192,67,text,function() writes=writes+1 end)
+        return writes
+    end""")
+    from textwrap import wrap
+    lines = lua.table_from([enc(s) for s in wrap(' '.join(source.split()), 50)])
+    for covered, linked, changes in [(False, False, 6), (True, False, 0), (False, True, 0)]:
+        links = lua.table_from([1] if linked else [])
+        assert probe(handlers[b'chosen_popup'], enc(source), lines, covered, links) == changes
+    for role, result in [('барон', 'Новая должность — барон'), ('holy mucus', 'Новый титул — «Священная слизь»')]:
+        title = show('log_event', f"Галка Кругобоев's повышение to {role} of Личиночное Братство")
+        assert title == f'Галка Кругобоев. {result} («Личиночное Братство»)', title
+        assert show('log_event', title) == title
+    unrelated = "Урист's повышение to unknown of Место"
+    assert show('log_event', unrelated) == unrelated
+
+
 def chosen_guidance(ui):
+    # The agreement screen renders the verb, player and task on separate
+    # lines. The final space distinguishes these tasks from menu commands.
+    for key in ('asked that', 'requested that'):
+        assert ui[key] == 'просит, чтобы'
+    assert ui['serve'] == 'служить' and ui['retrieve'] == 'добыть'
+    if 'serve ' in ui:
+        assert ui['serve '] == 'служили общине ' and ui['retrieve '] == 'добыли '
     # L24736-43 form several different lines. Never infer the speaker's
     # gender from the name of the deity. Leave both names in the nominative.
     for name in ('Муп', 'Засин', 'Урист Седая Скала'):
@@ -2119,7 +2162,7 @@ def journey_guidance(ui):
         assert advice == f'Путь неблизкий.  Ваша цель — {site}. Чтобы не идти весь путь пешком, перейдите в режим путешествия."', advice
     address = ui['"You\'ve found '] + 'моих последователей' + ui[
         '!  My chosen, you must speak to them and offer your service."']
-    assert address == '«Вам удалось найти моих последователей!  Мой избранник, начните разговор и предложите свои услуги».'
+    assert address == '«Вам удалось найти моих последователей!  Мой избранник, поговорите с ними и предложите свои услуги».'
     prefix = ui['"You are close.  Follow your senses to the entrance.'] + ui['  But my chosen, you are ']
     assert prefix == '"Вы близко.  Доверьтесь чутью, и оно приведёт вас ко входу.  Но, избранник мой, вам '
     for condition, expected in [
@@ -2742,7 +2785,7 @@ def archive(lua, handlers, show):
         'Вы will sleep as necessary for eight час.': 'Вы отдохнёте 8 часов и поспите, если понадобится.',
     }
     native = {
-        **dict(NATIVE_OBSERVATIONS),
+        **recorded_native(NATIVE_OBSERVATIONS),
         'You see Smooth Microcline Floor.': 'Вы видите гладкий микроклиновый пол.',
         'You see Сырой камень стена.': 'Вы видите сырую каменную стену.',
         'Я не может ухватиться за опору.': 'Я не могу ухватиться за опору.',
@@ -2761,7 +2804,9 @@ def archive(lua, handlers, show):
         for line in read(root / 'sharedLog.txt').splitlines():
             kind, _, pos, _, src, label = line.split('\t', 5)
             if kind == 'journal' and src in expected:
-                assert label == show('announcement', src, False) == expected[src], (tag, src, label)
+                assert label == expected[src], (tag, src, label)
+                current = CURRENT_PHASES.get(src, label)
+                assert show('announcement', src, False) == current, (tag, src, current)
                 positions[src] = int(pos)
         assert positions.keys() == expected.keys(), tag
         for frame in ('logEarly', 'log'):
@@ -2832,10 +2877,10 @@ def native_sky(event, call):
     """Recombine the exact 53.18 Russian fragments with raw slots."""
     for phase, name, visible in [
             ('убывающий полумесяц', 'Луна в последней четверти', 'видна'),
-            ('луна после полнолуния', 'Убывающая луна', 'видна'),
+            ('луна после полнолуния', 'Луна после полнолуния', 'видна'),
             ('новолунье', 'Луна в фазе новолуния', 'видна'),
             ('убывающий серп луны', 'Серп убывающей луны', 'виден'),
-            ('почти полная луна', 'Растущая луна', 'видна'),
+            ('почти полная луна', 'Луна перед полнолунием', 'видна'),
             ('полная луна', 'Полная луна', 'видна'),
             ('растущий серп луны', 'Серп растущей луны', 'виден'),
             ('растущий полумесяц', 'Луна в первой четверти', 'видна')]:
@@ -2897,10 +2942,10 @@ def sky_positions(event, call):
     event('The sun is directly above you behind the clouds.', 'Солнце в зените, за облаками.')
     for phase, name, visible in [
             ('waning half moon', 'Луна в последней четверти', 'видна'),
-            ('waning gibbous moon', 'Убывающая луна', 'видна'),
+            ('waning gibbous moon', 'Луна после полнолуния', 'видна'),
             ('new moon', 'Луна в фазе новолуния', 'видна'),
             ('waning crescent moon', 'Серп убывающей луны', 'виден'),
-            ('waxing gibbous moon', 'Растущая луна', 'видна'),
+            ('waxing gibbous moon', 'Луна перед полнолунием', 'видна'),
             ('full moon', 'Полная луна', 'видна'),
             ('waxing crescent moon', 'Серп растущей луны', 'виден'),
             ('waxing half moon', 'Луна в первой четверти', 'видна')]:
@@ -4111,6 +4156,22 @@ def catalogue(g, call, show, check_bare):
 
 
 # Synthetic combinations after complete substitution of native fragments.
+CURRENT_PHASES = {
+    'Почти полная луна бледнеет за облаками.': 'Луна перед полнолунием бледно светит сквозь облака.',
+    'Луна после полнолуния прямо над вами.': 'Луна после полнолуния прямо над вами.',
+}
+
+
+def recorded_native(pairs):
+    """Keep the original input and output of the two frozen 1.1.4 captures."""
+    earlier = {
+        'Почти полная луна бледнеет за облаками.': 'Растущая луна бледно светит сквозь облака.',
+        'Луна после полнолуния прямо над вами.': 'Убывающая луна прямо над вами.',
+    }
+    return {key: earlier.get(key, value) for raw, value in pairs
+            for key in ['Луна после полнолуния прямо над вами.' if raw == 'Убывающая луна прямо над вами.' else raw]}
+
+
 # First 17 samples of native114. The release checker also imports this
 # exact sequence to compare each parent record to the injected sample.
 NATIVE_OBSERVATIONS = [
@@ -4118,8 +4179,8 @@ NATIVE_OBSERVATIONS = [
      'Полная луна заходит на западе и едва видна за облаками.'),
     ('Убывающий серп луны встает на востоке.', 'Серп убывающей луны восходит на востоке.'),
     ('Новолунье прямо над вами.', 'Луна в фазе новолуния прямо над вами.'),
-    ('Почти полная луна бледнеет за облаками.', 'Растущая луна бледно светит сквозь облака.'),
-    ('Луна после полнолуния прямо над вами.', 'Убывающая луна прямо над вами.'),
+    ('Почти полная луна бледнеет за облаками.', 'Луна перед полнолунием бледно светит сквозь облака.'),
+    ('Убывающая луна прямо над вами.', 'Луна после полнолуния прямо над вами.'),
     ('Растущий полумесяц встает на востоке.', 'Луна в первой четверти восходит на востоке.'),
     ('Убывающий полумесяц встает на востоке.', 'Луна в последней четверти восходит на востоке.'),
     ('Растущий серп луны встает на востоке.', 'Серп растущей луны восходит на востоке.'),
@@ -4395,6 +4456,7 @@ def check():
     if '--omens' in sys.argv:
         travel_omens(lua, h, show)
     if '--chosen' in sys.argv:
+        chosen_story(lua, h, show)
         for layer in ('exe_dict', 'dictionary'):
             chosen_guidance(dict(rows(layer, BUILD)))
         print('14 quest fragments, three names and needs in both UI tables OK')

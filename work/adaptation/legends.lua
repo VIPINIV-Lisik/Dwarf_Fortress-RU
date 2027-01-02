@@ -81,6 +81,10 @@ local function label(s)
     if item and not (item..town):find('[a-zA-Z]') then
         return 'Кража артефакта '..item..' в поселении '..town
     end
+    local victim,site=x:match('^Похищение of the (.+) at (.+)$')
+    if victim and not (victim..site):find('[a-zA-Z]') then
+        return 'Похищение в поселении '..site..'. Жертва — '..victim
+    end
     local ordinal,location=x:match('^(.-) *Кража at (.+)$')
     if location then
         local n=ordinal:match('^(%d+)st$') or ordinal:match('^(%d+)nd$')
@@ -891,7 +895,7 @@ local function localized(parts,idx)
             local place=s:gsub('%.$',''):gsub('^«(.*)»$','%1')
             s='«'..place..'»'..(right and '' or '.')
         end
-        if left and left.raw=='встретился' then s=s..'.' end
+        if left and left.raw=='встретился' and not s:find('%.$') then s=s..'.' end
         if right and (right.raw=='was created in' or storage(parts,idx+1) or right.raw=='was lost in')
             and not s:find('«',1,true) then s='«'..s..'»' end
         if left and (left.raw:find('and получил звание as ',1,true)
@@ -1043,8 +1047,9 @@ local function localized(parts,idx)
     end
     if s:find('^and шантажировал раскрытием растраты используя должность ') then
         local position=s:match('должность (.-) of$')
-        if position and G.terms.occupation[position] and right and right.kind==6 then
-            return 'Шантажист грозит предать огласке растрату на посту '..G.gen(G.terms.occupation[position])..' в сообществе'
+        local title=position and G.legend_office(position)
+        if title and not title:find('[a-zA-Z]') and right and right.kind==6 then
+            return 'Шантажист грозит предать огласке растрату на посту '..G.gen(title)..' в сообществе'
         end
     end
     if s:find('их son',1,true) or s:find('их daughter',1,true) then

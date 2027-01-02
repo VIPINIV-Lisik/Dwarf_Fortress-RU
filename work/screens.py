@@ -189,11 +189,16 @@ def collect_frames(bench,out,started,completed):
         for path in pages:
             path.unlink()
 
-def run(trial,limit):
+def run(trial,limit,*,english_control=False):
     assert QA.resolve().is_relative_to(W) and (QA/'prefs/portable.txt').is_file()
     assert digest(QA/'Dwarf Fortress.exe')==GAMEHASH and (QA/'prefs/init.txt').read_bytes().find(b'[SOUND:NO]')>=0
     assert digest(QA/'dfhooks.dll')=='82740287f72c772d0d5a907bb2bc6c46baee50689a78ecc1dff21c231c169d19'
-    assert digest(QA/'dfhooks_dfru.dll')==digest(BASE/'dfhooks_dfru.dll')
+    if english_control:
+        assert QA.parent==W/'staging/world-check' and QA.resolve()==QA
+        assert not any((QA/r).exists() for r in ('dfhooks_dfru.dll','df-ru','hack/scripts/ru-local.lua'))
+        assert digest(QA/'hack/dfhooks_dfhack.dll')=='7c66918e6610afc26f0d4a87d5a5c1453c16424f52a8723208cbd1dd00bc5925'
+    else:
+        assert digest(QA/'dfhooks_dfru.dll')==digest(BASE/'dfhooks_dfru.dll')
     assert trial.isalnum()
     out=W/'screens'/trial
     out.mkdir(exist_ok=False,parents=True)

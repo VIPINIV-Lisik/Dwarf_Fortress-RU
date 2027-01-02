@@ -15,6 +15,10 @@ PROFILES = {
     'F': (1920, 1080, 192, 67, 10, 16),
     'Q': (2560, 1440, 182, 68, 14, 21),
 }
+# Existing HD suites iterate PROFILES and require both archived sizes.
+# The UHD audit has its own plans and is available as an optional run.
+CAPTURE_SIZES = {**PROFILES, 'U': (3840, 2160, 174, 65, 22, 33),
+                 'L': (3440, 1440, 245, 68, 14, 21)}
 
 
 def caption(y, value, attempts=20):
@@ -26,7 +30,7 @@ def verify_profile(out, profile):
     """Prove the selected window, the automatic font and the text grid independently."""
     sc.verify_finished(out)
     sc.verify_overlay(out)
-    x,y,width,height,tw,th=PROFILES[profile]
+    x,y,width,height,tw,th=CAPTURE_SIZES[profile]
     log=(out/'stdout.log').read_text('utf8',errors='replace')
     sizes=re.findall('New window size: ([0-9]+x[0-9]+)',log)
     fonts=re.findall('Resizing font to ([0-9]+x[0-9]+)',log)
@@ -133,11 +137,11 @@ def instructions(group, q):
 
 def execute(tag,world,cmds,detail=True,timeout=195,generated=None,pictures=()):
     out=W/'screens'/tag
-    assert tag.isalnum() and tag[-1] in 'FQ' and not out.exists()
+    assert tag.isalnum() and tag[-1] in CAPTURE_SIZES and not out.exists()
     here=W/'staging/hd-capture'
     here.mkdir(exist_ok=True,parents=True)
     assert here.resolve()==here
-    x,y,width,height,tw,th=PROFILES[tag[-1]]
+    x,y,width,height,tw,th=CAPTURE_SIZES[tag[-1]]
     with tempfile.TemporaryDirectory(prefix='bench_',dir=here) as folder:
         d=Path(folder).resolve()
         assert d.parent==here and d==Path(folder) and d.name.startswith('bench_')

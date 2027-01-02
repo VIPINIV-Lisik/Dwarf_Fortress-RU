@@ -1,0 +1,39 @@
+Unit	существа
+Job	задания
+Building	постройки
+Nemesis	записи Nemesis
+Entity	организации
+Item	предмета
+Formation	построения
+Squad	отряда
+Hist Event Collection	группы исторических событий
+Hist Event	исторического события
+Identity	личины
+Written Content	письменного труда
+Interaction Instance	взаимодействия
+Activity	действия
+Proj	снаряда
+Artifact	артефакта
+Flow Guide	направления потока
+Machine	машины
+Hist Figure	исторической личности
+Art Image Chunk	блока изображений
+Unit Chunk	блока существ
+Schedule	расписания
+Scale	музыкальной гаммы
+Dance Form	танца
+Musical Form	музыкальной формы
+Poetic Form	поэтической формы
+Image Set	набора изображений
+Belief System	верования
+Occupation	занятия
+Rhythm	ритма
+Army	армии
+Vehicle	транспортного средства
+Crime	преступления
+Incident	происшествия
+Agreement	договора
+Cultural Identity	культуры
+Army Tracking Info	сведений о перемещении армии
+Army Controller	командования армией
+Divination Set	способа гадания

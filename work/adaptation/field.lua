@@ -49,11 +49,10 @@ end
 
 local lights={
     sun='Солнце',moon='Луна',['full moon']='Полная луна',['new moon']='Луна в фазе новолуния',
-    ['waxing crescent moon']='Серп растущей луны',['waning crescent moon']='Серп убывающей луны',
-    ['waxing half moon']='Луна в первой четверти',['waning half moon']='Луна в последней четверти',
-    ['waxing gibbous moon']='Растущая луна',['waning gibbous moon']='Убывающая луна',
 }
+for key,label in pairs(G.d.sky_phase) do lights[key]=G.cap(label) end
 local phases={
+    ['растущая луна']='waxing gibbous moon',['убывающая луна']='waning gibbous moon',
     ['солнце']='sun',['луна']='moon',['полная луна']='full moon',['новолунье']='new moon',['новолуние']='new moon',
     ['растущий серп луны']='waxing crescent moon',['убывающий серп луны']='waning crescent moon',
     ['растущий полумесяц']='waxing half moon',['убывающий полумесяц']='waning half moon',
@@ -2533,6 +2532,73 @@ local function look_people(scr,w,h,text,paint)
         end
     end
 end
+-- The first Chosen quest is a plain popup with a separate portrait.
+-- Leave the underlying report, save, links and button coordinates intact.
+local chosen={}
+do
+    local function label(key,old)
+        return G.literal(G.clean(G.caption(key,old)))
+    end
+    local pattern='^'..label('"Greetings.  I am ','«Приветствую вас. Моё имя —')..' (.-)'
+        ..label(', and I have chosen you','. Мой выбор пал на вас')..' '
+        ..label(' as my instrument of ','— вам суждено стать орудием')..' (.-)%. '
+        ..label('The remnants of creation, ','Реликвии времён сотворения мира,')..' (.-)'
+        ..label(', belong with my followers, ',', должны быть у моих последователей,')..' (.-)%. '
+        ..label('Seek out ','Разыщите')..' (.-) '
+        ..label(' and fulfill your destiny."','и исполните своё предназначение».')..'$'
+    function chosen.message(value)
+        local deity,sphere,relic,group,target=G.clean(value):match(pattern)
+        if not deity then return end
+        local who,where=target:match('^(.+) in (.+)$')
+        if not who then who,where=target:match('^(.+) в (.+)$') end
+        if not who or group=='' or sphere=='' or relic=='' or deity=='' then return end
+        local gen=G.inflect(sphere,2)
+        local choice=gen~=sphere and 'Я избираю вас орудием '..gen
+            or 'Моя стихия — '..sphere..'. Вы станете моим орудием'
+        return '«Приветствую вас. Я '..deity..'. '..choice..'. Наследие сотворения мира — '
+            ..relic..' — принадлежит моей общине «'..group..'». Исполните своё предназначение. '
+            ..'Разыщите моего представителя по имени '..who..'. Место встречи — '..where..'».'
+    end
+    function chosen.popup(status,w,h,text,paint)
+        local queue=status and status.popups
+        if not queue or #queue==0 then return end
+        local popup,box=queue[0],status.mega_text
+        if not popup or not box or #box.link~=0 or box.current_width~=50 then return end
+        local message=chosen.message(popup.text)
+        if not message then return end
+        local before=G.wrap(popup.text,50)
+        local after=G.wrap(message,50)
+        if #before~=box.max_y+1 or #after>#before then return end
+        local x=math.floor(w/2)-25+(popup.portrait_hfid>=0 and 6 or 0)
+        local mid=math.floor((h-#before)/2)
+        for y=mid-2,mid+1 do
+            if text(x,y,#before[1])==before[1] then
+                for i,row in ipairs(before) do
+                    if G.trim(text(x,y+i-1,50))~=row then return end
+                end
+                for i,row in ipairs(before) do
+                    paint(x,y+i-1,row,after[i] or ' ')
+                end
+                return
+            end
+        end
+    end
+    local function community(name)
+        if not G.group_form(name) then return end
+        local dative=G.inflect(name,3)
+        if dative~=name then return dative end
+    end
+    local request=G.caption('requested that you','просит, чтобы вы')
+    local offer=G.caption('offer your services to','предложили свои услуги')
+    function chosen.sidebar(panel,w,text,paint)
+        if not panel or #panel.agreement_entry==0 then return end
+        local x=w-29
+        if text(x,11,#request)~=request or text(x,12,#offer)~=offer then return end
+        local group=G.trim(text(x,13,27))
+        local to=community(group)
+        if to and #to<=27 then paint(x,13,group,to) end
+    end
+end
 local function draw(mi,scr,w,h,text,paint)
     if mi.view_sheets.open or w<110 or h<36 then return end
     local a=mi.adventure
@@ -2559,6 +2625,8 @@ local function draw(mi,scr,w,h,text,paint)
         if kind=='movement' then G.popup_text(mi.help,w,h,text,paint) end
     end
     if not mi.help.open then
+        chosen.popup(df.global.world.status,w,h,text,paint)
+        chosen.sidebar(a.journal_outliner,w,text,paint)
         look_people(scr,w,h,text,paint)
         local log=a.announcements
         if not log.open then reload_bar(text,paint) end
@@ -2582,5 +2650,6 @@ local function draw(mi,scr,w,h,text,paint)
     elseif a.abilities.open and a.abilities.targeting then ability(x,h,text,paint)
     elseif a.perform.open then perform(a.perform,x-1,h,text,paint) end
 end
-return {adventure_view=draw,look_people=look_people,rest_time=sleep_phrase,ability_target=target,reload_bar=reload_bar}
+return {adventure_view=draw,look_people=look_people,rest_time=sleep_phrase,ability_target=target,reload_bar=reload_bar,
+    chosen_message=chosen.message,chosen_popup=chosen.popup}
 end

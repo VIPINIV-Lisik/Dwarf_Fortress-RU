@@ -16,6 +16,10 @@ def transfer():
     assert len(data)==len({r[3] for r in data})==1874
     counts=Counter()
     tables=[rows(name,BUILD) for name in ('dictionary','exe_dict')]
+    # The 1.2.0 manifest records which dictionaries contain the key.
+    # Require exactly one match, even if a removed slot shifted its index.
+    occurrences=[Counter(row[0] for row in table) for table in tables]
+    lookup=[dict(table) for table in tables]
     dictionary={key:ru for _,_,d,e,key,_,ru in source('release120_dictionary.tsv')[1:]}
     assert len(dictionary)==366
     ph=rows('phrases',BUILD)
@@ -31,8 +35,8 @@ def transfer():
             target=neutral.get(key,domains['shift',key].removesuffix(' обычного'))
         for i,slot in enumerate((d,e)):
             if slot:
-                row=tables[i][int(slot)]
-                assert row==[key,target] and old!=target,(i,slot,row,key,target)
+                assert occurrences[i][key]==1,(i,slot,key,occurrences[i][key])
+                assert lookup[i][key]==target and old!=target,(i,slot,key,lookup[i][key],target)
                 counts[i]+=1
     assert (counts[0],counts[1])==(361,359)
     phrases={r[1]:r[2] for r in ph if r[0]=='T'}

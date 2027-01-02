@@ -26,6 +26,12 @@ def syntax():
 
 
 def regressions():
+    for key in ('autosave ', 'autosave 1', 'autosave 2', 'autosave 3'):
+        errors = []
+        inspect('dictionary', [[key, 'автосохранение']], set(), set(), errors)
+        assert not errors, errors
+        inspect('exe_dict', [[key, 'автосохранение']], set(), set(), errors)
+        assert len(errors) == 1 and 'save directory' in errors[0], key
     for key, value, issue in (
         ('acts with little determination', 'действует решительно', 'negation'),
         ('not available', 'доступно', 'negation'),

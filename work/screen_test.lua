@@ -2536,8 +2536,58 @@ local function run()
         dfhack.run_command('die')
         return
       end
+    elseif op=='population' then
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy')
+      local flag=assert(io.open('qa/population-test','rb'))
+      local count=tonumber(flag:read('*a'))
+      flag:close()
+      assert(count==7 or count==150)
+      local g=df.global
+      if t[2]=='setup' then
+        assert(dfhack.gui.matchFocusString('choose_start_site',dfhack.gui.getCurViewscreen(true)))
+        dfhack.run_script('startdwarf',tostring(count))
+        assert(g.start_dwarf_count==count)
+      else
+        assert(dfhack.world.isFortressMode() and #dfhack.units.getCitizens()==count)
+        assert(t[2]=='play' or t[2]=='start' or t[2]=='finish')
+        log(('residents %s %d %d %d %d'):format(t[2],count,#g.world.units.active,
+            g.cur_year_tick,dfhack.getTickCount()))
+        g.pause_state=t[2]=='finish'
+        delay=t[2]=='play' and 240 or 1
+      end
+    elseif op=='crossseason' then
+      -- Only the disposable year-50 fortress. Move close to the boundary
+      -- without firing the save command. DF itself must rotate the slot.
+      local g=df.global
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and dfhack.world.isFortressMode())
+      local flag=assert(io.open('qa/seasonal-test','rb'))
+      assert(flag:read('*a')=='region1 50')
+      flag:close()
+      local season=g.cur_season
+      local tick=g.cur_year_tick%100800
+      local slot=g.world.cur_savegame.save_dir
+      assert(slot=='region1' or slot:match('^autosave [123]$'))
+      assert(g.cur_year==50 and season==tonumber(t[2]) and tick>0 and tick<100700)
+      assert(g.pause_state and math.abs(g.cur_season_tick*10-tick)<=10)
+      log('boundary '..season..' '..g.cur_season_tick..' '..g.cur_year..' '..g.cur_year_tick)
+      g.cur_year_tick=(season+1)*100800-100
+      g.cur_season_tick=10070
+      g.pause_state=false
+      delay=720
+    elseif op=='forttick' then
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and dfhack.world.isFortressMode())
+      local save=df.global.world.cur_savegame.save_dir
+      assert(save=='region1' or save=='DFRU123' or save:match('^autosave [123]$'))
+      log('forttick '..save..' '..df.global.cur_year..' '..df.global.cur_year_tick)
+      if t[2]=='go' then df.global.pause_state=false
+      elseif t[2]=='pause' then df.global.pause_state=true
+      elseif t[2]=='quick' then
+        df.global.pause_state=true
+        dfhack.run_script('quicksave')
+      else assert(t[2]=='read') end
+      delay=tonumber(t[3]) or 16
     elseif op=='savecheck' then
-      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and t[2]:match('^region%d+$'))
+      assert(os.getenv('SDL_VIDEODRIVER')=='dummy' and (t[2]:match('^region%d+$') or t[2]=='DFRU123'))
       local save=df.global.world.cur_savegame.save_dir
       local year=df.global.cur_year
       local sites=#df.global.world.world_data.sites

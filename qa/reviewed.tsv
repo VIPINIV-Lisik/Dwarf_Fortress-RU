@@ -9,7 +9,7 @@ negation	Accept that the listener will not trade	Принять отказ со�
 negation	Adventure: Assume Identity, None	Приключения — Отказаться от личины
 negation	Alcohol is also sufficient but may not be as easy to come by as it is in a fortress.	Жажду утоляет и выпивка, хотя в пути её бывает труднее раздобыть, чем в крепости.
 negation	Although we do not always see eye to eye (ha!), I bid you farewell.	Хоть мы и смотрим на мир с разной высоты (ха!), я с вами прощаюсь.
-negation	As a rule throughout the poem, the end rhymes don't generally match perfectly.	Как правило, во всём стихотворении используются неточные концевые рифмы.
+negation	As a rule throughout the poem, the end rhymes don't generally match perfectly.	В этом стихотворении рифмы на концах строк обычно неточные.
 negation	Auto-dumping is not required.	Автовыгрузку можно отключить.
 negation	Cancel an order.  Does not affect scheduled orders.	Отменить текущий приказ. Приказы по графику останутся в силе.
 negation	Cannot make request without leader	Сначала назначьте руководителя
@@ -60,8 +60,8 @@ negation	Ignoring that I don't quite concur...	Закроем глаза на т
 negation	In this part of the poem, the end rhymes don't need to match perfectly.	В этой части стихотворения допустимы неточные концевые рифмы.
 negation	Interface scaling percentage if not fitting width	Масштаб при отключённой подгонке под сетку, %
 negation	Inventory items are all worn, held, in containers, or otherwise related to specific body parts.  There is no abstract inventory space.	Для каждой вещи нужно место. Одни вещи герой носит на себе, другие держит в руках или складывает в сумки и прочие вместилища.
-negation	Is there ever a time when honesty by itself overrides other considerations?  Say what is right, not what is true.	Разве честность важнее всего на свете? Говорите то, что считаете нужным, даже если это неправда.
-negation	Is there ever a time when honesty by itself overrides other considerations? Say what is right, not what is true.	Разве честность важнее всего на свете? Говорите то, что считаете нужным, даже если это неправда.
+negation	Is there ever a time when honesty by itself overrides other considerations?  Say what is right, not what is true.	Разве честность всегда важнее всего остального? Говорите то, что считаете правильным, даже если это неправда.
+negation	Is there ever a time when honesty by itself overrides other considerations? Say what is right, not what is true.	Разве честность всегда важнее всего остального? Говорите то, что считаете правильным, даже если это неправда.
 negation	It does not help matters that their leader	Дело осложняется ещё и тем, что их предводитель
 negation	It is not as simple as you think.	Всё сложнее, чем вам кажется.
 negation	It is not convincing.	Это неубедительно.
@@ -111,7 +111,6 @@ negation	Place the windmill aboveground to generate power for machines, such as 
 negation	Please understand the journey must be profitable.  Perhaps you'd consider tossing in a little extra?	Поймите, дорога должна окупиться.  Может, добавите ещё что-нибудь?
 negation	Please understand the journey must be profitable. Perhaps you'd consider tossing in a little extra?	Поймите, дорога должна окупиться. Может, добавите ещё что-нибудь?
 negation	Quantity not numeric or Unexpected tab(s) while loading macro:	Ошибка в макросе. Вместо числа указан текст или есть лишняя табуляция —
-negation	Quick attack: faster to strike and recover, but not powerful	Быстрая атака. Удар слабее, зато вы быстрее бьёте и восстанавливаетесь.
 negation	Rainfall not evenly distributed:	Осадки распределены неравномерно:
 negation	Savagery not evenly distributed	Дикость распределена неравномерно
 negation	Select animals to be dropped into the pit or pond below this zone.  Animals will not feel obligated to stay if they can find a way out.	Выбрать животных, которых нужно сбросить в яму или пруд. Если внизу есть выход, они могут уйти.

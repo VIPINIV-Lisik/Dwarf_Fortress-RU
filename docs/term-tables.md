@@ -15,6 +15,8 @@
 | Что видно в игре | Таблицы | Особенности |
 | --- | --- | --- |
 | Задания и отмена работ | [fortress-jobs.tsv](../work/edits/terms/fortress-jobs.tsv), [workshop-jobs.tsv](../work/edits/terms/workshop-jobs.tsv) | Первая таблица обновляет существующие задания, вторая добавляет новые в мастерские. Дублировать ключи нельзя. |
+| Содержимое сохранений и ошибки загрузки | [save-types.tsv](../work/edits/terms/save-types.tsv), [load-errors.tsv](../work/edits/terms/load-errors.tsv) | Сохраняйте пробел перед именем файла. Ключ `autosave ` формирует путь на диске и должен оставаться в исходном виде в `exe_dict`. |
+| Предпочтения персонажей и события на местности | [preference-labels.tsv](../work/edits/terms/preference-labels.tsv), [terrain-reports.tsv](../work/edits/terms/terrain-reports.tsv) | В первой таблице встречаются части предложений с пробелами по краям. |
 | Действия жителей и перемещение | [activity-goals.tsv](../work/edits/terms/activity-goals.tsv) | Сохраняйте английские названия действий. Их положение в словаре игры проверяет сборщик. |
 | Прибытие гостей, угрозы, просьбы и другие уведомления | [fortress-notices.tsv](../work/edits/terms/fortress-notices.tsv), [fortress-events.tsv](../work/edits/terms/fortress-events.tsv) | В первой таблице встречаются части одной фразы. Во второй лежат целые сообщения с подстановками. |
 | Общий журнал и события жителей | [announcements.tsv](../work/edits/terms/announcements.tsv), [citizen-reports.tsv](../work/edits/terms/citizen-reports.tsv) | Для строк, начинающихся с `{X} `, сборщик сам создаёт вариант с артиклем `The`. |

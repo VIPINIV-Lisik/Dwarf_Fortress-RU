@@ -1,0 +1,66 @@
+wait 110
+snap title
+click 82 35
+wait 62
+snap local
+click 79 35
+wait 80
+snap detail
+click 79 35
+until dwarfmode/Default 850
+wait 205
+closehelp
+wait 49
+savecheck region1 50
+snap fort
+gps geometry
+key CURSOR_LEFT
+wait 8
+key CURSOR_LEFT
+wait 8
+key CURSOR_LEFT
+wait 8
+key CURSOR_LEFT
+wait 8
+key CURSOR_UP
+wait 8
+key CURSOR_UP
+wait 8
+key CURSOR_UP
+wait 12
+fixedplots plots
+addrocks 12
+checkshops buildings before
+key D_BUILDING
+wait 18
+closehelp
+wait 16
+key HOTKEY_BUILDING_WORKSHOP
+wait 18
+key HOTKEY_BUILDING_WORKSHOP_CARPENTER
+wait 22
+snap carpenter
+fortplacement metaCarpenter
+plotclick 1 57 57
+wait 25
+snap materials
+checkshops buildings selected
+game chooser construction
+click 16 14
+wait 35
+checkshops buildings queued
+snap designated
+key D_PAUSE
+wait 2100
+key D_PAUSE
+wait 40
+checkshops buildings built
+snap built
+fortshop 1
+wait 55
+tilecapture on
+snap workshop
+click 91 8
+wait 51
+snap workers
+quit

@@ -15,7 +15,7 @@ local roles={
     ['леди']={'леди','леди'},
 }
 local job_en={performer='артист',scribe='писец',scholar='учёный',mercenary='наёмник',
-    ['holy cave']='священная пещера',
+    ['holy cave']='священная пещера',['holy mucus']='священная слизь',
     ['sacred lark']=G.d.office['священный lark'] or 'священный жаворонок',
     ['tavern keeper']='трактирщик',['monster slayer']='истребитель чудовищ',['beast hunter']='охотник на чудовищ',
     ['охотник на монстров']='истребитель чудовищ',['убийца чудовищ']='истребитель чудовищ',
@@ -82,7 +82,7 @@ end
 -- intact and inflect the bearer when the speaker or addressee is a person.
 local ceremonial={}
 for _,title in ipairs({'absolute clash','absolute hedge','exalted ace','first intricacy','high tangle',
-    'highest truth','holiest dress','holy beginning','holy cave','most exalted clout','most exalted saturninity',
+    'highest truth','holiest dress','holy beginning','holy cave','holy mucus','most exalted clout','most exalted saturninity',
     'sacred grove','sacred healing','sacred lark','sacred seed','sacred stance','sacred tome'}) do
     local name=G.terms.occupation[title] or G.d.office[title] or job_en[title]
     if name then ceremonial[name]=' титула «'..G.cap(name)..'»' end

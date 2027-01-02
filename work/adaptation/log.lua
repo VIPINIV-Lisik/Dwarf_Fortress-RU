@@ -225,6 +225,23 @@ local function heard(s)
     end
     return start..body..stop
 end
+-- The possessive and both prepositions can survive translation of the
+-- central noun. Only replace a complete appointment to a known office.
+local promotion=G.labels('the ascension',{'повышение','ascension','promotion'})
+local function appointment(s)
+    if not s:find("'s ",1,true) then return end
+    local person,change,role,group=s:match("^(.+)'s (.-) to (.+) of ([^%.]+)$")
+    if not person then return end
+    for _,word in ipairs(promotion) do
+        if word==change then
+            local job=G.road_speaker and G.road_speaker(role)
+            if not job or job:find('[a-z]') then return end
+            local title=job:match('^носитель титула (.+)$')
+            local new_role=title and 'Новый титул — '..title or 'Новая должность — '..job
+            return person..'. '..new_role..' («'..group:gsub('^the ','')..'»)'
+        end
+    end
+end
 local function event(t)
     local s=G.clean(t)
     if known[s] then return known[s] end
@@ -235,7 +252,7 @@ local function event(t)
             return G.cap(person)..(absent and ' — не ' or ' — ')..place
         end
     end
-    local detail=habitat(s) or affiliation(s) or artifact(s) or G.quest_caption and G.quest_caption(s)
+    local detail=appointment(s) or habitat(s) or affiliation(s) or artifact(s) or G.quest_caption and G.quest_caption(s)
         or G.agreement_note and G.agreement_note(s)
         or G.incident_heading and G.incident_heading(s)
         or G.contact_heading and G.contact_heading(s)

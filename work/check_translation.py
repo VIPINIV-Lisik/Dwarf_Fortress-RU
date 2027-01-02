@@ -63,6 +63,10 @@ def inspect(name, entries, accepted, used, errors, width=2):
             errors.append(f'{at}: expected {width} fields and a key')
             continue
         key = fields[0]
+        # DF uses these literals for filesystem paths. The UI dictionary
+        # can translate the corresponding menu labels independently.
+        if name == 'exe_dict' and re.fullmatch(r'autosave [123]?', key):
+            errors.append(f'{at}: reserved save directory key {key!r}')
         if key in seen:
             # Three native empty suffixes follow non-empty workshop captions.
             if not (name == 'exe_dict' and key in ("'s Workshop", "'s Forge", "'s Shop")

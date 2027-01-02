@@ -4,6 +4,18 @@ from test_adventure_text import initial
 
 
 def strikes(check):
+    check('The goblin strikes you in the right hand, tearing the muscle and severing a tendon!',
+          'Гоблин бьёт вас в правую кисть, надрывая мышцу и перерезая сухожилие!')
+    check('The goblin strikes you in the left hand, severing an artery!',
+          'Гоблин бьёт вас в левую кисть, перерезая артерию!')
+    check('You strike the goblin in the head, but he jumps away!',
+          'Вы пытаетесь ударить гоблина в голову, но он отпрыгивает!')
+    check('The goblin punches you in the head with his right fist, but you block the attack!',
+          'Гоблин пытается ударить вас правым кулаком в голову, но вы блокируете удар!')
+    check('The goblin tries to grab you by the left wrist, but you dodge out of the way!',
+          'Гоблин пытается схватить вас за левое запястье, но вы уклоняетесь!')
+    check('You grab the goblin by the right wrist, but she slips away!',
+          'Вы пытаетесь схватить гоблина за правое запястье, но она ускользает!')
     check('You punch the goblin in the head with your right fist!',
           'Вы бьёте гоблина правым кулаком в голову!')  # P1-01
     check('The goblin punches you in the head with his left fist!',

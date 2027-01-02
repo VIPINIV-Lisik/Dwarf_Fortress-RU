@@ -516,8 +516,9 @@ local function casualties(p,journal)
         local victim=person_case(p[2],4,journal)
         if not victim then return end
         p[2].new=victim
-        p[3].new='распинают в поселении'
-        quote(p[4],'.')
+        local place=journal and journal:linked_site(p[4])
+        p[3].new='распинают в '..(place or 'поселении')
+        if not place then quote(p[4],'.') end
         return
     end
     if (shape(p,-1,0,-1,0,-1,2,-1,1) or shape(p,-1,0,-1,0,-1,2,-1,4))
@@ -2042,8 +2043,10 @@ local function festival(p)
         return
     end
     if not s:find('images of$',1) then return end
-    if #p==6 and p[6].new:sub(-2)=='».' and s:find('«[^«»]+, banners and images of$') then
-        p[5].new=s:gsub(', banners and images of$','», знамёна и изображения божества по имени')
+    local work,feature=s:match('^(.-«[^«»]+), ([a-z ]+) and images of$')
+    if #p==6 and p[6].new:sub(-2)=='».' and feature and G.d.feat[feature] then
+        work=work:gsub(' и декламация «',', декламация «'):gsub(' и исполнение «',', исполнение «')
+        p[5].new=work..'», '..G.d.feat[feature]..' и изображения божества по имени'
         p[6].new=p[6].new:sub(1,-3)..'.'
     elseif #p==7 and p[6].new:match('»,?$') and s:find('«[^«»]+, images of$') then
         p[5].new=close_title(s:gsub(', images of$','», изображения божества по имени'))
@@ -3199,6 +3202,10 @@ local function translated_event(p)
     return false
 end
 function G.annals(parts,journal)
+    if shape(parts,-1,4,-1,6,-1,1) and parts[3].new=='присоединяются к'
+        and parts[1].new:find(' представителей народа «',1,true) then
+        parts[4].new=G.group_dative(parts[4].new)
+    end
     if shape(parts,-1,0,-1,0,-1,1) and parts[5].new:find('выведать друг у друга тайны в$') then
         local site=journal and journal:linked_site(parts[6],false) or 'поселении'
         parts[5].new=parts[5].new..' '..site

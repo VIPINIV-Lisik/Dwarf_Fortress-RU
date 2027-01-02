@@ -113,6 +113,7 @@ want.fort_m,want.fort_f,want.fort_n,want.fort_p=true,true,true,true
 want.fort_work=true
 want.fort_activity=true
 want.snow_tile=true
+want.sky_phase=true
 want.gear_solid=true
 want.gear_limb=true
 want.gear_fish=true
@@ -161,6 +162,9 @@ local caption_keys={
     ' explodes into gore!', ' is cloven asunder!', ' collapses into a lump of gore!',
     'It concerns ',' as a musical form',' as a poetic form',' as a dance form',
     'For lyrics, the composer has selected ','For musical accompaniment, the choreographer has selected ',
+    '"Greetings.  I am ', ', and I have chosen you', ' as my instrument of ', 'The remnants of creation, ',
+    ', belong with my followers, ', 'Seek out ', ' and fulfill your destiny."',
+    'requested that you','offer your services to','the ascension',
 }
 local captions,short={},{}
 local function add(list,s)

@@ -739,6 +739,7 @@ local function equipment_event(s,short)
 end
 local events={}
 local evasions={
+    ['slips away']='ускользает',
     ['jumps away']='отпрыгивает',['scrambles away']='отскакивает в сторону',
     ['rolls away']='откатывается в сторону',['dodges']='уклоняется',['dodges away']='уклоняется',
     ['jumps aside']='отпрыгивает в сторону',['leaps away']='отскакивает в сторону',['moves away']='отходит в сторону',
@@ -1610,6 +1611,10 @@ local function effect(s)
     local piece=portion(s)
     if piece then return piece end
     local verb,obj=s:match('^(.-) the (.+)$')
+    if not effects[verb] then
+        local action,tissue=s:match('^(.-) an? (.+)$')
+        if effects[action] and tissue_gender[normalized[tissue] or tissue] then verb,obj=action,tissue end
+    end
     if not effects[verb] then verb,obj=s:match('^(.-) (it)$') end
     if verb and effects[verb] then
         local v,protection=obj:match('^(.-) through (.+)$')
@@ -1858,6 +1863,7 @@ local function blow_action(action)
         end
     end
 end
+local strike_defense
 local function strike(s,short,player)
     local action,rest=s:match('^(.-) in the (.+)$')
     if not action then action,rest=s:match('^(.-) by the (.+)$') end
@@ -1877,7 +1883,21 @@ local function strike(s,short,player)
     if native and (who:find(' сзади$') or who:find(' сбоку$')) then return end
     local verb=voice(who,form[1],form[2],form[3])
     local style=form[4]
+    -- A defended punch is an attempt. Do not feed the defender's
+    -- response to the list of injuries or include it in a weapon name.
+    local response
+    if form==blows.strike or form==blows.punch then
+        local aim,reply=rest:match('^(.-), but (.+)$')
+        if aim and not aim:find(', ',1,true) then
+            response=strike_defense(reply,short)
+            if response then
+                rest=aim
+                verb=voice(who,'пытается','пытаетесь','пытаются')..' ударить'
+            end
+        end
+    end
     local body,tool,back,last=hit_parts(rest,style=='bite' and who)
+    if response then last=', но '..response end
     body=native_site(body)
     if not body then return end
     local first=foe(who,1,short)..(back~='' and ' '..G.trim(back) or '')
@@ -2027,9 +2047,11 @@ local evasion={['отпрыгивает']='отпрыгивает',['уклон�
     dodges='уклоняется',['jumps away']='отпрыгивает',['jumps aside']='отпрыгивает в сторону',
     ['scrambles away']='отскакивает',['moves away']='отходит в сторону'}
 local evade_many={dodge='уклоняются',['dodge away']='уклоняются',['jump away']='отпрыгивают',['jump aside']='отпрыгивают в сторону',
+    ['slip away']='ускользают',
     ['leap away']='отскакивают в сторону',
     ['scramble away']='отскакивают',['move away']='отходят в сторону',['roll away']='откатываются в сторону'}
 local evade_self={dodge='уклоняетесь',['dodge away']='уклоняетесь',['jump away']='отпрыгиваете',['jump aside']='отпрыгиваете в сторону',
+    ['slip away']='ускользаете',
     ['leap away']='отскакиваете в сторону',
     ['scramble away']='отскакиваете',['move away']='отходите в сторону',['roll away']='откатываетесь в сторону',
     ['отпрыгиваете']='отпрыгиваете',['уклоняетесь']='уклоняетесь',['отскакиваете']='отскакиваете'}
@@ -2048,6 +2070,8 @@ local step_forms={
     ['карабкаетесь']='scramble',['карабкается']='scrambles',['карабкаются']='scramble',
 }
 local function evasion_key(move)
+    if move=='dodge out of the way' then return 'dodge' end
+    if move=='dodges out of the way' then return 'dodges' end
     local step,side=move:match('^([^ ]+) (.+)$')
     if not step then return move end
     if side=='прочь' then side='away' end
@@ -3376,6 +3400,11 @@ local function guard(s,short)
             return
         end
     end
+end
+function strike_defense(reply,short)
+    local who=reply:match('^([^ ]+) ')
+    if not who or not G.personal(who,1) then return end
+    return guard(reply,short) or avoid_grab(reply,short)
 end
 local function adventure(input,short)
     local s,stop=G.clean(input):gsub('^Вы ','You '):match('^You (.+)([%.!])$')

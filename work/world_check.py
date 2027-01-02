@@ -86,6 +86,19 @@ def exported_seeds(data):
     return {key.decode('ascii'):value.decode('ascii',errors='backslashreplace') for key,value in seeds}
 
 
+def checkpoint(root, num, times):
+    """Report the last observed output. History text alone is not a saved world."""
+    if 'exported' in times and 'world_file' in times:
+        return 'saved'
+    if 'world_file' in times:
+        return 'world-incomplete'
+    if 'image_exported' in times or any(root.glob(f'region{num}-*-detailed.bmp')):
+        return 'image'
+    if any(root.glob(f'region{num}-*-world_history.txt')):
+        return 'history'
+    return 'parameters' if 'parameters' in times else 'startup'
+
+
 def run(name,kind,num=24002,seed=95482,param='SMALL ISLAND',limit=320,template=None,years=None,
         fixed=None,fps=None,classic=False,profile='F'):
     root=fixture(name,kind,profile)
@@ -175,10 +188,23 @@ def run(name,kind,num=24002,seed=95482,param='SMALL ISLAND',limit=320,template=N
     result=dict(kind=kind,profile=profile,world=num,param=param,seed=seed,template=template,years=years,fixed=fixed,fps=fps,classic=classic,
                 exported_seeds=recorded,rc=rc,elapsed=round(time.monotonic()-start,2),
                 times=times,world_size=world.stat().st_size if world.exists() else 0,
+                checkpoint=checkpoint(root,num,times),
                 exports=sorted(p.name for p in root.glob('region*') if p.is_file()))
     savejson(out/'generation.json',result)
     print(name,rc,times,result['world_size'],recorded,flush=True)
     return rc==0 and 'exported' in times and result['world_size']>0
+
+
+def attempt(name, kind, num, seed, param, *, retry_classic=False, classic=False, **settings):
+    if classic and retry_classic:
+        raise ValueError('A classic run cannot fall back to itself')
+    if run(name, kind, num, seed, param, classic=classic, **settings):
+        return True
+    if not retry_classic:
+        return False
+    second = name + 'Classic'
+    print(f'{name} failed. Keeping its logs. Generating a different world in {second}.', flush=True)
+    return run(second, kind, num, seed, param, classic=True, **settings)
 
 
 if __name__=='__main__':
@@ -194,12 +220,15 @@ if __name__=='__main__':
     parser.add_argument('--years',type=int)
     parser.add_argument('--fixed',help='Supply each of the four text seeds in a test template')
     parser.add_argument('--fps',type=int,help='Limit graphics FPS in this test copy only')
-    parser.add_argument('--classic',action='store_true',help='Use classic display in this isolated copy')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--classic',action='store_true',help='Use classic display in this isolated copy')
+    mode.add_argument('--retry-classic',action='store_true',
+                      help='After a failed export try once in a new classic fixture. The history can differ.')
     a=parser.parse_args()
     if (a.years or a.fixed is not None) and not a.template:
         parser.error('Use --template to customise the end year or text seed')
     param='POCKET ISLAND' if a.pocket else 'SMALL ISLAND'
     seed=a.seed if a.seed is not None else (87917 if a.pocket else 95482)
-    results=[run(a.label+k,k,a.id,seed,param,template=a.template,years=a.years,
+    results=[attempt(a.label+k,k,a.id,seed,param,template=a.template,years=a.years,retry_classic=a.retry_classic,
                  fixed=a.fixed,fps=a.fps,classic=a.classic,profile=a.profile) for k in a.variants]
     sys.exit(not all(results))

@@ -5,131 +5,15 @@ from edits.y_botany import write_cases
 
 
 # Native save loader types. Keep Nemesis distinct from Hist Figure.
-SAVE_TYPES = {
-    'Unit': 'существа',
-    'Job': 'задания',
-    'Building': 'постройки',
-    'Nemesis': 'записи Nemesis',
-    'Entity': 'организации',
-    'Item': 'предмета',
-    'Formation': 'построения',
-    'Squad': 'отряда',
-    'Hist Event Collection': 'группы исторических событий',
-    'Hist Event': 'исторического события',
-    'Identity': 'личины',
-    'Written Content': 'письменного труда',
-    'Interaction Instance': 'взаимодействия',
-    'Activity': 'действия',
-    'Proj': 'снаряда',
-    'Artifact': 'артефакта',
-    'Flow Guide': 'направления потока',
-    'Machine': 'машины',
-    'Hist Figure': 'исторической личности',
-    'Art Image Chunk': 'блока изображений',
-    'Unit Chunk': 'блока существ',
-    'Schedule': 'расписания',
-    'Scale': 'музыкальной гаммы',
-    'Dance Form': 'танца',
-    'Musical Form': 'музыкальной формы',
-    'Poetic Form': 'поэтической формы',
-    'Image Set': 'набора изображений',
-    'Belief System': 'верования',
-    'Occupation': 'занятия',
-    'Rhythm': 'ритма',
-    'Army': 'армии',
-    'Vehicle': 'транспортного средства',
-    'Crime': 'преступления',
-    'Incident': 'происшествия',
-    'Agreement': 'договора',
-    'Cultural Identity': 'культуры',
-    'Army Tracking Info': 'сведений о перемещении армии',
-    'Army Controller': 'командования армией',
-    'Divination Set': 'способа гадания',
-}
+SAVE_TYPES = load_terms('save-types.tsv')
+
+# The lower-case food names follow "prefers to consume" in preferences.
+# Match whole labels only. "Unknown item" is a separate inventory heading.
+UNKNOWN_LABELS = load_terms('preference-labels.tsv')
 
 # DF appends the affected path, a numeric code or the compression library's
 # status. Leave that suffix untouched, including path separators and spaces.
-# The lower-case food names follow "prefers to consume" in preferences.
-# Match whole labels only. "Unknown item" is a separate inventory heading.
-UNKNOWN_LABELS = {
-    'When possible, ': 'По возможности ',
-    ' prefers to consume ': ' предпочитает в пищу ',
-    ' absolutely detests ': ' терпеть не может ',
-    'unknown drink': 'неизвестный напиток',
-    'unknown liquid': 'неизвестную жидкость',
-    'unknown seeds': 'неизвестные семена',
-    'unknown leaves': 'неизвестные листья',
-    'unknown meat': 'неизвестное мясо',
-    'unknown fish': 'неизвестную рыбу',
-    'unknown plants': 'неизвестные растения',
-    'unknown powder': 'неизвестный порошок',
-    'unknown cheese': 'неизвестный сыр',
-    'unknown item': 'неизвестный предмет',
-    'unknown material': 'неизвестный материал',
-}
-
-FILE_MESSAGES = {
-    'Outdated unit file ignored: ': 'Пропущен устаревший файл с данными о существах — ',
-    'Expected unit file missing or corrupted: ': 'Файл с данными о существах отсутствует или повреждён — ',
-    'Missing Interaction Definition: ': 'Нет описания взаимодействия — ',
-    'Missing Reaction Definition: ': 'Нет описания реакции — ',
-    'Error generating objects': 'Ошибка при создании объектов',
-    'A world gen error from DF ': 'Ошибка при создании мира в DF ',
-    ' while saving unit chunk file ': ' при сохранении файла с данными о существах ',
-    ' while loading unit chunk file ': ' при загрузке файла с данными о существах ',
-    ' has IS_NEMESIS flag, but no nemesis record found; save is corrupted.':
-        ' имеет флаг IS_NEMESIS, но соответствующая запись Nemesis не найдена. Сохранение повреждено.',
-    # The game adds the mod ID, unknown token or path between these fragments.
-    " skipped: identifier cannot start with 'classic'.":
-        ' пропущен. Идентификатор не должен начинаться с «classic».',
-    " skipped: identifier cannot start with 'vanilla'.":
-        ' пропущен. Идентификатор не должен начинаться с «vanilla».',
-    ": NUMERIC_VERSION is an integer, i.e. it should not have a decimal point. Please report this to the mod author.":
-        ': в NUMERIC_VERSION нужно указать целое число без десятичной точки. Сообщите об этом автору мода.',
-    " has characters that can't be used in filename.  Loading without these characters.":
-        ' содержит недопустимые для имени файла символы. При загрузке они будут пропущены.',
-    "Mod identifier ":
-        'Идентификатор мода ',
-    ": EARLIEST_COMPATIBLE_NUMERIC_VERSION must be less than or equal to NUMERIC_VERSION! Please report this to the mod author.":
-        ': значение EARLIEST_COMPATIBLE_NUMERIC_VERSION не должно превышать NUMERIC_VERSION! Сообщите об этом автору мода.',
-    " has characters that can't be used in filename.":
-        ' содержит недопустимые для имени файла символы.',
-    "Identifier ":
-        'Идентификатор ',
-    "Two installed mods have the same id and numeric version: ":
-        'У двух установленных модов совпадают идентификатор и номер версии — ',
-    ". This is usually cuased by descriptions contains the characters [,] or :, all of which are reserved by the raw parser. Mod authors: please fix before publishing.":
-        '. Обычно это происходит, если в описании есть символы «[», «]» или «:». Они зарезервированы для разбора raw-файлов. Авторам модов следует исправить описание перед публикацией.',
-    ": Unrecognized mod info token: ":
-        ': неизвестный параметр в описании мода — ',
-    ").  Using the first encountered: ":
-        '). Будет использован первый найденный мод — ',
-    "Two uninstalled mods have the same id and numeric version: ":
-        'У двух неустановленных модов совпадают идентификатор и номер версии — ',
-    "Run in Fullscreen Mode?  You can set your preferences in data/init/init.txt.  "
-    "Unless you've changed your bindings, you can press F11 to toggle this setting any time.":
-        'Запустить игру на весь экран?  Настройки можно изменить в data/init/init.txt.  '
-        'По умолчанию клавиша F11 переключает оконный и полноэкранный режимы.',
-    'Feature layer index too high for a liquid connection; save corrupted?':
-        'Номер слоя слишком велик для соединения потоков жидкости. Возможно, сохранение повреждено.',
-    'Feature layer square index out of range; save corrupted?':
-        'Номер клетки слоя вне допустимого диапазона. Возможно, сохранение повреждено.',
-    'Set to instrument with token ': 'Выбран инструмент с кодом ',
-    'bad conversion': 'ошибка преобразования',
-    'Failed to create directory ': 'Не удалось создать папку ',
-    'Failed to remove file ': 'Не удалось удалить файл ',
-    'Failed to copy ': 'Не удалось скопировать ',
-    'Could not copy file ': 'Не удалось скопировать файл ',
-    ' Unknown error code ': ' Неизвестный код ошибки — ',
-    'Error loading file: ': 'Не удалось загрузить файл ',
-    'Error during region export: ': 'Ошибка экспорта региона — ',
-    'Could not make mods folder, error: ': 'Не удалось создать папку mods. Ошибка ',
-    'Steam API Init failed.': 'Не удалось запустить Steam API.',
-    'Save failed: ': 'Ошибка сохранения — ',
-    'Failed to create save directory; game will not continue with saving: ': 'Сохранение прервано. Не удалось создать папку ',
-    'Failed to create temporary save dir; game will not continue with saving: ': 'Сохранение прервано. Не удалось создать временную папку ',
-    'Failed to copy a file during saving: ': 'При сохранении игры не удалось скопировать файл ',
-}
+FILE_MESSAGES = load_terms('load-errors.tsv')
 
 
 # Standalone thoughts can also occur in speech. The adjoining fragments
@@ -251,22 +135,7 @@ MOUNT_LABELS = {
 }
 
 # Native terrain messages are complete sentences in the journal and the UI.
-TERRAIN_REPORTS = {
-    'You have discovered an expansive cavern deep underground.': 'Глубоко под землёй вы обнаружили огромную пещеру.',
-    'You have discovered a magma pool.': 'Вы обнаружили озеро магмы.',
-    'The vomit disappears into the water.': 'Рвота исчезает в воде.',
-    'The rest of the vomit falls away into the chasm.': 'Остатки рвоты падают в пропасть.',
-    'The vomit burns away in the magma.': 'Рвота сгорает в магме.',
-    'The rest of the vomit disappears into the water.': 'Остатки рвоты исчезают в воде.',
-    'The vomit falls away into the underworld.': 'Рвота падает в подземный мир.',
-    'The rest of the vomit splatters into the shallow puddle of water.': 'Остатки рвоты с плеском падают в мелкую лужу.',
-    'The vomit falls away into the chasm.': 'Рвота падает в пропасть.',
-    'The rest of the vomit falls away into the underworld.': 'Остатки рвоты падают в подземный мир.',
-    'The vomit burns away in the lava.': 'Рвота сгорает в лаве.',
-    'The rest of the vomit burns away in the magma.': 'Остатки рвоты сгорают в магме.',
-    'The rest of the vomit burns away in the lava.': 'Остатки рвоты сгорают в лаве.',
-    'The vomit splatters into the shallow puddle of water.': 'Рвота с плеском падает в мелкую лужу.',
-}
+TERRAIN_REPORTS = load_terms('terrain-reports.tsv')
 
 FIXED = {
     9462:'Одни законы справедливы, другие только и годятся, чтобы их нарушали.',
@@ -376,7 +245,10 @@ def apply(t):
     # Combat.lua agrees these partial phrases with the speaker and target.
     t.terms_tsv('ailments.tsv', layer='existing')
     # DF adds punctuation after joining sky and daylight fragments.
-    t.terms_tsv('sky.tsv', layer='existing')
+    for key, label in load_terms('sky.tsv').items():
+        t.term(key, label, 'existing')
+        if key.endswith(' moon') and key != 'new moon':
+            t.domain('sky_phase', key, label)
     for light,desc in [('sunset','солнце садится'),('night','сейчас ночь'),
                        ('day','сейчас день'),('dawn','рассветает')]:
         t.term('You cannot see the sky clearly from here, but the available sunlight indicates the '+light,

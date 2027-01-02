@@ -152,6 +152,9 @@ def live(tag):
     plan = (folder/'plan.txt').read_text('ascii')
     if 'samples native114 ' in plan:
         samples = native_messages()
+        if tag in ('native114BS', 'native114BW'):
+            from test_114_world import recorded_native
+            samples = recorded_native(samples.items())
     elif 'samples action114 ' in plan:
         samples = action_messages()
     elif 'samples travel114 ' in plan:
@@ -576,6 +579,14 @@ def settings(lua, tr):
 def labels():
     ui = dict(rows('dictionary', BUILD))
     exe = dict(rows('exe_dict', BUILD))
+    # 53.18 uses this prefix to write a directory, even with DFHack.
+    # Restrict the localized spelling to text displayed by the UI.
+    assert 'autosave ' not in exe, 'translated autosave folder prefix'
+    assert ui['autosave '] == 'автосохранение '
+    for n in range(1, 4):
+        assert ui[f'autosave {n}'] == f'автосохранение {n}'
+        assert f'autosave {n}' not in exe
+    assert exe['Autosave'] == ui['Autosave'] == 'Автосохранение'
     assert ui.get('Press Enter') == 'Нажмите Enter', ui.get('Press Enter')
     assert ui['Shift+Numpad Enter'] == 'Shift+Enter (цифр.)'
     assert ui['Numpad Enter'] == 'Enter (цифр.)'

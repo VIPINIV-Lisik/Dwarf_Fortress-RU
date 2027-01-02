@@ -30,7 +30,10 @@ def apply(t):
         for i, (name, index) in enumerate((('dictionary',di), ('exe_dict',ei))):
             if not index:
                 continue
-            row = t.tables[name][int(index)]
+            # Entries added or removed since 1.2.0 can shift the manifest's
+            # offsets. Only a duplicate key still requires its exact slot.
+            matches = t.data[name][key]
+            row = matches[0] if len(matches) == 1 else t.tables[name][int(index)]
             assert row[0] == key and row[1] in (old,target), (name,index,key,old,row)
             if key not in shifts:
                 t.change(row,1,target,name,key)

@@ -111,7 +111,10 @@ def long_history():
 
 def guards():
     run, render = scenario()
-    before = ' '.join(text for _, _, text in route)
+    # Even without a unique construction record we know the subject's
+    # grammatical gender. Keep the two place links and the original title.
+    before = ('В 20 году Братство Расцвета из Знающих Империй завершило строительство '
+              '«Стезя Животиков», связав Схваткодав и Империи Опаляет.')
     assert render(route, repeat=2) == before + ' ' + before
     for bad, restore in [
         ('root.civ=91', 'root.civ=90'), ('root.site_civ=167', 'root.site_civ=168'),
